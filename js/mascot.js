@@ -27,8 +27,8 @@
     { id: "helicopter", name: "Helicopter", letter: "H", word: "helicopter", color: "#2f8fe0", unlock: "fun", at: 5, hint: "Score 5 in Quick Play!" },
     { id: "iguana", name: "Iguana", letter: "I", word: "iguana", color: "#5cc94a", unlock: "fun", at: 7, hint: "Score 7 in Quick Play!" },
     { id: "jellybaby", name: "Jelly Baby", letter: "J", word: "jelly baby", color: "#ff4fa0", unlock: "fun", at: 10, hint: "Score 10/10 in Quick Play!" },
-    // Boss Battle: beat all four bosses for King (kept here so the picker stays in A-Z order).
-    { id: "king", name: "King", letter: "K", word: "king", color: "#9c6bff", unlock: "allBosses", hint: "Beat 4 bosses!" },
+    // King is a plain letter character, open from the start (kept here so the picker stays in A-Z order).
+    { id: "king", name: "King", letter: "K", word: "king", color: "#9c6bff" },
     // Endless mode: games cleared in one run.
     { id: "lion", name: "Lion", letter: "L", word: "lion", color: "#ffc233", unlock: "endless", at: 5, hint: "Clear 5 in Endless mode!" },
     { id: "monkey", name: "Monkey", letter: "M", word: "monkey", color: "#a8652f", unlock: "endless", at: 10, hint: "Clear 10 in Endless mode!" },
@@ -568,7 +568,6 @@
     // 🗺️ Adventure islands beaten (read from the save, so islands beaten before V–Z existed count too)
     const isles = window.Adventure && window.Adventure.beaten ? window.Adventure.beaten() : [];
     CHARS.forEach((c) => { if (c.unlock === "island" && isles.includes(c.island)) add(c.id); });
-    if (run.bossesBeaten && run.bossesBeaten.length >= 4) add("king"); // (any 4 of the 5 bosses: the teacher kept it at 4)
     return out;
   }
   function reset() { store(UNLOCK_KEY, []); store(PLAYED_KEY, []); C().storage.remove(CHAR_KEY); }
