@@ -331,7 +331,7 @@
     svg.setAttribute("class", "ad-path");
     let d = `M${pt(0).x} ${pt(0).y}`;
     for (let k = 1; k < ISLANDS.length; k++) { const a = pt(k - 1), b = pt(k); d += ` Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + (k % 2 ? 50 : -50)} ${b.x} ${b.y}`; }
-    svg.innerHTML = `<path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round" opacity=".85"/>`;
+    svg.innerHTML = ""; // (no route line: the islands are open in any order)
     sea.appendChild(svg);
     ["🐟", "🐳", "⛵", "🐙", "🦈"].forEach((e, k) => {
       const f = document.createElement("div"); f.className = "ad-deco aw-fish"; f.textContent = e;

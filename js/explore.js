@@ -32,9 +32,9 @@
 #explore .ex-title{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:clamp(24px,5vw,44px);font-weight:900;color:#fff;-webkit-text-stroke:2px #333;pointer-events:none}
 #explore .ex-river{position:absolute;left:-5%;right:-5%;top:62%;height:30%;background:#4fc3f7;border-radius:40%;transform:rotate(-4deg);box-shadow:inset 0 0 0 10px #81d4fa}
 #explore .ex-road{position:absolute;left:10%;top:35%;width:80%;height:14%;background:#d7b98a;border-radius:40px}
-#explore .ex-bld{position:absolute;transform:translate(-50%,-50%);width:min(30vw,220px);aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer}
-#explore .ex-bld .body{position:absolute;inset:18% 8% 0;border-radius:50% 50% 24px 24px;border:5px solid #333;display:flex;align-items:center;justify-content:center;font-size:min(14vw,100px);font-weight:900;color:#fff;-webkit-text-stroke:3px #333}
-#explore .ex-bld .ico{position:absolute;top:-8%;left:50%;transform:translateX(-50%);font-size:min(13vw,90px)}
+#explore .ex-bld{position:absolute;transform:translate(-50%,-50%);width:min(17vw,120px);aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer}
+#explore .ex-bld .body{position:absolute;inset:18% 8% 0;border-radius:50% 50% 24px 24px;border:5px solid #333;display:flex;align-items:center;justify-content:center;font-size:min(8vw,56px);font-weight:900;color:#fff;-webkit-text-stroke:2px #333}
+#explore .ex-bld .ico{position:absolute;top:-8%;left:50%;transform:translateX(-50%);font-size:min(7vw,50px)}
 #explore .ex-bld .door{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:26%;height:30%;background:#6d4c41;border:4px solid #333;border-bottom:none;border-radius:40px 40px 0 0}
 #explore .ex-bld .eye{position:absolute;top:30%;width:18%;aspect-ratio:1;background:#fff;border:3px solid #333;border-radius:50%}
 #explore .ex-bld .eye::after{content:"";position:absolute;width:45%;height:45%;background:#222;border-radius:50%;top:30%;left:30%;animation:exRoll 3s ease-in-out infinite}
@@ -50,6 +50,15 @@
 #explore .ex-door{width:min(16vw,120px);height:min(24vw,170px);border:5px solid #333;border-radius:60px 60px 10px 10px;background:#8d6e63;color:#fff;font-size:min(9vw,56px);font-weight:900;-webkit-text-stroke:2px #333;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #explore .ex-door .st{font-size:min(4vw,24px);-webkit-text-stroke:0;color:#ffd54f}
 #explore .ex-door:disabled{filter:grayscale(1) brightness(.8)}
+#explore .ex-shelf{display:flex;flex-wrap:wrap;gap:3vw;justify-content:center;padding:2vh 3vw 3vh;border-bottom:14px solid #8d5524;max-width:90vw}
+#explore .ex-thing{background:none;border:none;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+#explore .ex-thing .em{font-size:min(14vw,90px)}
+#explore .ex-thing .wd{background:#fff;border:3px solid #333;border-radius:12px;padding:0 10px;font-size:clamp(18px,3.5vw,30px);font-weight:900}
+#explore .ex-thing .wd b{color:#e53935}
+#explore .ex-thing.hop{animation:exHop .5s}
+@keyframes exHop{40%{transform:translateY(-25%) scale(1.15)}}
+#explore .ex-portal{width:min(34vw,220px);aspect-ratio:1;border-radius:50%;border:6px solid #1b5e20;background:radial-gradient(circle,#b9f6ca,#00c853 55%,#1b5e20);color:#fff;font-weight:900;font-size:clamp(16px,3vw,26px);-webkit-text-stroke:1px #1b5e20;animation:exSpin 2.4s ease-in-out infinite;cursor:pointer}
+@keyframes exSpin{50%{transform:scale(1.08) rotate(6deg);box-shadow:0 0 40px #69f0ae}}
 `;
     document.head.appendChild(s);
   }
@@ -83,7 +92,7 @@
     frame("PHONICS TOWN").addEventListener("click", close);
     ["ex-river", "ex-road"].forEach((c) => { const d = document.createElement("div"); d.className = c; root.appendChild(d); });
     const me = document.createElement("div"); me.className = "ex-me";
-    me.appendChild(window.Mascot ? window.Mascot.el(Math.min(innerWidth, innerHeight) * 0.16) : Object.assign(document.createElement("div"), { textContent: "🙂" }));
+    me.appendChild(window.Mascot ? window.Mascot.el(Math.min(innerWidth, innerHeight) * 0.1) : Object.assign(document.createElement("div"), { textContent: "🙂" }));
     me.style.left = `${pos.x}%`; me.style.top = `${pos.y}%`;
     const p = load();
     BUILDINGS.forEach((b) => {
@@ -103,10 +112,28 @@
     root.onclick = (e) => { if (e.target.closest("button")) return; const r = root.getBoundingClientRect(); walk(me, ((e.clientX - r.left) / r.width) * 100, Math.max(20, ((e.clientY - r.top) / r.height) * 100)); };
   }
 
-  // 🚪 The CHALLENGE ROOM: 5 doors, each a level; a door opens once the one before has a star.
+  // 🏠 Inside a building: shelves of that letter's words (picture + spelling; tap to hear), and a green CHALLENGE portal.
   function room(b) {
     root.onclick = null;
-    frame(`${b.name}`, b.color).addEventListener("click", () => town());
+    frame(b.name, b.color).addEventListener("click", () => town());
+    const list = (window.WORD_LISTS || []).find((l) => l.id === "letters-az");
+    const it = list && list.items.find((x) => x.text === b.letter);
+    const things = ((it && it.pics) || []).filter((p) => p.word[0].toLowerCase() === b.letter.toLowerCase());
+    const box = document.createElement("div"); box.className = "ex-room";
+    box.innerHTML = `<div class="ex-shelf"></div><button class="ex-portal" aria-label="Challenge">CHALLENGE</button>`;
+    things.forEach((p) => {
+      const t = document.createElement("button"); t.className = "ex-thing";
+      t.innerHTML = `<span class="em">${p.emoji}</span><span class="wd"><b>${p.word[0]}</b>${p.word.slice(1)}</span>`;
+      t.addEventListener("click", () => { C().say(p.word); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); });
+      box.querySelector(".ex-shelf").appendChild(t);
+    });
+    box.querySelector(".ex-portal").addEventListener("click", () => doors(b));
+    root.appendChild(box);
+  }
+
+  // 🌀 The CHALLENGE: 5 doors, each a level; a door opens once the one before has a star.
+  function doors(b) {
+    frame(`${b.name} CHALLENGE`, "#2e7d32").addEventListener("click", () => room(b));
     const box = document.createElement("div"); box.className = "ex-room";
     box.innerHTML = `<div class="ex-big">${b.letter}${b.letter.toLowerCase()}</div><div class="ex-doors"></div>`;
     const p = load();
@@ -122,7 +149,7 @@
 
   function open(id) {
     const b = id && BUILDINGS.find((x) => `town-${x.letter}` === id);
-    if (b) room(b); else town();
+    if (b) doors(b); else town(); // (back from a level: the challenge doors)
   }
 
   window.Explore = { open, record, BUILDINGS };
