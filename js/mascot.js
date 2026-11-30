@@ -47,6 +47,39 @@
     { id: "zombie", name: "Zombie", letter: "Z", word: "zombie", color: "#8fd16a", unlock: "island", island: "cottage", hint: "Beat 🏡 COSY COTTAGE in Adventure!" },
     // Boss Battle: beat a boss to play as it; beat all four for King.
     { id: "king", name: "King", letter: "K", word: "king", color: "#9c6bff", unlock: "allBosses", hint: "Beat 4 bosses!" },
+    // 🏘️ ABC TOWN PALS (the teacher's idea, 2026-11-30): a second character for every letter. Each lives by its
+    // house in ABC Town (inside or just outside), says something silly when tapped (`jokes`), and is unlocked by
+    // beating its house's CHALLENGE (all 5 doors: js/explore.js).
+    ...[
+      ["alligator", "A", "#4caf50", ["A for alligator! Snap snap!", "See you later, alligator!"]],
+      ["bee", "B", "#ffd400", ["B for bee! Buzz buzz!", "Bee happy! Buzz!"]],
+      ["cactus", "C", "#43a047", ["C for cactus! Don't hug me! Ouch!", "I'm a little bit prickly!"]],
+      ["duck", "D", "#ffe14d", ["D for duck! Quack quack!", "Quick! Duck! Ha ha, it's me!"]],
+      ["elf", "E", "#43a047", ["E for elf! I'm little!", "Jingle jingle! Elf power!"]],
+      ["frog", "F", "#66bb6a", ["F for frog! Ribbit!", "Hop, hop, hop! Ribbit!"]],
+      ["ghost", "G", "#f4f6ff", ["G for ghost! Boo!", "Did I scare you? Boo hoo!"]],
+      ["hippo", "H", "#9c8ad6", ["H for hippo! Hello, hello!", "Happy hippo! Hee hee hee!"]],
+      ["igloo", "I", "#dff1ff", ["I for igloo! Brrr! Cold!", "Come inside! It's cosy!"]],
+      ["jet", "J", "#e53935", ["J for jet! Zoom!", "Jet, jet, go go go!"]],
+      ["kangaroo", "K", "#c68642", ["K for kangaroo! Boing boing!", "My baby is in my pocket!"]],
+      ["ladybug", "L", "#e53935", ["L for ladybug! Count my spots!", "La la la! Lovely day!"]],
+      ["mouse", "M", "#b8bcc8", ["M for mouse! Squeak!", "I like cheese! Yum yum!"]],
+      ["noodles", "N", "#ffe082", ["N for noodles! Slurp!", "Use your noodle!"]],
+      ["ostrich", "O", "#6d4c41", ["O for ostrich! I run super fast!", "Oh, oh, oh! Ostrich!"]],
+      ["penguin", "P", "#37474f", ["P for penguin! Waddle waddle!", "I can't fly, but I can slide!"]],
+      ["quilt", "Q", "#80d8ff", ["Q for quilt! Snuggle up!", "Shh! Quiet! Sleepy time!"]],
+      ["rocket", "R", "#e8edf2", ["R for rocket! 3, 2, 1, blast off!", "To the moon! Zoom!"]],
+      ["snowman", "S", "#fafcff", ["S for snowman! Brrr!", "Please, sun, don't melt me!"]],
+      ["turtle", "T", "#8bc34a", ["T for turtle! Slow… and… steady…", "Hello! I live in my shell!"]],
+      ["unicorn", "U", "#ffffff", ["U for unicorn! Sparkle sparkle!", "Unicorns are real! I'm real!"]],
+      ["vampire", "V", "#b39ddb", ["V for vampire! I want… vegetables!", "Bleh bleh! Just kidding!"]],
+      ["wizard", "W", "#3949ab", ["W for wizard! Abracadabra!", "Wiggle wiggle! Magic!"]],
+      ["box", "X", "#c8935a", ["X is in box! What's inside? Me!", "Box, fox, six! X X X!"], "X is in box!"],
+      ["yeti", "Y", "#eef6ff", ["Y for yeti! Yay, snow!", "Yummy yummy snow cones!"]],
+      ["zebra", "Z", "#ffffff", ["Z for zebra! Stripes!", "Zoom zoom zebra! Zzz…"]],
+    ].map(([id, letter, color, jokes, line]) => ({ id, name: id[0].toUpperCase() + id.slice(1), letter, word: id, color, jokes, line, unlock: "town",
+      hint: `Beat the ${letter} house in ABC Town!` })),
+    { id: "superstar", name: "Super Star", color: "#ffd400", unlock: "superstar", line: "I'm Super Star! Shine on!", hint: "Find 6 Super Stars in ABC Town!" },
     { id: "banana", name: "Banana Boss", boss: true, unlock: "boss", hint: "Beat Banana Boss!" },
     { id: "baby", name: "Baby Boss", boss: true, unlock: "boss", hint: "Beat Baby Boss!" },
     { id: "robot", name: "Robot Boss", boss: true, unlock: "boss", hint: "Beat Robot Boss!" },
@@ -137,7 +170,7 @@
     transform-origin:50% 0; animation:ms-trunk .7s ease-in-out infinite alternate; }
   .ms-elephant .ms-mouth { top:58%; }
   /* F for flower: a big flower blooming on top, and a leaf */
-  .ms-flower .ms-leg.l, .ms-pirate .ms-leg.l { left:24%; } .ms-flower .ms-leg.r, .ms-pirate .ms-leg.r { right:auto; left:38%; }   /* under the F's stem */
+  .ms-flower .ms-leg.l, .ms-pirate .ms-leg.l, .ms-frog .ms-leg.l, .ms-penguin .ms-leg.l { left:24%; } .ms-flower .ms-leg.r, .ms-pirate .ms-leg.r, .ms-frog .ms-leg.r, .ms-penguin .ms-leg.r { right:auto; left:38%; }   /* under the F's stem */
   .ms-flower .ms-d.bloom { left:76%; top:4%; transform:translateX(-50%); font-size:calc(var(--mz) * .3); animation:ms-spin 4s linear infinite; z-index:3; }  /* on the end of the F's top bar */
   .ms-flower .ms-d.leaf { left:8%; top:58%; width:24%; height:14%; background:#3fb54a; border:calc(var(--mz) * .02) solid #111; border-radius:0 80% 0 80%; }
   /* G for guitar: a neck with tuning pegs sticking up, a sound hole, a floating note */
@@ -275,6 +308,163 @@
   .ms-king .ms-d.crown { left:50%; top:-28%; transform:translateX(-50%) rotate(-8deg); font-size:calc(var(--mz) * .34); z-index:4; }
   .ms-king .ms-d.cape { left:10%; right:10%; top:22%; bottom:10%; background:#e8173c; border:calc(var(--mz) * .025) solid #111; border-radius:30% 30% 10% 10%; z-index:0; }
 
+  /* ---- 🏘️ ABC Town pals: the letter is painted (background-clip:text) or dressed; every part touches the letter ---- */
+  .ms-pat .ms-glyph { color:transparent; -webkit-background-clip:text !important; background-clip:text !important; text-shadow:none; }
+  .ms-d.lw { width:calc(var(--mz) * .025); background:#111; }
+  /* A alligator: bumpy back, a zig-zag of teeth along the crossbar, a wagging tail */
+  .ms-alligator .ms-glyph { background:radial-gradient(circle, #2e7d32 0 34%, transparent 38%) 0 0 / 14% 12%, #4caf50; }
+  .ms-alligator .ms-d.teeth { left:36%; width:28%; top:60%; height:6%; z-index:4; background:#fff; border:calc(var(--mz) * .012) solid #111; clip-path:polygon(0 0,100% 0,100% 30%,88% 100%,75% 30%,62% 100%,50% 30%,38% 100%,25% 30%,12% 100%,0 30%); }
+  .ms-alligator .ms-d.tail { left:74%; top:68%; width:30%; height:14%; background:#4caf50; border:calc(var(--mz) * .025) solid #111; border-radius:20% 99px 99px 20%; transform-origin:0 50%; animation:ms-wag .6s ease-in-out infinite alternate; }
+  /* B bee: stripes, buzzing wings, a stinger */
+  .ms-bee .ms-glyph { background:repeating-linear-gradient(180deg, #ffd400 0 11%, #111 11% 18%); }
+  .ms-bee .ms-d.wing { top:-6%; width:26%; height:30%; background:rgba(220,245,255,.9); border:calc(var(--mz) * .02) solid #111; border-radius:50%; transform-origin:50% 100%; animation:ms-buzz .1s linear infinite alternate; }
+  .ms-bee .ms-d.wing.l { left:30%; --r:-24deg; } .ms-bee .ms-d.wing.r { left:46%; --r:22deg; }
+  .ms-bee .ms-d.sting { left:8%; top:70%; width:14%; height:9%; background:#111; clip-path:polygon(100% 0, 0 50%, 100% 100%); }
+  @keyframes ms-buzz { from { transform:rotate(var(--r)) scaleY(1); } to { transform:rotate(var(--r)) scaleY(.7); } }
+  /* C cactus: ribbed, white spines all round, a pink flower on top */
+  .ms-cactus .ms-glyph { background:repeating-linear-gradient(90deg, #4caf50 0 6%, #2e7d32 6% 8%); }
+  .ms-cactus .ms-d.spk { width:3%; height:9%; margin:-4.5% 0 0 -1.5%; background:#fff; border:calc(var(--mz) * .01) solid #111; border-radius:99px; transform:rotate(var(--a)); }
+  .ms-cactus .ms-d.bloom { left:44%; top:-4%; font-size:calc(var(--mz) * .24); z-index:4; }
+  /* D duck: an orange beak off the D's round front, orange feet, a curl of feathers */
+  .ms-duck .ms-d.beak { left:74%; top:40%; width:30%; height:15%; z-index:4; background:#ff9800; border:calc(var(--mz) * .025) solid #111; border-radius:20% 90% 70% 20% / 50%; }
+  .ms-duck .ms-leg { background:#ff9800; }
+
+  /* E elf: a pointy red hat with a bell, pointy ears */
+  .ms-elf .ms-d.hat { left:20%; top:-30%; width:52%; height:48%; background:#e53935; clip-path:polygon(70% 0, 100% 100%, 0 100%); }
+  .ms-elf .ms-d.trim { left:16%; top:12%; width:60%; height:9%; z-index:2; background:#fff; border:calc(var(--mz) * .02) solid #111; border-radius:99px; }
+  .ms-elf .ms-d.bell { left:52%; top:-38%; width:14%; aspect-ratio:1; background:#ffd400; border:calc(var(--mz) * .02) solid #111; border-radius:50%; animation:ms-twinkle .5s ease-in-out infinite alternate; }
+  .ms-elf .ms-d.ear { left:2%; top:30%; width:22%; height:12%; background:#ffcc99; border:calc(var(--mz) * .02) solid #111; border-radius:100% 0 50% 50%; }
+  /* F frog: spots and a long sticky tongue */
+  .ms-frog .ms-glyph { background:radial-gradient(circle, #388e3c 0 30%, transparent 34%) 0 0 / 16% 13%, #66bb6a; }
+  .ms-frog .ms-d.tongue { left:44%; top:62%; width:9%; height:26%; z-index:4; background:#ff6f91; border:calc(var(--mz) * .018) solid #111; border-radius:0 0 99px 99px; transform-origin:50% 0; animation:ms-lick 1.6s ease-in-out infinite; }
+  @keyframes ms-lick { 0%, 60%, 100% { transform:scaleY(.15); } 75% { transform:scaleY(1.2); } }
+  /* G ghost: floats, no feet, a little see-through, an "oo" mouth */
+  .ms-ghost .ms-leg { display:none; }
+  .ms-ghost .ms-in { animation:ms-hover 1.3s ease-in-out infinite alternate; }
+  .ms-ghost .ms-glyph { opacity:.92; text-shadow:0 0 calc(var(--mz) * .08) #9fd8ff; }
+  .ms.ms-ghost .ms-mouth { left:43%; right:43%; height:12%; border-radius:50%; }
+  .ms-ghost .ms-mouth::before { display:none; }
+  /* H hippo: little round ears, a big snout with nostrils */
+  .ms-hippo .ms-d.ear { top:4%; width:14%; aspect-ratio:1; background:#9c8ad6; border:calc(var(--mz) * .025) solid #111; border-radius:50%; box-shadow:inset 0 0 0 calc(var(--mz) * .025) #f8bbd0; }
+  .ms-hippo .ms-d.ear.l { left:14%; } .ms-hippo .ms-d.ear.r { right:14%; }
+  .ms-hippo .ms-d.snout { left:28%; right:28%; top:38%; height:18%; z-index:3; background:#c5b8f0; border:calc(var(--mz) * .025) solid #111; border-radius:50%;
+    background-image:radial-gradient(ellipse 12% 20% at 32% 50%, #5a3e8a 90%, transparent 100%), radial-gradient(ellipse 12% 20% at 68% 50%, #5a3e8a 90%, transparent 100%); }
+  .ms.ms-hippo .ms-mouth { top:58%; }
+  /* I igloo: ice bricks, a snow cap, a little door */
+  .ms-igloo .ms-glyph { background:repeating-linear-gradient(180deg, #e6f5ff 0 8%, #7fb8e6 8% 9.6%); }
+  .ms-igloo .ms-d.cap { left:20%; right:20%; top:11%; height:8%; z-index:3; background:#fff; border:calc(var(--mz) * .02) solid #111; border-radius:99px 99px 40% 40%; }
+  .ms-igloo .ms-d.door { left:41%; top:68%; width:18%; height:15%; z-index:4; background:#1f3d6b; border:calc(var(--mz) * .02) solid #111; border-bottom:0; border-radius:99px 99px 0 0; }
+  .ms.ms-igloo .ms-mouth { top:44%; }
+  /* J jet: swept wings, a cockpit window, a vapour trail; it hovers */
+  .ms-jet .ms-in { animation:ms-hover .9s ease-in-out infinite alternate; }
+  .ms-jet .ms-d.wing { left:22%; top:40%; width:64%; height:12%; background:#90a4ae; border:calc(var(--mz) * .025) solid #111; border-radius:30% 99px 99px 30%; transform:skewX(-34deg); }
+  .ms-jet .ms-d.win { left:58%; top:28%; width:14%; height:9%; z-index:4; background:#81d4fa; border:calc(var(--mz) * .018) solid #111; border-radius:50%; }
+  .ms-jet .ms-d.trail { left:-6%; top:60%; font-size:calc(var(--mz) * .2); animation:ms-puff .6s ease-out infinite; }
+  @keyframes ms-puff { from { transform:translateX(30%) scale(.6); opacity:1; } to { transform:translateX(-40%) scale(1.2); opacity:0; } }
+  /* K kangaroo: tall ears, a pouch with a baby peeking out; it bounces */
+  .ms-kangaroo .ms-in { animation:ms-bounce .5s cubic-bezier(.3,.1,.6,1) infinite alternate; }
+  .ms-kangaroo .ms-d.ear { top:-12%; width:11%; height:30%; background:#c68642; border:calc(var(--mz) * .022) solid #111; border-radius:50%; }
+  .ms-kangaroo .ms-d.ear.l { left:20%; transform:rotate(-12deg); } .ms-kangaroo .ms-d.ear.r { left:30%; transform:rotate(10deg); }
+  .ms-kangaroo .ms-d.pouch { left:20%; top:62%; width:34%; height:20%; z-index:4; background:#e3b47c; border:calc(var(--mz) * .022) solid #111; border-radius:10% 10% 50% 50%; }
+  .ms-kangaroo .ms-d.joey { left:28%; top:52%; width:17%; aspect-ratio:1; z-index:4; background:#c68642; border:calc(var(--mz) * .02) solid #111; border-radius:50%;
+    background-image:radial-gradient(circle at 34% 45%, #111 0 9%, transparent 11%), radial-gradient(circle at 66% 45%, #111 0 9%, transparent 11%); animation:ms-peek 1.4s ease-in-out infinite; }
+  @keyframes ms-peek { 0%, 100% { transform:translateY(30%); } 50% { transform:translateY(-10%); } }
+  /* L ladybug: black spots, black legs */
+  .ms-ladybug .ms-glyph { background:radial-gradient(circle, #111 0 30%, transparent 34%) 0 0 / 22% 17%, #e53935; }
+  .ms-ladybug .ms-leg, .ms-ladybug .ms-arm { background:#222; }
+  /* M mouse: big round ears on its peaks, a pink nose, whiskers, a long tail */
+  .ms-mouse .ms-d.ear { top:-6%; width:28%; aspect-ratio:1; background:#b8bcc8; border:calc(var(--mz) * .025) solid #111; border-radius:50%; box-shadow:inset 0 0 0 calc(var(--mz) * .05) #f8bbd0; }
+  .ms-mouse .ms-d.ear.l { left:4%; } .ms-mouse .ms-d.ear.r { right:4%; }
+  .ms-mouse .ms-d.nose { left:45%; top:48%; width:10%; aspect-ratio:1; z-index:4; background:#f06292; border:calc(var(--mz) * .018) solid #111; border-radius:50%; }
+  .ms-mouse .ms-d.whisk { left:24%; right:24%; top:50%; height:7%; z-index:4; border-top:2px solid #111; border-bottom:2px solid #111; }
+  .ms-mouse .ms-d.tail { left:76%; top:56%; width:30%; height:30%; border:calc(var(--mz) * .025) solid #f48fb1; border-color:transparent transparent #f48fb1 transparent; border-radius:50%; transform-origin:0 50%; animation:ms-wag .7s ease-in-out infinite alternate; }
+  /* N noodles: the letter is noodles in a red bowl, chopsticks stuck in */
+  .ms-noodles .ms-glyph { background:repeating-linear-gradient(170deg, #ffe082 0 4%, #e8b84a 4% 5.5%); }
+  .ms-noodles .ms-d.stick { left:60%; top:-14%; width:4.5%; height:60%; background:#8d6e63; border:calc(var(--mz) * .012) solid #111; border-radius:99px; transform:rotate(22deg); }
+  .ms-noodles .ms-d.stick.b { left:68%; transform:rotate(32deg); }
+  .ms-noodles .ms-d.bowl { left:8%; right:8%; top:62%; height:26%; z-index:4; border:calc(var(--mz) * .028) solid #111; border-radius:0 0 50% 50% / 0 0 100% 100%;
+    background:linear-gradient(#e53935 0 30%, #fff 30% 42%, #e53935 42%); }
+  .ms.ms-noodles .ms-mouth { top:44%; }
+  /* O ostrich: fluffy white tail feathers, long pink legs */
+  .ms-ostrich .ms-leg { background:#f8a5c2; width:8%; height:26%; }
+  .ms-ostrich .ms-d.plume { left:72%; top:18%; width:34%; height:40%; transform-origin:0 70%; animation:ms-wag .8s ease-in-out infinite alternate;
+    background:radial-gradient(circle at 30% 60%, #fff 0 26%, transparent 28%), radial-gradient(circle at 60% 35%, #fff 0 28%, transparent 30%), radial-gradient(circle at 70% 70%, #f3f3f3 0 24%, transparent 26%); }
+  .ms-ostrich .ms-d.tuft { left:36%; top:6%; width:28%; height:14%; background:radial-gradient(circle at 25% 60%, #fff 0 30%, transparent 32%), radial-gradient(circle at 55% 40%, #fff 0 34%, transparent 36%), radial-gradient(circle at 80% 65%, #fff 0 28%, transparent 30%); }
+  /* P penguin: a white tummy, an orange beak and feet, a red bow tie */
+  .ms-penguin .ms-d.belly { left:26%; top:32%; width:10%; height:44%; z-index:3; background:#fff; border-radius:50%; }
+  .ms-penguin .ms-d.beak { left:44%; top:46%; width:16%; height:10%; z-index:4; background:#ff9800; border:calc(var(--mz) * .018) solid #111; clip-path:polygon(0 0, 100% 0, 50% 100%); }
+  .ms-penguin .ms-leg { background:#ff9800; }
+  .ms-penguin .ms-d.tie { left:20%; top:22%; width:20%; height:9%; z-index:4; background:#e53935; clip-path:polygon(0 0, 50% 40%, 100% 0, 100% 100%, 50% 60%, 0 100%); }
+  .ms.ms-penguin .ms-mouth { top:60%; }
+  /* Q quilt: patchwork, a sleepy nightcap, 💤 */
+  .ms-quilt .ms-glyph { background:repeating-conic-gradient(#ff8a80 0 90deg, #80d8ff 90deg 180deg, #ffe57f 180deg 270deg, #b9f6ca 270deg 360deg) 0 0 / 22% 22%; }
+  .ms-quilt .ms-d.cap { left:22%; top:-24%; width:56%; height:42%; background:#5c6bc0; clip-path:polygon(0 100%, 100% 100%, 92% 0); }
+  .ms-quilt .ms-d.pom { left:68%; top:-30%; width:14%; aspect-ratio:1; background:#fff; border:calc(var(--mz) * .02) solid #111; border-radius:50%; }
+  .ms-quilt .ms-d.zz { left:80%; top:-28%; font-size:calc(var(--mz) * .2); animation:ms-zz 1.6s ease-out infinite; }
+  @keyframes ms-zz { from { transform:translate(0, 20%) scale(.6); opacity:0; } 30% { opacity:1; } to { transform:translate(30%, -50%) scale(1.1); opacity:0; } }
+  /* R rocket: a red nose cone, fins, a flame below; it hovers */
+  .ms-rocket .ms-in { animation:ms-hover .5s ease-in-out infinite alternate; }
+  .ms-rocket .ms-d.cone { left:17%; top:-14%; width:24%; height:30%; background:#e53935; border:calc(var(--mz) * .025) solid #111; border-radius:50% 50% 8% 8% / 100% 100% 8% 8%; }
+  .ms-rocket .ms-d.fin { top:62%; width:16%; height:24%; background:#e53935; border:calc(var(--mz) * .025) solid #111; }
+  .ms-rocket .ms-d.fin.l { left:6%; border-radius:100% 0 0 10%; } .ms-rocket .ms-d.fin.r { left:76%; border-radius:0 100% 10% 0; }
+  .ms-rocket .ms-d.flame { left:40%; top:80%; width:20%; height:22%; border-radius:50% 50% 50% 50% / 30% 30% 70% 70%; background:radial-gradient(circle at 50% 30%, #fff59d 0 25%, #ffb300 45%, #ff5722 80%); animation:ms-glowp .12s linear infinite alternate; }
+  .ms-rocket .ms-d.win { left:52%; top:22%; width:14%; aspect-ratio:1; z-index:4; background:#81d4fa; border:calc(var(--mz) * .022) solid #111; border-radius:50%; }
+  /* S snowman: a carrot nose, a top hat, coal buttons, a red scarf */
+  .ms-snowman .ms-d.hat { left:30%; top:-26%; width:40%; height:30%; background:#222; border:calc(var(--mz) * .02) solid #111; border-radius:4px 4px 0 0; box-shadow:inset 0 calc(var(--mz) * -.05) 0 #e53935; }
+  .ms-snowman .ms-d.brim { left:20%; top:2%; width:60%; height:7%; background:#222; border-radius:99px; }
+  .ms-snowman .ms-d.carrot { left:47%; top:44%; width:30%; height:9%; z-index:4; background:#ff9800; border:calc(var(--mz) * .015) solid #111; clip-path:polygon(0 0, 100% 50%, 0 100%); animation:ms-wag .9s ease-in-out infinite alternate; transform-origin:0 50%; }
+  .ms-snowman .ms-d.coal { width:6%; aspect-ratio:1; z-index:4; background:#222; border-radius:50%; }
+
+  .ms.ms-snowman .ms-mouth { top:62%; }
+  /* T turtle: a big shell on its back, poking out both sides of the stem */
+  .ms-turtle .ms-d.shell { left:18%; right:18%; top:28%; bottom:20%; background:#795548; border:calc(var(--mz) * .03) solid #111; border-radius:50% 50% 24% 24%;
+    background-image:radial-gradient(circle at 25% 45%, #a1887f 0 12%, transparent 14%), radial-gradient(circle at 75% 45%, #a1887f 0 12%, transparent 14%), radial-gradient(circle at 25% 80%, #a1887f 0 10%, transparent 12%), radial-gradient(circle at 75% 80%, #a1887f 0 10%, transparent 12%); }
+  .ms-turtle .ms-in { animation-duration:2s; }
+  /* U unicorn: a rainbow letter, a golden horn standing in the U, sparkles */
+  .ms-unicorn .ms-glyph { background:linear-gradient(180deg, #ff8a80, #ffd180, #ffff8d, #b9f6ca, #80d8ff, #ea80fc); }
+  .ms-unicorn .ms-d.horn { left:41%; top:-14%; width:18%; height:72%; background:repeating-linear-gradient(-35deg, #ffd740 0 7%, #fff59d 7% 12%); border:calc(var(--mz) * .02) solid #111; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+  .ms-unicorn .ms-d.spark { right:-10%; top:0; font-size:calc(var(--mz) * .2); animation:ms-twinkle .6s ease-in-out infinite alternate; }
+  .ms.ms-unicorn .ms-mouth { top:66%; }
+  /* V vampire: a black cape with a red lining and a tall collar, little fangs */
+  .ms-vampire .ms-d.cape { left:6%; right:6%; top:16%; bottom:14%; background:#1a1a1a; border:calc(var(--mz) * .025) solid #111; border-radius:12% 12% 30% 30%; box-shadow:inset 0 0 0 calc(var(--mz) * .045) #c62828; }
+  .ms-vampire .ms-d.collar { top:2%; width:22%; height:22%; background:#c62828; border:calc(var(--mz) * .02) solid #111; }
+  .ms-vampire .ms-d.collar.l { left:6%; clip-path:polygon(0 0, 100% 100%, 0 100%); } .ms-vampire .ms-d.collar.r { right:6%; clip-path:polygon(100% 0, 100% 100%, 0 100%); }
+  .ms-vampire .ms-d.fang { top:66%; width:5%; height:7%; z-index:4; background:#fff; clip-path:polygon(0 0, 100% 0, 50% 100%); }
+  .ms-vampire .ms-d.fang.l { left:43%; } .ms-vampire .ms-d.fang.r { left:52%; }
+  /* W wizard: a starry letter, a tall pointy hat, a long white beard */
+  .ms-wizard .ms-glyph { background:radial-gradient(circle, #ffe57f 0 14%, transparent 18%) 0 0 / 13% 11%, #3949ab; }
+  .ms-wizard .ms-d.hat { left:26%; top:-44%; width:48%; height:58%; background:#283593; clip-path:polygon(40% 0, 100% 100%, 0 100%); }
+  .ms-wizard .ms-d.brim { left:14%; right:14%; top:10%; height:8%; background:#283593; border:calc(var(--mz) * .02) solid #111; border-radius:50%; }
+  .ms-wizard .ms-d.hstar { left:42%; top:-14%; font-size:calc(var(--mz) * .14); }
+  .ms-wizard .ms-d.beard { left:36%; right:36%; top:64%; height:28%; z-index:4; background:#fff; border:calc(var(--mz) * .02) solid #111; border-radius:20% 20% 50% 50% / 20% 20% 100% 100%; }
+  /* X box: cardboard with packing tape, the flaps open on top */
+  .ms-box .ms-glyph { background:linear-gradient(90deg, transparent 43%, #f3e0b0 43% 57%, transparent 57%), linear-gradient(180deg, transparent 46%, #f3e0b0 46% 56%, transparent 56%), #c8935a; }
+  .ms-box .ms-d.flap { top:2%; width:22%; height:14%; background:#b07a42; border:calc(var(--mz) * .022) solid #111; }
+  .ms-box .ms-d.flap.l { left:6%; transform:rotate(-30deg); transform-origin:100% 100%; } .ms-box .ms-d.flap.r { right:6%; transform:rotate(30deg); transform-origin:0 100%; }
+  /* Y yeti: furry, a shaggy fur skirt, snowflakes */
+  .ms-yeti .ms-glyph { text-shadow:0 0 calc(var(--mz) * .03) #fff, 0 calc(var(--mz) * .04) 0 rgba(0,0,0,.2); }
+  .ms-yeti .ms-d.skirt { left:30%; right:30%; top:66%; height:18%; z-index:3; background:#eef6ff; border-top:calc(var(--mz) * .02) solid #111;
+    clip-path:polygon(0 0, 100% 0, 100% 70%, 88% 100%, 75% 70%, 62% 100%, 50% 70%, 38% 100%, 25% 70%, 12% 100%, 0 70%); }
+  .ms-yeti .ms-leg { width:16%; }
+  .ms-yeti .ms-d.flake { right:-8%; top:-6%; font-size:calc(var(--mz) * .18); animation:ms-spin2 3s linear infinite; }
+  .ms.ms-yeti .ms-mouth { background:#3b6ea8; }
+  /* Z zebra: stripes and a spiky black mane along the top */
+  .ms-zebra .ms-glyph { background:repeating-linear-gradient(115deg, #fff 0 7%, #111 7% 12%); }
+  .ms-zebra .ms-d.mane { left:22%; top:6%; width:56%; height:12%; background:#111; clip-path:polygon(0 100%, 8% 0, 16% 100%, 25% 0, 33% 100%, 42% 0, 50% 100%, 58% 0, 67% 100%, 75% 0, 83% 100%, 92% 0, 100% 100%); }
+  /* ⭐ SUPER STAR: a big golden star with googly eyes, cool shades on its head, sparkly rays */
+  .ms-superstar .ms-body { display:none; }
+  .ms-superstar .ms-d.rays { left:-14%; top:-16%; width:128%; aspect-ratio:1; z-index:0; border-radius:50%; animation:ms-spin2 6s linear infinite;
+    background:repeating-conic-gradient(rgba(255,224,90,.7) 0 10deg, transparent 10deg 30deg); -webkit-mask:radial-gradient(circle, #000 40%, transparent 70%); mask:radial-gradient(circle, #000 40%, transparent 70%); }
+  .ms-superstar .ms-d.star { left:2%; top:0; width:96%; height:90%; z-index:2; }
+  .ms-superstar .ms-d.star svg { width:100%; height:100%; overflow:visible; display:block; }
+  .ms.ms-superstar .ms-eye.l { left:27%; top:35%; width:24%; } .ms.ms-superstar .ms-eye.r { right:28%; top:36%; width:21%; }
+  .ms.ms-superstar .ms-mouth { left:40%; right:40%; top:58%; height:12%; }
+  .ms-superstar .ms-d.shades { left:30%; top:27%; width:40%; height:10%; z-index:4; display:flex; justify-content:space-between; align-items:center; }
+  .ms-superstar .ms-d.shades::before, .ms-superstar .ms-d.shades::after { content:""; width:44%; height:100%; background:#111; border-radius:20% 20% 50% 50%; box-shadow:inset calc(var(--mz) * .02) calc(var(--mz) * .015) 0 #555; }
+  .ms-superstar .ms-d.shades i { position:absolute; left:40%; right:40%; top:20%; height:20%; background:#111; }
+  .ms-superstar .ms-d.tw { font-size:calc(var(--mz) * .16); animation:ms-twinkle .5s ease-in-out infinite alternate; }
+  .ms-superstar .ms-leg, .ms-superstar .ms-arm { background:#ffc400; }
+
   /* moods */
   .ms.cheer .ms-in { animation:ms-hop .35s cubic-bezier(.2,1.6,.4,1) infinite alternate; }
   .ms.cheer .ms-arm.l { transform:rotate(55deg); } .ms.cheer .ms-arm.r { transform:rotate(-55deg); }
@@ -347,7 +537,9 @@
   const unlockedSet = () => new Set(load(UNLOCK_KEY, []) || []);
   // Every letter character is open from the start (the teacher: kids look for their own name's letter);
   // only the bosses still need unlocking.
-  const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || !!c.letter || unlockedSet().has(id)); };
+  // (except the ABC Town pals: they're won by beating their house)
+  const freeLetter = (c) => !!c.letter && c.unlock !== "town";
+  const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || freeLetter(c) || unlockedSet().has(id)); };
   const chosen = () => load(CHAR_KEY, null);                       // null: never picked (the first run)
   const current = () => { const id = chosen(); return id && isUnlocked(id) ? id : "blitz"; };
   function choose(id) { if (isUnlocked(id)) store(CHAR_KEY, id); }
@@ -356,7 +548,7 @@
     const c = byId(id), set = unlockedSet();
     if (!c || !c.unlock || set.has(id)) return null;
     set.add(id); store(UNLOCK_KEY, [...set]);  // (letters are still recorded, for the Adventure crew)
-    return c.letter ? null : c;                // ...but they're open already, so no NEW CHARACTER! for them
+    return freeLetter(c) ? null : c;           // ...but they're open already, so no NEW CHARACTER! for them
   }
   // Games played (for Zebra).
   function played(gameId) {
@@ -410,7 +602,34 @@
     fox: '<div class="ms-d ear l"></div><div class="ms-d ear r"></div><div class="ms-d tail"></div>',
     yarn: '<div class="ms-d strand"></div>',
     zombie: '<div class="ms-d hair"></div>',
+    // 🏘️ ABC Town pals
+    alligator: '<div class="ms-d tail"></div>',
+    bee: '<div class="ms-d wing l"></div><div class="ms-d wing r"></div><div class="ms-d sting"></div>',
+    cactus: [[15, 40, -100], [15, 60, -80], [24, 22, -50], [40, 13, -15], [62, 13, 15], [24, 79, -130], [42, 86, -170], [62, 86, 170]].map(([x, y, a]) =>
+      `<div class="ms-d spk" style="left:${x}%;top:${y}%;--a:${a}deg"></div>`).join(""),
+    duck: '',
+    elf: '<div class="ms-d ear"></div><div class="ms-d hat"></div><div class="ms-d bell"></div>',
+    hippo: '<div class="ms-d ear l"></div><div class="ms-d ear r"></div>',
+    jet: '<div class="ms-d wing"></div><div class="ms-d trail">💨</div>',
+    kangaroo: '<div class="ms-d ear l"></div><div class="ms-d ear r"></div>',
+    mouse: '<div class="ms-d ear l"></div><div class="ms-d ear r"></div><div class="ms-d tail"></div>',
+    noodles: '<div class="ms-d stick"></div><div class="ms-d stick b"></div>',
+    ostrich: '<div class="ms-d plume"></div><div class="ms-d tuft"></div>',
+    quilt: '<div class="ms-d cap"></div><div class="ms-d pom"></div><div class="ms-d zz">💤</div>',
+    rocket: '<div class="ms-d flame"></div><div class="ms-d cone"></div><div class="ms-d fin l"></div><div class="ms-d fin r"></div>',
+    snowman: '<div class="ms-d hat"></div><div class="ms-d brim"></div>',
+    turtle: '<div class="ms-d shell"></div>',
+    unicorn: '<div class="ms-d horn"></div><div class="ms-d spark">✨</div>',
+    vampire: '<div class="ms-d cape"></div><div class="ms-d collar l"></div><div class="ms-d collar r"></div>',
+    wizard: '<div class="ms-d hat"></div><div class="ms-d brim"></div><div class="ms-d hstar">⭐</div>',
+    box: '<div class="ms-d flap l"></div><div class="ms-d flap r"></div>',
+    yeti: '<div class="ms-d flake">❄️</div>',
+    zebra: '<div class="ms-d mane"></div>',
+    superstar: '<div class="ms-d rays"></div><div class="ms-d star"><svg viewBox="0 0 100 96"><polygon points="50,3 63,35 97,37 70,59 79,93 50,74 21,93 30,59 3,37 37,35" fill="#ffd400" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<polygon points="50,14 59,38 82,40" fill="#fff59d" opacity=".8"/></svg></div><div class="ms-d tw" style="left:-6%;top:6%">✨</div><div class="ms-d tw" style="right:-8%;top:56%;animation-delay:-.3s">✨</div>',
   };
+  // Pals whose letter is painted with a pattern (background-clip:text)
+  const PAT = new Set(["alligator", "bee", "cactus", "frog", "igloo", "ladybug", "noodles", "quilt", "unicorn", "wizard", "box", "zebra"]);
   const OVER = { // drawn over the face
     elephant: '<div class="ms-d trunk"></div>', guitar: '<div class="ms-d hole"></div>', jellybaby: '<div class="ms-d shine"></div>',
     monkey: '<div class="ms-d patch"></div>', ninja: '<div class="ms-d band"></div><div class="ms-d tails"></div>',
@@ -420,13 +639,22 @@
     zombie: '<div class="ms-d scar"></div><div class="ms-d drool"></div>',
     yarn: '<div class="ms-d ball"><div class="ms-d needle a"></div><div class="ms-d needle b"></div></div>',
     tiger: '<div class="ms-d stripe a"></div><div class="ms-d stripe b"></div><div class="ms-d stripe c"></div><div class="ms-d stripe d"></div>',
+    alligator: '<div class="ms-d teeth"></div>', cactus: '<div class="ms-d bloom">🌸</div>', duck: '<div class="ms-d beak"></div>',
+    elf: '<div class="ms-d trim"></div>', frog: '<div class="ms-d tongue"></div>', hippo: '<div class="ms-d snout"></div>',
+    igloo: '<div class="ms-d cap"></div><div class="ms-d door"></div>', jet: '<div class="ms-d win"></div>',
+    kangaroo: '<div class="ms-d joey"></div><div class="ms-d pouch"></div>', mouse: '<div class="ms-d whisk"></div><div class="ms-d nose"></div>',
+    noodles: '<div class="ms-d bowl"></div>', penguin: '<div class="ms-d belly"></div><div class="ms-d beak"></div><div class="ms-d tie"></div>',
+    rocket: '<div class="ms-d win"></div>',
+    snowman: '<div class="ms-d carrot"></div><div class="ms-d coal" style="left:56%;top:26%"></div><div class="ms-d coal" style="left:40%;top:72%"></div>',
+    vampire: '<div class="ms-d fang l"></div><div class="ms-d fang r"></div>', wizard: '<div class="ms-d beard"></div>',
+    yeti: '<div class="ms-d skirt"></div>', superstar: '<div class="ms-d shades"><i></i></div>',
   };
   // `size`: px (a number) or any CSS length. `id`: a character (the chosen one if left out).
   function el(size, id) {
     injectCss();
     const c = byId(id || current()) || CHARS[0];
     const d = document.createElement("div");
-    d.className = `ms ms-${c.id}`;
+    d.className = `ms ms-${c.id}${PAT.has(c.id) ? " ms-pat" : ""}`;
     d.style.setProperty("--mz", typeof size === "number" ? `${Math.round(size)}px` : size);
     d.style.setProperty("--cc", c.color || "#ff8a1f");
     d.setAttribute("aria-hidden", "true");

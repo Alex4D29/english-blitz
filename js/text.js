@@ -7,7 +7,7 @@ window.TEXT = {
   challenge: "ENDLESS\nMODE",           // (was CHALLENGE MODE; the code still says challenge)
   boss: "BOSS\nBATTLE",
   explore: "EXPLORE",
-  exploreDesc: "Walk around Phonics Town!",
+  exploreDesc: "Walk around ABC Town!",
   practice: "PICK A GAME",              // (Practice mode in the code)
   versus: "VERSUS",                    // ⚔️ two players side by side (js/versus.js)
   // One line under each title-menu button

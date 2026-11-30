@@ -1,4 +1,4 @@
-// 🏘️ EXPLORE (the teacher's idea, 2026-11-30; replaced Boss Battle): walk your character around PHONICS TOWN.
+// 🏘️ EXPLORE (the teacher's idea, 2026-11-30; replaced Boss Battle): walk your character around ABC TOWN (was Phonics Town).
 // The town is a 3×2 grid of screens (A–E, F–J, K–N / O–R, S–V, W–Z). Tap to walk; walk off an edge (or tap a
 // big edge arrow) and the camera pans to the next screen. Every letter has a house that IS its picture (an apple,
 // a ball, a cat's head…), drawn in SVG with googly-eye windows. Tap a house: you walk to its door and go in.
@@ -149,19 +149,28 @@
   const SCREENS = ["ABCDE", "FGHIJ", "KLMN", "OPQR", "STUV", "WXYZ"].map((s, i) => ({ letters: s.split(""), c: i % 3, r: Math.floor(i / 3) }));
   const COLS = 3, ROWS = 2;
   const SLOTS = { 5: [[18, 52], [50, 50], [82, 52], [31, 93], [69, 93]], 4: [[25, 52], [75, 52], [30, 93], [70, 93]] };
-  const GRASS = ["#8bd46a", "#93d870", "#86cf63", "#9bd977", "#8fd46e", "#84cc60"];
   const screenAt = (c, r) => SCREENS.find((s) => s.c === c && s.r === r);
   const housePos = (L) => { const s = SCREENS.find((x) => x.letters.includes(L)), [x, y] = SLOTS[s.letters.length][s.letters.indexOf(L)]; return { c: s.c, r: s.r, x, y }; };
 
   let root = null, me = null, world = null;
   let pos = { c: 0, r: 0, x: 50, y: 70 }; // you, in the town: screen c/r, x/y in % of a screen
   let cam = { c: 0, r: 0 };
+  let timers = [];                        // the town's own timers (folk hopping, the thief…), cleared by frame()
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  let palInside = {};                     // which letter pals are inside their house this visit (rolled in open())
+  let pending = [];                       // pals unlocked by the level just played (celebrated back at the doors)
 
   const load = () => C().storage.get(KEY, null) || {};
+  const LOOT_KEY = "wwe.explore.loot", STAR_KEY = "wwe.explore.stars"; // (both per player, like wwe.explore)
+  const loadList = (k) => { const v = C().storage.get(k, []); return Array.isArray(v) ? v : []; };
+  const pal = (L) => window.Mascot && window.Mascot.CHARS.find((c) => c.unlock === "town" && c.letter === L);
   function record(adv, stars) {
     const p = load(), k = `${adv.letter}-${adv.level}`;
     if (stars > (p[k] || 0)) p[k] = stars;
     C().storage.set(KEY, p);
+    // 🎉 the last door beaten: its letter pal is yours to play as
+    const c = pal(adv.letter);
+    if (adv.level === LEVELS - 1 && stars > 0 && c) { const n = window.Mascot.unlock(c.id); if (n) pending.push(n); }
   }
   const starsFor = (L, p = load()) => [...Array(LEVELS).keys()].reduce((n, j) => n + (p[`${L}-${j}`] || 0), 0);
   const letterItem = (L) => { const list = (window.WORD_LISTS || []).find((l) => l.id === "letters-az"); return list && list.items.find((x) => x.text === L); };
@@ -235,6 +244,78 @@
 #explore .ex-door{width:min(16vw,120px);height:min(24vw,170px);border:5px solid #333;border-radius:60px 60px 10px 10px;background:#8d6e63;color:#fff;font-size:min(9vw,56px);font-weight:900;-webkit-text-stroke:2px #333;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #explore .ex-door .st{font-size:min(4vw,24px);-webkit-text-stroke:0;color:#ffd54f}
 #explore .ex-door:disabled{filter:grayscale(1) brightness(.8)}
+/* 🏘️ ABC Town: backgrounds, props, secrets, folk, pals, the HUD */
+#explore .ex-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#explore .ex-deco{font-size:calc(min(7vw,52px) * var(--k,1));line-height:1}
+#explore .ex-deco svg,#explore .ex-spot svg{display:block;width:calc(min(7vw,52px) * var(--k,1) * 1.1);height:auto;overflow:visible}
+#explore .ex-house{pointer-events:none}
+#explore .ex-house .ex-sign,#explore .ex-house svg g *{pointer-events:auto}
+#explore .ex-spot{position:absolute;transform:translate(-50%,-100%);border:none;background:none;padding:0;font-size:calc(min(7vw,52px) * var(--k,1));line-height:1}
+#explore .ex-spot .sp{display:block;position:relative}
+#explore .ex-spot.ready::after{content:"✨";position:absolute;right:-10%;top:-8%;font-size:min(4vw,26px);animation:exGlint 3.2s ease-in-out infinite;pointer-events:none}
+#explore .ex-spot.star.ready::after{animation-duration:5s;animation-delay:-1.5s}
+#explore .ex-spot.act .sp{animation:exShake .5s}
+#explore .ex-bal{position:absolute;left:58%;top:-2%;font-size:.5em}
+#explore .st1.found .ex-bal{display:none}
+#explore .st2.act .bucket,#explore .st2.act .rope{animation:exBucket .6s}
+#explore .st3.found svg path{opacity:.25}
+@keyframes exGlint{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}80%{opacity:1;transform:scale(1.2) rotate(40deg)}90%{opacity:0;transform:scale(.6) rotate(80deg)}}
+@keyframes exShake{20%{transform:rotate(-8deg) scale(1.06)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes exBucket{50%{transform:translateY(-12px)}}
+#explore .fo,#explore .ex-pal{position:absolute;transform:translate(-50%,-100%);border:none;background:none;padding:0}
+#explore .fo{width:calc(min(8.5vw,12vh) * var(--fk,1))}
+#explore .fo-face{display:block}
+#explore .fo-in{display:block;animation:foBob 1.1s ease-in-out infinite alternate}
+#explore .fo svg{display:block;width:100%;height:auto;overflow:visible}
+#explore .fo.act .fo-in{animation:foAct .6s}
+#explore .fo-ninja.act .fo-in,#explore .fo-ninja.roof.act .fo-in{animation:foFlip .7s}
+#explore .fo .sword{transform-box:fill-box;transform-origin:0% 100%}
+#explore .fo.act .sword{animation:foSlash .5s}
+#explore .fo .hat{transform-box:fill-box;transform-origin:50% 100%}
+#explore .fo-cowboy.act .hat{animation:foHat .8s}
+#explore .fo.patrol{animation:foPatrol var(--t) linear infinite}
+#explore .fo.patrol .fo-face{animation:foTurn var(--t) linear infinite;animation-delay:inherit}
+#explore .fo.patrol .fo-in{animation:foStep .35s ease-in-out infinite alternate}
+#explore .fo.patrol.act .fo-in{animation:foAct .6s}
+@keyframes foPatrol{0%,100%{left:var(--a)}50%{left:var(--b)}}
+@keyframes foTurn{0%,49.9%{scale:var(--f) 1}50%,100%{scale:calc(var(--f) * -1) 1}}
+#explore .fo.roof{transition:left .7s linear,top .7s ease-in-out}
+#explore .fo.hang{transform:translate(-50%,0)}
+#explore .fo.hang .fo-face{transform-origin:50% 0;animation:foSwing 2.6s ease-in-out infinite alternate}
+#explore .fo.hang .fo-face::before{content:"";display:block;margin:0 auto;width:2px;height:var(--len);background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#explore .fo.hang.act .fo-face{animation:foDrop .9s ease-in-out}
+#explore .fo.hide .fo-face{animation:foPeek 3s ease-in-out infinite}
+#explore .fo.run{transition:left 1.6s linear,top .4s}
+#explore .fo.run .fo-face{scale:var(--f) 1}
+#explore .fo.run .fo-in{animation:foStep .18s ease-in-out infinite alternate}
+#explore .fo-bub{position:absolute;left:50%;bottom:100%;z-index:5;transform:translate(-50%,-4px);white-space:nowrap;background:#fff;color:#222;border:3px solid #333;border-radius:14px;padding:2px 10px;
+  font-weight:900;font-size:clamp(14px,2.6vw,24px);line-height:1.2;pointer-events:none;animation:foBub 1.9s ease-out forwards}
+#explore .fo.hang .fo-bub{bottom:auto;top:calc(var(--len) - 30px)}
+#explore .fo-burst{position:absolute;left:50%;top:10%;font-size:min(5vw,30px);pointer-events:none;animation:foBurst 1.3s ease-out forwards}
+@keyframes foBob{to{transform:translateY(-4%)}}
+@keyframes foStep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-8%) rotate(4deg)}}
+@keyframes foAct{30%{transform:translateY(-26%) scale(1.08,.94)}60%{transform:translateY(0) scale(.94,1.06)}}
+@keyframes foFlip{50%{transform:translateY(-60%) rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes foSlash{40%{transform:rotate(-80deg)}}
+@keyframes foHat{40%{transform:translateY(-60%) rotate(-30deg)}}
+@keyframes foSwing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes foDrop{40%{transform:translateY(40%)}70%{transform:translateY(30%)}}
+@keyframes foPeek{0%,30%,100%{transform:translateX(0)}45%,75%{transform:translateX(calc(var(--dir) * 34%))}}
+@keyframes foBub{0%{opacity:0;scale:.4}12%{opacity:1;scale:1.1}20%{scale:1}85%{opacity:1}100%{opacity:0}}
+@keyframes foBurst{from{transform:translate(-50%,0) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx,0%)),-160%) scale(1.2);opacity:0}}
+#explore .ex-pal .ms{pointer-events:none}
+#explore .ex-hud{position:absolute;top:12px;left:80px;z-index:800;display:flex;gap:8px;align-items:center;pointer-events:none}
+#explore .ex-bag{display:flex;gap:4px;padding:3px 6px;border:3px solid #333;border-radius:24px;background:linear-gradient(#ffe866,#ffc400)}
+#explore .ex-bag i{font-style:normal;width:min(8vw,40px);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #333;display:flex;align-items:center;justify-content:center;font-size:min(5vw,24px);line-height:1}
+#explore .ex-bag i.e{background:rgba(255,255,255,.45);border-style:dashed}
+#explore .ex-stars{display:flex;align-items:center;gap:2px;padding:2px 10px;border:3px solid #333;border-radius:24px;background:#fff;font-size:min(5vw,26px);font-weight:900}
+#explore .ex-fly{position:absolute;z-index:950;font-size:min(8vw,48px);pointer-events:none}
+#explore .ex-map button{display:flex;flex-direction:column;align-items:center;line-height:1.05;font-size:clamp(14px,2.2vw,20px)}
+#explore .ex-map small{font-size:clamp(9px,1.4vw,12px)}
+#explore .ex-prize{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;border:5px dashed #ffeb3b;border-radius:18px;background:rgba(0,0,0,.18);font-size:min(6vw,32px)}
+#explore .ex-prize:not(.won) .ms{filter:brightness(.25)}
+#explore .ex-prize.won{border-style:solid;background:rgba(255,255,255,.25)}
+@media (prefers-reduced-motion:reduce){#explore .fo-in,#explore .fo-face,#explore .ex-spot::after{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#explore .pp,#explore .ex-arrow,#explore .ex-portal .in,#explore .ex-mat{animation:none}}
 `;
     document.head.appendChild(s);
@@ -245,6 +326,7 @@
     if (!root) { root = document.createElement("div"); root.id = "explore"; document.body.appendChild(root); }
     root.hidden = false; root.innerHTML = ""; root.onclick = null; root.style.background = bg || "#8bd46a";
     clearTimeout(walk.t);
+    timers.forEach(clearTimeout); timers = [];
     F().hideAll();
     if (window.Music) Music.play("menu");
     const x = document.createElement("button"); x.className = "ex-x"; x.textContent = "✕"; x.setAttribute("aria-label", "Back");
@@ -273,25 +355,133 @@
     walk.t = setTimeout(() => { me.classList.remove("walk"); if (then) then(); }, ms);
   }
 
-  // ---------- 🏘️ PHONICS TOWN ----------
+  // ---------- 🏘️ ABC TOWN (was PHONICS TOWN; renamed by the teacher) ----------
   const worldLeft = (p) => `${(p.c * 100 + p.x) / COLS}%`, worldTop = (p) => `${(p.r * 100 + p.y) / ROWS}%`;
   const placeTown = (p) => { me.style.left = worldLeft(p); me.style.top = worldTop(p); pos = { ...p }; };
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const houseHalf = () => Math.min(19, (25 * innerHeight) / innerWidth) / 2; // a house's half width, in % of a screen
+  const zOf = (r, y) => Math.round(y * 2 + r * 200);
+
+  // 🎨 Every screen has its own look (the teacher: "more paths, more variety in background"): a backdrop along the
+  // top, its own ground and road, a path down/up to the next row, a little plaza between the bottom houses, paths
+  // to every door and a footpath along the bottom.
+  const THEMES = [
+    { name: "PARK", ico: "🌳", grass: "#8bd46a", road: "#d7b98a", edge: "#c4a274", path: "#ead7ae" },
+    { name: "MARKET", ico: "🍎", grass: "#9bd977", road: "#cfc6b8", edge: "#a99f90", path: "#e6ddcc" },
+    { name: "FARM", ico: "🌾", grass: "#b5d66a", road: "#c49a6c", edge: "#a57c4f", path: "#dcc08f" },
+    { name: "BEACH", ico: "🏖️", grass: "#f2d98f", road: "#c8a26b", edge: "#9c7845", path: "#c8a26b" },
+    { name: "CITY", ico: "🏙️", grass: "#c3cad3", road: "#5b5f66", edge: "#3d4046", path: "#e3e6ea" },
+    { name: "WOODS", ico: "🌲", grass: "#7fbf63", road: "#b48a5a", edge: "#8d6a40", path: "#c9a679" },
+  ];
+  const flags = () => [...Array(20).keys()].map((k) => { const x = 2.5 + k * 5, u = (x % 50) / 50, y = 6 + 16 * u * (1 - u);
+    return `<polygon points="${x - 1.8},${y} ${x + 1.8},${y} ${x},${y + 4}" fill="${["#e53935", "#fdd835", "#1e88e5", "#43a047"][k % 4]}"/>`; }).join("");
+  const BACK = [
+    () => `<path d="M0 0H100V17Q88 23 76 17T52 18T28 16T0 19Z" fill="#a6e08a"/><path d="M0 19Q12 13 28 16T52 18T76 17T100 17V23Q80 27 60 23T20 24T0 25Z" fill="#5fae45"/>`,
+    () => `<path d="M0 6Q25 14 50 6T100 6" fill="none" stroke="#555" stroke-width=".5"/>${flags()}<rect x="0" y="20" width="100" height="5" fill="#e6ddcc"/><rect x="0" y="24.4" width="100" height=".6" fill="#a99f90"/>`,
+    () => [...Array(8).keys()].map((k) => `<rect x="0" y="${k * 3.2}" width="100" height="3.2" fill="${k % 2 ? "#a5c95a" : "#8fb447"}"/>`).join("") +
+      `<rect x="0" y="25" width="100" height="1" fill="#8d6e63"/>${[...Array(21).keys()].map((k) => `<rect x="${k * 5}" y="22.5" width=".7" height="4" fill="#8d6e63"/>`).join("")}`,
+    () => `<rect x="0" y="0" width="100" height="25" fill="#4fc3f7"/><rect x="0" y="0" width="100" height="9" fill="#81d4fa"/><path d="M0 25${[...Array(10).keys()].map((k) => `Q${k * 10 + 5} 28.5 ${k * 10 + 10} 25`).join("")}V25Z" fill="#fff"/>
+      <path d="M8 14Q12 12 16 14M48 9Q52 7 56 9M70 17Q74 15 78 17" fill="none" stroke="#fff" stroke-width=".6"/><rect x="0" y="27" width="100" height="3" fill="#e6c979"/>`,
+    () => [[0, 12, 18], [11, 10, 12], [20, 14, 22], [33, 9, 15], [41, 13, 20], [53, 11, 13], [63, 14, 21], [76, 10, 16], [85, 15, 19]].map(([x, w, h], k) =>
+      `<rect x="${x}" y="${25 - h}" width="${w}" height="${h}" fill="${["#90a4ae", "#78909c", "#a7b6be"][k % 3]}"/>` +
+      [...Array(Math.floor(h / 4)).keys()].map((j) => `<rect x="${x + 2}" y="${27 - h + j * 4}" width="${w - 4}" height="1.4" fill="${(j + k) % 3 ? "#fff59d" : "#607d8b"}"/>`).join("")).join("") +
+      `<rect x="0" y="24" width="100" height="3" fill="#e3e6ea"/>`,
+    () => [...Array(14).keys()].map((k) => `<polygon points="${k * 7.5 - 4},${24} ${k * 7.5 + 1},${k % 2 ? 4 : 8} ${k * 7.5 + 6},24" fill="${k % 2 ? "#2e7d32" : "#388e3c"}"/>`).join("") +
+      `<rect x="0" y="22" width="100" height="5" fill="#33691e"/>`,
+  ];
+  const GROUNDFX = [
+    `<ellipse cx="10" cy="87" rx="9" ry="7" fill="#64b5f6" stroke="#4a8fc4" stroke-width=".6"/><ellipse cx="8" cy="85" rx="3" ry="1.2" fill="#bbdefb"/>`,
+    ``,
+    ``,
+    [...Array(40).keys()].map((k) => `<circle cx="${(k * 37) % 100}" cy="${30 + ((k * 53) % 70)}" r=".35" fill="#d8b86a"/>`).join(""),
+    `<rect x="2" y="30" width="22" height="16" rx="3" fill="#a9d18e"/><rect x="76" y="30" width="22" height="16" rx="3" fill="#a9d18e"/>`,
+    [...Array(30).keys()].map((k) => `<circle cx="${(k * 41) % 100}" cy="${30 + ((k * 29) % 70)}" r=".6" fill="${k % 2 ? "#e0802a" : "#c9a227"}"/>`).join(""),
+  ];
+  const ROADFX = [
+    ``,
+    [...Array(34).keys()].map((k) => `<circle cx="${k * 3 + 1.5}" cy="${65 + (k % 3) * 2.5}" r=".7" fill="#b9af9f"/>`).join(""),
+    ``,
+    [...Array(50).keys()].map((k) => `<rect x="${k * 2}" y="63" width=".25" height="9" fill="#9c7845"/>`).join(""),
+    `<path d="M0 67.5H100" stroke="#fff" stroke-width=".7" stroke-dasharray="4 3"/>`,
+    ``,
+  ];
+  function ground(i, s) {
+    const t = THEMES[i], r = s.r, sl = SLOTS[s.letters.length];
+    const tops = sl.filter(([, y]) => y < 60).map(([x]) => x), bots = sl.filter(([, y]) => y > 60).map(([x]) => x);
+    return `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="${t.grass}"/>${GROUNDFX[i]}
+      <rect x="46" y="${r ? 0 : 72}" width="8" height="${r ? 63 : 28}" fill="${t.path}"/>${BACK[i]()}
+      <rect x="0" y="95" width="100" height="5" fill="${t.path}"/><ellipse cx="50" cy="83" rx="11" ry="9" fill="${t.path}"/>
+      ${tops.map((x) => `<rect x="${x - 2.5}" y="48" width="5" height="16" fill="${t.path}"/>`).join("")}${bots.map((x) => `<rect x="${x - 2.5}" y="90" width="5" height="6" fill="${t.path}"/>`).join("")}
+      <rect x="0" y="63" width="100" height="9" fill="${t.road}"/><rect x="0" y="63" width="100" height=".9" fill="${t.edge}"/><rect x="0" y="71.1" width="100" height=".9" fill="${t.edge}"/>${ROADFX[i]}</svg>`;
+  }
+
+  // Props (inline SVG where an emoji won't do)
+  const PROP = {
+    bush: `<svg viewBox="0 0 100 72"><g stroke="#2e6b1f" stroke-width="3"><circle cx="28" cy="46" r="24" fill="#4caf50"/><circle cx="72" cy="46" r="24" fill="#43a047"/><circle cx="50" cy="30" r="27" fill="#5cbf55"/></g><circle cx="40" cy="20" r="6" fill="#fff" opacity=".45"/></svg>`,
+    stall: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><path d="M12 30V86M88 30V86" stroke="#6d4c41" stroke-width="5"/><rect x="6" y="56" width="88" height="30" fill="#a1683a"/>
+      <path d="M2 30L12 6H88L98 30Z" fill="#fff"/><path d="M12 6L18 30H34L30 6ZM48 6L52 30H68L66 6ZM84 6H88L98 30H86Z" fill="#e53935" stroke="none"/><path d="M2 30L12 6H88L98 30Z" fill="none"/></g>
+      <text x="50" y="58" font-size="22" text-anchor="middle">🍎🍊🍌</text></svg>`,
+    barn: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><path d="M8 88V36L50 6L92 36V88Z" fill="#d32f2f"/><path d="M8 36L50 6L92 36" fill="none" stroke="#fff" stroke-width="4"/>
+      <rect x="32" y="50" width="36" height="38" fill="#fff"/><path d="M32 50L68 88M68 50L32 88" stroke="#d32f2f" stroke-width="4"/><rect x="42" y="24" width="16" height="14" fill="#fff59d"/></g></svg>`,
+    well: `<svg viewBox="0 0 100 100"><g stroke="#333" stroke-width="3"><path d="M22 36V70M78 36V70" stroke="#6d4c41" stroke-width="5"/><path d="M10 38L50 8L90 38Z" fill="#8d6e63"/><path d="M22 46H78" stroke="#6d4c41" stroke-width="3"/>
+      <path class="rope" d="M50 46V58" fill="none" stroke-width="2"/><rect class="bucket" x="42" y="56" width="16" height="12" rx="2" fill="#90a4ae"/>
+      <path d="M14 70Q14 62 50 62Q86 62 86 70V90Q86 98 50 98Q14 98 14 90Z" fill="#b0bec5"/><ellipse cx="50" cy="68" rx="34" ry="6" fill="#263238"/>
+      <path d="M14 80H86M30 70V98M50 74V98M70 70V98" fill="none" stroke="#78909c" stroke-width="2"/></g></svg>`,
+    hay: `<svg viewBox="0 0 100 80"><g stroke="#8d6e00" stroke-width="3"><path d="M6 76Q6 10 50 8Q94 10 94 76Z" fill="#ffd54f"/><path d="M20 70Q20 30 34 20M40 74Q40 30 50 14M60 74Q60 30 66 16M80 70Q80 36 70 20" fill="none" stroke-width="2"/></g></svg>`,
+    xmark: `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="34" rx="46" ry="22" fill="#e6c979"/><g stroke="#d32f2f" stroke-width="10" stroke-linecap="round"><path d="M28 18L72 50M72 18L28 50"/></g></svg>`,
+    lamp: `<svg viewBox="0 0 40 100"><g stroke="#333" stroke-width="3"><path d="M20 98V24" stroke="#37474f" stroke-width="5"/><rect x="12" y="94" width="16" height="5" fill="#37474f"/><path d="M8 24H32L28 8H12Z" fill="#fff59d"/><path d="M10 8H30" stroke-width="4"/></g></svg>`,
+    crate: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><rect x="8" y="10" width="84" height="76" fill="#c8935a"/><path d="M8 10L92 86M92 10L8 86" stroke="#a0703a" stroke-width="5"/><rect x="8" y="10" width="84" height="76" fill="none"/></g>
+      <circle cx="50" cy="48" r="20" fill="#fff" stroke="#333" stroke-width="3"/><text x="50" y="58" font-size="30" text-anchor="middle" font-weight="900" font-family="Arial Black,sans-serif" fill="#e53935">?</text></svg>`,
+    balloon: `<span class="ex-bal">🎈</span>🌳`,
+  };
+  // [content, x, y, size] per screen (content: an emoji or a PROP name)
+  const DECOR = [
+    [["🌳", 5, 40, 1.8], ["🌳", 66, 52, 1.6], ["🦆", 9, 88, 0.9], ["🌷", 95, 40, 1], ["🌼", 18, 99, 0.7], ["🌷", 82, 99, 0.7]],
+    [["stall", 10, 93, 2], ["🛒", 66, 52, 1.1], ["🌷🌼🌷", 50, 85, 0.8], ["🌷", 5, 40, 1], ["🌷", 95, 40, 1], ["🌼", 57, 98, 0.6]],
+    [["barn", 9, 30, 2.3], ["🐄", 60, 52, 1.3], ["🌻", 95, 42, 1], ["🌾", 92, 99, 0.8], ["🌻", 47, 52, 0.8]],
+    [["🌴", 66, 52, 1.9], ["⛱️", 15, 85, 1.4], ["🦀", 84, 99, 0.8], ["🐚", 57, 98, 0.6], ["⛵", 24, 15, 1.1]],
+    [["lamp", 34, 52, 1], ["lamp", 66, 52, 1], ["🌳", 50, 85, 1.6], ["🌷", 13, 44, 0.8], ["🌷", 87, 44, 0.8]],
+    [["🌲", 66, 52, 1.9], ["🌲", 5, 42, 1.7], ["🌲", 95, 42, 1.7], ["🦔", 80, 99, 0.8], ["🍂", 22, 99, 0.7]],
+  ];
+  // 🎁 One secret item spot per screen: tap it for an item (it's back after you try a CHALLENGE).
+  const LOOT = [["⛲", 50, 86, 1.8], ["crate", 34, 52, 1.1], ["hay", 91, 91, 1.6], ["🏰", 50, 86, 1.5], ["📮", 8, 94, 1.4], ["🍄", 50, 86, 1.5]];
+  const LOOT_IDS = ["time", "slow", "fifty", "reroll", "shield", "glow"]; // (no ❤️/🔄: those are Endless things)
+  // 🌟 One hidden SUPER STAR per screen (found once, for good). Find all 6 for the SUPER STAR character.
+  const STARS = [
+    { p: "bush", x: 34, y: 52, s: 1.4, word: "RUSTLE!" },
+    { p: "balloon", x: 92, y: 93, s: 1.8, word: "POP!" },
+    { p: "well", x: 50, y: 86, s: 1.4, word: "SPLASH!" },
+    { p: "xmark", x: 91, y: 95, s: 1.3, word: "DIG!", taps: 3 },
+    { p: "🗑️", x: 92, y: 94, s: 1.3, word: "CLANG!" },
+    { p: "🪵", x: 91, y: 94, s: 1.6, word: "BONK!" },
+  ];
+  // 🧑‍🤝‍🧑 Game characters around town (js/town-folk.js). x/y on that screen; patrol: walks between x and x2.
+  const FOLKS = [
+    { id: "spider", s: 0, x: 11, y: 21, hang: 20 }, { id: "gorilla", s: 0, x: 90, y: 99 },
+    { id: "delivery", s: 1, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 86, y: 99, x2: 14, t: 20 },
+    { id: "cowboy", s: 2, x: 42, y: 52 }, { id: "farmer", s: 2, x: 9, y: 99 }, { id: "chicken", s: 2, x: 19, y: 99, z: 0.7 },
+    { id: "pirate", s: 3, x: 34, y: 52 }, { id: "digger", s: 3, x: 9, y: 99 },
+    { id: "police", s: 4, x: 8, y: 70, x2: 92, t: 18 }, { id: "police", s: 4, x: 90, y: 99, x2: 10, t: 22 }, { id: "ninja", s: 4, roofs: true },
+    { id: "knight", s: 5, x: 9, y: 99 }, { id: "samurai", s: 5, x: 34, y: 52 },
+  ];
 
   function town() {
-    frame("PHONICS TOWN").addEventListener("click", close);
+    frame("ABC TOWN").addEventListener("click", close);
     world = document.createElement("div"); world.className = "ex-world";
-    const p = load();
+    const p = load(), at = (s, x, y) => ({ c: SCREENS[s].c, r: SCREENS[s].r, x, y });
+    const put = (el, q, z) => { el.style.left = worldLeft(q); el.style.top = worldTop(q); el.style.zIndex = z == null ? zOf(q.r, q.y) : z; world.appendChild(el); return el; };
     SCREENS.forEach((s, i) => {
       const sc = document.createElement("div"); sc.className = "ex-scr";
-      sc.style.left = `${(s.c * 100) / COLS}%`; sc.style.top = `${(s.r * 100) / ROWS}%`; sc.style.background = GRASS[i];
-      sc.innerHTML = `<div class="ex-road"></div>` + [["🌳", 5, 34], ["🌷", 95, 34], ["🌼", 7, 99], ["🌳", 93, 99]].map(([e, x, y], j) => `<span class="ex-deco" style="left:${x}%;top:${y}%">${(i + j) % 3 === 0 ? "🌻" : e}</span>`).join("");
+      sc.style.left = `${(s.c * 100) / COLS}%`; sc.style.top = `${(s.r * 100) / ROWS}%`;
+      sc.innerHTML = ground(i, s);
       world.appendChild(sc);
+      DECOR[i].forEach(([e, x, y, k]) => { const d = document.createElement("span"); d.className = "ex-deco"; d.style.setProperty("--k", k); d.innerHTML = PROP[e] || e; put(d, at(i, x, y), zOf(s.r, y) - 2); });
     });
     me = makeMe(0.1);
+    const hw = houseHalf();
     Object.keys(HOUSES).forEach((L) => {
       const h = housePos(L), b = HOUSES[L], st = starsFor(L, p);
-      const el = document.createElement("button"); el.className = "ex-house";
-      el.style.left = worldLeft(h); el.style.top = worldTop(h); el.style.zIndex = Math.round(h.y * 2 + h.r * 200 - 1);
+      const el = document.createElement("button"); el.className = "ex-house"; el.dataset.l = L;
       el.innerHTML = `<span class="ex-hin">${svg(L)}<span class="ex-sign" style="color:${b.color}">${L}${L.toLowerCase()}${st ? ` <small>★${st}</small>` : ""}</span></span>`;
       el.setAttribute("aria-label", b.name);
       el.addEventListener("click", (e) => {
@@ -300,13 +490,19 @@
         el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
         goTo({ ...h, y: h.y + 3 }, () => { me.classList.add("in"); setTimeout(() => room(L), 380); });
       });
-      world.appendChild(el);
+      put(el, h, zOf(h.r, h.y) - 1);
+      // 🔤 its letter pal, standing outside by the door (unless it's inside today)
+      const c = pal(L);
+      if (c && !palInside[L]) put(palEl(c, Math.min(innerWidth, innerHeight) * 0.12), { ...h, x: h.x - hw * 0.62, y: h.y + 5 });
     });
+    secrets(put, at);
+    people(put, at);
     world.appendChild(me);
     root.appendChild(world);
-    placeTown(pos); me.style.zIndex = Math.round(pos.y * 2 + pos.r * 200);
+    placeTown(pos); me.style.zIndex = zOf(pos.r, pos.y);
     cam = { c: pos.c, r: pos.r };
     pan(true);
+    hud();
     root.onclick = (e) => {
       if (e.target.closest("button")) return;
       const r = root.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
@@ -316,6 +512,202 @@
       if (y < 16 && screenAt(cam.c, cam.r - 1)) return goTo({ c: cam.c, r: cam.r - 1, x: 50, y: 97 });
       goTo({ c: cam.c, r: cam.r, x: Math.min(97, Math.max(3, x)), y: Math.min(98, Math.max(22, y)) });
     };
+  }
+
+  // 💬 A speech bubble over something (and its line spoken)
+  function bubble(el, text) {
+    el.querySelectorAll(":scope > .fo-bub").forEach((b) => b.remove());
+    const b = document.createElement("span"); b.className = "fo-bub"; b.textContent = text;
+    el.appendChild(b); setTimeout(() => b.remove(), 1900);
+  }
+  function burst(el, emoji, n = 3) {
+    for (let k = 0; k < n; k++) {
+      const s = document.createElement("span"); s.className = "fo-burst"; s.textContent = emoji;
+      s.style.setProperty("--dx", `${(k - (n - 1) / 2) * 60}%`); s.style.animationDelay = `${k * 0.08}s`;
+      el.appendChild(s); setTimeout(() => s.remove(), 1400);
+    }
+  }
+  const act = (el, ms = 700) => { el.classList.remove("act"); void el.offsetWidth; el.classList.add("act"); setTimeout(() => el.classList.remove("act"), ms); };
+
+  // 🔤 A letter pal: tap for a joke, a pun or a hello. Still locked? A 🔒 in its bubble (beat its house to win it).
+  function palEl(c, size) {
+    const el = document.createElement("button"); el.className = "ex-pal"; el.setAttribute("aria-label", c.name);
+    const m = window.Mascot.el(size, c.id); el.appendChild(m);
+    let k = 0;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const line = c.jokes[k++ % c.jokes.length];
+      C().say(line);
+      bubble(el, (window.Mascot.isUnlocked(c.id) ? "" : "🔒 ") + line.split(/[!?]/)[0].toUpperCase() + "!");
+      window.Mascot.mood(m, "cheer"); setTimeout(() => window.Mascot.mood(m, null), 1400);
+      [660, 880].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.08, j * 0.07));
+    });
+    return el;
+  }
+
+  const SFX = {
+    whistle: () => { C().sfx.tone(1900, 0.18, "square", 0.04); C().sfx.tone(1700, 0.3, "square", 0.04, 0.22); },
+    beam: () => [220, 330, 440, 660].forEach((f, j) => C().sfx.tone(f, 0.08, "sawtooth", 0.04, j * 0.05)),
+    bongo: () => [200, 150, 200, 150, 240].forEach((f, j) => C().sfx.tone(f, 0.1, "sine", 0.2, j * 0.12)),
+    slice: () => { C().sfx.tone(1400, 0.06, "sawtooth", 0.05); C().sfx.tone(900, 0.1, "sawtooth", 0.05, 0.05); },
+    dingdong: () => { C().sfx.tone(660, 0.3, "sine", 0.12); C().sfx.tone(523, 0.45, "sine", 0.12, 0.3); },
+  };
+  // 🧑‍🤝‍🧑 One of our game characters, out and about in town
+  function folkEl(id, z = 1) {
+    const f = window.TownFolk.FOLK[id];
+    const el = document.createElement("button"); el.className = `fo fo-${id}`; el.setAttribute("aria-label", id);
+    if (z !== 1) el.style.setProperty("--fk", z);
+    el.innerHTML = `<span class="fo-face"><span class="fo-in">${f.art()}</span></span>`;
+    let k = 0;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (id === "thief") return thiefRuns(el);
+      const n = k++;
+      C().say(f.lines[n % f.lines.length]);
+      bubble(el, f.bub[n % f.bub.length]);
+      burst(el, f.burst);
+      act(el, 900);
+      (SFX[f.sfx] || (() => C().sfx.tone(520, 0.1, "triangle", 0.08)))();
+    });
+    return el;
+  }
+  function people(put, at) {
+    FOLKS.forEach((d) => {
+      const s = SCREENS[d.s], el = folkEl(d.id, d.z);
+      if (d.roofs) return ninja(el, d.s);
+      if (d.hang) { el.classList.add("hang"); el.style.setProperty("--len", `${d.hang}vh`); put(el, at(d.s, d.x, d.y), zOf(s.r, 60)); return; }
+      put(el, at(d.s, d.x, d.y));
+      if (d.x2 != null) { // 🚶 on patrol, back and forth
+        el.classList.add("patrol");
+        el.style.setProperty("--a", worldLeft(at(d.s, d.x, 0))); el.style.setProperty("--b", worldLeft(at(d.s, d.x2, 0)));
+        el.style.setProperty("--t", `${d.t}s`); el.style.setProperty("--f", d.x2 > d.x ? 1 : -1);
+        el.style.animationDelay = `${-Math.random() * d.t}s`;
+      }
+    });
+    hideThief();
+  }
+  // 🥷 The ninja hops from rooftop to rooftop (standing on the house signs) along the top row of its screen.
+  function ninja(el, si) {
+    el.classList.add("roof");
+    el.style.zIndex = 450;
+    world.appendChild(el);
+    const roofs = SCREENS[si].letters.filter((L) => housePos(L).y < 60);
+    let k = 0;
+    const hop = () => {
+      const h = world.querySelector(`.ex-house[data-l="${roofs[k % roofs.length]}"] .ex-sign`);
+      if (!h || !world.isConnected) return;
+      const w = world.getBoundingClientRect(), r = h.getBoundingClientRect();
+      el.style.left = `${((r.left + r.width / 2 - w.left) / w.width) * 100}%`;
+      el.style.top = `${((r.top - w.top) / w.height) * 100}%`;
+      if (k) act(el, 700);
+      k++;
+      later(hop, 2600 + Math.random() * 1500);
+    };
+    el.style.transition = "none";
+    later(() => { hop(); later(() => { el.style.transition = ""; }, 50); }, 60);
+  }
+  // 🪙 The thief hides behind a house (any screen), peeking out. Tap him: EEK! and he runs off, to hide again later.
+  function hideThief() {
+    const L = rnd(Object.keys(HOUSES)), h = housePos(L), side = Math.random() < 0.5 ? -1 : 1;
+    const el = folkEl("thief");
+    el.classList.add("hide"); el.style.setProperty("--dir", side);
+    el.style.left = worldLeft({ ...h, x: h.x + side * houseHalf() * 0.72 }); el.style.top = worldTop({ ...h, y: h.y - 1 });
+    el.style.zIndex = zOf(h.r, h.y) - 2;
+    el.dataset.c = h.c; el.dataset.r = h.r; el.dataset.side = side; el.dataset.x = h.x;
+    world.appendChild(el);
+  }
+  function thiefRuns(el) {
+    if (el.classList.contains("run")) return;
+    C().say(rnd(window.TownFolk.FOLK.thief.lines));
+    bubble(el, "EEK!");
+    [900, 700, 500].forEach((f, j) => C().sfx.tone(f, 0.07, "square", 0.05, j * 0.07));
+    const side = +el.dataset.side, c = +el.dataset.c, r = +el.dataset.r;
+    el.classList.remove("hide"); el.classList.add("run");
+    el.style.setProperty("--f", side);
+    el.style.zIndex = zOf(r, 99);
+    el.style.top = worldTop({ r, y: 70 });
+    el.style.left = worldLeft({ c, x: side > 0 ? 112 : -12 });
+    burst(el, "💨", 2);
+    later(() => el.remove(), 2000);
+    later(hideThief, 9000);
+  }
+
+  // 🎒 Your item slots and 🌟 Super Stars found, at the top left
+  function hud() {
+    if (!root) return;
+    root.querySelectorAll(".ex-hud").forEach((x) => x.remove());
+    const h = document.createElement("div"); h.className = "ex-hud";
+    const s = window.Items ? window.Items.slots() : [];
+    h.innerHTML = `<span class="ex-bag">${[0, 1, 2].map((k) => `<i class="${s[k] ? "" : "e"}">${s[k] ? window.Items.ITEMS[s[k]].icon : ""}</i>`).join("")}</span>` +
+      `<span class="ex-stars">🌟<b>${loadList(STAR_KEY).length}/6</b></span>`;
+    root.appendChild(h);
+  }
+  // Something flies from `from` up into the HUD
+  function flyTo(from, emoji, sel) {
+    const a = from.getBoundingClientRect(), t = root.querySelector(sel), b = t ? t.getBoundingClientRect() : { left: 80, top: 20, width: 0, height: 0 };
+    const f = document.createElement("span"); f.className = "ex-fly"; f.textContent = emoji;
+    f.style.left = `${a.left + a.width / 2}px`; f.style.top = `${a.top + a.height / 3}px`;
+    root.appendChild(f);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 3);
+    const an = f.animate([{ transform: "translate(-50%,-50%) scale(.4)" }, { transform: "translate(-50%,-180%) scale(2.2)", offset: 0.35 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)` }], { duration: 1300, easing: "ease-in-out", fill: "forwards" });
+    an.onfinish = () => { f.remove(); hud(); };
+  }
+
+  function secrets(put, at) {
+    const taken = loadList(LOOT_KEY), found = loadList(STAR_KEY);
+    SCREENS.forEach((s, i) => {
+      // 🎁 the item spot
+      const [e, x, y, k] = LOOT[i];
+      const lt = document.createElement("button"); lt.className = "ex-spot loot" + (taken.includes(i) ? "" : " ready"); lt.style.setProperty("--k", k);
+      lt.innerHTML = `<span class="sp">${PROP[e] || e}</span>`; lt.setAttribute("aria-label", "Secret");
+      lt.addEventListener("click", (ev) => { ev.stopPropagation(); lootTap(i, lt); });
+      put(lt, at(i, x, y));
+      // 🌟 the hidden Super Star
+      const d = STARS[i];
+      const st = document.createElement("button"); st.className = `ex-spot star st${i}` + (found.includes(i) ? " found" : " ready"); st.style.setProperty("--k", d.s);
+      st.innerHTML = `<span class="sp">${PROP[d.p] || d.p}</span>`; st.setAttribute("aria-label", "Secret");
+      st.addEventListener("click", (ev) => { ev.stopPropagation(); starTap(i, st); });
+      put(st, at(i, d.x, d.y));
+    });
+  }
+  function lootTap(i, el) {
+    act(el, 600);
+    const I = window.Items;
+    if (!I || !I.on()) { C().sfx.tone(300, 0.1, "triangle", 0.08); return; }
+    if (loadList(LOOT_KEY).includes(i)) { bubble(el, "EMPTY!"); C().say("Empty! Play a challenge, then come back!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
+    const id = rnd(LOOT_IDS);
+    if (!I.give(id)) { bubble(el, "BAG FULL!"); C().say("Your bag is full! Use an item first!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
+    C().storage.set(LOOT_KEY, [...loadList(LOOT_KEY), i]);
+    el.classList.remove("ready");
+    flyTo(el, I.ITEMS[id].icon, ".ex-bag");
+    bubble(el, `${I.ITEMS[id].name}!`);
+    C().say(`An item! ${I.ITEMS[id].say}`);
+    [523, 659, 784, 1047].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.09, j * 0.07));
+  }
+  function starTap(i, el) {
+    const d = STARS[i], found = loadList(STAR_KEY);
+    act(el, 600);
+    if (found.includes(i)) { C().sfx.tone(300, 0.08, "triangle", 0.06); return; }
+    if (d.taps) { // ✖️ dig, dig, dig!
+      el.dataset.n = (+el.dataset.n || 0) + 1;
+      burst(el, "🟫", 3);
+      C().sfx.tone(160 + el.dataset.n * 60, 0.08, "square", 0.06);
+      if (+el.dataset.n < d.taps) { bubble(el, "DIG!"); return; }
+    }
+    const got = [...found, i];
+    C().storage.set(STAR_KEY, got);
+    el.classList.remove("ready"); el.classList.add("found");
+    bubble(el, d.word);
+    flyTo(el, "🌟", ".ex-stars");
+    C().say(`A Super Star! ${got.length}!`);
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.1, j * 0.08));
+    const r = el.getBoundingClientRect();
+    if (C().confetti) C().confetti(root, r.left + r.width / 2, r.top, { count: 60 });
+    if (got.length >= STARS.length) later(() => {
+      const c = window.Mascot && window.Mascot.unlock("superstar");
+      if (c) { C().say("All six Super Stars!"); setTimeout(() => window.Mascot.celebrate([c]), 1200); }
+    }, 1600);
   }
 
   // Walk somewhere in town; if it's on another screen, the camera pans along.
@@ -352,8 +744,8 @@
       root.appendChild(a);
     });
     const m = document.createElement("div"); m.className = "ex-map";
-    SCREENS.forEach((s) => {
-      const b = document.createElement("button"); b.textContent = range(s);
+    SCREENS.forEach((s, i) => {
+      const b = document.createElement("button"); b.innerHTML = `${THEMES[i].ico}<small>${range(s)}</small>`;
       if (s.c === cam.c && s.r === cam.r) b.className = "on";
       b.addEventListener("click", (e) => { e.stopPropagation(); clearTimeout(walk.t); me.classList.remove("walk"); me.style.transitionDuration = "0ms"; placeTown({ c: s.c, r: s.r, x: 50, y: 70 }); cam = { c: s.c, r: s.r }; pan(); });
       m.appendChild(b);
@@ -410,6 +802,9 @@
       root.appendChild(t);
     });
     root.appendChild(makeMe(0.15));
+    // 🔤 the letter pal, if it's at home today (in the middle of the rug)
+    const c = pal(L);
+    if (c && palInside[L]) { const pe = palEl(c, Math.min(innerWidth, innerHeight) * 0.15); pe.style.left = "50%"; pe.style.top = "78%"; pe.style.zIndex = 156; root.appendChild(pe); }
     me.style.transitionDuration = "0ms"; place(rp); me.style.zIndex = Math.round(rp.y * 2);
     root.onclick = (e) => {
       if (e.target.closest("button")) return;
@@ -426,7 +821,8 @@
     town();
   }
 
-  // 🌀 The CHALLENGE: 5 doors, each a level; a door opens once the one before has a star.
+  // 🌀 The CHALLENGE: 5 doors, each a level; a door opens once the one before has a star. Beat the last door
+  // and the house's letter pal is yours (shown beside the doors: a 🔒 until then).
   function doors(L) {
     const b = HOUSES[L];
     frame(`${L}${L.toLowerCase()} CHALLENGE`, "#2e7d32").addEventListener("click", () => room(L, { x: 50, y: 48 }));
@@ -437,15 +833,30 @@
       const s = p[`${L}-${j}`] || 0, open = j === 0 || (p[`${L}-${j - 1}`] || 0) > 0;
       const d = document.createElement("button"); d.className = "ex-door"; d.disabled = !open;
       d.innerHTML = `${open ? j + 1 : "🔒"}<span class="st">${"★".repeat(s)}</span>`;
-      d.addEventListener("click", () => { root.hidden = true; F().playLevel({ explore: true, island: `town-${L}`, level: j, letter: L, games: null, speed: 1 + j * 0.08 }); });
+      d.addEventListener("click", () => {
+        C().storage.set(LOOT_KEY, []); // 🎁 trying a challenge fills the town's secret item spots again
+        root.hidden = true; F().playLevel({ explore: true, island: `town-${L}`, level: j, letter: L, games: null, speed: 1 + j * 0.08 });
+      });
       box.querySelector(".ex-doors").appendChild(d);
     }
+    const c = pal(L);
+    if (c) {
+      const won = window.Mascot.isUnlocked(c.id);
+      const pr = document.createElement("div"); pr.className = "ex-prize" + (won ? " won" : "");
+      pr.appendChild(window.Mascot.el(Math.min(innerWidth, innerHeight) * 0.13, c.id));
+      pr.insertAdjacentHTML("beforeend", `<span>${won ? "✔" : "🔒"}</span>`);
+      box.querySelector(".ex-doors").appendChild(pr);
+    }
     root.appendChild(box);
+    if (pending.length) { const list = pending; pending = []; setTimeout(() => window.Mascot.celebrate(list), 500); }
   }
 
   function open(id) {
     const L = id && String(id).startsWith("town-") && id.slice(5);
-    if (L && HOUSES[L]) { const h = housePos(L); pos = { ...h, y: h.y + 4 }; doors(L); } else town(); // (back from a level: the challenge doors)
+    if (L && HOUSES[L]) { const h = housePos(L); pos = { ...h, y: h.y + 4 }; doors(L); return; } // (back from a level: the challenge doors)
+    palInside = {}; // from the title menu: each pal is out by its door or at home, new each visit
+    Object.keys(HOUSES).forEach((k) => { palInside[k] = Math.random() < 0.4; });
+    town();
   }
 
   window.Explore = { open, record, HOUSES, SCREENS };

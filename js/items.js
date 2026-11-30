@@ -150,5 +150,8 @@
     setTimeout(open, 2200); // (it opens by itself too)
   }
 
-  window.Items = { ITEMS, on, slots, has, take, full, bind, render, useAuto, box, toast, SLOTS, ON_KEY };
+  // Put an item straight into the slots (🏘️ ABC Town's secret spots); false when they're full.
+  function give(id) { const s = slots(); if (!ITEMS[id] || s.length >= SLOTS) return false; s.push(id); save(s); fresh = s.length - 1; render(); return true; }
+
+  window.Items = { ITEMS, on, slots, has, take, full, give, bind, render, useAuto, box, toast, SLOTS, ON_KEY };
 })();
