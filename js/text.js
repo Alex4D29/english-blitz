@@ -168,6 +168,7 @@ window.TEXT = {
     watch: "Watch me!",
     yourTurn: "Your turn!",
     askWatch: "Do you want to watch first?",
+    askRetry: "Try again, or skip?",
     askStyle: "How do you want to play? Fun, or challenge?",
     cheer: "Hooray!",            // the victory cheer at the end of every run
     stars: { 1: "Good try!", 2: "Great job!", 3: "Amazing!" },

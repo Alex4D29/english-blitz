@@ -25,11 +25,18 @@
     heart: { icon: "❤️", name: "EXTRA HEART", say: "Extra heart!", instant: true, w: 16 },
   };
   const CSS = `
-  .it-bar { display:flex; gap:6px; align-items:center; }
-  .it-slot { width:40px; height:40px; border:3px solid #111; border-radius:50%; background:#fff; font:inherit; font-size:1.35rem; line-height:1; display:flex; align-items:center;
+  /* Bigger and brighter (the teacher: items were a bit out of sight): a gold tray, filled slots glow and wiggle now and then. */
+  .it-bar { display:flex; gap:6px; align-items:center; padding:4px 6px; border:3px solid #111; border-radius:30px;
+    background:linear-gradient(#ffe866, #ffc400); box-shadow:0 3px 0 #111; }
+  .it-slot { width:50px; height:50px; border:3px solid #111; border-radius:50%; background:#fff; font:inherit; font-size:1.8rem; line-height:1; display:flex; align-items:center;
     justify-content:center; padding:0; cursor:pointer; touch-action:manipulation; position:relative; }
-  .it-slot.empty { background:rgba(255,255,255,.45); border-style:dashed; cursor:default; }
-  .it-slot.auto::after { content:"AUTO"; position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); font-size:.5rem; padding:1px 3px; background:#4dd36b; color:#fff; border:2px solid #111; border-radius:6px; }
+  .it-slot:not(.empty) { box-shadow:0 0 0 3px #fff, 0 0 14px 4px #ffd400; animation:it-hey 3s ease-in-out infinite; }
+  .it-slot:not(.empty):nth-child(2) { animation-delay:.25s; }
+  .it-slot:not(.empty):nth-child(3) { animation-delay:.5s; }
+  .it-slot.empty { background:rgba(255,255,255,.45); border-style:dashed; cursor:default; width:34px; height:34px; }
+  .it-slot.auto::after { content:"AUTO"; position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); font-size:.55rem; padding:1px 3px; background:#4dd36b; color:#fff; border:2px solid #111; border-radius:6px; }
+  @keyframes it-hey { 0%, 80%, 100% { transform:none; } 84% { transform:rotate(-14deg) scale(1.15); } 88% { transform:rotate(12deg) scale(1.15); } 92% { transform:rotate(-8deg) scale(1.08); } 96% { transform:none; } }
+  @media (max-width: 520px) { .it-slot { width:42px; height:42px; font-size:1.5rem; } .it-slot.empty { width:28px; height:28px; } }
   .it-slot.new { animation:it-pop .5s cubic-bezier(.2,1.8,.4,1); }
   .it-slot.armed { box-shadow:0 0 0 3px #ffd400, 0 0 12px #ffd400; }
   .it-box { position:fixed; inset:0; z-index:130; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:rgba(0,0,0,.55); cursor:pointer; }
@@ -43,7 +50,7 @@
   @keyframes it-shake { from { transform:rotate(-6deg) scale(1); } to { transform:rotate(6deg) scale(1.06); } }
   @keyframes it-pop { from { transform:scale(.3); } 60% { transform:scale(1.25); } to { transform:none; } }
   @keyframes it-toast { 0% { opacity:0; transform:translateX(-50%) scale(.5); } 15% { opacity:1; transform:translateX(-50%) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; transform:translateX(-50%) translateY(-30px); } }
-  @media (prefers-reduced-motion: reduce) { .it-box .cube, .it-slot.new, .it-toast { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .it-box .cube, .it-slot, .it-toast { animation:none !important; } }
   `;
   let cssDone = false;
   function injectCss() { if (cssDone) return; cssDone = true; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }

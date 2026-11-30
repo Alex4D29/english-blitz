@@ -345,7 +345,9 @@
   const store = (k, v) => { try { C().storage.set(k, v); } catch (err) { /* private mode */ } };
   const load = (k, d) => { try { return C().storage.get(k, d); } catch (err) { return d; } };
   const unlockedSet = () => new Set(load(UNLOCK_KEY, []) || []);
-  const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || unlockedSet().has(id)); };
+  // Every letter character is open from the start (the teacher: kids look for their own name's letter);
+  // only the bosses still need unlocking.
+  const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || !!c.letter || unlockedSet().has(id)); };
   const chosen = () => load(CHAR_KEY, null);                       // null: never picked (the first run)
   const current = () => { const id = chosen(); return id && isUnlocked(id) ? id : "blitz"; };
   function choose(id) { if (isUnlocked(id)) store(CHAR_KEY, id); }
@@ -353,8 +355,8 @@
   function unlock(id) {
     const c = byId(id), set = unlockedSet();
     if (!c || !c.unlock || set.has(id)) return null;
-    set.add(id); store(UNLOCK_KEY, [...set]);
-    return c;
+    set.add(id); store(UNLOCK_KEY, [...set]);  // (letters are still recorded, for the Adventure crew)
+    return c.letter ? null : c;                // ...but they're open already, so no NEW CHARACTER! for them
   }
   // Games played (for Zebra).
   function played(gameId) {

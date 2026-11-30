@@ -352,6 +352,7 @@ body.demo #stage::before {
 .ask-buttons .chunky { width: 100%; font-size: clamp(1.4rem, 7vw, 2rem); padding: 14px 18px; }
 .ask-yes { background: #9c6bff; color: var(--paper); -webkit-text-stroke: 1px var(--ink); }
 .ask-no { background: var(--paper); }
+.ask-retry { background: #5cc94a; color: var(--paper); -webkit-text-stroke: 1px var(--ink); }
 .ask-buttons .chunky.hot { animation: pulse 1s ease-in-out infinite; } /* the last answer */
 .ask-yes.hot { background: #9c6bff; }
 @media (prefers-reduced-motion: reduce) { .ask-icon, .ask-buttons .chunky.hot { animation: none; } }

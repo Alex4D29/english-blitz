@@ -79,6 +79,7 @@
     practice: $("#practice"), howto: $("#howto"), content: $("#content"),
     contentGrid: $("#contentGrid"), contentGoBtn: $("#contentGoBtn"), contentBackBtn: $("#contentBackBtn"),
     askWatch: $("#askWatch"), watchYes: $("#watchYes"), watchNo: $("#watchNo"),
+    askRetry: $("#askRetry"), retryBtn: $("#retryBtn"), skipBtn: $("#skipBtn"),
     askStyle: $("#askStyle"), styleFunBtn: $("#styleFunBtn"), styleChalBtn: $("#styleChalBtn"), styleBtn: $("#styleBtn"),
     funBtn: $("#funBtn"), challengeBtn: $("#challengeBtn"), practiceBtn: $("#practiceBtn"), versusBtn: $("#versusBtn"), adventureBtn: $("#adventureBtn"), coopBtn: $("#coopBtn"),
     bossBtn: $("#bossBtn"),
@@ -164,6 +165,7 @@
   function showScreen(name) {
     ["title", "settings", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = n !== name; });
     els.askWatch.hidden = true;
+    els.askRetry.hidden = true;
     state.screen = name;
     if (name !== "play") els[name].scrollTop = 0;
     requestAnimationFrame(updateScrollbar);
@@ -477,6 +479,7 @@
   // ---------- Round loop ----------
   function endGame() {
     state.token++;
+    els.askRetry.hidden = true; // (FUN style's TRY AGAIN / SKIP, if the game is quit while it's up)
     if (state.night) { state.night = false; setTheme(state.theme); } // a night-time game (ctx.nightTheme) is over
     state.reported = true;
     cancelAnimationFrame(state.timerRaf);
@@ -1288,7 +1291,7 @@
     if (token !== state.token || state.reported || !state.current) return;
     // 🧸 FUN play style: a wrong answer doesn't lose. The game's own silly "nope" plays, then the same game starts again
     // (fresh, with the time that was left); only running out of time loses.
-    if (!won && !timedOut && !state.current.demo && funStyle()) return funRetry(token);
+    if (!won && !timedOut && !state.current.demo && !state.current.skipped && funStyle()) return funRetry(token);
     state.reported = true;
     state.phase = "feedback";
     cancelAnimationFrame(state.timerRaf);
@@ -1321,7 +1324,8 @@
     }
     onEnd.forEach((fn) => guard(`${game.id} onEnd`, () => fn(won, timedOut)));
 
-    let loseLife = !won && state.mode.lives > 0;
+    const skipped = !!state.current.skipped; // FUN style ⏭️ SKIP: no heart lost (a boss round still counts as lost)
+    let loseLife = !won && !skipped && state.mode.lives > 0;
     if (loseLife && itemsHere() && window.Items.useAuto("shield")) loseLife = false; // 🛡️ the shield takes the hit
     if (loseLife) state.lives--;
     // ❓ An item box every 5 points in Endless, every 3 wins in Boss Battle (the teacher's idea, so winning more
@@ -1331,7 +1335,7 @@
     vibrate(won ? 30 : [60, 40, 60]);
     renderHud(loseLife);
 
-    later(() => shout(els.stamp, won ? T.correct : timedOut ? (bossRound ? T.bossWinsStamp : T.timeout) : T.wrong, won ? "good" : "bad"), STAMP_DELAY_MS);
+    later(() => shout(els.stamp, won ? T.correct : skipped && !bossRound ? T.skipped : timedOut ? (bossRound ? T.bossWinsStamp : T.timeout) : T.wrong, won ? "good" : "bad"), STAMP_DELAY_MS);
     later(() => whenQuiet(nextRound), FEEDBACK_MS);
   }
 
@@ -1850,6 +1854,8 @@
   els.adventureBtn.addEventListener("click", () => chooseContent("adventure")); // 🗺️ the map (js/adventure.js)
   els.contentGoBtn.addEventListener("click", contentGo);
   els.watchYes.addEventListener("click", () => answerWatch(true));
+  els.retryBtn.addEventListener("click", () => answerRetry(true));
+  els.skipBtn.addEventListener("click", () => answerRetry(false));
   els.watchNo.addEventListener("click", () => answerWatch(false));
   els.contentBackBtn.addEventListener("click", goTitle);
   els.practiceBackBtn.addEventListener("click", () => (listParam || state.picker === "tutorial" ? goTitle() : chooseContent("practice")));
@@ -1929,14 +1935,27 @@
     c.frozenAt = now; cancelAnimationFrame(state.timerRaf);   // the clock waits while the "nope" plays
     els.game.classList.add("locked");
     hideCoach();
+    // Then a choice (the teacher's idea): 🔁 TRY AGAIN (the same game, with the time that was left) or ⏭️ SKIP on.
     later(() => {
       if (token !== state.token) return;
-      shout(els.stamp, T.oneMore, "nope");   // TRY AGAIN!
-      later(() => { els.stamp.hidden = true; }, 900);
-      state.replay = { game: c.game, list: c.list, quick: true, timeLeft: left };
-      endGame(); state.round--;
-      later(nextRound, 900);
+      state.retryAsk = { token, retry: () => {
+        state.replay = { game: c.game, list: c.list, quick: true, timeLeft: left };
+        endGame(); state.round--;
+        later(nextRound, 300);
+      }, skip: () => { c.skipped = true; report(token, false); } };
+      els.askRetry.hidden = false;
+      restartAnim(els.askRetry.querySelector(".ask-card"));
+      C.say(T.spoken.askRetry);
     }, FUN_NOPE_MS);
+  }
+  function answerRetry(again) {
+    const a = state.retryAsk;
+    if (els.askRetry.hidden || !a) return;
+    els.askRetry.hidden = true;
+    state.retryAsk = null;
+    if (a.token !== state.token) return;
+    C.unlock();
+    (again ? a.retry : a.skip)();
   }
   function loadStyle() {
     const s = C.storage.get(STYLE_KEY, null);
