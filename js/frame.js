@@ -243,6 +243,7 @@
   function listsInPlay() {
     const lists = window.WORD_LISTS || [];
     if (listParam) return lists.filter((l) => l.id === listParam);
+    if (state.adv && state.adv.letter) return CONTENT_TYPES.map((t) => lists.find((l) => l.type === t)).filter(Boolean); // 🏘️ Explore: every type, about one letter
     // MY WORDS: the types that have chosen words (letters count for ABC and PHONICS).
     if (myWordsOn()) return CONTENT_TYPES.filter((t) => chosenFor(t).length).map((t) => lists.find((l) => l.type === t)).filter(Boolean);
     return CONTENT_TYPES.filter((t) => state.types.includes(t))
@@ -1078,6 +1079,13 @@
         C.focus = mine;
       }
     }
+    // 🏘️ Explore: the building's letter goes first (ABC/PHONICS: that letter; CVC: words with it; HFW: words starting with it)
+    if (state.adv && state.adv.letter) {
+      const L = state.adv.letter.toLowerCase();
+      const hit = (it) => { const t = String(it.text).toLowerCase(); return list.type === "hfw" ? t[0] === L : list.type === "cvc" ? t.includes(L) : t === L; };
+      const mine = items.filter(hit);
+      if (mine.length) { items = [...mine, ...items.filter((it) => !hit(it))]; C.focus = new Set(mine.map((it) => it.text)); }
+    }
     return items;
   }
 
@@ -1846,7 +1854,7 @@
   // Any tap unlocks (or resumes) audio: iOS needs a real tap, and can suspend audio in the background.
   document.addEventListener("pointerdown", () => C.unlock(), { capture: true });
   els.funBtn.addEventListener("click", () => chooseContent("fun"));
-  els.bossBtn.addEventListener("click", () => { state.bossPick = null; chooseContent("boss"); }); // the full run, with a random boss
+  els.bossBtn.addEventListener("click", () => { if (window.Mascot && !window.Mascot.chosen()) return window.Mascot.openPicker({ onDone: () => { renderCharBtn(); els.bossBtn.click(); } }); clearRound(); window.Explore.open(); }); // 🏘️ EXPLORE replaced Boss Battle (js/explore.js) // the full run, with a random boss
   els.challengeBtn.addEventListener("click", () => chooseContent("challenge"));
   els.practiceBtn.addEventListener("click", () => chooseContent("practice"));
   els.versusBtn.addEventListener("click", () => chooseContent("versus")); // ⚔️ two players, side by side (js/versus.js)

@@ -235,7 +235,7 @@
   const F = () => window.FrameAPI;
   const load = () => { const p = C().storage.get(KEY, null) || {}; return { ...p, stars: p.stars || {}, at: p.at, spent: p.spent || 0, shops: p.shops || {}, story: p.story || {} }; }; // story: { jungle: true } once the boss has stolen its treasure // spent: ⭐ spent in the item shops; shops: { jungle: true } once a shop has popped up // at: the island your ship is at
   const starsOf = (p, i, j) => p.stars[`${ISLANDS[i].id}-${j}`] || 0;
-  const islandOpen = (p, i) => i === 0 || starsOf(p, i - 1, LEVELS - 1) > 0;
+  const islandOpen = () => true; // (the teacher, 2026-11-30: every island is open from the start; play them in any order)
   const levelOpen = (p, i, j) => islandOpen(p, i) && (j === 0 || starsOf(p, i, j - 1) > 0);
   // The level to play next on an island (the first not yet passed), or the boss once all are.
   const nextLevel = (p, i) => { for (let j = 0; j < LEVELS; j++) if (!starsOf(p, i, j)) return j; return LEVELS - 1; };
@@ -265,6 +265,7 @@
 
   // The frame reports a level's stars (best kept). A first pass makes your character hop on next time.
   function record(adv, stars) {
+    if (adv.explore) { window.Explore.record(adv, stars); return; } // 🏘️ an Explore level
     const p = load();
     const k = `${adv.island}-${adv.level}`;
     const before = p.stars[k] || 0;
@@ -273,11 +274,12 @@
     if (!before && stars) hop = { island: adv.island, from: adv.level };
     // A boss beaten for the first time: next time the map opens, you sail to the next island.
     const i = ISLANDS.findIndex((x) => x.id === adv.island);
-    if (adv.level === LEVELS - 1 && !before && stars && i + 1 < ISLANDS.length) sailTo = i + 1;
+    void i; // (no auto-sail any more: the islands are open in any order)
   }
 
   // opts.sail: start with the ship sailing to the island (starting Adventure from the title menu).
   function open(islandId, opts = {}) {
+    if (islandId && String(islandId).startsWith("town-")) { window.Explore.open(islandId); return; } // 🏘️ back to the Explore room
     injectCss();
     if (!root) { root = document.createElement("div"); root.id = "adventure"; document.body.appendChild(root); }
     root.hidden = false;
