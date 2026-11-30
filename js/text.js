@@ -84,6 +84,10 @@ window.TEXT = {
   styleChallengeNote: "Beat the clock! Wrong answers count.",
   styleLabel: "Play style",
   styleNote: "FUN: about 3 times longer for each game, and a wrong answer just starts the game again (only running out of time loses). Recommended for younger players. CHALLENGE: the normal game. Saved for each player.",
+  retryBtn: "TRY AGAIN",   // FUN style: after a wrong answer, try the same game again...
+  skipBtn: "SKIP",          // ...or skip on to the next one (the teacher's idea)
+  skipped: "SKIP!",
+  retryTitle: "OOPS!",      // the TRY AGAIN / SKIP pop-up's heading
   oneMore: "TRY\nAGAIN!",   // FUN style: after a wrong answer, before the same game starts again
   // 👀 Watch first? pop-up after PLAY in Fun and Challenge.
   askWatch: "WATCH\nFIRST?",
