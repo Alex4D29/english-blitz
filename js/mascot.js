@@ -27,6 +27,8 @@
     { id: "helicopter", name: "Helicopter", letter: "H", word: "helicopter", color: "#2f8fe0", unlock: "fun", at: 5, hint: "Score 5 in Quick Play!" },
     { id: "iguana", name: "Iguana", letter: "I", word: "iguana", color: "#5cc94a", unlock: "fun", at: 7, hint: "Score 7 in Quick Play!" },
     { id: "jellybaby", name: "Jelly Baby", letter: "J", word: "jelly baby", color: "#ff4fa0", unlock: "fun", at: 10, hint: "Score 10/10 in Quick Play!" },
+    // Boss Battle: beat all four bosses for King (kept here so the picker stays in A-Z order).
+    { id: "king", name: "King", letter: "K", word: "king", color: "#9c6bff", unlock: "allBosses", hint: "Beat 4 bosses!" },
     // Endless mode: games cleared in one run.
     { id: "lion", name: "Lion", letter: "L", word: "lion", color: "#ffc233", unlock: "endless", at: 5, hint: "Clear 5 in Endless mode!" },
     { id: "monkey", name: "Monkey", letter: "M", word: "monkey", color: "#a8652f", unlock: "endless", at: 10, hint: "Clear 10 in Endless mode!" },
@@ -45,8 +47,6 @@
     { id: "fox", name: "Fox", letter: "X", word: "fox", color: "#ff7a1a", unlock: "island", island: "funfair", line: "X is in fox!", hint: "Beat 🎡 ROBOT FUNFAIR in Adventure!" },
     { id: "yarn", name: "Yarn", letter: "Y", word: "yarn", color: "#c04dd9", unlock: "island", island: "nursery", hint: "Beat 🧸 TOY NURSERY in Adventure!" },
     { id: "zombie", name: "Zombie", letter: "Z", word: "zombie", color: "#8fd16a", unlock: "island", island: "cottage", hint: "Beat 🏡 COSY COTTAGE in Adventure!" },
-    // Boss Battle: beat a boss to play as it; beat all four for King.
-    { id: "king", name: "King", letter: "K", word: "king", color: "#9c6bff", unlock: "allBosses", hint: "Beat 4 bosses!" },
     // 🏘️ ABC TOWN PALS (the teacher's idea, 2026-11-30): a second character for every letter. Each lives by its
     // house in ABC Town (inside or just outside), says something silly when tapped (`jokes`), and is unlocked by
     // beating its house's CHALLENGE (all 5 doors: js/explore.js).
