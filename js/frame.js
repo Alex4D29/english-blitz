@@ -243,11 +243,28 @@
   function listsInPlay() {
     const lists = window.WORD_LISTS || [];
     if (listParam) return lists.filter((l) => l.id === listParam);
-    if (state.adv && state.adv.letter) return CONTENT_TYPES.map((t) => lists.find((l) => l.type === t)).filter(Boolean); // 🏘️ Explore: every type, about one letter
+    if (exploreAdv()) { // 🏘️ Explore: every type, about one letter / the lists with the building's vowel or words in them
+      const all = CONTENT_TYPES.map((t) => lists.find((l) => l.type === t)).filter(Boolean);
+      if (state.adv.letter) return all;
+      const n = (l) => l.items.filter((it) => exploreHit(state.adv, l.type, it.text)).length;
+      const two = all.filter((l) => n(l) >= 2);
+      return two.length ? two : all.filter((l) => n(l) >= 1);
+    }
     // MY WORDS: the types that have chosen words (letters count for ABC and PHONICS).
     if (myWordsOn()) return CONTENT_TYPES.filter((t) => chosenFor(t).length).map((t) => lists.find((l) => l.type === t)).filter(Boolean);
     return CONTENT_TYPES.filter((t) => state.types.includes(t))
       .map((t) => lists.find((l) => l.type === t)).filter(Boolean);
+  }
+  // 🏘️ What an Explore building's challenge is about: ABC Town a letter (ABC/PHONICS: that letter; CVC: words with
+  // it; HFW: words starting with it), 3 Letter Lake a middle vowel (CVC words like c_a_t), Vocabulary Village a word
+  // group (numbers, colours…).
+  const exploreAdv = () => (state.adv && (state.adv.letter || state.adv.vowel || state.adv.words) ? state.adv : null);
+  function exploreHit(adv, type, text) {
+    const t = String(text).toLowerCase();
+    if (adv.letter) { const L = adv.letter.toLowerCase(); return type === "hfw" ? t[0] === L : type === "cvc" ? t.includes(L) : t === L; }
+    if (adv.vowel) return type === "cvc" && t.length === 3 && t[1] === adv.vowel;
+    if (adv.words) return adv.words.includes(t);
+    return false;
   }
   function listsFor(game) {
     const types = game.contentTypes || [];
@@ -1079,10 +1096,9 @@
         C.focus = mine;
       }
     }
-    // 🏘️ Explore: the building's letter goes first (ABC/PHONICS: that letter; CVC: words with it; HFW: words starting with it)
-    if (state.adv && state.adv.letter) {
-      const L = state.adv.letter.toLowerCase();
-      const hit = (it) => { const t = String(it.text).toLowerCase(); return list.type === "hfw" ? t[0] === L : list.type === "cvc" ? t.includes(L) : t === L; };
+    // 🏘️ Explore: the building's letter / vowel / words go first (exploreHit)
+    if (exploreAdv()) {
+      const hit = (it) => exploreHit(state.adv, list.type, it.text);
       const mine = items.filter(hit);
       if (mine.length) { items = [...mine, ...items.filter((it) => !hit(it))]; C.focus = new Set(mine.map((it) => it.text)); }
     }

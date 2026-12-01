@@ -1,0 +1,303 @@
+// 🏞️ 3 LETTER LAKE and 🏡 VOCABULARY VILLAGE (2026-12-01, your design): two more places on the Explore map
+// (js/explore.js), each a 2×2 grid of screens like ABC Town's, with a bus stop and a main road back to the map.
+// 3 Letter Lake: one building per middle vowel (_a_ Cap House, _e_ Hen House, _i_ Bin House, _o_ Log House,
+// _u_ Mug House), each a CVC word with that vowel; its CHALLENGE is CVC words with that vowel (frame.js exploreHit).
+// One building on three screens and two on the last, so there's lots of room for critters and toys to tap:
+// each says a CVC word, its vowel red in the bubble.
+// Vocabulary Village: one building per Settings word group (Numbers, Colours, Action words…), its CHALLENGE that
+// group's words; the toys around it say words from the groups too.
+(function () {
+  "use strict";
+  const X = window.Explore;
+  if (!X) return;
+  const { eye, eyes, door, shine } = X.H;
+  const S = (inner) => `<svg viewBox="0 -6 100 106" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+  const emo = (e) => `<span class="emo">${e}</span>`;
+
+  // ---------- 🏞️ 3 LETTER LAKE ----------
+  const LAKE_BLDS = {
+    "lake-a": { kind: "vowel", vowel: "a", word: "cap", name: "CAP HOUSE", say: "Cap! A in the middle!", color: "#1e88e5", art: () => `
+      <path d="M8 97Q6 24 50 20Q94 24 92 97Z" fill="#1e88e5"/><path d="M50 20Q36 50 34 97M50 20Q64 50 66 97" fill="none" stroke="#1565c0" stroke-width="2"/>
+      <path d="M7 82Q50 74 93 82V90Q50 82 7 90Z" fill="#fff" stroke-width="2"/>${shine(26, 42, 5, 10)}<circle cx="50" cy="19" r="5" fill="#ffeb3b"/>
+      <path d="M70 88Q90 80 99 92Q94 99 70 97Z" fill="#1565c0"/>${eyes(36, 48, 9, 62, 46, 10)}${door(48, 97, 18, 24)}` },
+    "lake-e": { kind: "vowel", vowel: "e", word: "hen", name: "HEN HOUSE", say: "Hen! E in the middle!", color: "#e53935", art: () => `
+      <path d="M16 58Q2 42 8 26Q16 38 22 46Q16 28 26 20Q30 38 32 46Z" fill="#fafafa"/>
+      <path d="M12 68Q10 42 34 42Q36 14 58 12Q80 12 80 36Q96 44 92 68Q88 97 52 97Q14 97 12 68Z" fill="#fafafa"/>
+      <path d="M50 16Q46 4 55 8Q57 -1 64 6Q72 2 70 15Z" fill="#e53935"/><path d="M80 30L97 36L80 42Z" fill="#ffc107"/><path d="M80 42Q85 53 76 51Z" fill="#e53935"/>
+      <path d="M26 64Q44 52 64 66Q48 82 26 64Z" fill="#eeeeee"/>${eyes(56, 28, 7, 70, 29, 8)}<circle cx="40" cy="32" r="4" fill="#ffab91" stroke="none"/>${door(50, 97, 16, 22)}` },
+    "lake-i": { kind: "vowel", vowel: "i", word: "bin", name: "BIN HOUSE", say: "Bin! I in the middle!", color: "#43a047", art: () => `
+      <rect x="66" y="16" width="14" height="9" rx="3" fill="#2e7d32"/><path d="M20 30H80L74 90H26Z" fill="#43a047"/>
+      <path d="M32 38L34 84M68 38L66 84" fill="none" stroke="#2e7d32" stroke-width="2"/>
+      <text x="22" y="26" font-size="16" stroke="none" transform="rotate(-25 28 20)">🐟</text>
+      <path d="M14 31Q16 18 50 16Q84 18 86 31Z" fill="#388e3c" transform="rotate(-9 86 31)"/>
+      <circle cx="30" cy="91" r="7" fill="#424242"/><circle cx="70" cy="91" r="7" fill="#424242"/>${eyes(38, 48, 8, 62, 47, 9)}${door(50, 90, 16, 22)}` },
+    "lake-o": { kind: "vowel", vowel: "o", word: "log", name: "LOG HOUSE", say: "Log! O in the middle!", color: "#8d6e63", art: () => `
+      <rect x="58" y="26" width="9" height="20" fill="#757575"/><path d="M60 22Q56 14 62 10M64 22Q68 14 64 6" fill="none" stroke="#bdbdbd" stroke-width="2"/>
+      <path d="M14 44H86Q97 44 97 70Q97 97 86 97H14Z" fill="#a1887f"/><path d="M32 54H72M40 66H90M30 82H40M68 88H86" fill="none" stroke="#6d4c41" stroke-width="2"/>
+      <ellipse cx="14" cy="70.5" rx="12" ry="26.5" fill="#d7b98a"/><ellipse cx="14" cy="70" rx="7" ry="16" fill="none" stroke="#a1887f" stroke-width="2"/><ellipse cx="14" cy="70" rx="3" ry="7" fill="none" stroke="#a1887f" stroke-width="2"/>
+      <path d="M78 44Q80 32 90 28" fill="none" stroke="#6d4c41" stroke-width="4"/><path d="M90 28Q99 20 99 32Q92 35 90 28Z" fill="#43a047"/>
+      ${eyes(44, 60, 7, 66, 60, 8)}${door(55, 97, 16, 22)}<text x="80" y="99" font-size="12" stroke="none">🍄</text>` },
+    "lake-u": { kind: "vowel", vowel: "u", word: "mug", name: "MUG HOUSE", say: "Mug! U in the middle!", color: "#e64a19", art: () => `
+      <path d="M34 14Q28 8 34 1M48 14Q42 8 48 -1M62 14Q56 8 62 1" fill="none" stroke="#bdbdbd" stroke-width="3"/>
+      <path d="M76 38Q99 36 97 60Q95 82 74 80" fill="none" stroke="#333" stroke-width="13"/><path d="M76 38Q99 36 97 60Q95 82 74 80" fill="none" stroke="#ff7043" stroke-width="7"/>
+      <path d="M14 22H80V86Q80 97 68 97H26Q14 97 14 86Z" fill="#ff7043"/><ellipse cx="47" cy="22" rx="33" ry="6" fill="#6d4c41"/>
+      <path d="M14 70H80" stroke="#fff" stroke-width="5" opacity=".7"/>${shine(24, 40, 4, 10)}
+      ${eyes(36, 46, 8, 60, 46, 9)}${door(47, 97, 16, 22)}` },
+  };
+
+  Object.values(LAKE_BLDS).forEach((b) => { b.sign = `_<b class="vw">${b.vowel}</b>_`; });
+  const LAKE_THEMES = [
+    { name: "LAKE", ico: "🧢", grass: "#8fd16a", road: "#d9bf8f", edge: "#bfa06e", path: "#ead7ae" },
+    { name: "LAKE", ico: "🐔", grass: "#94d46e", road: "#d9bf8f", edge: "#bfa06e", path: "#ead7ae" },
+    { name: "LAKE", ico: "🗑️", grass: "#86cc63", road: "#d9bf8f", edge: "#bfa06e", path: "#ead7ae" },
+    { name: "LAKE", ico: "🪵", grass: "#8acf66", road: "#d9bf8f", edge: "#bfa06e", path: "#ead7ae" },
+  ];
+  // The lake runs across the middle of the 2×2 world (the bottom of the top screens, the top of the bottom ones),
+  // rounded at the outer ends, with a wooden bridge where each screen's path goes up or down.
+  const PADS = [[[22, 97], [32, 90], [40, 97]], [], [], []];
+  function lakeGround(i, s) {
+    const t = s.theme, top = s.r === 0, left = s.c === 0;
+    const water = top ? (left ? "M101 78Q60 74 34 80Q16 86 14 101H101Z" : "M-1 78Q40 74 66 80Q84 86 86 101H-1Z")
+      : (left ? "M101 -1V30Q60 34 34 28Q16 22 14 -1Z" : "M-1 -1V30Q40 34 66 28Q84 22 86 -1Z");
+    const bridge = top ? { y: 72, h: 29 } : { y: -1, h: 34 };
+    const planks = [...Array(Math.ceil(bridge.h / 3)).keys()].map((k) => `<rect x="43" y="${bridge.y + k * 3}" width="14" height="2.4" fill="#a1683a"/>`).join("");
+    const tops = s.slots.filter(([, y]) => y < 60).map(([x]) => x), bots = s.slots.filter(([, y]) => y > 60).map(([x]) => x);
+    const back = top ? `<path d="M0 0H100V17Q88 23 76 17T52 18T28 16T0 19Z" fill="#b3e5fc"/><path d="M0 19Q12 9 28 16T52 18T76 13T100 17V24Q80 27 60 23T20 24T0 25Z" fill="#5fae45"/>
+      ${[...Array(9).keys()].map((k) => `<polygon points="${k * 12 + 1},24 ${k * 12 + 5},${k % 2 ? 12 : 15} ${k * 12 + 9},24" fill="${k % 2 ? "#2e7d32" : "#388e3c"}"/>`).join("")}`
+      : `<rect x="0" y="95" width="100" height="5" fill="${t.path}"/>`;
+    const sparkle = [...Array(8).keys()].map((k) => { const x = left ? 22 + k * 10 : 4 + k * 10, y = top ? 84 + (k % 3) * 5 : 6 + (k % 3) * 7; return `<path d="M${x} ${y}h3" stroke="#e1f5fe" stroke-width=".7"/>`; }).join("");
+    const pads = (PADS[i] || []).map(([x, y]) => `<ellipse cx="${x}" cy="${y - 1}" rx="4.5" ry="2" fill="#43a047" stroke="#2e7d32" stroke-width=".5"/>`).join("");
+    return `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="${t.grass}"/>${back}
+      <path d="${water}" fill="none" stroke="#f2d98f" stroke-width="5"/><path d="${water}" fill="#4fc3f7"/>${sparkle}${pads}
+      <rect x="46" y="${top ? 72 : 30}" width="8" height="${top ? 4 : 33}" fill="${t.path}"/>
+      <rect x="42" y="${bridge.y}" width="16" height="${bridge.h}" fill="#6d4c41"/>${planks}
+      ${tops.map((x) => `<rect x="${x - 2.5}" y="48" width="5" height="16" fill="${t.path}"/>`).join("")}${bots.map((x) => `<rect x="${x - 2.5}" y="72" width="5" height="22" fill="${t.path}"/>`).join("")}
+      ${i === 2 ? `<path d="M10 37Q50 50 90 43" fill="none" stroke="#5d4037" stroke-width=".7"/><ellipse cx="82" cy="92" rx="10" ry="4" fill="#8d6e63"/>` : ""}
+      <rect x="0" y="63" width="100" height="9" fill="${t.road}"/><rect x="0" y="63" width="100" height=".9" fill="${t.edge}"/><rect x="0" y="71.1" width="100" height=".9" fill="${t.edge}"/></svg>`;
+  }
+  // 🦆🐸🚣🐬 drawn critters (in the town folk's style)
+  const DUCK = S(`<path d="M18 62Q14 92 50 94Q86 94 88 66Q70 70 60 60Z" fill="#fff"/><path d="M30 70Q46 62 60 74Q44 84 30 70Z" fill="#eee"/>
+    <circle cx="64" cy="40" r="20" fill="#fff"/>${eye(68, 36, 7)}<path d="M80 42Q98 44 96 50Q88 54 78 50Z" fill="#ff9800"/><path d="M12 64Q4 56 14 52Q18 58 22 60Z" fill="#fff"/>`);
+  const DUCKLING = S(`<path d="M18 66Q16 92 50 94Q84 94 86 70Q70 72 60 64Z" fill="#ffeb3b"/><circle cx="62" cy="46" r="20" fill="#ffeb3b"/>${eye(66, 42, 7)}<path d="M78 48Q94 50 92 55Q86 58 76 55Z" fill="#ff9800"/>`);
+  const FROG = S(`<ellipse cx="50" cy="74" rx="34" ry="22" fill="#66bb6a"/><path d="M18 88Q6 96 22 98M82 88Q94 96 78 98" fill="none" stroke="#388e3c" stroke-width="5"/>
+    <circle cx="34" cy="46" r="13" fill="#66bb6a"/><circle cx="66" cy="46" r="13" fill="#66bb6a"/>${eyes(34, 45, 9, 66, 44, 10)}
+    <path d="M30 74Q50 90 70 74" fill="#7a1a2a"/><ellipse cx="50" cy="82" rx="8" ry="3" fill="#f06292" stroke="none"/><circle cx="24" cy="68" r="4" fill="#f48fb1" stroke="none"/><circle cx="76" cy="68" r="4" fill="#f48fb1" stroke="none"/>`);
+  const BOAT = S(`<path d="M30 70L20 46M70 70L84 46" stroke="#8d6e63" stroke-width="4"/><path d="M4 66H96Q90 92 70 94H30Q10 92 4 66Z" fill="#e53935"/><path d="M8 74H92" stroke="#fff" stroke-width="4"/>
+    <circle cx="50" cy="44" r="16" fill="#26a69a"/>${eyes(44, 40, 6, 57, 40, 7)}<path d="M42 50Q50 56 58 50" fill="none"/><path d="M30 34Q50 22 70 34Z" fill="#ffeb3b"/>`);
+  const DOLPHIN = S(`<path d="M8 70Q14 40 46 34Q60 20 66 32Q90 38 94 60Q84 56 76 60Q60 74 36 72Q22 74 14 86Q12 76 8 70Z" fill="#42a5f5"/>
+    <path d="M30 68Q50 74 72 62Q58 76 30 68Z" fill="#e3f2fd"/>${eyes(70, 46, 6, 82, 48, 5)}<path d="M84 56Q90 60 94 58" fill="none"/>`);
+  const PICNIC = S(`<path d="M2 92L18 66H82L98 92Z" fill="#e53935"/><path d="M10 79H90M26 66L18 92M42 66L38 92M58 66L62 92M74 66L82 92" fill="none" stroke="#fff" stroke-width="3"/>
+    <path d="M30 62H70L66 82H34Z" fill="#c8935a"/><path d="M34 62Q50 40 66 62" fill="none" stroke="#8d6e63" stroke-width="4"/><path d="M32 70H68" stroke="#8d6e63" stroke-width="2"/>`);
+  const ZIPKID = S(`<path d="M50 0V22" stroke="#5d4037" stroke-width="3"/><path d="M36 22H64" stroke="#e53935" stroke-width="6"/>
+    <circle cx="50" cy="44" r="16" fill="#ffd2a8"/>${eyes(44, 42, 6, 57, 42, 7)}<path d="M42 52Q50 60 58 52Z" fill="#7a1a2a"/>
+    <path d="M36 24L40 36M64 24L60 36" stroke="#ffd2a8" stroke-width="6"/><rect x="36" y="58" width="28" height="22" rx="8" fill="#ffca28"/><path d="M42 80L36 96M58 80L64 96" stroke="#1565c0" stroke-width="7"/>`);
+
+  // { s, x, y, k, art, word | words, lines, act, … } (js/explore.js critters)
+  const ch = () => window.TownFolk ? window.TownFolk.FOLK.chicken.art() : emo("🐔");
+  const LAKE_CRITTERS = [
+    // _a_
+    { s: 0, x: 76, y: 52, k: 1.7, art: PICNIC, words: [["ham", "🍖"], ["yam", "🍠"], ["nut", "🥜"], ["bun", "🍞"], ["jam", "🍓"]], still: true },
+    { s: 0, x: 90, y: 57, k: 0.8, art: emo("🐱"), words: [["cat", "😺"], ["nap", "💤"]] },
+    { s: 0, x: 8, y: 40, k: 0.7, art: emo("🦇"), words: [["bat", "🦇"]], act: "fly" },
+    { s: 0, x: 30, y: 96, k: 0.9, z: 99, art: DUCK, lines: ["Quack quack!"], bub: ["QUACK!"], burst: "💦", patrol: { x2: 86, t: 18 } },
+    { s: 0, x: 36, y: 97, k: 0.55, z: 99, art: DUCKLING, lines: ["Peep peep!"], bub: ["PEEP!"], patrol: { x2: 92, t: 18 } },
+    { s: 0, x: 22, y: 97, k: 0.7, z: 99, art: FROG, words: [["hop", "💚"]], lines: ["Ribbit! Hop!"], act: "path", pts: PADS[0] },
+    // _e_
+    { s: 1, x: 30, y: 57, k: 0.8, art: ch(), words: [["hen", "🥚"]] },
+    { s: 1, x: 44, y: 54, k: 0.7, art: ch(), words: [["hen", "🐣"]], flip: true },
+    { s: 1, x: 50, y: 14, k: 1, art: emo("✈️"), words: [["jet", "💨"]], act: "fly", auto: 11000, still: true },
+    { s: 1, x: 12, y: 34, k: 0.8, art: emo("🕸️"), words: [["web", "🕷️"]], still: true },
+    { s: 1, x: 92, y: 82, k: 0.9, art: emo("🥅"), words: [["net", "🐟"]] },
+    { s: 1, x: 30, y: 92, k: 1.3, z: 99, art: BOAT, lines: ["Row, row, row your boat!"], bub: ["ROW ROW!"], burst: "💦", act: "path", pts: [[30, 92], [68, 94], [20, 88]] },
+    // _i_
+    { s: 2, x: 82, y: 92, k: 1.1, art: emo("🐷"), words: [["pig", "🟤"]], act: "spin" },
+    { s: 2, x: 72, y: 24, k: 1.3, z: 1, art: DOLPHIN, words: [["fin", "💦"]], act: "dive", auto: 7000 },
+    { s: 2, x: 14, y: 44, k: 0.9, art: ZIPKID, lines: ["Zip! Wheee!"], words: [["zip", "💨"]], act: "path", pts: [[14, 44], [86, 49]], still: true },
+    { s: 2, x: 60, y: 97, k: 1, art: window.TownFolk ? window.TownFolk.FOLK.digger.art() : emo("⛏️"), words: [["dig", "🦴"]] },
+    // _o_ / _u_
+    { s: 3, x: 50, y: 90, k: 0.9, art: emo("🐶"), words: [["dog", "💦"]], act: "spin" },
+    { s: 3, x: 10, y: 70, k: 0.6, art: emo("🐛"), words: [["bug", "🦋"]], patrol: { x2: 38, t: 14 }, flip: true },
+    { s: 3, x: 92, y: 60, k: 1, art: emo("🛁"), words: [["tub", "🫧"]], still: true },
+    { s: 3, x: 30, y: 20, k: 0.8, z: 1, art: emo("🐢"), words: [["hot", "☀️"]], act: "spin" },
+  ];
+
+  X.addPlace({
+    id: "lake", name: "3 LETTER LAKE", ico: "🏞️", cols: 2, rows: 2, hi: "vowel",
+    screens: [
+      { blds: ["lake-a"], slots: [[28, 52]], c: 0, r: 0, label: "_a_", theme: LAKE_THEMES[0] },
+      { blds: ["lake-e"], slots: [[72, 52]], c: 1, r: 0, label: "_e_", theme: LAKE_THEMES[1] },
+      { blds: ["lake-i"], slots: [[30, 93]], c: 0, r: 1, label: "_i_", theme: LAKE_THEMES[2] },
+      { blds: ["lake-o", "lake-u"], slots: [[28, 93], [72, 93]], c: 1, r: 1, label: "_o_ _u_", theme: LAKE_THEMES[3] },
+    ],
+    ground: lakeGround,
+    decor: [
+      [["🌳", 8, 48, 1.6], ["🌾", 18, 86, 0.9], ["🌼", 46, 56, 0.6]],
+      [["🌳", 8, 46, 1.7], ["🌾", 84, 84, 0.9], ["🌷", 56, 56, 0.7]],
+      [["🌾", 16, 34, 0.9], ["🌳", 6, 44, 1.5], ["🌳", 94, 52, 1.5], ["🪨", 90, 30, 0.8]],
+      [["🌾", 88, 32, 0.9], ["🌳", 50, 58, 1.4], ["🌼", 8, 96, 0.7]],
+    ],
+    loot: [["⛺", 58, 42, 1.3], ["🪣", 22, 60, 1], ["🛶", 82, 38, 1.3], ["crate", 8, 54, 1]],
+    stars: [
+      { p: "🌾", x: 93, y: 88, s: 1, word: "RUSTLE!" },
+      { p: "🪨", x: 58, y: 94, s: 1.1, word: "SPLASH!" },
+      { p: "🐚", x: 8, y: 97, s: 0.9, word: "DIG!", taps: 3 },
+      { p: "🪷", x: 76, y: 14, s: 1, word: "SPLASH!" },
+    ],
+    folks: [{ id: "pirate", s: 3, x: 62, y: 40 }],
+    critters: LAKE_CRITTERS,
+    exit: { s: 0 }, bus: { s: 0, x: 54, y: 62 },
+    map: { x: 50, y: 54, show: ["lake-a", "lake-e", "lake-o"] },
+  }, LAKE_BLDS);
+
+  // ---------- 🏡 VOCABULARY VILLAGE ----------
+  // The word groups are Settings' QUICK SETS (TEXT.wordsSetGroups → WORD GROUPS), so they stay in step;
+  // only words that are in a word list are used (a challenge needs them).
+  const T = window.TEXT || {};
+  const grp = ((T.wordsSetGroups || []).find((g) => /WORD GROUPS/.test(g.head)) || { sets: [] }).sets;
+  const known = new Set((window.WORD_LISTS || []).flatMap((l) => l.items.map((it) => String(it.text).toLowerCase())));
+  const wordsOf = (re) => { const s = grp.find((x) => re.test(x.name)); return s ? s.words.filter((w) => known.has(w)) : []; };
+  const EMOJI = {
+    one: "1️⃣", two: "2️⃣", three: "3️⃣", four: "4️⃣", five: "5️⃣", six: "6️⃣", seven: "7️⃣", eight: "8️⃣", nine: "9️⃣", ten: "🔟",
+    red: "🔴", blue: "🔵", yellow: "🟡", green: "🟢", brown: "🟤", black: "⚫", white: "⚪",
+    go: "🚦", come: "👋", see: "👀", look: "👀", play: "⚽", run: "🏃", jump: "🦘", eat: "🍽️", make: "🔨", help: "🆘", ride: "🚲", walk: "🚶",
+    sing: "🎤", sleep: "😴", draw: "🖍️", drink: "🥤", wash: "🧼", find: "🔍", give: "🎁", think: "🤔", say: "💬", laugh: "😂", fly: "🕊️",
+    call: "📞", tell: "🗣️", work: "💼", like: "👍", sit: "🪑", hop: "🐇", dig: "⛏️", hug: "🤗",
+    day: "☀️", school: "🏫", house: "🏠", water: "💧", friend: "🧑‍🤝‍🧑",
+    good: "👍", new: "✨", old: "👴", little: "🐜", funny: "🤪", pretty: "🌸", small: "🐭", fast: "🚀", cold: "🧊", long: "🐍", big: "🐘", hot: "🔥", sad: "😢", mad: "😠", wet: "💦",
+    up: "⬆️", down: "⬇️", around: "🔄",
+  };
+  const VV = [
+    ["vv-numbers", /Numbers/, "🔢", "NUMBERS", "NUMBER HOUSE", "#e53935", () => `
+      <polygon points="12,34 34,14 92,14 70,34" fill="#f5f5f5"/><polygon points="70,34 92,14 92,77 70,97" fill="#e0e0e0"/><rect x="12" y="34" width="58" height="63" fill="#fff"/>
+      <g fill="#e53935" stroke="none"><ellipse cx="38" cy="24" rx="5" ry="2.6"/><ellipse cx="52" cy="24" rx="5" ry="2.6"/><ellipse cx="66" cy="24" rx="5" ry="2.6"/><ellipse cx="78" cy="38" rx="2.6" ry="5"/><ellipse cx="84" cy="66" rx="2.6" ry="5"/>
+      <circle cx="22" cy="86" r="4"/><circle cx="60" cy="86" r="4"/></g>${eyes(27, 50, 8, 55, 50, 9)}${door(41, 97, 16, 24)}`],
+    ["vv-colours", /Colours/, "🎨", "COLOURS", "COLOUR HOUSE", "#8e24aa", () => `
+      <path d="M16 36Q50 -6 84 36" fill="none" stroke="#90a4ae" stroke-width="2.5"/><path d="M60 30L80 2" stroke="#8d6e63" stroke-width="6"/><path d="M78 6L84 -2" stroke="#e53935" stroke-width="7"/>
+      <path d="M16 30V90Q16 97 50 97Q84 97 84 90V30Z" fill="#cfd8dc"/><ellipse cx="50" cy="30" rx="34" ry="8" fill="#ab47bc"/>
+      <g stroke-width="2"><path d="M20 32V50Q24 56 28 50V34Z" fill="#e53935"/><path d="M34 36V58Q38 64 42 58V37Z" fill="#fdd835"/><path d="M52 37V46Q56 52 60 46V37Z" fill="#43a047"/><path d="M66 35V54Q70 60 74 54V34Z" fill="#1e88e5"/></g>
+      <g stroke="none"><circle cx="24" cy="80" r="4" fill="#ff9800"/><circle cx="76" cy="76" r="5" fill="#e91e63"/><circle cx="70" cy="90" r="3" fill="#00bcd4"/></g>
+      ${eyes(36, 66, 8, 62, 66, 9)}${door(50, 97, 16, 20)}`],
+    ["vv-actions", /Action/, "🏃", "ACTIONS", "ACTION HOUSE", "#1e88e5", () => `
+      <path d="M4 86Q4 97 14 97H90Q98 97 98 88V84H4Z" fill="#fff"/><rect x="6" y="16" width="13" height="13" rx="3" fill="#e53935"/>
+      <path d="M6 84V30Q6 22 16 22H34Q40 22 42 34Q48 50 64 56L90 64Q98 68 98 84Z" fill="#1e88e5"/><path d="M68 58L90 64Q98 68 98 84H72Z" fill="#90caf9"/>
+      <path d="M40 40L52 35M44 48L57 43M50 55L62 50" stroke="#fff" stroke-width="3"/><polygon points="12,74 28,52 26,62 40,60 22,82 26,72" fill="#ffeb3b" stroke-width="1.5"/>
+      ${eyes(78, 72, 5.5, 89, 73, 6.5)}${door(52, 84, 14, 22)}`],
+    ["vv-things", /Things/, "🎒", "THINGS", "THINGS HOUSE", "#fb8c00", () => `
+      <path d="M38 22Q38 6 50 6Q62 6 62 22" fill="none" stroke="#e65100" stroke-width="5"/><path d="M76 26L90 4" stroke="#fdd835" stroke-width="7"/><path d="M88 7L92 0" stroke="#f48fb1" stroke-width="6"/>
+      <rect x="18" y="20" width="64" height="77" rx="18" fill="#fb8c00"/><path d="M18 42Q18 20 50 20Q82 20 82 42V48H18Z" fill="#ef6c00"/>
+      <rect x="30" y="44" width="8" height="10" rx="2" fill="#ffd54f"/><rect x="62" y="44" width="8" height="10" rx="2" fill="#ffd54f"/>
+      <rect x="27" y="62" width="46" height="33" rx="9" fill="#ffa726"/>${eyes(38, 33, 7, 62, 33, 8)}${door(50, 95, 15, 20)}`],
+    ["vv-people", /Pronouns/, "🙋", "ME & YOU", "ME AND YOU HOUSE", "#ec407a", () => `
+      <path d="M30 97L40 78H60L70 97Z" fill="#c2185b"/><ellipse cx="50" cy="44" rx="37" ry="40" fill="#ec407a"/><ellipse cx="50" cy="44" rx="28" ry="31" fill="#b3e5fc"/>
+      <path d="M30 32L42 18M32 44L52 22" stroke="#fff" stroke-width="4" opacity=".8"/>
+      <g fill="#fff" stroke="none"><circle cx="50" cy="6" r="3"/><circle cx="14" cy="44" r="3"/><circle cx="86" cy="44" r="3"/></g>
+      ${eyes(40, 46, 8, 61, 46, 9)}<path d="M40 60Q50 68 60 60" fill="none"/>${door(50, 97, 13, 17)}`],
+    ["vv-describe", /Describing/, "🔍", "BIG & SMALL", "BIG AND SMALL HOUSE", "#00897b", () => `
+      <rect x="40" y="70" width="20" height="27" rx="4" fill="#6d4c41"/><rect x="44" y="64" width="12" height="9" fill="#9e9e9e"/>
+      <circle cx="50" cy="36" r="34" fill="#00897b"/><circle cx="50" cy="36" r="26" fill="#e0f7fa"/><path d="M34 24Q40 16 48 14" fill="none" stroke="#fff" stroke-width="4"/>
+      ${eye(42, 38, 13)}${eye(68, 40, 5)}${door(50, 97, 13, 18)}`],
+    ["vv-questions", /Question/, "❓", "QUESTIONS", "QUESTION HOUSE", "#5e35b1", () => `
+      <path d="M26 34Q26 6 52 6Q80 6 80 30Q80 46 62 52Q52 56 52 66V70" fill="none" stroke="#333" stroke-width="22"/>
+      <path d="M26 34Q26 6 52 6Q80 6 80 30Q80 46 62 52Q52 56 52 66V70" fill="none" stroke="#7e57c2" stroke-width="16"/>
+      <path d="M26 97Q26 74 52 74Q78 74 78 97Z" fill="#7e57c2"/>${eyes(44, 7, 6, 60, 7, 6.5)}${door(52, 97, 14, 16)}`],
+    ["vv-where", /Position/, "📍", "UP & DOWN", "UP AND DOWN HOUSE", "#6d4c41", () => `
+      <path d="M42 97V50H58V97Z" fill="#8d6e63"/><path d="M62 56V97M70 56V97M62 64H70M62 74H70M62 84H70M62 94H70" fill="none" stroke="#5d4037" stroke-width="2.5"/>
+      <g fill="#66bb6a"><circle cx="22" cy="40" r="17"/><circle cx="78" cy="40" r="17"/><circle cx="36" cy="22" r="17"/><circle cx="64" cy="22" r="17"/><circle cx="50" cy="16" r="18"/></g>
+      <rect x="20" y="60" width="60" height="6" fill="#6d4c41"/><rect x="28" y="38" width="44" height="23" fill="#d7a86e"/><polygon points="22,40 50,22 78,40" fill="#e53935"/>
+      ${eyes(40, 49, 6, 60, 49, 7)}${door(50, 97, 11, 16, "#4e342e")}`],
+  ];
+  const VV_BLDS = {};
+  VV.forEach(([id, re, ico, short, name, color, art]) => {
+    const words = wordsOf(re);
+    VV_BLDS[id] = { kind: "words", words, ico, short, name, say: name.toLowerCase(), color, art, emoji: EMOJI, sign: `${ico} ${short}`, signCls: "sm" };
+  });
+
+  const VV_THEMES = [
+    { name: "VILLAGE", ico: "🔢", grass: "#a5d66a", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
+    { name: "VILLAGE", ico: "🏃", grass: "#9fd466", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
+    { name: "VILLAGE", ico: "🙋", grass: "#a8d870", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
+    { name: "VILLAGE", ico: "❓", grass: "#a2d36a", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
+  ];
+  const flags = () => [...Array(20).keys()].map((k) => { const x = 2.5 + k * 5, u = (x % 50) / 50, y = 4 + 10 * u * (1 - u);
+    return `<polygon points="${x - 1.8},${y} ${x + 1.8},${y} ${x},${y + 3.5}" fill="${["#e53935", "#fdd835", "#1e88e5", "#43a047", "#ab47bc"][k % 5]}"/>`; }).join("");
+  function villageGround(i, s) {
+    const t = s.theme, r = s.r;
+    const cottages = [...Array(7).keys()].map((k) => { const x = k * 15 - 2, c = ["#ffccbc", "#fff9c4", "#c8e6c9", "#bbdefb", "#e1bee7"][(k + i) % 5];
+      return `<rect x="${x}" y="13" width="12" height="11" fill="${c}"/><polygon points="${x - 1},13 ${x + 6},6 ${x + 13},13" fill="${["#d84315", "#6d4c41", "#c62828"][(k + i) % 3]}"/><rect x="${x + 4.5}" y="17" width="3" height="7" fill="#8d6e63"/>`; }).join("");
+    const cobbles = [...Array(34).keys()].map((k) => `<circle cx="${k * 3 + 1.5}" cy="${65 + (k % 3) * 2.5}" r=".7" fill="#b9af9f"/>`).join("");
+    return `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="${t.grass}"/>
+      <rect x="0" y="0" width="100" height="14" fill="#b3e5fc"/>${cottages}<rect x="0" y="24" width="100" height="2" fill="#7cb342"/>
+      <path d="M0 3Q25 12 50 3T100 3" fill="none" stroke="#555" stroke-width=".4"/>${flags()}
+      <rect x="46" y="${r ? 0 : 72}" width="8" height="${r ? 63 : 28}" fill="${t.path}"/>
+      <rect x="0" y="95" width="100" height="5" fill="${t.path}"/><ellipse cx="50" cy="85" rx="13" ry="9" fill="${t.path}"/>
+      ${s.slots.map(([x]) => `<rect x="${x - 2.5}" y="48" width="5" height="16" fill="${t.path}"/>`).join("")}
+      <rect x="0" y="63" width="100" height="9" fill="${t.road}"/><rect x="0" y="63" width="100" height=".9" fill="${t.edge}"/><rect x="0" y="71.1" width="100" height=".9" fill="${t.edge}"/>${cobbles}</svg>`;
+  }
+  const W = (id) => VV_BLDS[id].words;
+  const pairs = (id) => W(id).map((w) => [w, EMOJI[w] || "✨"]);
+  const HOP = S(`<rect x="22" y="2" width="56" height="18" fill="#fff8e1"/><rect x="22" y="20" width="28" height="18" fill="#fff8e1"/><rect x="50" y="20" width="28" height="18" fill="#fff8e1"/>
+    <rect x="22" y="38" width="56" height="18" fill="#fff8e1"/><rect x="22" y="56" width="28" height="18" fill="#fff8e1"/><rect x="50" y="56" width="28" height="18" fill="#fff8e1"/><rect x="22" y="74" width="56" height="20" fill="#fff8e1"/>
+    <g font-family="Arial Black,sans-serif" font-size="13" text-anchor="middle" fill="#e53935" stroke="none"><text x="50" y="89">1</text><text x="36" y="70">2</text><text x="64" y="70">3</text><text x="50" y="52">4</text><text x="36" y="34">5</text><text x="64" y="34">6</text><text x="50" y="16">7</text></g>`);
+  const EASEL = S(`<path d="M30 98L46 20M70 98L54 20M50 20V98" stroke="#8d6e63" stroke-width="4"/><rect x="18" y="8" width="64" height="52" rx="3" fill="#fff"/>
+    <g stroke="none"><circle cx="34" cy="26" r="9" fill="#e53935"/><circle cx="58" cy="22" r="8" fill="#1e88e5"/><circle cx="44" cy="44" r="10" fill="#fdd835"/><circle cx="68" cy="44" r="8" fill="#43a047"/></g>`);
+  const TRAMP = S(`<path d="M14 98L22 72M86 98L78 72" stroke="#424242" stroke-width="5"/><ellipse cx="50" cy="72" rx="40" ry="9" fill="#1e88e5"/><ellipse cx="50" cy="72" rx="30" ry="5" fill="#0d47a1" stroke="none"/>
+    <g class="kid"><circle cx="50" cy="26" r="14" fill="#ffd2a8"/>${eyes(45, 24, 5, 56, 24, 6)}<path d="M44 32Q50 38 56 32Z" fill="#7a1a2a"/><path d="M34 36L26 22M66 36L74 22" stroke="#ffd2a8" stroke-width="6"/>
+    <rect x="38" y="38" width="24" height="20" rx="7" fill="#43a047"/><path d="M44 58L42 68M56 58L58 68" stroke="#1565c0" stroke-width="6"/></g>`);
+  const BELL = S(`<path d="M20 98V30M80 98V30" stroke="#8d6e63" stroke-width="5"/><path d="M12 32L50 6L88 32Z" fill="#d32f2f"/><path d="M36 64Q36 36 50 36Q64 36 64 64H70V70H30V64Z" fill="#ffca28"/><circle cx="50" cy="74" r="4" fill="#ffca28"/>`);
+  const BOXCAT = `<span class="vv-box"><span class="cat">🐱</span><span class="bx">📦</span></span>`;
+  const VV_CRITTERS = [
+    // 🔢 🎨
+    { s: 0, x: 26, y: 96, k: 1.7, art: HOP, words: pairs("vv-numbers"), still: true },
+    { s: 0, x: 76, y: 95, k: 1.3, art: EASEL, words: pairs("vv-colours"), still: true },
+    // 🏃 🎒
+    { s: 1, x: 26, y: 96, k: 1.5, art: TRAMP, words: pairs("vv-actions"), still: true, cls: "vv-tramp" },
+    { s: 1, x: 78, y: 94, k: 1.2, art: BELL, words: [["school", "🔔"], ["day", "☀️"], ["friend", "💛"]], still: true, act: "spin" },
+    // 🙋 ✨
+    { s: 2, x: 24, y: 95, k: 1.1, art: emo("🙋"), words: pairs("vv-people") },
+    { s: 2, x: 72, y: 94, k: 0.9, art: emo("🎈"), words: [["big", "🎈"], ["small", "💨"]], act: "grow", still: true },
+    { s: 2, x: 90, y: 97, k: 0.7, art: emo("🌶️"), words: [["hot", "🔥"]], act: "spin" },
+    { s: 2, x: 10, y: 97, k: 0.8, art: emo("🍦"), words: [["cold", "❄️"]], act: "spin" },
+    // ❓ 📍
+    { s: 3, x: 24, y: 95, k: 1.1, art: emo("🦉"), words: W("vv-questions").map((w) => [w, "❓"]) },
+    { s: 3, x: 76, y: 95, k: 1.2, art: BOXCAT, words: [["in"], ["on"], ["out"], ["up"], ["down"]], still: true,
+      tap: (el, n) => { const b = el.querySelector(".vv-box"); b.dataset.p = ["in", "on", "out", "up", "down"][n % 5]; } },
+  ];
+  X.addPlace({
+    id: "village", name: "VOCABULARY VILLAGE", ico: "🏡", cols: 2, rows: 2,
+    screens: [
+      { blds: ["vv-numbers", "vv-colours"], slots: [[27, 52], [73, 52]], c: 0, r: 0, label: "🔢 🎨", theme: VV_THEMES[0] },
+      { blds: ["vv-actions", "vv-things"], slots: [[27, 52], [73, 52]], c: 1, r: 0, label: "🏃 🎒", theme: VV_THEMES[1] },
+      { blds: ["vv-people", "vv-describe"], slots: [[27, 52], [73, 52]], c: 0, r: 1, label: "🙋 🔍", theme: VV_THEMES[2] },
+      { blds: ["vv-questions", "vv-where"], slots: [[27, 52], [73, 52]], c: 1, r: 1, label: "❓ 📍", theme: VV_THEMES[3] },
+    ],
+    ground: villageGround,
+    decor: [[["🌷", 4, 52, 0.8], ["🌷", 96, 52, 0.8]], [["🌻", 50, 52, 0.9]], [["🌳", 50, 54, 1.3]], [["🌼", 50, 54, 0.8], ["🌷", 96, 54, 0.8]]],
+    loot: [["⛲", 50, 88, 1.6], ["📮", 50, 88, 1.3], ["crate", 50, 88, 1.1], ["🍄", 50, 88, 1.4]],
+    stars: [
+      { p: "bush", x: 94, y: 99, s: 1, word: "RUSTLE!" },
+      { p: "🪣", x: 94, y: 98, s: 1, word: "SPLASH!" },
+      { p: "🎁", x: 94, y: 60, s: 0.9, word: "TA-DA!", taps: 2 },
+      { p: "🧺", x: 94, y: 99, s: 1, word: "PEEK!" },
+    ],
+    folks: [{ id: "delivery", s: 0, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 90, y: 70, x2: 12, t: 18 }, { id: "ninja", s: 2, roofs: true }, { id: "farmer", s: 3, x: 8, y: 99 }],
+    critters: VV_CRITTERS,
+    exit: { s: 0 }, bus: { s: 0, x: 42, y: 62 },
+    map: { x: 79, y: 72, show: ["vv-numbers", "vv-colours", "vv-questions"] },
+  }, VV_BLDS);
+
+  // Little extra CSS for the village toys
+  const css = document.createElement("style");
+  css.textContent = `
+#explore .vv-box{position:relative;display:block;height:calc(min(8.5vw,12vh) * var(--fk,1) * 1.3)}
+#explore .vv-box .bx,#explore .vv-box .cat{position:absolute;left:50%;line-height:1;transition:bottom .35s ease-out,left .35s ease-out,transform .35s}
+#explore .vv-box .bx{bottom:0;transform:translateX(-50%);font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .8);z-index:2}
+#explore .vv-box .cat{bottom:30%;transform:translateX(-50%);font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .55);z-index:1}
+#explore .vv-box[data-p="on"] .cat{bottom:62%;z-index:3}
+#explore .vv-box[data-p="out"] .cat{bottom:0;left:110%;z-index:3}
+#explore .vv-box[data-p="up"] .cat{bottom:130%;z-index:3}
+#explore .vv-box[data-p="down"] .cat{bottom:0;left:-10%;z-index:3}
+#explore .vv-tramp.act .kid{animation:vvBounce .9s}
+@keyframes vvBounce{40%{transform:translateY(-40%)}}
+`;
+  document.head.appendChild(css);
+})();

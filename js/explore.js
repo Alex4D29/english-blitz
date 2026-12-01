@@ -143,14 +143,19 @@
       <ellipse cx="50" cy="52" rx="32" ry="42" fill="#fff"/><g fill="#222" stroke="none"><path d="M18 40Q30 44 34 36L28 30Q20 34 18 40Z"/><path d="M82 40Q70 44 66 36L72 30Q80 34 82 40Z"/><path d="M40 16Q50 24 60 16L58 24Q50 28 42 24Z"/><path d="M20 58Q28 62 32 56L30 50Q22 52 20 58Z"/><path d="M80 58Q72 62 68 56L70 50Q78 52 80 58Z"/></g>
       <ellipse cx="50" cy="80" rx="22" ry="16" fill="#9e9e9e"/>${eyes(38, 44, 8, 62, 44, 9)}<g fill="#222" stroke="none"><ellipse cx="42" cy="74" rx="3" ry="2"/><ellipse cx="58" cy="74" rx="3" ry="2"/></g>${door(50, 97, 14, 18)}` },
   };
-  const svg = (L) => `<svg viewBox="0 -4 100 104" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${HOUSES[L].art(`exh${L}`)}</g></svg>`;
+  // 🏠 Every building in every place, by id: ABC Town's are its letters ("A"), 3 Letter Lake's "lake-a"…, Vocabulary
+  // Village's "vv-numbers"… (js/explore-places.js adds those). kind: "letter" | "vowel" | "words".
+  const BLDS = {};
+  Object.keys(HOUSES).forEach((L) => { BLDS[L] = { ...HOUSES[L], id: L, kind: "letter", letter: L, place: "abc" }; });
+  const svg = (id) => `<svg viewBox="0 -4 100 104" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${BLDS[id].art(`exh${id.replace(/\W/g, "")}`)}</g></svg>`;
 
-  // ---------- 🗺️ The town: 3×2 screens ----------
-  const SCREENS = ["ABCDE", "FGHIJ", "KLMN", "OPQR", "STUV", "WXYZ"].map((s, i) => ({ letters: s.split(""), c: i % 3, r: Math.floor(i / 3) }));
-  const COLS = 3, ROWS = 2;
+  // ---------- 🗺️ The places: ABC Town (3×2 screens), 3 Letter Lake and Vocabulary Village (2×2, js/explore-places.js) ----------
   const SLOTS = { 5: [[18, 52], [50, 50], [82, 52], [31, 93], [69, 93]], 4: [[25, 52], [75, 52], [30, 93], [70, 93]] };
-  const screenAt = (c, r) => SCREENS.find((s) => s.c === c && s.r === r);
-  const housePos = (L) => { const s = SCREENS.find((x) => x.letters.includes(L)), [x, y] = SLOTS[s.letters.length][s.letters.indexOf(L)]; return { c: s.c, r: s.r, x, y }; };
+  const PLACES = {};
+  let P = null; // the place you're in
+  const screenAt = (c, r) => P.screens.find((s) => s.c === c && s.r === r);
+  const housePos = (id) => { const s = P.screens.find((x) => x.blds.includes(id)), [x, y] = s.slots[s.blds.indexOf(id)]; return { c: s.c, r: s.r, x, y }; };
+  const placeOf = (id) => PLACES[BLDS[id].place];
 
   let root = null, me = null, world = null;
   let pos = { c: 0, r: 0, x: 50, y: 70 }; // you, in the town: screen c/r, x/y in % of a screen
@@ -164,12 +169,14 @@
   const LOOT_KEY = "wwe.explore.loot", STAR_KEY = "wwe.explore.stars"; // (both per player, like wwe.explore)
   const loadList = (k) => { const v = C().storage.get(k, []); return Array.isArray(v) ? v : []; };
   const pal = (L) => window.Mascot && window.Mascot.CHARS.find((c) => c.unlock === "town" && c.letter === L);
+  // (ABC Town's spots and stars are saved by screen number, the other places' as "lake-0", "vv-2"…)
+  const spotKey = (i) => (P.id === "abc" ? i : `${P.id}-${i}`);
   function record(adv, stars) {
-    const p = load(), k = `${adv.letter}-${adv.level}`;
+    const id = adv.bld || adv.letter, p = load(), k = `${id}-${adv.level}`;
     if (stars > (p[k] || 0)) p[k] = stars;
     C().storage.set(KEY, p);
     // 🎉 the last door beaten: its letter pal is yours to play as
-    const c = pal(adv.letter);
+    const c = adv.letter && pal(adv.letter);
     if (adv.level === LEVELS - 1 && stars > 0 && c) { const n = window.Mascot.unlock(c.id); if (n) pending.push(n); }
   }
   const starsFor = (L, p = load()) => [...Array(LEVELS).keys()].reduce((n, j) => n + (p[`${L}-${j}`] || 0), 0);
@@ -315,6 +322,63 @@
 #explore .ex-prize{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;border:5px dashed #ffeb3b;border-radius:18px;background:rgba(0,0,0,.18);font-size:min(6vw,32px)}
 #explore .ex-prize:not(.won) .ms{filter:brightness(.25)}
 #explore .ex-prize.won{border-style:solid;background:rgba(255,255,255,.25)}
+/* 🏞️ 3 Letter Lake / 🏡 Vocabulary Village bits */
+#explore .ex-title.place{left:min(36%,350px);right:min(16%,160px);font-size:clamp(16px,3.1vw,34px);top:18px}
+#explore .ex-sign.sm{font-size:clamp(12px,2.1vw,20px);padding:0 7px}
+#explore .ex-sign .vw,#explore .fo-bub .vw{color:#e53935}
+#explore .ex-big.sm{font-size:min(14vw,110px)}
+#explore .ex-let.wd .gl{font-size:min(12vh,9vw)}
+#explore .ex-let.emo .gl{-webkit-text-stroke:0;font-size:min(15vh,12vw);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
+#explore .ex-let.emo .ey{display:none}
+#explore .ex-thing.nopic .wd{font-size:clamp(24px,5vw,48px);padding:6px 16px;border-width:4px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+#explore .cr .emo{display:block;text-align:center;line-height:1;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .9);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+#explore .cr.still:not(.act):not(.spin):not(.dive):not(.hopping) .fo-in{animation:none}
+#explore .cr.vv-tramp.act .fo-in{animation:none}
+#explore .cr.spin .fo-in{animation:crSpin .8s ease-in-out}
+#explore .cr.dive .fo-in{animation:crDive 1.4s ease-in-out}
+#explore .cr.hopping .fo-in{animation:foAct .7s}
+#explore .cr.mv{transition:left .7s ease-in-out,top .7s ease-in-out}
+#explore .cr.lf .fo-face{scale:-1 1}
+#explore .cr.flyoff{transition:left 1.4s ease-in-out}
+#explore .cr .fo-face{transition:scale .4s}
+#explore .cr.big .fo-face{scale:1.7}
+@keyframes crSpin{50%{transform:translateY(-20%) rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes crDive{0%{transform:translateY(0)}35%{transform:translateY(-150%) rotate(-30deg)}65%{transform:translateY(10%) rotate(60deg);opacity:1}72%,92%{opacity:0;transform:translateY(30%)}100%{opacity:1;transform:translateY(0)}}
+#explore .ex-stop{position:absolute;transform:translate(-50%,-100%);border:none;background:none;padding:0;width:min(5.5vw,7.5vh)}
+#explore .ex-stop svg{display:block;width:100%;height:auto;overflow:visible}
+#explore .ex-bus{position:absolute;transform:translate(-50%,-100%);width:min(30vw,40vh);transition-property:left;transition-timing-function:ease-in-out;pointer-events:none}
+#explore .ex-bus svg{display:block;width:100%;height:auto;overflow:visible}
+#explore .ex-bus.go svg{animation:busBob .25s ease-in-out infinite alternate}
+#explore .ex-bus.go .whl{animation:busWheel .5s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes busBob{to{transform:translateY(-3%)}}
+@keyframes busWheel{to{transform:rotate(-360deg)}}
+#explore .ex-rider{position:absolute;left:31%;top:2%;pointer-events:none}
+#explore .ex-bus .fo-bub{bottom:80%}
+#explore .ex-pick{position:absolute;inset:0;z-index:980;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+#explore .ex-pick-in{position:relative;background:#fff8e1;border:6px solid #333;border-radius:28px;padding:16px 20px 22px;max-width:94vw;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#explore .ex-pick-t{text-align:center;font-weight:900;font-size:clamp(26px,5vw,46px);color:#ffc107;-webkit-text-stroke:2px #333;margin-bottom:10px}
+#explore .ex-pick-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#explore .ex-pick-c{width:min(27vw,250px);border:5px solid #333;border-radius:22px;background:#c5e1a5;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:clamp(14px,2.2vw,22px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#explore .ex-pick-c.here{filter:grayscale(.7);opacity:.7}
+#explore .ex-pick-c small{font-size:.75em}
+#explore .ex-pick-x{position:absolute;top:-22px;right:-22px;width:52px;height:52px;border-radius:50%;border:4px solid #333;background:#fff;font-size:24px;font-weight:900}
+#explore .mini{display:flex;align-items:flex-end;justify-content:center}
+#explore .mini svg{width:33%;height:auto;overflow:visible;margin:0 -2%}
+#explore.ex-fade{animation:exFade .35s ease-in}
+@keyframes exFade{to{filter:brightness(0)}}
+#explore .ex-out small{font-size:.7em}
+/* 🗺️ the Explore map */
+#explore .ow-loc{position:absolute;transform:translate(-50%,-100%);width:min(26vw,34vh);border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;z-index:500}
+#explore .ow-loc .mini{width:100%}
+#explore .ow-loc .mini svg{filter:drop-shadow(0 5px 0 rgba(0,0,0,.18))}
+#explore .ow-sign{white-space:nowrap;background:#fff;border:4px solid #333;border-radius:16px;padding:2px 12px;font-weight:900;font-size:clamp(15px,2.6vw,26px);box-shadow:0 5px 0 rgba(0,0,0,.2);margin-top:2px}
+#explore .ow-sign small{color:#f9a825;font-size:.7em}
+#explore .ow-loc.hop .mini{animation:exHop .5s}
+#explore .ow-deco{position:absolute;transform:translate(-50%,-100%);font-size:min(6vw,44px);pointer-events:none}
+#explore .ow-cloud{position:absolute;left:-15%;font-size:min(10vw,70px);opacity:.9;pointer-events:none;animation:owCloud 50s linear infinite}
+#explore .ow-sun{position:absolute;right:16%;top:3%;font-size:min(9vw,60px);pointer-events:none;animation:exSpin 4s ease-in-out infinite}
+@keyframes owCloud{to{left:110%}}
+@media (prefers-reduced-motion:reduce){#explore .ow-cloud,#explore .ex-bus *{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#explore .fo-in,#explore .fo-face,#explore .ex-spot::after{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#explore .pp,#explore .ex-arrow,#explore .ex-portal .in,#explore .ex-mat{animation:none}}
 `;
@@ -356,7 +420,7 @@
   }
 
   // ---------- 🏘️ ABC TOWN (was PHONICS TOWN; renamed by the teacher) ----------
-  const worldLeft = (p) => `${(p.c * 100 + p.x) / COLS}%`, worldTop = (p) => `${(p.r * 100 + p.y) / ROWS}%`;
+  const worldLeft = (p) => `${(p.c * 100 + p.x) / P.cols}%`, worldTop = (p) => `${(p.r * 100 + p.y) / P.rows}%`;
   const placeTown = (p) => { me.style.left = worldLeft(p); me.style.top = worldTop(p); pos = { ...p }; };
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
   const houseHalf = () => Math.min(19, (25 * innerHeight) / innerWidth) / 2; // a house's half width, in % of a screen
@@ -406,7 +470,7 @@
     ``,
   ];
   function ground(i, s) {
-    const t = THEMES[i], r = s.r, sl = SLOTS[s.letters.length];
+    const t = THEMES[i], r = s.r, sl = s.slots;
     const tops = sl.filter(([, y]) => y < 60).map(([x]) => x), bots = sl.filter(([, y]) => y > 60).map(([x]) => x);
     return `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="${t.grass}"/>${GROUNDFX[i]}
       <rect x="46" y="${r ? 0 : 72}" width="8" height="${r ? 63 : 28}" fill="${t.path}"/>${BACK[i]()}
@@ -465,60 +529,319 @@
     { id: "knight", s: 5, x: 9, y: 99 }, { id: "samurai", s: 5, x: 34, y: 52 },
   ];
 
-  function town() {
-    frame("ABC TOWN").addEventListener("click", close);
+  PLACES.abc = {
+    id: "abc", name: "ABC TOWN", ico: "🏘️", cols: 3, rows: 2,
+    screens: ["ABCDE", "FGHIJ", "KLMN", "OPQR", "STUV", "WXYZ"].map((s, i) => {
+      const blds = s.split("");
+      return { blds, slots: SLOTS[blds.length], c: i % 3, r: Math.floor(i / 3), label: `${blds[0]}–${blds[blds.length - 1]}`, theme: THEMES[i] };
+    }),
+    ground, decor: DECOR, loot: LOOT, stars: STARS, folks: FOLKS, critters: [],
+    exit: { s: 0 },               // 🛣️ the main road out (the left edge of this screen) goes back to the map
+    bus: { s: 0, x: 61, y: 62 },  // 🚏 the bus stop
+    map: { x: 21, y: 70, show: ["A", "B", "C"] }, // where it is on the Explore map, and the houses drawn there
+    starSay: "A Super Star!",
+  };
+
+  const signOf = (b) => b.sign || `${b.letter}${b.letter.toLowerCase()}`;
+  // Say a building's name when it's tapped (ABC Town: its letter)
+  const sayBld = (b) => (b.kind === "letter" ? sayLetter(b.letter) : C().say(b.say || b.name));
+
+  function town(opts = {}) {
+    lastPlace = P.id;
+    frame(P.name, P.screens[0].theme.grass).addEventListener("click", close);
+    root.querySelector(".ex-title").classList.add("place"); // (fitted between the HUD and the little map)
     world = document.createElement("div"); world.className = "ex-world";
-    const p = load(), at = (s, x, y) => ({ c: SCREENS[s].c, r: SCREENS[s].r, x, y });
+    world.style.width = `${P.cols * 100}%`; world.style.height = `${P.rows * 100}%`;
+    const p = load(), at = (s, x, y) => ({ c: P.screens[s].c, r: P.screens[s].r, x, y });
     const put = (el, q, z) => { el.style.left = worldLeft(q); el.style.top = worldTop(q); el.style.zIndex = z == null ? zOf(q.r, q.y) : z; world.appendChild(el); return el; };
-    SCREENS.forEach((s, i) => {
+    P.screens.forEach((s, i) => {
       const sc = document.createElement("div"); sc.className = "ex-scr";
-      sc.style.left = `${(s.c * 100) / COLS}%`; sc.style.top = `${(s.r * 100) / ROWS}%`;
-      sc.innerHTML = ground(i, s);
+      sc.style.width = `${100 / P.cols}%`; sc.style.height = `${100 / P.rows}%`;
+      sc.style.left = `${(s.c * 100) / P.cols}%`; sc.style.top = `${(s.r * 100) / P.rows}%`;
+      sc.innerHTML = P.ground(i, s);
       world.appendChild(sc);
-      DECOR[i].forEach(([e, x, y, k]) => { const d = document.createElement("span"); d.className = "ex-deco"; d.style.setProperty("--k", k); d.innerHTML = PROP[e] || e; put(d, at(i, x, y), zOf(s.r, y) - 2); });
+      (P.decor[i] || []).forEach(([e, x, y, k]) => { const d = document.createElement("span"); d.className = "ex-deco"; d.style.setProperty("--k", k); d.innerHTML = prop(e); put(d, at(i, x, y), zOf(s.r, y) - 2); });
     });
     me = makeMe(0.1);
     const hw = houseHalf();
-    Object.keys(HOUSES).forEach((L) => {
-      const h = housePos(L), b = HOUSES[L], st = starsFor(L, p);
-      const el = document.createElement("button"); el.className = "ex-house"; el.dataset.l = L;
-      el.innerHTML = `<span class="ex-hin">${svg(L)}<span class="ex-sign" style="color:${b.color}">${L}${L.toLowerCase()}${st ? ` <small>★${st}</small>` : ""}</span></span>`;
+    P.screens.flatMap((s) => s.blds).forEach((id) => {
+      const h = housePos(id), b = BLDS[id], st = starsFor(id, p);
+      const el = document.createElement("button"); el.className = "ex-house"; el.dataset.l = id;
+      el.innerHTML = `<span class="ex-hin">${svg(id)}<span class="ex-sign${b.signCls ? ` ${b.signCls}` : ""}" style="color:${b.color}">${signOf(b)}${st ? ` <small>★${st}</small>` : ""}</span></span>`;
       el.setAttribute("aria-label", b.name);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
-        sayLetter(L);
+        if (busy) return;
+        sayBld(b);
         el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");
-        goTo({ ...h, y: h.y + 3 }, () => { me.classList.add("in"); setTimeout(() => room(L), 380); });
+        goTo({ ...h, y: h.y + 3 }, () => { me.classList.add("in"); setTimeout(() => room(id), 380); });
       });
       put(el, h, zOf(h.r, h.y) - 1);
       // 🔤 its letter pal, standing outside by the door (unless it's inside today)
-      const c = pal(L);
-      if (c && !palInside[L]) put(palEl(c, Math.min(innerWidth, innerHeight) * 0.12), { ...h, x: h.x - hw * 0.62, y: h.y + 5 });
+      const c = b.kind === "letter" && pal(id);
+      if (c && !palInside[id]) put(palEl(c, Math.min(innerWidth, innerHeight) * 0.12), { ...h, x: h.x - hw * 0.62, y: h.y + 5 });
     });
     secrets(put, at);
     people(put, at);
+    critters(put, at);
+    busStop(put, at);
     world.appendChild(me);
     root.appendChild(world);
     placeTown(pos); me.style.zIndex = zOf(pos.r, pos.y);
     cam = { c: pos.c, r: pos.r };
     pan(true);
     hud();
+    busy = false;
+    if (opts.arrive === "map") { // 🛣️ walking in along the main road from the map
+      const to = { ...pos }; me.style.transitionDuration = "0ms"; placeTown({ ...pos, x: -4 }); void me.offsetWidth;
+      walk(pos, to, placeTown);
+      setTimeout(() => C().say(P.name.toLowerCase()), 300);
+    }
+    if (opts.arrive === "bus") busArrives();
     root.onclick = (e) => {
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button") || busy) return;
       const r = root.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
       if (x > 93 && screenAt(cam.c + 1, cam.r)) return goTo({ c: cam.c + 1, r: cam.r, x: 8, y: 68 });
       if (x < 7 && screenAt(cam.c - 1, cam.r)) return goTo({ c: cam.c - 1, r: cam.r, x: 92, y: 68 });
+      if (x < 7 && atExit()) return toMap();
       if (y > 95 && screenAt(cam.c, cam.r + 1)) return goTo({ c: cam.c, r: cam.r + 1, x: 50, y: 26 });
       if (y < 16 && screenAt(cam.c, cam.r - 1)) return goTo({ c: cam.c, r: cam.r - 1, x: 50, y: 97 });
       goTo({ c: cam.c, r: cam.r, x: Math.min(97, Math.max(3, x)), y: Math.min(98, Math.max(22, y)) });
     };
   }
+  const prop = (e) => PROP[e] || (P && P.props && P.props[e]) || e;
+  let busy = false;      // the bus is coming / going (taps wait)
+  let lastPlace = "abc"; // the place you were last in (the map starts you there)
 
-  // 💬 A speech bubble over something (and its line spoken)
-  function bubble(el, text) {
+  // 🛣️ Walk out along the main road (the left edge of the place's first screen) and you're back on the Explore map.
+  const atExit = () => { const s = P.screens[P.exit.s]; return cam.c === s.c && cam.r === s.r; };
+  function toMap() {
+    busy = true;
+    walk(pos, { ...pos, x: -6, y: 68 }, placeTown, () => overworld(P.id));
+  }
+
+  // 💬 A speech bubble over something (and its line spoken). html: the text is markup (a word with its vowel in red).
+  function bubble(el, text, html) {
     el.querySelectorAll(":scope > .fo-bub").forEach((b) => b.remove());
-    const b = document.createElement("span"); b.className = "fo-bub"; b.textContent = text;
+    const b = document.createElement("span"); b.className = "fo-bub"; if (html) b.innerHTML = text; else b.textContent = text;
     el.appendChild(b); setTimeout(() => b.remove(), 1900);
+  }
+  // A word for a bubble: in 3 Letter Lake the middle vowel of a CVC word is red (c-a-t)
+  const hiWord = (w) => { const u = String(w).toUpperCase().replace(/[<>&]/g, ""); return P && P.hi === "vowel" && /^[a-z][aeiou][a-z]$/.test(w) ? `${u[0]}<b class="vw">${u[1]}</b>${u[2]}` : u; };
+
+  // 🐸 Critters and toys around a place (place.critters, js/explore-places.js): tap one and it does its thing,
+  // says its word (3 Letter Lake: a CVC word, its vowel red in the bubble; Vocabulary Village: a theme word).
+  // { s, x, y, k: size, art: html, word | words: [[word, emoji]…] (taken in turn) | lines, bub, burst, sfx,
+  //   act: "hop" | "spin" | "dive" | "fly" | "path" (pts: [[x, y]…]) | "grow", auto: ms (does it by itself too),
+  //   patrol: { x2, t }, tap(el, n, api): its own move }
+  function critters(put, at) {
+    (P.critters || []).forEach((d) => {
+      const s = P.screens[d.s];
+      const el = document.createElement("button"); el.className = "fo cr" + (d.still ? " still" : "") + (d.cls ? ` ${d.cls}` : "");
+      el.setAttribute("aria-label", d.word || (d.words && d.words[0][0]) || "friend");
+      el.style.setProperty("--fk", d.k || 1);
+      el.innerHTML = `<span class="fo-face"><span class="fo-in">${d.art}</span></span>`;
+      put(el, at(d.s, d.x, d.y), d.z != null ? zOf(s.r, d.z) : undefined);
+      el._home = at(d.s, d.x, d.y); el._at = 0;
+      if (d.patrol) {
+        el.classList.add("patrol");
+        el.style.setProperty("--a", worldLeft(at(d.s, d.x, 0))); el.style.setProperty("--b", worldLeft(at(d.s, d.patrol.x2, 0)));
+        el.style.setProperty("--t", `${d.patrol.t}s`); el.style.setProperty("--f", (d.patrol.x2 > d.x ? 1 : -1) * (d.flip ? -1 : 1));
+        el.style.animationDelay = `${-Math.random() * d.patrol.t}s`;
+      }
+      let n = 0;
+      el.addEventListener("click", (e) => { e.stopPropagation(); critterTap(el, d, n++); });
+      if (d.auto) { const go = () => { if (!el.isConnected) return; critterAct(el, d, -1); later(go, d.auto * (0.8 + Math.random() * 0.4)); }; later(go, d.auto * Math.random()); }
+    });
+  }
+  const critterApi = () => ({ say: (t) => C().say(t), bubble, burst, act, later, sfx: (k) => SFX[k] && SFX[k](), hiWord, worldLeft, worldTop });
+  function critterTap(el, d, k) {
+    let word = d.word, em = d.burst;
+    if (d.words) { const w = d.words[k % d.words.length]; word = w[0]; if (w[1]) em = w[1]; }
+    if (d.lines) C().say(d.lines[k % d.lines.length]); else if (word) C().say(word);
+    if (word) bubble(el, `${hiWord(word)}!`, true); else if (d.bub) bubble(el, d.bub[k % d.bub.length]);
+    if (em) burst(el, em, d.n || 3);
+    (SFX[d.sfx] || (() => [520, 780].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.08, j * 0.06))))();
+    if (d.tap) d.tap(el, k, critterApi()); else critterAct(el, d, k);
+  }
+  function critterAct(el, d, k) {
+    const cls = (c, ms) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); };
+    if (d.act === "spin") cls("spin", 850);
+    else if (d.act === "dive") { cls("dive", 1450); setTimeout(() => el.isConnected && burst(el, "💦", 3), 900); }
+    else if (d.act === "grow") el.classList.toggle("big");
+    else if (d.act === "path" && d.pts) {
+      el._at = (el._at + 1) % d.pts.length;
+      const [x, y] = d.pts[el._at], q = { ...el._home, x, y };
+      el.classList.add("mv"); el.classList.toggle("lf", parseFloat(el.style.left) > parseFloat(worldLeft(q)));
+      cls("hopping", 750);
+      el.style.left = worldLeft(q); el.style.top = worldTop(q);
+    } else if (d.act === "fly") { // off one side and back in from the other
+      if (el.classList.contains("away")) return;
+      el.classList.add("away", "flyoff"); el.style.left = worldLeft({ ...el._home, x: 115 });
+      setTimeout(() => {
+        el.classList.remove("flyoff"); el.style.left = worldLeft({ ...el._home, x: -15 }); void el.offsetWidth;
+        el.classList.add("flyoff"); el.style.left = worldLeft(el._home);
+        setTimeout(() => el.classList.remove("away", "flyoff"), 1500);
+      }, 1500);
+    } else act(el, 900);
+  }
+
+  // ---------- 🚌 The bus: from any place's bus stop, straight to another place ----------
+  const BUS = `<svg viewBox="0 0 200 104" aria-hidden="true"><g stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 84V30Q8 12 28 12H186Q196 12 196 24V84Z" fill="#ffc107"/><rect x="8" y="66" width="188" height="7" fill="#e53935" stroke="none"/>
+    <path d="M8 30Q8 12 28 12H40V58H8Z" fill="#b3e5fc"/>
+    <rect x="52" y="22" width="34" height="30" rx="5" fill="#b3e5fc"/><rect x="96" y="22" width="34" height="30" rx="5" fill="#b3e5fc"/><rect x="140" y="22" width="34" height="30" rx="5" fill="#b3e5fc"/>
+    <circle cx="20" cy="30" r="8" fill="#fff"/><circle class="pp" cx="18" cy="31" r="4" fill="#222" stroke="none"/><circle cx="34" cy="32" r="6" fill="#fff"/><circle class="pp" cx="32" cy="33" r="3" fill="#222" stroke="none"/>
+    <path d="M10 44Q22 54 36 44" fill="#7a1a2a"/><rect x="2" y="74" width="16" height="10" rx="3" fill="#fff59d"/>
+    <rect x="186" y="74" width="10" height="10" rx="2" fill="#e53935"/>
+    <g class="whl"><circle cx="46" cy="86" r="14" fill="#424242"/><circle cx="46" cy="86" r="5" fill="#bdbdbd"/></g>
+    <g class="whl"><circle cx="160" cy="86" r="14" fill="#424242"/><circle cx="160" cy="86" r="5" fill="#bdbdbd"/></g></g></svg>`;
+  const STOP = `<svg viewBox="0 0 40 100"><g stroke="#333" stroke-width="3"><path d="M20 98V30" stroke="#607d8b" stroke-width="6"/><rect x="10" y="94" width="20" height="5" fill="#607d8b"/>
+    <circle cx="20" cy="20" r="18" fill="#e53935"/><circle cx="20" cy="20" r="12" fill="#fff"/></g><text x="20" y="27" font-size="16" text-anchor="middle">🚌</text></svg>`;
+  let bus = null;
+  function busStop(put, at) {
+    if (!P.bus) return;
+    const b = P.bus, el = document.createElement("button"); el.className = "ex-stop"; el.innerHTML = STOP; el.setAttribute("aria-label", "Bus stop");
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (busy) return;
+      C().say("Bus stop!");
+      busy = true;
+      walk(pos, { ...at(b.s, b.x + 4, b.y + 6) }, placeTown, callBus);
+    });
+    put(el, at(b.s, b.x, b.y));
+  }
+  // The bus as an element in the world on the stop's screen, at x (% of that screen); you (a copy) sit at its window.
+  function busEl(x, withMe) {
+    const s = P.screens[P.bus.s];
+    bus = document.createElement("div"); bus.className = "ex-bus";
+    bus.innerHTML = BUS;
+    if (withMe) { const m = window.Mascot ? window.Mascot.el(Math.min(innerWidth, innerHeight) * 0.07) : document.createElement("span"); m.classList.add("ex-rider"); bus.appendChild(m); }
+    bus.style.left = worldLeft({ c: s.c, x }); bus.style.top = worldTop({ r: s.r, y: P.bus.y + 10 });
+    bus.style.zIndex = zOf(s.r, P.bus.y + 10);
+    world.appendChild(bus);
+    return bus;
+  }
+  const busX = () => P.bus.x + 20; // where the bus stops (its middle), just past the stop sign
+  function drive(x, ms, then) {
+    const s = P.screens[P.bus.s];
+    bus.classList.add("go"); bus.style.transitionDuration = `${ms}ms`;
+    bus.style.left = worldLeft({ c: s.c, x });
+    [0, 1].forEach((j) => C().sfx.tone(140 + j * 30, 0.25, "sawtooth", 0.03, j * 0.25));
+    setTimeout(() => { bus.classList.remove("go"); if (then) then(); }, ms);
+  }
+  const honk = () => { C().sfx.tone(420, 0.18, "square", 0.05); C().sfx.tone(330, 0.25, "square", 0.05, 0.22); };
+  function callBus() {
+    busEl(125, false);
+    honk();
+    void bus.offsetWidth;
+    drive(busX(), 1800, () => {
+      bubble(bus, "BEEP BEEP!");
+      C().say("All aboard!");
+      me.classList.add("in");
+      setTimeout(() => { bus.remove(); busEl(busX(), true); pickPlace(); }, 450);
+    });
+  }
+  // WHERE TO? Big pictures of the 3 places (the one you're in is marked 📍 and takes you nowhere).
+  function pickPlace() {
+    const box = document.createElement("div"); box.className = "ex-pick";
+    box.innerHTML = `<div class="ex-pick-in"><div class="ex-pick-t">🚌 WHERE TO?</div><div class="ex-pick-row"></div><button class="ex-pick-x">✕</button></div>`;
+    Object.values(PLACES).forEach((pl) => {
+      const b = document.createElement("button"); b.className = "ex-pick-c" + (pl === P ? " here" : "");
+      b.innerHTML = `<span class="mini">${pl.map.show.map((id) => svg(id)).join("")}</span><b>${pl.ico} ${pl.name}</b>${pl === P ? "<small>📍 YOU ARE HERE</small>" : ""}`;
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (pl === P) { C().say("You are here!"); return; }
+        C().say(pl.name.toLowerCase());
+        box.remove();
+        honk();
+        drive(-40, 1700, () => { root.classList.add("ex-fade"); setTimeout(() => { root.classList.remove("ex-fade"); travel(pl.id); }, 350); });
+      });
+      box.querySelector(".ex-pick-row").appendChild(b);
+    });
+    box.querySelector(".ex-pick-x").addEventListener("click", (e) => { // changed your mind: off the bus again
+      e.stopPropagation(); box.remove(); me.classList.remove("in");
+      bus.querySelector(".ex-rider") && bus.querySelector(".ex-rider").remove();
+      drive(-40, 1700, () => { bus.remove(); bus = null; busy = false; });
+    });
+    box.addEventListener("click", (e) => e.stopPropagation());
+    root.appendChild(box);
+    C().say("Where to?");
+  }
+  function travel(id) {
+    P = PLACES[id];
+    const s = P.screens[P.bus.s];
+    pos = { c: s.c, r: s.r, x: P.bus.x + 4, y: P.bus.y + 6 };
+    town({ arrive: "bus" });
+  }
+  function busArrives() {
+    busy = true;
+    me.classList.add("in");
+    busEl(125, true); void bus.offsetWidth;
+    honk();
+    drive(busX(), 1800, () => {
+      bus.querySelector(".ex-rider") && bus.querySelector(".ex-rider").remove();
+      me.classList.remove("in");
+      C().say(P.name.toLowerCase());
+      setTimeout(() => drive(-40, 1700, () => { bus.remove(); bus = null; }), 500);
+      busy = false;
+    });
+  }
+
+  // ---------- 🗺️ The Explore map: one screen with the three places on it ----------
+  const HUB = { x: 50, y: 74 };
+  function overworld(from) {
+    P = null; world = null; busy = false;
+    frame("EXPLORE", "#7cc35a").addEventListener("click", close);
+    const loc = (pl) => ({ x: pl.map.x, y: pl.map.y + 11 });  // where you stand, just in front of its sign
+    root.insertAdjacentHTML("beforeend", `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="100" height="100" fill="#8bd46a"/>
+      <path d="M0 0H100V22Q86 28 72 22T44 24T18 21T0 25Z" fill="#b3e5fc"/>
+      <path d="M0 25Q10 10 22 22Q30 6 42 20Q52 12 60 22Q72 4 84 20Q92 12 100 20V30H0Z" fill="#81c784"/><path d="M0 30Q20 22 40 30T80 29T100 30V34H0Z" fill="#66bb6a"/>
+      <ellipse cx="50" cy="37" rx="22" ry="9" fill="#64b5f6" stroke="#4a8fc4" stroke-width=".8"/><ellipse cx="42" cy="34" rx="6" ry="1.6" fill="#bbdefb"/><ellipse cx="60" cy="38" rx="4" ry="1.2" fill="#bbdefb"/>
+      ${Object.values(PLACES).map((pl) => { const a = loc(pl); return `<path d="M${HUB.x} ${HUB.y}Q${(HUB.x + a.x) / 2} ${(HUB.y + a.y) / 2 + 6} ${a.x} ${a.y}" fill="none" stroke="#e8d3a2" stroke-width="5" stroke-linecap="round"/>`; }).join("")}
+      <circle cx="${HUB.x}" cy="${HUB.y}" r="4" fill="#e8d3a2"/></svg>`);
+    [["🌲", 6, 40], ["🌲", 10, 46], ["🌳", 92, 40], ["🌲", 88, 46], ["🌳", 34, 92], ["🌻", 64, 94], ["🌷", 8, 92], ["🌳", 94, 94], ["🐄", 90, 60], ["🐑", 8, 62], ["⛵", 62, 36], ["⛰️", 14, 26], ["🏔️", 80, 26]].forEach(([e, x, y]) => {
+      root.insertAdjacentHTML("beforeend", `<span class="ow-deco" style="left:${x}%;top:${y}%">${e}</span>`);
+    });
+    root.insertAdjacentHTML("beforeend", `<span class="ow-cloud" style="top:6%;animation-delay:-8s">☁️</span><span class="ow-cloud" style="top:13%;animation-delay:-30s;animation-duration:70s">☁️</span><span class="ow-sun">☀️</span>`);
+    const p = load();
+    Object.values(PLACES).forEach((pl) => {
+      const st = pl.screens.flatMap((s) => s.blds).reduce((n, id) => n + starsFor(id, p), 0);
+      const b = document.createElement("button"); b.className = `ow-loc ow-${pl.id}`;
+      b.style.left = `${pl.map.x}%`; b.style.top = `${pl.map.y}%`;
+      b.innerHTML = `<span class="mini">${pl.map.show.map((id) => svg(id)).join("")}</span><span class="ow-sign">${pl.ico} ${pl.name}${st ? ` <small>★${st}</small>` : ""}</span>`;
+      b.setAttribute("aria-label", pl.name);
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (busy) return;
+        busy = true;
+        C().say(pl.name.toLowerCase());
+        b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+        const legs = [HUB, loc(pl)];
+        const step = () => { const to = legs.shift(); if (!to) return enter(pl.id); walk(mp, to, placeMap, step); };
+        if (Math.hypot(mp.x - loc(pl).x, mp.y - loc(pl).y) < 2) legs.shift();
+        else if (Math.hypot(mp.x - HUB.x, mp.y - HUB.y) < 2) legs.shift();
+        step();
+      });
+      root.appendChild(b);
+    });
+    let mp = from && PLACES[from] ? loc(PLACES[from]) : { ...HUB };
+    const placeMap = (q) => { me.style.left = `${q.x}%`; me.style.top = `${q.y}%`; me.style.zIndex = 600; mp = { ...q }; };
+    root.appendChild(makeMe(0.09));
+    me.style.transitionDuration = "0ms"; placeMap(mp);
+    root.onclick = (e) => { // tap the grass: wander a little (along the map)
+      if (e.target.closest("button") || busy) return;
+      const r = root.getBoundingClientRect();
+      walk(mp, { x: Math.min(96, Math.max(4, ((e.clientX - r.left) / r.width) * 100)), y: Math.min(97, Math.max(36, ((e.clientY - r.top) / r.height) * 100)) }, placeMap);
+    };
+    setTimeout(() => C().say("Where do you want to go?"), 300);
+  }
+  function enter(id) {
+    P = PLACES[id];
+    const s = P.screens[P.exit.s];
+    pos = { c: s.c, r: s.r, x: 9, y: 68 };
+    town({ arrive: "map" });
   }
   function burst(el, emoji, n = 3) {
     for (let k = 0; k < n; k++) {
@@ -572,8 +895,8 @@
     return el;
   }
   function people(put, at) {
-    FOLKS.forEach((d) => {
-      const s = SCREENS[d.s], el = folkEl(d.id, d.z);
+    (P.folks || []).forEach((d) => {
+      const s = P.screens[d.s], el = folkEl(d.id, d.z);
       if (d.roofs) return ninja(el, d.s);
       if (d.hang) { el.classList.add("hang"); el.style.setProperty("--len", `${d.hang}vh`); put(el, at(d.s, d.x, d.y), zOf(s.r, 60)); return; }
       put(el, at(d.s, d.x, d.y));
@@ -591,7 +914,7 @@
     el.classList.add("roof");
     el.style.zIndex = 450;
     world.appendChild(el);
-    const roofs = SCREENS[si].letters.filter((L) => housePos(L).y < 60);
+    const roofs = P.screens[si].blds.filter((L) => housePos(L).y < 60);
     let k = 0;
     const hop = () => {
       const h = world.querySelector(`.ex-house[data-l="${roofs[k % roofs.length]}"] .ex-sign`);
@@ -608,7 +931,8 @@
   }
   // 🪙 The thief hides behind a house (any screen), peeking out. Tap him: EEK! and he runs off, to hide again later.
   function hideThief() {
-    const L = rnd(Object.keys(HOUSES)), h = housePos(L), side = Math.random() < 0.5 ? -1 : 1;
+    if (!world || !world.isConnected) return;
+    const L = rnd(P.screens.flatMap((s) => s.blds)), h = housePos(L), side = Math.random() < 0.5 ? -1 : 1;
     const el = folkEl("thief");
     el.classList.add("hide"); el.style.setProperty("--dir", side);
     el.style.left = worldLeft({ ...h, x: h.x + side * houseHalf() * 0.72 }); el.style.top = worldTop({ ...h, y: h.y - 1 });
@@ -639,7 +963,7 @@
     const h = document.createElement("div"); h.className = "ex-hud";
     const s = window.Items ? window.Items.slots() : [];
     h.innerHTML = `<span class="ex-bag">${[0, 1, 2].map((k) => `<i class="${s[k] ? "" : "e"}">${s[k] ? window.Items.ITEMS[s[k]].icon : ""}</i>`).join("")}</span>` +
-      `<span class="ex-stars">🌟<b>${loadList(STAR_KEY).length}/6</b></span>`;
+      `<span class="ex-stars">🌟<b>${starsHere()}/${P.stars.length}</b></span>`;
     root.appendChild(h);
   }
   // Something flies from `from` up into the HUD
@@ -654,19 +978,23 @@
     an.onfinish = () => { f.remove(); hud(); };
   }
 
+  const starsHere = () => { const f = loadList(STAR_KEY); return P.stars.filter((_, i) => f.includes(spotKey(i))).length; };
   function secrets(put, at) {
     const taken = loadList(LOOT_KEY), found = loadList(STAR_KEY);
-    SCREENS.forEach((s, i) => {
+    P.screens.forEach((s, i) => {
       // 🎁 the item spot
-      const [e, x, y, k] = LOOT[i];
-      const lt = document.createElement("button"); lt.className = "ex-spot loot" + (taken.includes(i) ? "" : " ready"); lt.style.setProperty("--k", k);
-      lt.innerHTML = `<span class="sp">${PROP[e] || e}</span>`; lt.setAttribute("aria-label", "Secret");
-      lt.addEventListener("click", (ev) => { ev.stopPropagation(); lootTap(i, lt); });
-      put(lt, at(i, x, y));
+      if (P.loot[i]) {
+        const [e, x, y, k] = P.loot[i];
+        const lt = document.createElement("button"); lt.className = "ex-spot loot" + (taken.includes(spotKey(i)) ? "" : " ready"); lt.style.setProperty("--k", k);
+        lt.innerHTML = `<span class="sp">${prop(e)}</span>`; lt.setAttribute("aria-label", "Secret");
+        lt.addEventListener("click", (ev) => { ev.stopPropagation(); lootTap(i, lt); });
+        put(lt, at(i, x, y));
+      }
       // 🌟 the hidden Super Star
-      const d = STARS[i];
-      const st = document.createElement("button"); st.className = `ex-spot star st${i}` + (found.includes(i) ? " found" : " ready"); st.style.setProperty("--k", d.s);
-      st.innerHTML = `<span class="sp">${PROP[d.p] || d.p}</span>`; st.setAttribute("aria-label", "Secret");
+      const d = P.stars[i];
+      if (!d) return;
+      const st = document.createElement("button"); st.className = `ex-spot star ${P.id === "abc" ? `st${i}` : d.cls || ""}` + (found.includes(spotKey(i)) ? " found" : " ready"); st.style.setProperty("--k", d.s);
+      st.innerHTML = `<span class="sp">${prop(d.p)}</span>`; st.setAttribute("aria-label", "Secret");
       st.addEventListener("click", (ev) => { ev.stopPropagation(); starTap(i, st); });
       put(st, at(i, d.x, d.y));
     });
@@ -675,10 +1003,10 @@
     act(el, 600);
     const I = window.Items;
     if (!I || !I.on()) { C().sfx.tone(300, 0.1, "triangle", 0.08); return; }
-    if (loadList(LOOT_KEY).includes(i)) { bubble(el, "EMPTY!"); C().say("Empty! Play a challenge, then come back!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
+    if (loadList(LOOT_KEY).includes(spotKey(i))) { bubble(el, "EMPTY!"); C().say("Empty! Play a challenge, then come back!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
     const id = rnd(LOOT_IDS);
     if (!I.give(id)) { bubble(el, "BAG FULL!"); C().say("Your bag is full! Use an item first!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
-    C().storage.set(LOOT_KEY, [...loadList(LOOT_KEY), i]);
+    C().storage.set(LOOT_KEY, [...loadList(LOOT_KEY), spotKey(i)]);
     el.classList.remove("ready");
     flyTo(el, I.ITEMS[id].icon, ".ex-bag");
     bubble(el, `${I.ITEMS[id].name}!`);
@@ -686,25 +1014,27 @@
     [523, 659, 784, 1047].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.09, j * 0.07));
   }
   function starTap(i, el) {
-    const d = STARS[i], found = loadList(STAR_KEY);
+    const d = P.stars[i], found = loadList(STAR_KEY), key = spotKey(i);
     act(el, 600);
-    if (found.includes(i)) { C().sfx.tone(300, 0.08, "triangle", 0.06); return; }
+    if (found.includes(key)) { C().sfx.tone(300, 0.08, "triangle", 0.06); return; }
     if (d.taps) { // ✖️ dig, dig, dig!
       el.dataset.n = (+el.dataset.n || 0) + 1;
       burst(el, "🟫", 3);
       C().sfx.tone(160 + el.dataset.n * 60, 0.08, "square", 0.06);
       if (+el.dataset.n < d.taps) { bubble(el, "DIG!"); return; }
     }
-    const got = [...found, i];
+    const got = [...found, key];
     C().storage.set(STAR_KEY, got);
     el.classList.remove("ready"); el.classList.add("found");
     bubble(el, d.word);
     flyTo(el, "🌟", ".ex-stars");
-    C().say(`A Super Star! ${got.length}!`);
+    const n = starsHere();
+    C().say(`A Super Star! ${n}!`);
     [523, 659, 784, 1047, 1319, 1568].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.1, j * 0.08));
     const r = el.getBoundingClientRect();
     if (C().confetti) C().confetti(root, r.left + r.width / 2, r.top, { count: 60 });
-    if (got.length >= STARS.length) later(() => {
+    if (n >= P.stars.length && P.id !== "abc") later(() => C().say(`You found all the Super Stars in ${P.name.toLowerCase()}!`), 1600);
+    if (n >= P.stars.length && P.id === "abc") later(() => {
       const c = window.Mascot && window.Mascot.unlock("superstar");
       if (c) { C().say("All six Super Stars!"); setTimeout(() => window.Mascot.celebrate([c]), 1200); }
     }, 1600);
@@ -724,7 +1054,7 @@
   function pan(instant) {
     if (!world) return;
     if (instant) world.style.transition = "none";
-    world.style.transform = `translate(${(-cam.c * 100) / COLS}%, ${(-cam.r * 100) / ROWS}%)`;
+    world.style.transform = `translate(${(-cam.c * 100) / P.cols}%, ${(-cam.r * 100) / P.rows}%)`;
     if (instant) { void world.offsetWidth; world.style.transition = ""; }
     arrows();
   }
@@ -732,7 +1062,14 @@
   // Big nudging arrows at the edges that lead somewhere, labelled with the letters that way, and a little map.
   function arrows() {
     root.querySelectorAll(".ex-arrow,.ex-map").forEach((a) => a.remove());
-    const range = (s) => `${s.letters[0]}–${s.letters[s.letters.length - 1]}`;
+    const range = (s) => s.label;
+    if (atExit() && !screenAt(cam.c - 1, cam.r)) { // 🛣️ the main road out: back to the map
+      const a = document.createElement("button"); a.className = "ex-arrow l ex-out";
+      a.style.left = "4%"; a.style.top = "68%";
+      a.innerHTML = `◀<small>🗺️ MAP</small>`; a.setAttribute("aria-label", "Back to the map");
+      a.addEventListener("click", (e) => { e.stopPropagation(); if (!busy) toMap(); });
+      root.appendChild(a);
+    }
     [["r", 1, 0, "▶", 96, 68, 8, 68], ["l", -1, 0, "◀", 4, 68, 92, 68], ["d", 0, 1, "▼", 50, 94, 50, 26], ["u", 0, -1, "▲", 50, 17, 50, 97]].forEach(([k, dc, dr, ico, ax, ay, tx, ty]) => {
       const s = screenAt(cam.c + dc, cam.r + dr);
       if (!s) return;
@@ -740,14 +1077,16 @@
       a.style.left = `${ax}%`; a.style.top = `${ay}%`;
       a.innerHTML = k === "u" ? `${ico}<small>${range(s)}</small>` : k === "d" ? `<small>${range(s)}</small>${ico}` : `${ico}<small>${range(s)}</small>`;
       a.setAttribute("aria-label", `Go to ${range(s)}`);
-      a.addEventListener("click", (e) => { e.stopPropagation(); goTo({ c: s.c, r: s.r, x: tx, y: ty }); });
+      a.addEventListener("click", (e) => { e.stopPropagation(); if (!busy) goTo({ c: s.c, r: s.r, x: tx, y: ty }); });
       root.appendChild(a);
     });
     const m = document.createElement("div"); m.className = "ex-map";
-    SCREENS.forEach((s, i) => {
-      const b = document.createElement("button"); b.innerHTML = `${THEMES[i].ico}<small>${range(s)}</small>`;
+    m.style.gridTemplateColumns = `repeat(${P.cols},1fr)`;
+    P.screens.forEach((s) => {
+      const b = document.createElement("button"); b.innerHTML = `${s.theme.ico}<small>${range(s)}</small>`;
+      b.style.gridColumn = s.c + 1; b.style.gridRow = s.r + 1;
       if (s.c === cam.c && s.r === cam.r) b.className = "on";
-      b.addEventListener("click", (e) => { e.stopPropagation(); clearTimeout(walk.t); me.classList.remove("walk"); me.style.transitionDuration = "0ms"; placeTown({ c: s.c, r: s.r, x: 50, y: 70 }); cam = { c: s.c, r: s.r }; pan(); });
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (busy) return; clearTimeout(walk.t); me.classList.remove("walk"); me.style.transitionDuration = "0ms"; placeTown({ c: s.c, r: s.r, x: 50, y: 70 }); cam = { c: s.c, r: s.r }; pan(); });
       m.appendChild(b);
     });
     root.appendChild(m);
@@ -755,7 +1094,9 @@
 
   // ---------- 🏠 Inside a house ----------
   const ROOM_SPOTS = [[17, 62], [83, 62], [27, 92], [73, 92]];
+  const ROOM_SPOTS6 = [[16, 62], [84, 62], [34, 76], [66, 76], [17, 96], [83, 96]];
   function room(L, at) {
+    if (BLDS[L].kind !== "letter") return room2(L, at);
     const b = HOUSES[L];
     frame("", "#fff").addEventListener("click", () => leave(L));
     let rp = at || { x: 50, y: 94 };
@@ -814,8 +1155,73 @@
     if (!at) setTimeout(() => sayLetter(L), 200);
   }
 
+  // 🏠 Inside a 3 Letter Lake or Vocabulary Village building: the same room, with the vowel (lake: a big googly "a",
+  // and the house's own word) or the theme (village: its icon) against the wall, and its words on the floor
+  // (lake: CVC words with that vowel and a picture; village: the theme's words), 6 picked each visit.
+  function room2(id, at) {
+    const b = BLDS[id];
+    frame("", "#fff").addEventListener("click", () => leave(id));
+    let rp = at || { x: 50, y: 94 };
+    const place = (p) => { me.style.left = `${p.x}%`; me.style.top = `${p.y}%`; rp = { ...p }; };
+    const go = (to, then) => walk(rp, to, place, then);
+    root.insertAdjacentHTML("beforeend", `<div class="ex-wall" style="background-image:radial-gradient(${b.color}55 2px,transparent 3px);background-size:26px 26px;background-color:#fffdf5"></div><div class="ex-frame" style="left:28%">${svg(id)}</div>
+      <div class="ex-floor"></div><div class="ex-rug" style="background:${b.color}aa"></div>
+      <div class="ex-win" style="right:28%"><span>☁️</span></div>`);
+    const wallLet = (html, x, line, tag, cls) => {
+      const el = document.createElement("button"); el.className = `ex-let ${cls || ""}`; el.style.left = `${x}%`;
+      el.innerHTML = `<span class="ey"><i></i><i></i></span><span class="gl" style="color:${b.color}">${html}</span><span class="tag">${tag}</span>`;
+      el.setAttribute("aria-label", line);
+      el.addEventListener("click", (e) => { e.stopPropagation(); C().say(line); el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); });
+      root.appendChild(el);
+    };
+    if (b.kind === "vowel") {
+      wallLet(b.vowel, 13, `${b.vowel === "a" ? "Ay" : b.vowel}! In the middle, like ${b.word}!`, `_${b.vowel}_`);
+      wallLet(`${b.word[0]}<b style="color:#e53935">${b.word[1]}</b>${b.word[2]}`, 87, b.word, b.word.toUpperCase(), "wd");
+    } else wallLet(b.ico, 13, b.say || b.name, b.short, "emo");
+    const st = starsFor(id);
+    const portal = document.createElement("button"); portal.className = "ex-portal"; portal.setAttribute("aria-label", "Challenge");
+    portal.innerHTML = `<span class="in">⭐<span>CHALLENGE</span><small>${st ? "★" + st : ""}</small></span>`;
+    portal.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 46 }, () => doors(id)); });
+    root.appendChild(portal);
+    const ex = document.createElement("button"); ex.className = "ex-exit"; ex.setAttribute("aria-label", "Go outside");
+    ex.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 100 }, () => leave(id)); });
+    root.appendChild(ex);
+    root.insertAdjacentHTML("beforeend", `<span class="ex-mat">⬇️</span>`);
+    C().shuffle(roomWords(b)).slice(0, 6).forEach((p, i) => {
+      const [x, y] = ROOM_SPOTS6[i];
+      const t = document.createElement("button"); t.className = "ex-thing" + (p.emoji ? "" : " nopic"); t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = y * 2;
+      const w = b.kind === "vowel" ? `${p.word[0]}<b>${p.word[1]}</b>${p.word.slice(2)}` : p.word;
+      t.innerHTML = `${p.emoji ? `<span class="em">${p.emoji}</span>` : ""}<span class="wd">${w}</span>`;
+      t.setAttribute("aria-label", p.word);
+      t.addEventListener("click", (e) => {
+        e.stopPropagation();
+        C().say(p.word); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop");
+        go({ x: x + (x < 50 ? 11 : -11), y: y - 2 });
+      });
+      root.appendChild(t);
+    });
+    root.appendChild(makeMe(0.15));
+    me.style.transitionDuration = "0ms"; place(rp); me.style.zIndex = Math.round(rp.y * 2);
+    root.onclick = (e) => {
+      if (e.target.closest("button")) return;
+      const r = root.getBoundingClientRect();
+      go({ x: Math.min(96, Math.max(4, ((e.clientX - r.left) / r.width) * 100)), y: Math.min(98, Math.max(46, ((e.clientY - r.top) / r.height) * 100)) });
+    };
+    if (!at) setTimeout(() => sayBld(b), 200);
+  }
+  // The words shown in a lake / village room: { word, emoji }
+  function roomWords(b) {
+    const lists = window.WORD_LISTS || [];
+    if (b.kind === "vowel") {
+      const cvc = lists.find((l) => l.id === "cvc");
+      return ((cvc && cvc.items) || []).filter((it) => it.emoji && it.text[1] === b.vowel).map((it) => ({ word: it.text, emoji: it.emoji }));
+    }
+    return (b.words || []).map((w) => ({ word: w, emoji: (b.emoji || {})[w] || "" }));
+  }
+
   // Out of the house: back in town, standing at its door.
   function leave(L) {
+    P = placeOf(L);
     const h = housePos(L);
     pos = { ...h, y: h.y + 4 };
     town();
@@ -824,10 +1230,10 @@
   // 🌀 The CHALLENGE: 5 doors, each a level; a door opens once the one before has a star. Beat the last door
   // and the house's letter pal is yours (shown beside the doors: a 🔒 until then).
   function doors(L) {
-    const b = HOUSES[L];
-    frame(`${L}${L.toLowerCase()} CHALLENGE`, "#2e7d32").addEventListener("click", () => room(L, { x: 50, y: 48 }));
+    const b = BLDS[L], big = b.kind === "letter" ? `${L}${L.toLowerCase()}` : signOf(b);
+    frame(`${b.kind === "letter" ? big : b.name} CHALLENGE`, "#2e7d32").addEventListener("click", () => room(L, { x: 50, y: 48 }));
     const box = document.createElement("div"); box.className = "ex-room";
-    box.innerHTML = `<div class="ex-big" style="color:${b.color}">${L}${L.toLowerCase()}</div><div class="ex-doors"></div>`;
+    box.innerHTML = `<div class="ex-big${b.kind === "words" ? " sm" : ""}" style="color:${b.color}">${big}</div><div class="ex-doors"></div>`;
     const p = load();
     for (let j = 0; j < LEVELS; j++) {
       const s = p[`${L}-${j}`] || 0, open = j === 0 || (p[`${L}-${j - 1}`] || 0) > 0;
@@ -835,11 +1241,12 @@
       d.innerHTML = `${open ? j + 1 : "🔒"}<span class="st">${"★".repeat(s)}</span>`;
       d.addEventListener("click", () => {
         C().storage.set(LOOT_KEY, []); // 🎁 trying a challenge fills the town's secret item spots again
-        root.hidden = true; F().playLevel({ explore: true, island: `town-${L}`, level: j, letter: L, games: null, speed: 1 + j * 0.08 });
+        root.hidden = true;
+        F().playLevel({ explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, games: null, speed: 1 + j * 0.08 });
       });
       box.querySelector(".ex-doors").appendChild(d);
     }
-    const c = pal(L);
+    const c = b.kind === "letter" && pal(L);
     if (c) {
       const won = window.Mascot.isUnlocked(c.id);
       const pr = document.createElement("div"); pr.className = "ex-prize" + (won ? " won" : "");
@@ -853,11 +1260,18 @@
 
   function open(id) {
     const L = id && String(id).startsWith("town-") && id.slice(5);
-    if (L && HOUSES[L]) { const h = housePos(L); pos = { ...h, y: h.y + 4 }; doors(L); return; } // (back from a level: the challenge doors)
+    if (L && BLDS[L]) { P = placeOf(L); const h = housePos(L); pos = { ...h, y: h.y + 4 }; doors(L); return; } // (back from a level: the challenge doors)
     palInside = {}; // from the title menu: each pal is out by its door or at home, new each visit
     Object.keys(HOUSES).forEach((k) => { palInside[k] = Math.random() < 0.4; });
-    town();
+    overworld(lastPlace);
   }
 
-  window.Explore = { open, record, HOUSES, SCREENS };
+  // js/explore-places.js adds 3 Letter Lake and Vocabulary Village with this.
+  function addPlace(pl, blds) {
+    Object.keys(blds).forEach((id) => { BLDS[id] = { ...blds[id], id, place: pl.id }; });
+    PLACES[pl.id] = pl;
+  }
+  const H = { eye, eyes, door, star, shine, PROP };
+  window.Explore = { open, record, addPlace, H, HOUSES, PLACES, BLDS,
+    _test: { enter, room, doors, overworld, travel, pickPlace: () => { busy = true; busEl(busX(), true); pickPlace(); }, goScreen: (c, r) => { cam = { c, r }; placeTown({ c, r, x: 50, y: 70 }); pan(true); } } }; // (for scripted tests)
 })();
