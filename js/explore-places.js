@@ -127,7 +127,7 @@
       { s: 0, x: 72, y: 61, k: 2.6, art: K.archer(), words: [["zap", "🎯"]], lines: ["Zap! Right in the middle!"], anim: "k-shoot", ms: 1700 },
       { s: 0, x: 8, y: 67, k: 1.3, art: K.crab(), words: [["nab", "🦀"]], lines: ["Snip snap! Nab!"], act: "path", pts: [[8, 67], [16, 70], [10, 64]] },
       { s: 1, x: 54, y: 62, k: 1.6, art: K.flapChicken(), words: [["red", "🌽"]], lines: ["Flap flap! Bawk!"], anim: "k-flap", ms: 1500 },
-      { s: 1, x: 86, y: 64, k: 2.2, art: K.fusion(), lines: ["Chick, en, ba, nana!"], bub: ["DANCE!"], burst: "🎵",
+      { s: 1, x: 86, y: 64, k: 2.2, art: K.fusion(), lines: ["Chicken banana!"], bub: ["DANCE!"], burst: "🎵",
         tap: (el, n, api) => {
           const cb = el.querySelector(".cb");
           if (cb.classList.contains("dance")) return;
