@@ -80,6 +80,8 @@
     ].map(([id, letter, color, jokes, line]) => ({ id, name: id[0].toUpperCase() + id.slice(1), letter, word: id, color, jokes, line, unlock: "town",
       hint: `Beat the ${letter} house in ABC Town!` })),
     { id: "superstar", name: "Super Star", color: "#ffd400", unlock: "superstar", line: "I'm Super Star! Shine on!", hint: "Find 6 Super Stars in ABC Town!" },
+    { id: "rainbowninja", name: "Rainbow Unicorn Ninja", color: "#2a2a40", unlock: "superstar", line: "Rainbow Unicorn Ninja! Hi-yah! Sparkle!", hint: "Find 4 Super Stars in 3 Letter Lake!" },
+    { id: "coffee", name: "Sleepy Coffee", color: "#f3e3cc", unlock: "superstar", line: "I'm Sleepy Coffee... yaaawn... zzz...", hint: "Find 4 Super Stars in Vocabulary Village!" },
     { id: "banana", name: "Banana Boss", boss: true, unlock: "boss", hint: "Beat Banana Boss!" },
     { id: "baby", name: "Baby Boss", boss: true, unlock: "boss", hint: "Beat Baby Boss!" },
     { id: "robot", name: "Robot Boss", boss: true, unlock: "boss", hint: "Beat Robot Boss!" },
@@ -465,6 +467,35 @@
   .ms-superstar .ms-d.tw { font-size:calc(var(--mz) * .16); animation:ms-twinkle .5s ease-in-out infinite alternate; }
   .ms-superstar .ms-leg, .ms-superstar .ms-arm { background:#ffc400; }
 
+
+  /* 🦄🥷 RAINBOW UNICORN NINJA: a rainbow body, a black ninja mask with big eyes, a rainbow headband with flapping tails, golden horn, pink ears, a sword */
+  .ms-rainbowninja .ms-body { background:linear-gradient(180deg, #ff8a80, #ffd180 22%, #ffff8d 40%, #b9f6ca 58%, #80d8ff 76%, #ea80fc); }
+  .ms-rainbowninja .ms-leg, .ms-rainbowninja .ms-arm { background:#2a2a40; }
+  .ms-rainbowninja .ms-d.sword { left:4%; top:-10%; width:7%; height:58%; background:linear-gradient(#e6e6e6 68%, #5a3510 68%); border:calc(var(--mz) * .015) solid #111; transform:rotate(-26deg); z-index:0; }
+  .ms-rainbowninja .ms-d.ear { top:-2%; width:15%; height:20%; background:#ff9ecb; border:calc(var(--mz) * .02) solid #111; clip-path:polygon(50% 0, 100% 100%, 0 100%); z-index:1; }
+  .ms-rainbowninja .ms-d.ear.l { left:24%; transform:rotate(-14deg); } .ms-rainbowninja .ms-d.ear.r { right:24%; transform:rotate(14deg); }
+  .ms-rainbowninja .ms-d.horn { left:42%; top:-17%; width:16%; height:34%; background:repeating-linear-gradient(-35deg, #ffd740 0 8%, #fff59d 8% 14%); border:calc(var(--mz) * .02) solid #111; clip-path:polygon(50% 0, 100% 100%, 0 100%); z-index:4; }
+  .ms-rainbowninja .ms-d.mask { left:17%; right:17%; top:20%; height:28%; background:#1c1c2e; border:calc(var(--mz) * .025) solid #111; border-radius:30% 30% 44% 44%; z-index:2; }
+  .ms-rainbowninja .ms-d.band { left:15%; right:15%; top:13%; height:8%; background:linear-gradient(90deg, #ff5252, #ffab40, #ffee58, #66bb6a, #42a5f5, #ab47bc); border:calc(var(--mz) * .02) solid #111; z-index:3; }
+  .ms-rainbowninja .ms-d.tails { right:-8%; top:11%; width:24%; height:14%; background:linear-gradient(90deg, #42a5f5, #ab47bc); border:calc(var(--mz) * .02) solid #111; clip-path:polygon(0 20%, 100% 0, 60% 50%, 100% 100%, 0 80%); transform-origin:0 50%; animation:ms-flap .3s ease-in-out infinite alternate; z-index:3; }
+  .ms-rainbowninja .ms-d.cheek { top:52%; width:12%; height:8%; background:#ff6f9f; border-radius:50%; opacity:.8; z-index:2; }
+  .ms-rainbowninja .ms-d.cheek.l { left:20%; } .ms-rainbowninja .ms-d.cheek.r { right:20%; }
+  .ms-rainbowninja .ms-d.tw { font-size:calc(var(--mz) * .17); animation:ms-twinkle .5s ease-in-out infinite alternate; z-index:5; }
+  .ms.ms-rainbowninja .ms-eye.l { left:25%; top:23%; width:22%; } .ms.ms-rainbowninja .ms-eye.r { right:26%; top:24%; width:20%; }
+  .ms.ms-rainbowninja .ms-mouth { left:41%; right:41%; top:57%; height:10%; z-index:3; }
+  /* ☕😴 SLEEPY COFFEE: a cream mug of coffee with droopy eyelids, a handle, steam and 💤 */
+  .ms-coffee .ms-body { border-radius:10% 10% 38% 38%; top:12%; }
+  .ms-coffee .ms-d.top { left:18%; right:18%; top:7%; height:15%; background:#5b3a1e; border:calc(var(--mz) * .03) solid #111; border-radius:50%; z-index:2; box-shadow:inset 0 calc(var(--mz) * .02) 0 #8a5a2e; }
+  .ms-coffee .ms-d.handle { right:-2%; top:30%; width:26%; height:30%; border:calc(var(--mz) * .06) solid #f3e3cc; outline:calc(var(--mz) * .03) solid #111; border-radius:50%; z-index:1; box-shadow:0 0 0 calc(var(--mz) * .03) #111; }
+  .ms-coffee .ms-d.steam { left:30%; top:-18%; width:12%; height:26%; border-radius:50%; background:rgba(255,255,255,.85); filter:blur(calc(var(--mz) * .015)); animation:ms-smoke 2.2s ease-in infinite; }
+  .ms-coffee .ms-d.steam.b { left:52%; animation-delay:-1.1s; }
+  .ms-coffee .ms-d.zz { right:-6%; top:-8%; font-size:calc(var(--mz) * .2); animation:ms-zz 2.4s ease-in-out infinite; }
+  .ms-coffee .ms-d.lids { inset:0; z-index:4; }
+  .ms-coffee .ms-d.lids::before, .ms-coffee .ms-d.lids::after { content:""; position:absolute; top:33%; height:11%; background:#f3e3cc; border-bottom:calc(var(--mz) * .025) solid #111; z-index:4; }
+  .ms-coffee .ms-d.lids::before { left:23%; width:24%; } .ms-coffee .ms-d.lids::after { right:25%; width:22%; }
+  .ms.ms-coffee .ms-eye.l { left:24%; top:33%; width:22%; } .ms.ms-coffee .ms-eye.r { right:26%; top:34%; width:20%; }
+  .ms.ms-coffee .ms-mouth { left:43%; right:43%; top:60%; height:11%; }
+
   /* moods */
   .ms.cheer .ms-in { animation:ms-hop .35s cubic-bezier(.2,1.6,.4,1) infinite alternate; }
   .ms.cheer .ms-arm.l { transform:rotate(55deg); } .ms.cheer .ms-arm.r { transform:rotate(-55deg); }
@@ -624,6 +655,8 @@
     box: '<div class="ms-d flap l"></div><div class="ms-d flap r"></div>',
     yeti: '<div class="ms-d flake">❄️</div>',
     zebra: '<div class="ms-d mane"></div>',
+    rainbowninja: '<div class="ms-d sword"></div><div class="ms-d ear l"></div><div class="ms-d ear r"></div><div class="ms-d horn"></div><div class="ms-d tw" style="left:-6%;top:4%">✨</div><div class="ms-d tw" style="right:-8%;top:52%;animation-delay:-.3s">✨</div>',
+    coffee: '<div class="ms-d handle"></div><div class="ms-d steam"></div><div class="ms-d steam b"></div><div class="ms-d zz">💤</div>',
     superstar: '<div class="ms-d rays"></div><div class="ms-d star"><svg viewBox="0 0 100 96"><polygon points="50,3 63,35 97,37 70,59 79,93 50,74 21,93 30,59 3,37 37,35" fill="#ffd400" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>' +
       '<polygon points="50,14 59,38 82,40" fill="#fff59d" opacity=".8"/></svg></div><div class="ms-d tw" style="left:-6%;top:6%">✨</div><div class="ms-d tw" style="right:-8%;top:56%;animation-delay:-.3s">✨</div>',
   };
@@ -646,7 +679,9 @@
     rocket: '<div class="ms-d win"></div>',
     snowman: '<div class="ms-d carrot"></div><div class="ms-d coal" style="left:56%;top:26%"></div><div class="ms-d coal" style="left:40%;top:72%"></div>',
     vampire: '<div class="ms-d fang l"></div><div class="ms-d fang r"></div>', wizard: '<div class="ms-d beard"></div>',
-    yeti: '<div class="ms-d skirt"></div>', superstar: '<div class="ms-d shades"><i></i></div>',
+    yeti: '<div class="ms-d skirt"></div>',
+    rainbowninja: '<div class="ms-d mask"></div><div class="ms-d band"></div><div class="ms-d tails"></div><div class="ms-d cheek l"></div><div class="ms-d cheek r"></div>',
+    coffee: '<div class="ms-d top"></div><div class="ms-d lids"></div>', superstar: '<div class="ms-d shades"><i></i></div>',
   };
   // `size`: px (a number) or any CSS length. `id`: a character (the chosen one if left out).
   function el(size, id) {

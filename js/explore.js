@@ -539,7 +539,7 @@
     exit: { s: 0 },               // 🛣️ the main road out (the left edge of this screen) goes back to the map
     bus: { s: 0, x: 61, y: 62 },  // 🚏 the bus stop
     map: { x: 21, y: 70, show: ["A", "B", "C"] }, // where it is on the Explore map, and the houses drawn there
-    starSay: "A Super Star!",
+    starSay: "A Super Star!", starChar: "superstar",
   };
 
   const signOf = (b) => b.sign || `${b.letter}${b.letter.toLowerCase()}`;
@@ -582,6 +582,7 @@
       if (c && !palInside[id]) put(palEl(c, Math.min(innerWidth, innerHeight) * 0.12), { ...h, x: h.x - hw * 0.62, y: h.y + 5 });
     });
     secrets(put, at);
+    setTimeout(() => starPrize(false), 900); // (stars found before the prize existed)
     people(put, at);
     critters(put, at);
     busStop(put, at);
@@ -1033,11 +1034,15 @@
     [523, 659, 784, 1047, 1319, 1568].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.1, j * 0.08));
     const r = el.getBoundingClientRect();
     if (C().confetti) C().confetti(root, r.left + r.width / 2, r.top, { count: 60 });
-    if (n >= P.stars.length && P.id !== "abc") later(() => C().say(`You found all the Super Stars in ${P.name.toLowerCase()}!`), 1600);
-    if (n >= P.stars.length && P.id === "abc") later(() => {
-      const c = window.Mascot && window.Mascot.unlock("superstar");
-      if (c) { C().say("All six Super Stars!"); setTimeout(() => window.Mascot.celebrate([c]), 1200); }
-    }, 1600);
+    later(() => starPrize(true), 1600);
+  }
+  // 🏆 All of a place's Super Stars found: its character is yours (ABC Town: Super Star, 3 Letter Lake: Rainbow
+  // Unicorn Ninja, Vocabulary Village: Sleepy Coffee). Also checked on arrival, for stars found before this existed.
+  function starPrize(cheer) {
+    if (!P.starChar || starsHere() < P.stars.length || !window.Mascot) return;
+    const c = window.Mascot.unlock(P.starChar);
+    if (c) { if (cheer) C().say(`All ${["", "one", "two", "three", "four", "five", "six"][P.stars.length] || P.stars.length} Super Stars!`); setTimeout(() => window.Mascot.celebrate([c]), cheer ? 1200 : 0); }
+    else if (cheer) C().say(`You found all the Super Stars in ${P.name.toLowerCase()}!`);
   }
 
   // Walk somewhere in town; if it's on another screen, the camera pans along.
