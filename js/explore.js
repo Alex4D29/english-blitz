@@ -240,8 +240,8 @@
 #explore .ex-exit::after{content:"";position:absolute;right:18%;top:45%;width:10%;aspect-ratio:1;border-radius:50%;background:#ffd54f;border:2px solid #333}
 #explore .ex-mat{position:absolute;left:50%;bottom:min(13vw,12vh);transform:translateX(-50%);font-size:min(6vw,36px);animation:exNudgeD 1s ease-in-out infinite;pointer-events:none;z-index:4}
 #explore .ex-thing{position:absolute;transform:translate(-50%,-100%);border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center}
-#explore .ex-thing .em{font-size:min(15vw,17vh);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
-#explore .ex-thing .wd{background:#fff;border:3px solid #333;border-radius:12px;padding:0 10px;font-size:clamp(18px,3.4vw,30px);font-weight:900}
+#explore .ex-thing .em{font-size:calc(min(15vw,17vh) * var(--k,1));line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
+#explore .ex-thing .wd{background:#fff;border:3px solid #333;border-radius:12px;padding:0 calc(10px * var(--k,1));font-size:max(12px,calc(clamp(18px,3.4vw,30px) * var(--k,1)));font-weight:900;white-space:nowrap}
 #explore .ex-thing .wd b{color:#e53935}
 #explore .ex-thing.hop .em{animation:exHop .5s}
 /* 🌀 challenge doors */
@@ -332,7 +332,7 @@
 #explore .ex-let.wd .gl{font-size:min(12vh,9vw)}
 #explore .ex-let.emo .gl{-webkit-text-stroke:0;font-size:min(15vh,12vw);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
 #explore .ex-let.emo .ey{display:none}
-#explore .ex-thing.nopic .wd{font-size:clamp(24px,5vw,48px);padding:6px 16px;border-width:4px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+#explore .ex-thing.nopic .wd{font-size:max(13px,calc(clamp(24px,5vw,48px) * var(--k,1)));padding:calc(6px * var(--k,1)) calc(16px * var(--k,1));border-width:4px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 #explore .cr .emo{display:block;text-align:center;line-height:1;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .9);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
 #explore .cr.still:not(.act):not(.spin):not(.dive):not(.hopping) .fo-in{animation:none}
 #explore .cr.vv-tramp.act .fo-in{animation:none}
@@ -1104,6 +1104,23 @@
   // ---------- 🏠 Inside a house ----------
   const ROOM_SPOTS = [[17, 62], [83, 62], [27, 92], [73, 92]];
   const ROOM_SPOTS6 = [[16, 62], [84, 62], [34, 76], [66, 76], [17, 96], [83, 96]];
+  // Where n things stand on a room's floor, and how much to shrink them (`k`): up to 6 as before, then a grid of rows
+  // across the floor (the portal sits at the top centre, so the grid starts at y 66).
+  function roomSpots(n) {
+    if (n <= 6) return { spots: ROOM_SPOTS6, k: 1 };
+    const R = n <= 10 ? 2 : n <= 18 ? 3 : 4, Cn = Math.ceil(n / R), k = R === 2 ? 0.78 : R === 3 ? 0.58 : 0.44;
+    const spots = [];
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / Cn), inRow = Math.min(Cn, n - r * Cn), c = i - r * Cn, px = Math.min(90 / Cn, 18);
+      let x = 50 + (c - (inRow - 1) / 2) * px;
+      if (r === R - 1) { // the bottom row leaves the middle clear: the door out is there
+        const left = Math.ceil(inRow / 2), q = Math.min(px, 30 / Math.max(1, left - 1));
+        x = c < left ? 36 - (left - 1 - c) * q : 64 + (c - left) * q;
+      }
+      spots.push([x, 66 + r * (32 / (R - 1))]);
+    }
+    return { spots, k };
+  }
   function room(L, at) {
     if (BLDS[L].kind !== "letter") return room2(L, at);
     const b = HOUSES[L];
@@ -1196,9 +1213,12 @@
     ex.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 100 }, () => leave(id)); });
     root.appendChild(ex);
     root.insertAdjacentHTML("beforeend", `<span class="ex-mat">⬇️</span>`);
-    C().shuffle(roomWords(b)).slice(0, 6).forEach((p, i) => {
-      const [x, y] = ROOM_SPOTS6[i];
-      const t = document.createElement("button"); t.className = "ex-thing" + (p.emoji ? "" : " nopic"); t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = y * 2;
+    // Lake rooms show 6 random CVC words; village rooms show EVERY word of their group (in order), shrunk to fit.
+    const all = b.kind === "words", list = all ? roomWords(b) : C().shuffle(roomWords(b)).slice(0, 6);
+    const lay = roomSpots(list.length);
+    list.forEach((p, i) => {
+      const [x, y] = lay.spots[i];
+      const t = document.createElement("button"); t.className = "ex-thing" + (p.emoji ? "" : " nopic"); t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = Math.round(y * 2); t.style.setProperty("--k", lay.k);
       const w = b.kind === "vowel" ? `${p.word[0]}<b>${p.word[1]}</b>${p.word.slice(2)}` : p.word;
       t.innerHTML = `${p.emoji ? `<span class="em">${p.emoji}</span>` : ""}<span class="wd">${w}</span>`;
       t.setAttribute("aria-label", p.word);
@@ -1225,7 +1245,7 @@
       const cvc = lists.find((l) => l.id === "cvc");
       return ((cvc && cvc.items) || []).filter((it) => it.emoji && it.text[1] === b.vowel).map((it) => ({ word: it.text, emoji: it.emoji }));
     }
-    return (b.words || []).map((w) => ({ word: w, emoji: (b.emoji || {})[w] || "" }));
+    return (b.all || b.words || []).map((w) => ({ word: w, emoji: (b.emoji || {})[w] || "" }));
   }
 
   // Out of the house: back in town, standing at its door.

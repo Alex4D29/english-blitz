@@ -189,7 +189,7 @@
     call: "📞", tell: "🗣️", work: "💼", like: "👍", sit: "🪑", hop: "🐇", dig: "⛏️", hug: "🤗",
     day: "☀️", school: "🏫", house: "🏠", water: "💧", friend: "🧑‍🤝‍🧑",
     good: "👍", new: "✨", old: "👴", little: "🐜", funny: "🤪", pretty: "🌸", small: "🐭", fast: "🚀", cold: "🧊", long: "🐍", big: "🐘", hot: "🔥", sad: "😢", mad: "😠", wet: "💦",
-    up: "⬆️", down: "⬇️", around: "🔄",
+    up: "⬆️", down: "⬇️", around: "🔄", take: "🤲", want: "🙏", in: "📥", on: "🔛", out: "📤", off: "📴",
   };
   const VV = [
     ["vv-numbers", /Numbers/, "🔢", "NUMBERS", "NUMBER HOUSE", "#e53935", () => `
@@ -234,7 +234,9 @@
   const VV_BLDS = {};
   VV.forEach(([id, re, ico, short, name, color, art]) => {
     const words = wordsOf(re);
-    VV_BLDS[id] = { kind: "words", words, ico, short, name, say: name.toLowerCase(), color, art, emoji: EMOJI, sign: `${ico} ${short}`, signCls: "sm" };
+    // `all`: every word of the group, for the room (`words` only keeps the ones a challenge can use)
+    const all = (grp.find((x) => re.test(x.name)) || { words }).words;
+    VV_BLDS[id] = { kind: "words", words, all, ico, short, name, say: name.toLowerCase(), color, art, emoji: EMOJI, sign: `${ico} ${short}`, signCls: "sm" };
   });
 
   const VV_THEMES = [
@@ -324,7 +326,7 @@
     stars: [
       { p: "bush", x: 94, y: 99, s: 1, word: "RUSTLE!" },
       { p: "🪣", x: 94, y: 98, s: 1, word: "SPLASH!" },
-      { p: "🎁", x: 94, y: 60, s: 0.9, word: "TA-DA!", taps: 2 },
+      { p: "🎁", x: 80, y: 86, s: 0.9, word: "TA-DA!", taps: 2 }, // (it was at 94,60, right behind the Snowman, so it couldn't be tapped)
       { p: "🧺", x: 94, y: 99, s: 1, word: "PEEK!" },
     ],
     starChar: "coffee",
