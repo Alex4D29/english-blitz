@@ -39,7 +39,7 @@
   .rk-rocket { position:absolute; left:34%; bottom:6%; width:var(--sw); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; z-index:3; }
   .rk-sec { position:relative; width:100%; height:var(--sh); margin-top:-4px; display:flex; align-items:center; justify-content:center; border:4px solid #111; background:var(--c);
     font-size:calc(var(--sh) * .6); font-weight:900; color:#111; line-height:1; }
-  .rk-sec b { background:#fff; border:3px solid #111; border-radius:50%; width:calc(var(--sh) * .8); height:calc(var(--sh) * .8); display:flex; align-items:center; justify-content:center; }
+  .rk-sec b { background:#fff; border:3px solid #111; border-radius:999px; min-width:calc(var(--sh) * .8); padding:0 .12em; box-sizing:border-box; height:calc(var(--sh) * .8); display:flex; align-items:center; justify-content:center; }
   .rk-sec.nose { border-radius:50% 50% 8% 8% / 80% 80% 20% 20%; height:calc(var(--sh) * 1.3); }
   .rk-sec.tail::before, .rk-sec.tail::after { content:""; position:absolute; bottom:-4px; width:40%; height:90%; background:#e8173c; border:4px solid #111; z-index:-1; }
   .rk-sec.tail::before { left:-30%; clip-path:polygon(100% 0, 100% 100%, 0 100%); } .rk-sec.tail::after { right:-30%; clip-path:polygon(0 0, 100% 100%, 0 100%); }
@@ -52,7 +52,7 @@
   /* The spare sections floating about */
   .rk-spare { position:absolute; left:0; top:0; width:calc(var(--sw) * .9); height:calc(var(--sh) * .9); border:4px solid #111; border-radius:10px; background:var(--c); display:flex; align-items:center;
     justify-content:center; cursor:pointer; touch-action:manipulation; z-index:4; animation:rk-float 1.6s ease-in-out infinite alternate; }
-  .rk-spare b { background:#fff; border:3px solid #111; border-radius:50%; width:calc(var(--sh) * .72); height:calc(var(--sh) * .72); display:flex; align-items:center; justify-content:center;
+  .rk-spare b { background:#fff; border:3px solid #111; border-radius:999px; min-width:calc(var(--sh) * .72); padding:0 .12em; box-sizing:border-box; height:calc(var(--sh) * .72); display:flex; align-items:center; justify-content:center;
     font-size:calc(var(--sh) * .52); font-weight:900; line-height:1; color:#111; }
   .rk-spare.used { visibility:hidden; }
   .rk-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
@@ -75,7 +75,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 15000, // (the countdowns and launches are beats: they don't count)
     input: "tap",
     tutorial: true,

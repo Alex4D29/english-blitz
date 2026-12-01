@@ -38,7 +38,7 @@
   const LISTENING_KEY = "wwe.listening";             // localStorage: listening games on/off (Settings)
   const PRACTICE_SPEED_KEY = "wwe.practice.speed";   // localStorage: the Practice difficulty
   const BOSS_KEY = "wwe.boss.beaten";                // localStorage: the bosses beaten so far (Boss Battle)
-  const CONTENT_TYPES = ["letter", "phonics", "cvc", "hfw"];   // content picker order
+  const CONTENT_TYPES = ["letter", "phonics", "cvc", "hfw", "sounds"];   // content picker order (SOUNDS: sh, ee, magic e; played as cvc)
   const DEFAULT_TYPES = ["letter", "phonics"];
   const TYPES_KEY = "wwe.content.v2";                // localStorage: the last ticked types
   const OLD_TYPES_KEY = "wwe.content";               // before PHONICS split off from ABC
@@ -245,7 +245,7 @@
     const lists = window.WORD_LISTS || [];
     if (listParam) return lists.filter((l) => l.id === listParam);
     if (exploreAdv()) { // 🏘️ Explore: every type, about one letter / the lists with the building's vowel or words in them
-      const all = CONTENT_TYPES.map((t) => lists.find((l) => l.type === t)).filter(Boolean);
+      const all = CONTENT_TYPES.filter((t) => t !== "sounds").map((t) => lists.find((l) => l.type === t)).filter(Boolean); // (no SOUNDS in Explore yet)
       if (state.adv.letter) return all;
       const n = (l) => l.items.filter((it) => exploreHit(state.adv, l.type, it.text)).length;
       const two = all.filter((l) => n(l) >= 2);
@@ -1150,7 +1150,7 @@
     const ctx = {
       root: els.game,
       items,
-      list: { id: list.id, type: list.type },
+      list: { id: list.id, type: C.gameType(list.type), sounds: list.type === "sounds" }, // (SOUNDS plays as cvc)
       speed,
       timeLimit,
       demo,         // true while the game plays itself in the tutorial
@@ -1229,15 +1229,15 @@
       pickOptions: (target, n) => C.pickOptions(items, target, n),
       lowerLookalikes: (target) => C.lowerLookalikes(items, target), // letters whose lowercase looks like target's (b → d, p, h)
       // R rows of N options, one right per row (sequence games). See Core.choiceRows.
-      choiceRows: (R, N, opts = {}) => C.choiceRows(items, list.type, R, N, { canSpeak: C.canSpeak && state.listening, ...opts }),
+      choiceRows: (R, N, opts = {}) => C.choiceRows(items, C.gameType(list.type), R, N, { canSpeak: C.canSpeak && state.listening, ...opts }),
       // R steps of N options, each step with a different target (rhythm games). See Core.choiceSteps.
-      choiceSteps: (R, N, opts = {}) => C.choiceSteps(items, list.type, R, N, { canSpeak: C.canSpeak && state.listening, ...opts }),
+      choiceSteps: (R, N, opts = {}) => C.choiceSteps(items, C.gameType(list.type), R, N, { canSpeak: C.canSpeak && state.listening, ...opts }),
       // N pairs to join with a line (capital → lowercase, letter → picture, word → picture). See Core.matchPairs.
-      matchPairs: (N) => C.matchPairs(items, list.type, N),
+      matchPairs: (N) => C.matchPairs(items, C.gameType(list.type), N),
       // Two groups to sort into (b vs d, B-pictures vs V-pictures, -at vs -ig, t… vs w…), about n items. See Core.sortSets.
-      sortSets: (n) => C.sortSets(items, list.type, n),
+      sortSets: (n) => C.sortSets(items, C.gameType(list.type), n),
       // R words (or letter runs) with one letter missing and N letters to choose from (the gap games). See Core.gapSteps.
-      gapSteps: (R, N, opts = {}) => C.gapSteps(items, list.type, R, N, { slow: speed < 1.5, ...opts }),
+      gapSteps: (R, N, opts = {}) => C.gapSteps(items, C.gameType(list.type), R, N, { slow: speed < 1.5, ...opts }),
       // Phonics: pictures that start with a letter, and wrong pictures from other letters.
       phonics: {
         pics: C.startPics,                                     // (item) => [{ word, emoji }] starting with item.text

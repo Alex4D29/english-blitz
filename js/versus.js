@@ -472,7 +472,7 @@
       const ctx = {
         root: S.game,
         items: items.slice(),
-        list: { id: list.id, type: list.type },
+        list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds" },
         speed: 1, timeLimit: paceMs, paceMs, demo: false, boss: null,
         hint: () => {}, tutorial: () => {}, reveal: () => 0, nightTheme: () => {},
         audio: C().audioCtx(),
@@ -498,9 +498,9 @@
         confetti: C().confetti, shuffle: C().shuffle, pick: C().pick,
         pickOptions: (t, n) => C().pickOptions(ctx.items, t, n),
         lowerLookalikes: (t) => C().lowerLookalikes(ctx.items, t),
-        choiceRows: (R, N, o = {}) => C().choiceRows(ctx.items, list.type, R, N, { canSpeak: F().canSpeak(), ...o }),
-        choiceSteps: (R, N, o = {}) => C().choiceSteps(ctx.items, list.type, R, N, { canSpeak: F().canSpeak(), ...o }),
-        gapSteps: (R, N, o = {}) => C().gapSteps(ctx.items, list.type, R, N, { slow: true, ...o }),
+        choiceRows: (R, N, o = {}) => C().choiceRows(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
+        choiceSteps: (R, N, o = {}) => C().choiceSteps(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
+        gapSteps: (R, N, o = {}) => C().gapSteps(ctx.items, C().gameType(list.type), R, N, { slow: true, ...o }),
         phonics: { pics: C().startPics, set: (t, a, b) => C().phonicsSet(ctx.items, t, a, b) },
       };
       // Same seed for both halves: the same target and board.
@@ -666,7 +666,7 @@
   function race(game, list, alive, cfg) {
     const items = F().prepItems(list);
     const N = cfg.N || 3, DIZZY = 1200;
-    const steps = C().choiceSteps(items, list.type, 12, N, { lowercase: true, canSpeak: F().canSpeak() });
+    const steps = C().choiceSteps(items, C().gameType(list.type), 12, N, { lowercase: true, canSpeak: F().canSpeak() });
     let si = 0, step = steps[0], over = false;
     const sides = root.querySelector(".vs-sides");
     sides.classList.add("shared");
@@ -1146,7 +1146,7 @@
     }
     if (isTrain) {
       // The train: the engine shows where it starts; the carriages in order, split between you.
-      const type = list.type;
+      const type = C().gameType(list.type);
       let letters, start;
       if (type === "cvc" || type === "hfw") {
         const it = items.find((x) => x.text.length >= 3 && x.text.length <= 5) || items[0];
@@ -1172,7 +1172,7 @@
       say(prompt);
     } else {
       // The gap games: 3 words, each with a letter missing; 2 cards each, only one right.
-      steps = C().gapSteps(items, list.type, 3, 4, { lowercase: true, slow: true });
+      steps = C().gapSteps(items, C().gameType(list.type), 3, 4, { lowercase: true, slow: true });
       const next = () => {
         const st = steps[si];
         prompt = st.prompt;
@@ -1258,7 +1258,7 @@
       later(() => teamRound(ok), 1800);
     };
     const ctx = {
-      root: gameEl, items: items.slice(), list: { id: list.id, type: list.type },
+      root: gameEl, items: items.slice(), list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds" },
       speed: 1, timeLimit: paceMs, paceMs, demo: false, boss: null,
       hint: () => {}, tutorial: () => {}, reveal: () => 0, nightTheme: () => {},
       audio: C().audioCtx(), canSpeak: F().canSpeak(),
@@ -1282,9 +1282,9 @@
       confetti: C().confetti, shuffle: C().shuffle, pick: C().pick,
       pickOptions: (t, n) => C().pickOptions(items, t, n),
       lowerLookalikes: (t) => C().lowerLookalikes(items, t),
-      choiceRows: (R, N, o = {}) => C().choiceRows(items, list.type, R, N, { canSpeak: F().canSpeak(), ...o }),
-      choiceSteps: (R, N, o = {}) => C().choiceSteps(items, list.type, R, N, { canSpeak: F().canSpeak(), ...o }),
-      gapSteps: (R, N, o = {}) => C().gapSteps(items, list.type, R, N, { slow: true, ...o }),
+      choiceRows: (R, N, o = {}) => C().choiceRows(items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
+      choiceSteps: (R, N, o = {}) => C().choiceSteps(items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
+      gapSteps: (R, N, o = {}) => C().gapSteps(items, C().gameType(list.type), R, N, { slow: true, ...o }),
       phonics: { pics: C().startPics, set: (t, a, b) => C().phonicsSet(items, t, a, b) },
       coop: { pads: btns, colors: COLORS, who: (i) => (i === 0 ? "🐔" : "🍌") },
     };
@@ -1307,7 +1307,7 @@
     "tug-of-war": (game, list, alive) => {
       const items = F().prepItems(list);
       const N = 3, GOALP = 3, DIZZY = 1200;
-      const steps = C().choiceSteps(items, list.type, 12, N, { lowercase: true, canSpeak: F().canSpeak() });
+      const steps = C().choiceSteps(items, C().gameType(list.type), 12, N, { lowercase: true, canSpeak: F().canSpeak() });
       let si = 0, step = steps[0], p = 0, over = false;             // p: -GOALP (player 1 wins) … +GOALP (player 2 wins)
       const sides = root.querySelector(".vs-sides");
       sides.classList.add("shared");
@@ -1413,7 +1413,7 @@
       const items = F().prepItems(list);
       const N = 3, GOALP = 3, DIZZY = 1200;
       const WIRES = ["#ff3b3b", "#2f8fe0", "#ffd400", "#4dd36b"];
-      const steps = C().choiceSteps(items, list.type, 12, N, { lowercase: true, canSpeak: F().canSpeak() });
+      const steps = C().choiceSteps(items, C().gameType(list.type), 12, N, { lowercase: true, canSpeak: F().canSpeak() });
       let si = 0, step = steps[0], over = false;
       const cuts = [0, 0];
       const sides = root.querySelector(".vs-sides");

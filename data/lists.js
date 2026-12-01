@@ -102,6 +102,34 @@ window.WORD_LISTS = [
       // from ever being the wrong answers to each other (and vice versa).
       "two", "four", "five", "seven", "eight", "nine"),
   },
+  // SOUNDS (the teacher's 5th group, 2026-12-01): "special friends" (two letters, one sound: sh, ch, th, ng, nk),
+  // vowel teams (ee, oo, ai, oa, ow, ar, or) and magic e (a_e: cake). Every word has a picture, and `chunk` is
+  // its special sound (as spelled: "sh", "ee", "a_e"); `kind` is "cons", "vowel" or "magic", and the gap and sort
+  // games only mix chunks of the same kind. Games see this list as type "cvc" (word → picture; see Core.gameType),
+  // so any game that plays CVC can take it by adding "sounds" to its contentTypes. A word has ONE chunk of its kind
+  // (sheep has sh and ee, but they're different kinds), and no picture twice. Owl and ice cream live here: they
+  // don't fit PHONICS' short first sounds. TTS can't say "sh" on its own, so the voice says whole words.
+  {
+    id: "sounds",
+    type: "sounds",
+    items: [
+      ...soundWords("cons", "sh", "ship 🚢", "sheep 🐑", "shell 🐚", "shoe 👟", "fish 🐟", "shark 🦈"),
+      ...soundWords("cons", "ch", "chick 🐤", "cheese 🧀", "chair 🪑", "cherry 🍒", "chips 🍟"),
+      ...soundWords("cons", "th", "thumb 👍", "three 3️⃣", "bath 🛁"),
+      ...soundWords("cons", "ng", "ring 💍", "king 🤴", "wing 🪽"),
+      ...soundWords("cons", "nk", "skunk 🦨", "bank 🏦", "wink 😉", "drink 🥤"),
+      ...soundWords("vowel", "ee", "bee 🐝", "tree 🌳", "feet 🦶", "sleep 😴"),
+      ...soundWords("vowel", "oo", "moon 🌙", "tooth 🦷", "spoon 🥄", "broom 🧹"),
+      ...soundWords("vowel", "ai", "rain 🌧️", "snail 🐌", "train 🚆", "paint 🎨"),
+      ...soundWords("vowel", "oa", "boat ⛵", "goat 🐐", "coat 🧥", "soap 🧼"),
+      ...soundWords("vowel", "ow", "owl 🦉", "cow 🐮", "crown 👑", "clown 🤡"),
+      ...soundWords("vowel", "ar", "car 🚗", "star ⭐", "jar 🫙", "dart 🎯"),
+      ...soundWords("vowel", "or", "fork 🍴", "horse 🐴", "corn 🌽", "storm ⛈️"),
+      ...soundWords("magic", "a_e", "cake 🎂", "snake 🐍", "plane ✈️", "grapes 🍇"),
+      ...soundWords("magic", "i_e", "kite 🪁", "bike 🚲", "ice cream 🍦"),
+      ...soundWords("magic", "o_e", "bone 🦴", "rose 🌹", "nose 👃"),
+    ],
+  },
 ];
 
 // Famous sight-word mix-ups (reversals, near twins) that spelling similarity alone
@@ -140,6 +168,10 @@ function pics(...entries) {
 // Default `word` / `emoji` = the first picture.
 function letterItems(items) {
   return items.map((it) => ({ ...it, word: it.pics[0].word, emoji: it.pics[0].emoji }));
+}
+// soundWords("cons", "sh", "ship 🚢") → [{ text: "ship", emoji: "🚢", chunk: "sh", kind: "cons" }]
+function soundWords(kind, chunk, ...entries) {
+  return pics(...entries).map((p) => ({ text: p.word, emoji: p.emoji, chunk, kind }));
 }
 function hfwWords(...words) {
   return words.map((text) => ({ text }));

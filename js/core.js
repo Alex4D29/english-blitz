@@ -300,6 +300,17 @@
   //   phonics: two letters (sound-alikes first: B and V, L and R), the items pictures that start with each
   //   cvc:     two word families (-at and -ig), the items words (with their picture when there is one)
   //   hfw:     two first letters (t… and w…), the items sight words
+  // SOUNDS: a chunk as shown on a bin ("sh", "a_e"), and as spoken: letter names and an example word
+  // ("S H, like ship"; "A, magic E, like cake"), since TTS can't make the sound itself.
+  const chunkLabel = (k) => k;
+  function chunkSay(k, pool) {
+    const ex = pool.find((o) => o.chunk === k && !o.text.includes(" "));
+    const name = (l) => (l === "a" ? "Ay" : l === "e" ? "Ee" : l.toUpperCase());
+    const spelled = k.includes("_") ? `${name(k[0])}, magic E` : k.split("").map(name).join(" ");
+    return ex ? `${spelled}, like ${ex.text}` : spelled;
+  }
+  // SOUNDS lists are played as cvc (word → picture); the frame and Versus pass games this type.
+  const gameType = (t) => (t === "sounds" ? "cvc" : t);
   function sortSets(pool, type, n) {
     const half = Math.max(2, Math.floor(n / 2));
     const letterName = (it) => it.say || it.text.toUpperCase();
@@ -321,6 +332,15 @@
       }
       const pics = (o) => shuffle(startPics(o)).map((p) => ({ text: p.emoji, kind: "pic", spoken: p.word }));
       return pack(bins, [pics(a), pics(b)]);
+    }
+    // SOUNDS (played as cvc): by special sound, two of the same kind (sh and ch, ee and oo, a_e and i_e).
+    if (pool[0] && pool[0].chunk) {
+      const a = pool[0];
+      const ks = shuffle([...new Set(pool.filter((o) => o.kind === a.kind && o.chunk !== a.chunk).map((o) => o.chunk))]);
+      const k2 = ks.sort((x, y) => Math.min(half, pool.filter((o) => o.chunk === y).length) - Math.min(half, pool.filter((o) => o.chunk === x).length))[0];
+      const bins = [a.chunk, k2].map((k) => ({ text: chunkLabel(k), kind: "word", say: chunkSay(k, pool) }));
+      const words = (k) => shuffle(pool.filter((o) => o.chunk === k)).map((o) => ({ text: o.text, kind: "word", spoken: o.say || o.text, pic: o.emoji }));
+      return pack(bins, [words(a.chunk), words(k2)]);
     }
     // cvc: word families by their ending (c-at, h-at, m-at…); hfw: by first letter. The pool's front item picks the first group.
     const keyOf = type === "cvc" ? (o) => o.text.slice(1) : (o) => o.text[0].toLowerCase();
@@ -407,6 +427,28 @@
         const cells = p.word.toLowerCase().split("");
         st = { target: it, cells, gap: 0, answer: cells[0], pic: p.emoji, prompt: p.word, say: p.word, spoken: p.word, showFirst: false, kind: "word",
           wrong: wrongLetters(cells[0], N - 1, false) };
+      } else if (type === "cvc" && list[0].chunk) {
+        // SOUNDS: the special sound is the gap, as ONE cell (sh_ip → "sh"; sh_ee_p → "ee"), and the wrong
+        // options are other sounds of the same kind that don't make another word in the list. Magic e (a_e):
+        // the vowel is the gap (c_ke), the e stays, and the options are the other magic-e vowels.
+        const it = list.find((x) => !x.text.includes(" ")) || list[0]; // (not "ice cream": no spaces in the boxes)
+        const w = it.text.toLowerCase();
+        let cells, gap, answer, others;
+        if (it.kind === "magic") {
+          cells = w.split("");
+          gap = w.indexOf(it.chunk[0]);
+          answer = it.chunk[0];
+          others = ["a", "i", "o", "u"].filter((v) => v !== answer);
+        } else {
+          const at = w.indexOf(it.chunk);
+          cells = [...w.slice(0, at).split(""), it.chunk, ...w.slice(at + it.chunk.length).split("")];
+          gap = at;
+          answer = it.chunk;
+          others = [...new Set(pool.filter((o) => o.kind === it.kind && o.chunk !== it.chunk).map((o) => o.chunk))];
+        }
+        const makesWord = (c) => { const t = cells.slice(); t[gap] = c; const ww = t.join(""); return ww !== w && words.has(ww); };
+        const wrong = shuffle(others.filter((c) => !makesWord(c))).slice(0, N - 1);
+        st = { target: it, cells, gap, answer, pic: it.emoji || null, prompt: it.say || it.text, say: it.say || it.text, spoken: it.text, showFirst: false, kind: "word", wrong };
       } else if (type === "cvc") {
         const it = list[0];
         const cells = it.text.toLowerCase().split("");
@@ -647,7 +689,7 @@
   window.Core = {
     MICROGAMES,
     shuffle, pick, pickOptions,
-    startPics, phonicsSet, lowerLookalikes, choiceRows, choiceSteps, matchPairs, sortSets, letterShapes: LETTER_SHAPES, soundsLike, gapSteps,
+    startPics, phonicsSet, lowerLookalikes, choiceRows, choiceSteps, matchPairs, sortSets, letterShapes: LETTER_SHAPES, soundsLike, gapSteps, gameType,
     unlock, audioCtx: () => actx, sfx,
     canSpeak, say, stopSpeech, isSpeaking,
     confetti,

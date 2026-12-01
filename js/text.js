@@ -44,6 +44,7 @@ window.TEXT = {
     phonics: { name: "PHONICS", sample: "a 🍎", label: "First sounds" },
     cvc: { name: "CVC", sample: "cat 🐱", label: "CVC words" },
     hfw: { name: "HFW", sample: "the", label: "Sight words" },
+    sounds: { name: "SOUNDS", sample: "sh 🚢", label: "sh, ee, magic e" },
   },
   // ⭐ MY WORDS (Word of the Week, the teacher's idea): every target comes from the words you choose
   myWords: { name: "MY WORDS", sample: "⭐", label: "Only the words you choose" },

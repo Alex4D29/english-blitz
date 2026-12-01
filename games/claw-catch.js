@@ -172,7 +172,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["phonics", "cvc"], // needs a picture for every item
+    contentTypes: ["phonics", "cvc", "sounds"], // needs a picture for every item
     duration: 9000, // two timed stops
     input: "tap",
     tutorial: true, // has a ctx.tutorial script

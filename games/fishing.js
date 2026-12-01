@@ -210,7 +210,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["phonics", "cvc", "hfw"],
+    contentTypes: ["phonics", "cvc", "hfw", "sounds"],
     duration: 12000, // cast, wait for a bite, maybe a wrong fish and a second cast
     input: "tap",
     tutorial: true, // has a ctx.tutorial script

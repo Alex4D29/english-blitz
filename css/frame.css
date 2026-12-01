@@ -116,6 +116,7 @@ body.flash #burst { animation-duration: 3s; filter: saturate(1.6) brightness(1.0
 .content-btn.phonics[aria-pressed="true"] { background: #00b86b; }
 .content-btn.cvc[aria-pressed="true"] { background: #1e6bff; }
 .content-btn.hfw[aria-pressed="true"] { background: #ff9a1f; }
+.content-btn.sounds[aria-pressed="true"] { background: #9c4dff; }
 .content-btn.nope { animation: nope .3s; }
 @keyframes nope { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 

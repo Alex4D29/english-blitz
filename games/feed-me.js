@@ -377,7 +377,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["phonics", "cvc"], // needs a picture for every item
+    contentTypes: ["phonics", "cvc", "sounds"], // needs a picture for every item
     bossContentTypes: ["letter", "phonics", "cvc", "hfw"], // (Baby Boss's dinner works with anything)
     duration: 6000,
     bossDuration: 14000,  // Baby Boss's dinner: 3 spoonfuls
@@ -441,6 +441,10 @@
         const b = document.createElement("button");
         b.className = "fm-tile" + (isWord ? " word" : "");
         b.textContent = item.text;
+        // (SOUNDS words are up to 6 letters: shrink to fit the square tile, never above the CVC size)
+        // ("ice cream" wraps onto two lines, so its longest part counts)
+        const len = Math.max(...item.text.split(" ").map((s) => s.length));
+        if (isWord && len > 3) b.style.fontSize = `calc(var(--t) * ${Math.min(0.34, 0.82 / (len * 0.62)).toFixed(3)})`;
         b.style.color = TILE_COLORS[i % TILE_COLORS.length];
         b.setAttribute("aria-label", TEXT.tileLabel(spoken(item)));
         b.fmItem = item;
