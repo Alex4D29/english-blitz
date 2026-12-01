@@ -296,7 +296,7 @@
 #explore .fo.run .fo-face{scale:var(--f) 1}
 #explore .fo.run .fo-in{animation:foStep .18s ease-in-out infinite alternate}
 #explore .fo-bub{position:absolute;left:50%;bottom:100%;z-index:5;transform:translate(-50%,-4px);white-space:nowrap;background:#fff;color:#222;border:3px solid #333;border-radius:14px;padding:2px 10px;
-  font-weight:900;font-size:clamp(14px,2.6vw,24px);line-height:1.2;pointer-events:none;animation:foBub 1.9s ease-out forwards}
+  font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.03em;font-size:clamp(14px,2.6vw,24px);line-height:1.2;pointer-events:none;animation:foBub 1.9s ease-out forwards}
 #explore .fo.hang .fo-bub{bottom:auto;top:calc(var(--len) - 30px)}
 #explore .fo-burst{position:absolute;left:50%;top:10%;font-size:min(5vw,30px);pointer-events:none;animation:foBurst 1.3s ease-out forwards}
 @keyframes foBob{to{transform:translateY(-4%)}}
