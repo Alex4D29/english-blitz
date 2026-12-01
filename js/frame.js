@@ -118,7 +118,8 @@
     forceDemo: null,            // a game id whose tutorial the next round must show (Tutorials menu)
     picker: "practice",         // what the game grid is for: "practice" or "tutorial"
     practiceSpeed: Number(C.storage.get(PRACTICE_SPEED_KEY, 1)) || 1, // Practice difficulty (1, 1.75 or 2.5)
-    bossPick: null,             // a boss picked in PICK A GAME (its final battle only); null = the full run
+    showdownPick: null,         // an Adventure island's level 7: that boss's SHOWDOWN only (best of 3)
+    bossPick: null,           // a boss picked in PICK A GAME (its final battle only); null = the full run
     adv: null,                  // 🗺️ Adventure: the level being played { island, level, games, speed, boss } (js/adventure.js)
     boss: null,                 // Boss Battle: { id, phase: levels | showdown | battle, you, them, stage, hp, hearts, last, done, scened }
     listening: C.storage.get(LISTENING_KEY, true) !== false, // listening games on (Settings)
@@ -298,8 +299,10 @@
     if (bossFight()) {
       const b = state.boss, B = window.Boss.BOSSES[b.id];
       // (the showdown prefers games not played yet this run)
-      const sd = C.shuffle(window.Boss.SHOWDOWN.filter((id) => id !== state.lastGame));
-      const ids = b.phase === "showdown" ? [...sd.filter((id) => !state.played.has(id)), ...sd.filter((id) => state.played.has(id))] : B.stages[Math.min(2, b.stage)];
+      let sd = C.shuffle(window.Boss.SHOWDOWN.filter((id) => id !== state.lastGame));
+      // 🗺️ An island's showdown (level 7): that island's own games first, then any others
+      if (b.showdownOnly && state.adv) sd = [...sd.filter((id) => state.adv.games.includes(id)), ...sd.filter((id) => !state.adv.games.includes(id))];
+      const ids =b.phase === "showdown" ? [...sd.filter((id) => !state.played.has(id)), ...sd.filter((id) => state.played.has(id))] : B.stages[Math.min(2, b.stage)];
       for (const id of ids) {
         const g = C.MICROGAMES.find((x) => x.id === id);
         // (a boss version can take more content than the game itself: `bossContentTypes`, e.g. Feed Me)
@@ -626,6 +629,9 @@
     if (b.picked && !b.introDone) { // picked from PICK A GAME: it appears, then FINAL BATTLE!
       b.introDone = true;
       out.push((r) => Bs.intro(r, B, env), (r) => Bs.battleStart(r, B, env));
+    } else if (b.showdownOnly && !b.introDone) { // 🗺️ an island's showdown: the boss appears, then the first round
+      b.introDone = true;
+      out.push((r) => Bs.intro(r, B, env));
     } else if (b.phase === "levels" && !b.teased && b.levels > 0 && !state.results.length) {
       // The very start of a run: the boss you'll face is a mystery silhouette (the teacher's idea).
       b.teased = true;
@@ -635,7 +641,8 @@
       out.push((r) => Bs.intro(r, B, env));
     } else if (last && last.phase === "showdown") {
       out.push((r) => Bs.score(r, B, b.you, b.them, last.won, env));
-      if (b.you >= 2) { b.phase = "battle"; out.push((r) => Bs.battleStart(r, B, env)); }
+      if (b.showdownOnly) { if (b.you >= 2) b.done = "won"; else if (b.them >= 2) b.done = "lost"; } // 🗺️ an island's showdown ends here (no battle, no gloat: the stars decide)
+      else if (b.you >= 2) { b.phase = "battle"; out.push((r) => Bs.battleStart(r, B, env)); }
       else if (b.them >= 2) { b.done = "lost"; out.push((r) => Bs.gloat(r, B, env)); }
     } else if (last && last.phase === "battle") {
       if (last.won && b.hp <= 0) { b.done = "won"; const finished = (b.id === "gorilla" && state.lastGame === "tug-of-war") || (b.id === "banana" && state.lastGame === "shield-breaker") || (b.id === "robot" && state.lastGame === "wire-cut") || (b.id === "baby" && state.lastGame === "bongo-bash"); out.push((r) => Bs.defeat(r, B, env, { finished })); } // (the finale game already sliced Banana Boss in two / blew Robot Boss up)
@@ -1401,7 +1408,7 @@
     const accuracy = window.SCORING.accuracy(results);
     // 🗺️ An Adventure island's boss beaten: the island's own ending (the treasure back, a party, new crew
     // aboard: Adventure.victory) instead of the results screen.
-    if (m.id === "boss" && state.adv && state.boss && state.boss.done === "won" && window.Adventure && window.Adventure.victory) {
+    if (m.id === "boss" && state.adv && state.boss && !state.boss.showdownOnly && state.boss.done === "won" && window.Adventure && window.Adventure.victory) {
       const b = state.boss, beaten = new Set(C.storage.get(BOSS_KEY, []) || []);
       beaten.add(b.id); C.storage.set(BOSS_KEY, [...beaten]);
       window.Adventure.record(state.adv, 3);
@@ -1442,6 +1449,21 @@
       if (state.adv && window.Adventure) window.Adventure.record(state.adv, stars);
       happyEnd = stars > 0;
       C.say(stars ? T.spoken.stars[stars] : T.spoken.advRetry);
+    } else if (m.id === "boss" && state.boss.showdownOnly) {
+      // 🗺️ An island's showdown (level 7): 3 stars for 2–0, 2 for 2–1, 1 for a lost 1–2 (it still opens the boss), 0 = try again.
+      // Beating it doesn't count as beating the boss (no unlocks).
+      const b = state.boss, B = window.Boss.BOSSES[b.id], won = b.done === "won";
+      const stars = won ? (b.them === 0 ? 3 : 2) : b.you >= 1 ? 1 : 0;
+      els.resTitle.textContent = stars ? T.funTitle[stars] : T.advRetry;
+      els.stars.hidden = false;
+      els.stars.setAttribute("aria-label", T.starsLabel(stars));
+      els.stars.innerHTML = [0, 1, 2].map((i) => `<span class="star ${i < stars ? "on" : "off"}" style="animation-delay:${0.3 + i * 0.3}s">★</span>`).join("");
+      for (let i = 0; i < stars; i++) later(() => C.sfx.star(i), 300 + i * 300);
+      els.resStats.innerHTML = statRow("⚔️", T.stats.showdown, `${b.you} – ${b.them}`);
+      if (state.adv && window.Adventure) window.Adventure.record(state.adv, stars);
+      happyEnd = stars > 0;
+      C.say(stars ? T.spoken.stars[stars] : T.spoken.advRetry);
+      void B;
     } else if (m.id === "boss") {
       // Boss Battle: levels cleared, the showdown score, and the collection of bosses beaten so far.
       const b = state.boss, B = window.Boss.BOSSES[b.id], won = b.done === "won";
@@ -1527,6 +1549,9 @@
     if (state.boss && q.get("phase") === "showdown") state.boss.levels = 0; // ?phase=showdown (testing; add &game=fishing for one game)
     // PICK A GAME → BOSS BATTLE: that boss, straight into its final battle (no levels, no showdown).
     if (state.boss && state.bossPick) Object.assign(state.boss, { id: state.bossPick, phase: "battle", stage: 0, hp: window.Boss.HP, picked: true });
+    // 🗺️ An Adventure island's level 7: that boss, straight into the SHOWDOWN (best of 3, no levels, no battle).
+    if (state.boss && state.showdownPick) Object.assign(state.boss, { id: state.showdownPick, phase: "showdown", levels: 0, showdownOnly: true });
+    state.showdownPick = null; // (used up, so a later Boss Battle from the title isn't a showdown)
     showScreen("play");
     setBar(1);
     renderHud();
@@ -2099,8 +2124,9 @@
   window.FrameAPI = {
     listsInPlay, allowed, prepItems, showScreen, setTheme, goTitle, renderCharBtn,
     // 🗺️ Adventure: play a level (3 of the island's games) or its boss (that boss's final battle).
-    playLevel: (adv) => { state.adv = adv; state.bossPick = null; startMode("adventure"); },
-    playBoss: (adv) => { state.adv = adv; state.bossPick = adv.boss; startMode("boss"); },
+    playLevel: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = null; startMode("adventure"); },
+    playBoss: (adv) => { state.adv = adv; state.bossPick = adv.boss; state.showdownPick = null; startMode("boss"); },
+    playShowdown: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = adv.showdown; startMode("boss"); },
     canSpeak: () => C.canSpeak && state.listening,
     hideAll: () => { ["title", "settings", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = true; }); state.screen = "versus"; updateScrollbar(); },
   };

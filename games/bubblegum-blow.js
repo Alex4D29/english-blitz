@@ -54,6 +54,14 @@
   .gum-fx { position:absolute; inset:0; pointer-events:none; z-index:9; overflow:visible; }
   .gum-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2.1rem; color:#ff6fb0; -webkit-text-stroke:2px #111; paint-order:stroke fill;
     text-shadow:0 4px 0 #111; white-space:nowrap; animation:gum-word 1s ease-out forwards; }
+  .gum-rival { position:absolute; right:3%; bottom:calc(var(--kz) + 40px); width:var(--rz); height:var(--rz); z-index:2; pointer-events:none; }
+  .gum-rival .bx-boss { position:absolute; left:0; top:0; }
+  .gum-rbub { position:absolute; left:50%; top:-10%; width:60%; aspect-ratio:1; margin-left:-30%; border-radius:50%; border:3px solid #111; opacity:0; transform-origin:50% 100%;
+    background:radial-gradient(circle at 32% 28%, #fff 0 9%, rgba(255,255,255,0) 10%), #ff9ccc; }
+  .gum-rbub.puff { animation:gum-rpuff 1.2s ease-out forwards; }
+  .gum-rbub.huge { animation:gum-rhuge 1.6s ease-in forwards; }
+  @keyframes gum-rpuff { 0% { opacity:1; transform:scale(.1); } 70% { opacity:1; transform:scale(1); } 85% { opacity:1; transform:scale(1.25); } 100% { opacity:0; transform:scale(1.7); } }
+  @keyframes gum-rhuge { 0% { opacity:1; transform:scale(.2); } 50% { opacity:1; transform:scale(1.6); } 100% { opacity:1; transform:translateY(-260%) scale(1.8); } }
   @keyframes gum-wob { from { scale:1 1; } to { scale:1.04 .96; } }
   @keyframes gum-in { from { scale:.4; opacity:0; } }
   @keyframes gum-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
@@ -71,6 +79,7 @@
     duration: 10000,
     input: "tap",
     tutorial: true,
+    bossRival: true, // showdown: the boss blows gum bubbles of its own
 
     start(ctx) {
       injectCss();
@@ -114,6 +123,7 @@
         kz = Math.max(56, Math.min((W - 40) / N - 14, H * 0.2, 96));
         mz = Math.max(80, Math.min((H - kz - 30) * 0.62, W * 0.42, 220));
         stage.style.setProperty("--kz", `${kz}px`); stage.style.setProperty("--gmz", `${mz}px`);
+        stage.style.setProperty("--rz", `${Math.max(52, Math.min(W * 0.18, H * 0.2, 84))}px`); // (the showdown boss)
         stage.style.setProperty("--my", `${Math.max(10, (H - kz - 30 - mz) * 0.62)}px`);
         balls.forEach(({ b, o }) => { b.firstChild.style.fontSize = o.kind === "word" ? `${Math.min(kz * 0.32, (kz * 1.1) / ([...o.text].length * 0.62))}px` : ""; });
       }
@@ -203,6 +213,20 @@
       }
       function replay() { if (!done) ctx.say(C.prompt); }
 
+      // Showdown: the boss chews gum at the right edge, blowing little bubbles that pop (its misses); at time up
+      // its bubble swells huge and floats it away first.
+      const rv = window.Boss && Boss.rival(ctx);
+      if (rv) {
+        const rb = document.createElement("div");
+        rb.className = "gum-rival";
+        rb.appendChild(rv.el("var(--rz)"));
+        rb.insertAdjacentHTML("beforeend", '<div class="gum-rbub"></div>');
+        stage.appendChild(rb);
+        const rbub = rb.querySelector(".gum-rbub");
+        const go = (c) => { rbub.className = "gum-rbub"; void rbub.offsetWidth; rbub.classList.add(c); };
+        rv.tries(3, () => { if (done) return; go("puff"); rv.bubble(ctx.pick(window.Boss.TEXT.miss)); tone(520, 0.08, "triangle", 0.06); });
+        rv.onTimeUp(() => { go("huge"); rv.bubble(window.Boss.TEXT.done, 1400); });
+      }
       ctx.onTimeout(() => { done = true; if (window.Mascot) window.Mascot.mood(fig, "sad"); balls.forEach((x) => x.b.classList.add(x.o.right ? "right" : "dim")); ctx.say(C.answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;

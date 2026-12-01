@@ -79,6 +79,7 @@
   .ad-node .st { position:absolute; left:50%; top:100%; transform:translateX(-50%); margin-top:6px; font-size:calc(var(--nz) * .26); white-space:nowrap; letter-spacing:-1px;
     color:#ffd400; -webkit-text-stroke:1px #111; paint-order:stroke fill; }
   .ad-node .st i { font-style:normal; color:rgba(0,0,0,.25); -webkit-text-stroke:0; }
+  .ad-showdown .vs { position:absolute; right:-30%; top:-34%; font-size:calc(var(--nz) * .5); line-height:1; pointer-events:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
   .ad-boss { --nz:calc(var(--bz)); width:var(--bz); height:var(--bz); margin:calc(var(--bz) / -2) 0 0 calc(var(--bz) / -2); border-radius:24px; background:rgba(255,255,255,.55); }
   .ad-boss .bx-boss { position:absolute; inset:6%; width:auto !important; height:auto !important; }
   .ad-boss.locked .bx-boss, .ad-boss.dark .bx-boss { filter:brightness(0); }
@@ -500,6 +501,7 @@
         n.setAttribute("aria-label", open ? B.name : "Locked boss");
       } else {
         n.textContent = open ? j + 1 : "🔒";
+        if (j === LEVELS - 2) { n.classList.add("ad-showdown"); n.insertAdjacentHTML("beforeend", '<span class="vs">⚔️</span>'); } // the showdown
         if (open) n.insertAdjacentHTML("beforeend", `<span class="st">${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></span>`);
         n.setAttribute("aria-label", `Level ${j + 1}${open ? `, ${s} stars` : ", locked"}`);
       }
@@ -752,9 +754,10 @@
   // A level to play (the boss level is the last), and playing it.
   function advFor(i, j) {
     const isl = ISLANDS[i], isBoss = j === LEVELS - 1;
-    return { island: isl.id, level: j, games: isl.games, speed: SPEEDS[Math.min(j, SPEEDS.length - 1)], boss: isBoss ? isl.boss : null };
+    // Level 7 (the one before the boss) is a SHOWDOWN: best of 3 games with the island's boss racing you.
+    return { island: isl.id, level: j, games: isl.games, speed: SPEEDS[Math.min(j, SPEEDS.length - 1)], boss: isBoss ? isl.boss : null, showdown: j === LEVELS - 2 ? isl.boss : null };
   }
-  function play(adv) { if (adv.boss) F().playBoss(adv); else F().playLevel(adv); }
+  function play(adv) { if (adv.boss) F().playBoss(adv); else if (adv.showdown) F().playShowdown(adv); else F().playLevel(adv); }
   // ▶ NEXT on the results screen (the teacher asked for it): the level after `adv` if it's open now, else null.
   // Not straight past level 4 the first time, so the item shop still gets to pop up on the map.
   function nextOf(adv) {

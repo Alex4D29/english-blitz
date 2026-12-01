@@ -55,6 +55,13 @@
   .bu-cust.eat .mo { animation:bu-chomp .15s ease-in-out infinite alternate; }
   .bu-cust.yuck .bd { background:#7cbf4a; } .bu-cust.yuck { animation:bu-shake .3s linear 2; }
   .bu-bubble { position:absolute; right:calc(6% + var(--cz) * .6); top:2%; padding:4px 10px; background:#fff; border:4px solid #111; border-radius:20px; font-size:calc(var(--cz) * .32); line-height:1; z-index:2; }
+  /* The boss's own plate (showdown) */
+  .bu-rival { position:absolute; right:4%; bottom:4%; width:var(--bbs); height:var(--bbs); pointer-events:none; z-index:1; }
+  .bu-rival .bx-boss { position:absolute; left:0; top:0; }
+  .bu-rplate { position:absolute; left:-18%; right:-18%; bottom:-6%; height:22%; z-index:2; background:#fff; border:4px solid #111; border-radius:50%; }
+  .bu-rfood { position:absolute; left:50%; bottom:6%; z-index:3; font-size:calc(var(--bbs) * .42); line-height:1; opacity:0; transform:translateX(-50%); }
+  .bu-rfood.show { animation:bu-rfood 1.1s ease-out forwards; }
+  @keyframes bu-rfood { 0% { opacity:1; transform:translate(-50%, 0) scale(.4); } 30% { transform:translate(-50%, -80%) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%, -100%) scale(1); } }
   /* The ingredient tiles */
   .bu-tiles { flex:none; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:0 8px; }
   .bu-tile { min-width:74px; height:64px; padding:0 10px; border:5px solid #111; border-radius:22px; box-shadow:0 6px 0 #111; background:linear-gradient(var(--f1), var(--f2));
@@ -86,6 +93,7 @@
     duration: 15000,
     input: "tap",
     tutorial: true,
+    bossRival: true, // showdown: the boss waits at its own plate
 
     start(ctx) {
       injectCss();
@@ -116,6 +124,7 @@
         diner.style.setProperty("--lh", `${lh}px`);
         diner.style.setProperty("--lw", `${Math.min(W * 0.42, lh * 3.6)}px`);
         diner.style.setProperty("--cz", `${Math.max(80, Math.min(W * 0.3, H * 0.42, 150))}px`);
+        diner.style.setProperty("--bbs", `${Math.max(56, Math.min(W * 0.22, H * 0.27, 96))}px`); // (the showdown boss)
       }
 
       // ---------- An order ----------
@@ -235,6 +244,25 @@
       }
       function replay() { if (!done && st.prompt) ctx.say(st.prompt); }
 
+      // Showdown: the boss waits bottom right with its own plate. Its tries are only broccoli; at time up it
+      // gets its burger first.
+      const rv = window.Boss && Boss.rival(ctx);
+      if (rv) {
+        const rb = document.createElement("div");
+        rb.className = "bu-rival";
+        rb.appendChild(rv.el("var(--bbs)"));
+        rb.insertAdjacentHTML("beforeend", '<div class="bu-rplate"></div><div class="bu-rfood"></div>');
+        diner.appendChild(rb);
+        const food = rb.querySelector(".bu-rfood");
+        const toss = (e) => { food.textContent = e; food.classList.remove("show"); void food.offsetWidth; food.classList.add("show"); };
+        rv.tries(4, () => {
+          if (done) return;
+          toss("🥦");
+          rv.bubble(ctx.pick(window.Boss.TEXT.miss));
+          tone(200, 0.12, "square", 0.05);
+        });
+        rv.onTimeUp(() => { toss("🍔"); rv.bubble(window.Boss.TEXT.done, 1400); });
+      }
       ctx.onTimeout(() => { done = true; showAnswer(); ctx.say(st.say); });
       const ro = new ResizeObserver(layout);
       ro.observe(diner);

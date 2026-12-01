@@ -58,6 +58,16 @@
   .fd-amouth { left:40%; right:40%; top:58%; height:6%; z-index:2; background:#5a0f1e; border:3px solid #111; border-radius:10% 10% 50% 50%; }
   .fd-arch.cheer .fd-amouth { height:10%; }
   .fd-brush { right:0; top:46%; font-size:calc(var(--az) * .26); line-height:1; z-index:4; transform:rotate(30deg); }
+  /* The boss's own little dig (showdown) */
+  .fd-rival { position:relative; width:var(--az); height:var(--az); flex:none; pointer-events:none; }
+  .fd-rival .bx-boss { position:absolute; left:0; top:0; }
+  .fd-rmound { position:absolute; left:6%; right:6%; bottom:-4%; height:26%; z-index:2; background:#e0a84e; border:4px solid #111; border-radius:50% 50% 8% 8% / 90% 90% 10% 10%; }
+  .fd-rbrush { position:absolute; right:-6%; top:42%; z-index:3; font-size:calc(var(--az) * .3); line-height:1; transform-origin:20% 90%; animation:fd-rscrub .22s ease-in-out infinite alternate; }
+  .fd-rfind { position:absolute; left:50%; bottom:18%; z-index:4; font-size:calc(var(--az) * .34); line-height:1; opacity:0; transform:translateX(-50%); }
+  .fd-rfind.show { animation:fd-rpop 1.1s ease-out forwards; }
+  .fd-rfind.bone { animation:fd-rpop 1.1s ease-out forwards; font-size:calc(var(--az) * .46); }
+  @keyframes fd-rscrub { from { rotate:-22deg; } to { rotate:18deg; } }
+  @keyframes fd-rpop { 0% { opacity:1; transform:translate(-50%, 0) scale(.4); } 30% { transform:translate(-50%, -90%) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%, -110%) scale(1); } }
   /* The dig site */
   .fd-site { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffd98a 0 18%, #f4c46a 18%); touch-action:none; user-select:none; -webkit-user-select:none; }
@@ -111,6 +121,7 @@
     duration: 11000,
     input: "drag",
     tutorial: true,
+    bossRival: true, // showdown: the boss digs its own little mound beside the card
 
     start(ctx) {
       injectCss();
@@ -139,6 +150,17 @@
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       arch.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       top.append(arch, card);
+      // Boss Battle showdown / Adventure showdown: the boss digs its own little mound beside the card (it only ever
+      // digs up junk: its tries all miss), and at time up it pulls out a 🦴 first.
+      const rv = window.Boss && Boss.rival(ctx);
+      let rbox = null;
+      if (rv) {
+        rbox = document.createElement("div");
+        rbox.className = "fd-rival";
+        rbox.appendChild(rv.el("var(--az)"));
+        rbox.insertAdjacentHTML("beforeend", '<div class="fd-rmound"></div><div class="fd-rbrush">🖌️</div><div class="fd-rfind"></div>');
+        top.appendChild(rbox);
+      }
       const site = document.createElement("div");
       site.className = "fd-site";
       site.innerHTML = '<div class="fd-sun"></div><div class="fd-cactus" style="left:3%">🌵</div><div class="fd-cactus" style="right:4%;font-size:1.6rem">🌵</div>';
@@ -283,6 +305,21 @@
       }
       function replay() { if (!done) ctx.say(C.prompt); }
 
+      if (rv) {
+        const find = rbox.querySelector(".fd-rfind"), junkBits = ["🥾", "🧦", "🥫"];
+        rv.tries(3, (i) => {
+          if (done) return;
+          find.textContent = junkBits[i % junkBits.length];
+          find.classList.remove("show"); void find.offsetWidth; find.classList.add("show");
+          rv.bubble(ctx.pick(window.Boss.TEXT.miss));
+          tone(220, 0.12, "square", 0.05);
+        });
+        rv.onTimeUp(() => {
+          find.textContent = "🦴";
+          find.classList.remove("show"); void find.offsetWidth; find.classList.add("show", "bone");
+          rv.bubble(window.Boss.TEXT.done, 1400);
+        });
+      }
       ctx.onTimeout(() => {
         done = true; up();
         slots.forEach((s) => { if (s.o.right) { s.el.classList.add("answer"); s.el.style.setProperty("--d", 0.75); } });
@@ -296,7 +333,7 @@
       }
       document.addEventListener("keydown", onKey);
 
-      wrap.style.setProperty("--az", `${Math.max(64, Math.min(110, ctx.root.clientHeight * 0.17))}px`); // (once: setting it in layout resized the site under the observer)
+      wrap.style.setProperty("--az", `${Math.max(64, Math.min(rv ? 78 : 110, ctx.root.clientHeight * 0.17))}px`); // (once: setting it in layout resized the site under the observer)
       layout();
       const ro = new ResizeObserver(layout);
       ro.observe(site);

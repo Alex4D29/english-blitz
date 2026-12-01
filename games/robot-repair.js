@@ -58,6 +58,14 @@
   .rp-cell.filled { background:#b8ffcf; animation:none; } .rp-cell.filled::after, .rp-cell.answer::after { content:none; }
   .rp-cell.answer { background:#ffd400; animation:none; }
   .rp-spark { position:absolute; font-size:calc(var(--rz) * .14); line-height:1; pointer-events:none; z-index:6; }
+  /* The boss's corner (showdown) */
+  .rp-rival { position:absolute; right:2%; top:24px; width:var(--rbs); height:var(--rbs); z-index:2; pointer-events:none; }
+  .rp-rival .bx-boss { position:absolute; left:0; top:0; }
+  .rp-rtool { position:absolute; left:-30%; top:40%; font-size:calc(var(--rbs) * .36); line-height:1; transform-origin:80% 80%; animation:rp-rtool .25s ease-in-out infinite alternate; }
+  .rp-rfx { position:absolute; left:50%; top:100%; font-size:calc(var(--rbs) * .5); line-height:1; opacity:0; transform:translateX(-50%); }
+  .rp-rfx.show { animation:rp-rpop 1.1s ease-out forwards; }
+  @keyframes rp-rtool { from { rotate:-30deg; } to { rotate:25deg; } }
+  @keyframes rp-rpop { 0% { opacity:1; transform:translate(-50%, 0) scale(.4); } 30% { transform:translate(-50%, 10%) scale(1.2); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%, 30%) scale(1); } }
   /* The conveyor belt and its bolts */
   .rp-belt { position:absolute; left:0; right:0; bottom:4%; height:var(--bz); background:repeating-linear-gradient(90deg, #333 0 18px, #444 18px 36px); border-top:5px solid #111; border-bottom:5px solid #111;
     animation:rp-belt .6s linear infinite; }
@@ -90,6 +98,7 @@
     duration: 16000,
     input: "tap",
     tutorial: true,
+    bossRival: true, // showdown: the boss tinkers in its own corner
 
     start(ctx) {
       injectCss();
@@ -118,6 +127,7 @@
         bz = Math.max(52, Math.min(H * 0.18, W * 0.16, 84));
         rz = Math.max(110, Math.min(H - bz - 60, W * 0.6, 280));
         fac.style.setProperty("--rz", `${rz}px`); fac.style.setProperty("--bz", `${bz}px`);
+        fac.style.setProperty("--rbs", `${Math.max(44, Math.min(W * 0.17, H * 0.16, 76))}px`); // (the showdown boss)
         sizeCells();
       }
       function sizeCells() {
@@ -270,6 +280,20 @@
       }
       function replay() { if (!done && st.prompt) ctx.say(st.prompt); }
 
+      // Showdown: the boss tinkers in the top-right corner of the factory. Its repairs all fizzle (💥); at time
+      // up it gets a robot of its own working first (🤖✨).
+      const rv = window.Boss && Boss.rival(ctx);
+      if (rv) {
+        const rb = document.createElement("div");
+        rb.className = "rp-rival";
+        rb.appendChild(rv.el("var(--rbs)"));
+        rb.insertAdjacentHTML("beforeend", '<div class="rp-rtool">🔧</div><div class="rp-rfx"></div>');
+        fac.appendChild(rb);
+        const rfx = rb.querySelector(".rp-rfx");
+        const pop = (e) => { rfx.textContent = e; rfx.classList.remove("show"); void rfx.offsetWidth; rfx.classList.add("show"); };
+        rv.tries(4, () => { if (done) return; pop("💥"); rv.bubble(ctx.pick(window.Boss.TEXT.miss)); tone(160, 0.12, "sawtooth", 0.05); });
+        rv.onTimeUp(() => { pop("🤖"); rv.bubble(window.Boss.TEXT.done, 1400); });
+      }
       ctx.onTimeout(() => { done = true; showAnswer(); ctx.say(st.say); });
 
       layout();

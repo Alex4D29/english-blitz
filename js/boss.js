@@ -104,7 +104,8 @@
   // Games the boss plays alongside you in the showdown, drawn into the game itself (each has `bossRival`:
   // see rival() below). It never really scores: it only gets there first if you run out of time.
   const SHOWDOWN = ["fishing", "froggy-hop", "monkey-swing", "archery", "hoop-shot", "track-switch", "bunny-burrow",
-    "snowman", "pizza-chef", "whack-a-mole", "monster-golf", "shuriken-toss", "pachinko", "dance-off", "treasure-dig"];
+    "snowman", "pizza-chef", "whack-a-mole", "monster-golf", "shuriken-toss", "pachinko", "dance-off", "treasure-dig",
+    "cowboy-shoot", "fossil-dig", "burger-stack", "bubblegum-blow", "robot-repair"]; // (2026-12-01: the last five)
   const SPEED = { showdown: 1.25, stages: [1.5, 1.75, 2] };
   const HP = 3, HEARTS = 3, LEVELS = 10;
 
