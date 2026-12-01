@@ -144,7 +144,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 15000,   // (3 targets)
     input: "tap",
     tutorial: true, // has a ctx.tutorial script

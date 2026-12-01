@@ -92,7 +92,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc"],
+    contentTypes: ["letter", "phonics", "cvc", "sounds"],
     duration: 16000,
     input: "drag",
     tutorial: true,

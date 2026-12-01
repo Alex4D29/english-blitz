@@ -98,7 +98,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 12000,
     input: "tap",
     tutorial: true,

@@ -130,7 +130,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 16000, // (the dance keeps its own beat; time running out is a fat fusion)
     input: "tap",
     tutorial: true,

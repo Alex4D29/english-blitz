@@ -137,7 +137,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 14000,       // 3 tickles (the beats don't count)
     input: "drag",
     tutorial: true,

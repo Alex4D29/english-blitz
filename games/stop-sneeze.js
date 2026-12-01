@@ -151,7 +151,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 8000,
     input: "drag",
     tutorial: true, // has a ctx.tutorial script
@@ -178,6 +178,16 @@
         prompt = letterName(letter);
         answer = TEXT.answer(letterName(letter), right.word);
         tissues = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right }));
+      } else if (type === "cvc" && ctx.list.sounds) {
+        // SOUNDS: the special sound is the blank (sh_ip → sh; magic e: c_ke → a), from the shared gap picker.
+        const st = ctx.gapSteps(1, n)[0];
+        answerItem = st.target;
+        fill = st.answer;
+        const before = esc(st.cells.slice(0, st.gap).join("")), after = esc(st.cells.slice(st.gap + 1).join(""));
+        sign = (st.pic ? `<span class="pic">${esc(st.pic)}</span>` : "") +
+          `<span class="word">${before}<span class="blank">&nbsp;</span>${after}</span>`;
+        prompt = answer = st.say;
+        tissues = st.options.map((v) => ({ text: v, kind: "letter", right: v === fill }));
       } else if (type === "cvc") {
         const pool = ctx.items.filter((it) => /[aeiou]/.test(it.text));
         const target = pool.find((it) => it.emoji) || pool[0] || ctx.items[0];

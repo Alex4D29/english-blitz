@@ -304,7 +304,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 20000,   // the clock only runs while the thief walks in; it waits for everything else
     input: "tap",
     tutorial: true,

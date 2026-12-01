@@ -265,7 +265,7 @@
     const letterName = (it) => it.say || it.text.toUpperCase();
     const picked = [];
     const take = (cands, ok) => { for (const o of cands) { if (picked.length >= N) break; if (!picked.includes(o) && ok(o)) picked.push(o); } };
-    const first = type === "phonics" ? pool.find((it) => startPics(it).length) : type === "cvc" ? pool.find((it) => it.emoji) : pool[0];
+    const first = type === "phonics" ? pool.find((it) => startPics(it).length) : type === "cvc" ? pool.find((it) => it.emoji && !it.text.includes(" ")) : pool[0];
     if (!first) return [];
     picked.push(first);
     if (type === "letter") {
@@ -289,7 +289,8 @@
       return picked.map((o) => { const w = { text: o.text, kind: "word", spoken: o.say || o.text }; return { item: o, a: w, b: { ...w }, say: w.spoken }; });
     }
     // cvc (words and their pictures)
-    const emo = (o) => o.emoji && !picked.some((p) => p.emoji === o.emoji);
+    // (not "ice cream": a two-word name shrank to a tiny label on the small signs and bibs of the matching games)
+    const emo = (o) => o.emoji && !o.text.includes(" ") && !picked.some((p) => p.emoji === o.emoji);
     take([...pickOptions(pool, first, N + 8), ...shuffle(pool.slice())], emo);
     return picked.map((o) => ({ item: o, a: { text: o.text, kind: "word", spoken: o.say || o.text }, b: { text: o.emoji, kind: "pic", spoken: o.say || o.text }, say: o.say || o.text }));
   }

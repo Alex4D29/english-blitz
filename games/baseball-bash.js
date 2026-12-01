@@ -113,7 +113,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 20000,   // pitch after pitch: 2 home runs (the beats between pitches don't count)
     input: "tap",
     tutorial: true,

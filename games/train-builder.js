@@ -186,7 +186,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
     duration: 7000, // three or more taps, so a little longer than the others
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
