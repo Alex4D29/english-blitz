@@ -82,6 +82,7 @@
     { id: "superstar", name: "Super Star", color: "#ffd400", unlock: "superstar", line: "I'm Super Star! Shine on!", hint: "Find 6 Super Stars in ABC Town!" },
     { id: "rainbowninja", name: "Rainbow Unicorn Ninja", color: "#2a2a40", unlock: "superstar", line: "Rainbow Unicorn Ninja! Hi-yah! Sparkle!", hint: "Find 4 Super Stars in 3 Letter Lake!" },
     { id: "coffee", name: "Sleepy Coffee", color: "#f3e3cc", unlock: "superstar", line: "I'm Sleepy Coffee... yaaawn... zzz...", hint: "Find 4 Super Stars in Vocabulary Village!" },
+    { id: "sheephero", name: "Sheep Hero", color: "#fafafa", unlock: "superstar", line: "Baa-baa-BAM! Sheep Hero is here!", hint: "Find 6 Super Stars in Sound Sands!" },
     { id: "banana", name: "Banana Boss", boss: true, unlock: "boss", hint: "Beat Banana Boss!" },
     { id: "baby", name: "Baby Boss", boss: true, unlock: "boss", hint: "Beat Baby Boss!" },
     { id: "robot", name: "Robot Boss", boss: true, unlock: "boss", hint: "Beat Robot Boss!" },
@@ -500,6 +501,23 @@
   .ms-coffee .ms-d.lids::before { left:23%; width:24%; } .ms-coffee .ms-d.lids::after { right:25%; width:22%; }
   .ms.ms-coffee .ms-eye.l { left:24%; top:33%; width:22%; } .ms.ms-coffee .ms-eye.r { right:26%; top:34%; width:20%; }
   .ms.ms-coffee .ms-mouth { left:43%; right:43%; top:60%; height:11%; }
+  /* 🐑🦸 SHEEP HERO (Sound Sands' prize): a fluffy wool cloud with a dark face, floppy ears, a blue hero mask, a red cape and a ⚡ badge */
+  .ms-sheephero .ms-body { display:none; }
+  .ms-sheephero .ms-d.wool { left:6%; right:6%; top:2%; bottom:12%; z-index:1; }
+  .ms-sheephero .ms-d.wool svg, .ms-sheephero .ms-d.cape svg { width:100%; height:100%; overflow:visible; display:block; }
+  .ms-sheephero .ms-d.cape { left:-2%; right:-2%; top:30%; bottom:4%; z-index:0; transform-origin:50% 0; animation:ms-cape .5s ease-in-out infinite alternate; }
+  .ms-sheephero .ms-d.ear { top:33%; width:17%; height:10%; background:#4a4a4a; border:calc(var(--mz) * .025) solid #111; border-radius:50%; z-index:2; }
+  .ms-sheephero .ms-d.ear.l { left:13%; transform:rotate(-18deg); transform-origin:100% 50%; animation:ms-earl 1.4s ease-in-out infinite alternate; }
+  .ms-sheephero .ms-d.ear.r { right:13%; transform:rotate(18deg); transform-origin:0 50%; }
+  .ms-sheephero .ms-d.face { left:25%; right:25%; top:22%; bottom:30%; background:#4a4a4a; border:calc(var(--mz) * .03) solid #111; border-radius:44% 44% 48% 48%; z-index:2; }
+  .ms-sheephero .ms-d.mask { left:22%; right:22%; top:29%; height:15%; background:#1e88e5; border:calc(var(--mz) * .025) solid #111; border-radius:40% 40% 50% 50%; z-index:3; }
+  .ms-sheephero .ms-d.badge { left:50%; top:71%; transform:translateX(-50%); font-size:calc(var(--mz) * .15); z-index:4; filter:drop-shadow(0 0 calc(var(--mz) * .01) #111); }
+  .ms-sheephero .ms-leg, .ms-sheephero .ms-arm { background:#4a4a4a; }
+  .ms-sheephero .ms-arm { top:58%; }
+  .ms.ms-sheephero .ms-eye.l { left:27%; top:26%; width:23%; } .ms.ms-sheephero .ms-eye.r { right:28%; top:28%; width:19%; }
+  .ms.ms-sheephero .ms-mouth { left:38%; right:38%; top:52%; height:12%; }
+  @keyframes ms-cape { from { transform:skewX(-6deg) scaleY(.96); } to { transform:skewX(8deg) scaleY(1.04); } }
+  @keyframes ms-earl { from { transform:rotate(-18deg); } to { transform:rotate(-34deg); } }
 
   /* moods */
   .ms.cheer .ms-in { animation:ms-hop .35s cubic-bezier(.2,1.6,.4,1) infinite alternate; }
@@ -664,6 +682,15 @@
     zebra: '<div class="ms-d mane"></div>',
     rainbowninja: '<div class="ms-d sword"></div><div class="ms-d ear l"></div><div class="ms-d ear r"></div><div class="ms-d horn"></div><div class="ms-d tw" style="left:-6%;top:4%">✨</div><div class="ms-d tw" style="right:-8%;top:52%;animation-delay:-.3s">✨</div>',
     coffee: '<div class="ms-d handle"></div><div class="ms-d steam"></div><div class="ms-d steam b"></div><div class="ms-d zz">💤</div>',
+    // (the wool: a ring of curls drawn twice, outlined then filled, so only the outside edge has a line)
+    sheephero: (() => {
+      const curls = [[50, 54, 36], ...[...Array(12).keys()].map((k) => { const a = (k / 12) * Math.PI * 2; return [50 + Math.cos(a) * 36, 54 + Math.sin(a) * 34, 15]; }), [44, 10, 12], [58, 12, 10]];
+      const c = (st) => curls.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"${st}/>`).join("");
+      return '<div class="ms-d cape"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 2H70L98 96Q74 88 50 98Q26 88 2 96Z" fill="#e53935" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg></div>' +
+        `<div class="ms-d wool"><svg viewBox="0 0 100 100"><g fill="#fafafa" stroke="#111" stroke-width="7">${c("")}</g><g fill="#fafafa">${c("")}</g>` +
+        '<g fill="none" stroke="#ddd" stroke-width="2.5"><path d="M20 70q5-6 10 0M68 76q5-6 10 0M74 40q5-6 10 0M14 44q5-6 10 0"/></g></svg></div>' +
+        '<div class="ms-d ear l"></div><div class="ms-d ear r"></div><div class="ms-d face"></div><div class="ms-d mask"></div>';
+    })(),
     superstar: '<div class="ms-d rays"></div><div class="ms-d star"><svg viewBox="0 0 100 96"><polygon points="50,3 63,35 97,37 70,59 79,93 50,74 21,93 30,59 3,37 37,35" fill="#ffd400" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>' +
       '<polygon points="50,14 59,38 82,40" fill="#fff59d" opacity=".8"/></svg></div><div class="ms-d tw" style="left:-6%;top:6%">✨</div><div class="ms-d tw" style="right:-8%;top:56%;animation-delay:-.3s">✨</div>',
   };
@@ -688,7 +715,7 @@
     vampire: '<div class="ms-d fang l"></div><div class="ms-d fang r"></div>', wizard: '<div class="ms-d beard"></div>',
     yeti: '<div class="ms-d skirt"></div>',
     rainbowninja: '<div class="ms-d mask"></div><div class="ms-d band"></div><div class="ms-d tails"></div><div class="ms-d cheek l"></div><div class="ms-d cheek r"></div>',
-    coffee: '<div class="ms-d top"></div><div class="ms-d lids"></div>', superstar: '<div class="ms-d shades"><i></i></div>',
+    coffee: '<div class="ms-d top"></div><div class="ms-d lids"></div>', sheephero: '<div class="ms-d badge">⚡</div>', superstar: '<div class="ms-d shades"><i></i></div>',
   };
   // `size`: px (a number) or any CSS length. `id`: a character (the chosen one if left out).
   function el(size, id) {

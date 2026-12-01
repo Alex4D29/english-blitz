@@ -332,6 +332,7 @@
 #explore .ex-let.wd .gl{font-size:min(12vh,9vw)}
 #explore .ex-let.emo .gl{-webkit-text-stroke:0;font-size:min(15vh,12vw);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
 #explore .ex-let.emo .ey{display:none}
+#explore .ex-let.snd .gl{font-size:min(17vh,13vw)}
 #explore .ex-thing.nopic .wd{font-size:max(13px,calc(clamp(24px,5vw,48px) * var(--k,1)));padding:calc(6px * var(--k,1)) calc(16px * var(--k,1));border-width:4px;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 #explore .cr .emo{display:block;text-align:center;line-height:1;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .9);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
 #explore .cr.still:not(.act):not(.spin):not(.dive):not(.hopping) .fo-in{animation:none}
@@ -360,7 +361,7 @@
 #explore .ex-pick-in{position:relative;background:#fff8e1;border:6px solid #333;border-radius:28px;padding:16px 20px 22px;max-width:94vw;box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #explore .ex-pick-t{text-align:center;font-weight:900;font-size:clamp(26px,5vw,46px);color:#ffc107;-webkit-text-stroke:2px #333;margin-bottom:10px}
 #explore .ex-pick-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-#explore .ex-pick-c{width:min(27vw,250px);border:5px solid #333;border-radius:22px;background:#c5e1a5;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:clamp(14px,2.2vw,22px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#explore .ex-pick-c{width:min(21vw,230px);border:5px solid #333;border-radius:22px;background:#c5e1a5;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:clamp(14px,2.2vw,22px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
 #explore .ex-pick-c.here{filter:grayscale(.7);opacity:.7}
 #explore .ex-pick-c small{font-size:.75em}
 #explore .ex-pick-x{position:absolute;top:-22px;right:-22px;width:52px;height:52px;border-radius:50%;border:4px solid #333;background:#fff;font-size:24px;font-weight:900}
@@ -387,7 +388,7 @@
     document.head.appendChild(s);
   }
 
-  let musicId = "menu"; // each place has its own tune (js/music.js: explore-abc, explore-lake, explore-village); the map plays the menu one
+  let musicId = "menu"; // each place has its own tune (js/music.js: explore-abc, explore-lake, explore-village, explore-sands); the map plays the menu one
   function frame(title, bg) {
     css();
     if (!root) { root = document.createElement("div"); root.id = "explore"; document.body.appendChild(root); }
@@ -631,7 +632,28 @@
     el.appendChild(b); setTimeout(() => b.remove(), 1900);
   }
   // A word for a bubble: in 3 Letter Lake the middle vowel of a CVC word is red (c-a-t)
-  const hiWord = (w) => { const u = String(w).toUpperCase().replace(/[<>&]/g, ""); return P && P.hi === "vowel" && /^[a-z][aeiou][a-z]$/.test(w) ? `${u[0]}<b class="vw">${u[1]}</b>${u[2]}` : u; };
+  // (and in Sound Sands its special sound is red: SH-ip, sh-EE-p's "sh", c-A-k-E)
+  const hiWord = (w) => {
+    const u = String(w).toUpperCase().replace(/[<>&]/g, "");
+    if (P && P.hi === "sound") return chunkHtml(w, soundOf(w), true);
+    return P && P.hi === "vowel" && /^[a-z][aeiou][a-z]$/.test(w) ? `${u[0]}<b class="vw">${u[1]}</b>${u[2]}` : u;
+  };
+  // 🏜️ SOUNDS words: a word's special sound ("sheep" → "sh", from the sounds list), and the word as markup with
+  // that sound in red (magic e: the vowel and the e, c-A-k-E).
+  const soundOf = (w) => {
+    if (!soundOf.m) { const l = (window.WORD_LISTS || []).find((x) => x.id === "sounds"); soundOf.m = new Map(((l && l.items) || []).map((it) => [it.text, it.chunk])); }
+    return soundOf.m.get(String(w).toLowerCase());
+  };
+  function chunkHtml(w, ch, up) {
+    const s = String(w).replace(/[<>&]/g, ""), t = up ? s.toUpperCase() : s, lo = s.toLowerCase(), red = (x) => `<b class="vw">${x}</b>`;
+    if (!ch) return t;
+    if (ch.includes("_")) { // magic e: the vowel, a letter, then the e
+      const v = ch[0], k = [...lo].findIndex((c, i) => c === v && lo[i + 2] === "e");
+      return k < 0 ? t : `${t.slice(0, k)}${red(t[k])}${t[k + 1]}${red(t[k + 2])}${t.slice(k + 3)}`;
+    }
+    const k = lo.indexOf(ch);
+    return k < 0 ? t : `${t.slice(0, k)}${red(t.slice(k, k + ch.length))}${t.slice(k + ch.length)}`;
+  }
 
   // 🐸 Critters and toys around a place (place.critters, js/explore-places.js): tap one and it does its thing,
   // says its word (3 Letter Lake: a CVC word, its vowel red in the bubble; Vocabulary Village: a theme word).
@@ -803,10 +825,11 @@
       <rect width="100" height="100" fill="#8bd46a"/>
       <path d="M0 0H100V22Q86 28 72 22T44 24T18 21T0 25Z" fill="#b3e5fc"/>
       <path d="M0 25Q10 10 22 22Q30 6 42 20Q52 12 60 22Q72 4 84 20Q92 12 100 20V30H0Z" fill="#81c784"/><path d="M0 30Q20 22 40 30T80 29T100 30V34H0Z" fill="#66bb6a"/>
+      <path d="M66 50Q64 34 78 32Q92 26 100 32V58Q86 62 74 58Q66 56 66 50Z" fill="#f2d98f"/><path d="M70 44Q80 38 90 42T100 40" fill="none" stroke="#e0bf6a" stroke-width=".8"/>
       <ellipse cx="50" cy="37" rx="22" ry="9" fill="#64b5f6" stroke="#4a8fc4" stroke-width=".8"/><ellipse cx="42" cy="34" rx="6" ry="1.6" fill="#bbdefb"/><ellipse cx="60" cy="38" rx="4" ry="1.2" fill="#bbdefb"/>
       ${Object.values(PLACES).map((pl) => { const a = loc(pl); return `<path d="M${HUB.x} ${HUB.y}Q${(HUB.x + a.x) / 2} ${(HUB.y + a.y) / 2 + 6} ${a.x} ${a.y}" fill="none" stroke="#e8d3a2" stroke-width="5" stroke-linecap="round"/>`; }).join("")}
       <circle cx="${HUB.x}" cy="${HUB.y}" r="4" fill="#e8d3a2"/></svg>`);
-    [["🌲", 6, 40], ["🌲", 10, 46], ["🌳", 92, 40], ["🌲", 88, 46], ["🌳", 34, 92], ["🌻", 64, 94], ["🌷", 8, 92], ["🌳", 94, 94], ["🐄", 90, 60], ["🐑", 8, 62], ["⛵", 62, 36], ["⛰️", 14, 26], ["🏔️", 80, 26]].forEach(([e, x, y]) => {
+    [["🌲", 6, 40], ["🌲", 10, 46], ["🌳", 34, 92], ["🌻", 64, 94], ["🌷", 8, 92], ["🌳", 94, 94], ["🐄", 90, 60], ["🐑", 8, 62], ["⛵", 62, 36], ["⛰️", 14, 26], ["🌵", 97, 33]].forEach(([e, x, y]) => {
       root.insertAdjacentHTML("beforeend", `<span class="ow-deco" style="left:${x}%;top:${y}%">${e}</span>`);
     });
     root.insertAdjacentHTML("beforeend", `<span class="ow-cloud" style="top:6%;animation-delay:-8s">☁️</span><span class="ow-cloud" style="top:13%;animation-delay:-30s;animation-duration:70s">☁️</span><span class="ow-sun">☀️</span>`);
@@ -1203,6 +1226,9 @@
     if (b.kind === "vowel") {
       wallLet(b.vowel, 13, `${b.vowel === "a" ? "Ay" : b.vowel}! In the middle, like ${b.word}!`, `_${b.vowel}_`);
       wallLet(`${b.word[0]}<b style="color:#e53935">${b.word[1]}</b>${b.word[2]}`, 87, b.word, b.word.toUpperCase(), "wd");
+    } else if (b.kind === "sound") { // 🏜️ the special sound itself (sh, ee, a_e) and the house's word, its sound in red
+      wallLet(b.sound.replace("_", "‿"), 13, b.say, b.sound.includes("_") ? "MAGIC E" : b.sound.toUpperCase(), "snd");
+      wallLet(chunkHtml(b.word, b.sound).replace(/class="vw"/g, 'style="color:#e53935"'), 87, b.word, b.word.toUpperCase(), "wd");
     } else wallLet(b.ico, 13, b.say || b.name, b.short, "emo");
     const st = starsFor(id);
     const portal = document.createElement("button"); portal.className = "ex-portal"; portal.setAttribute("aria-label", "Challenge");
@@ -1214,12 +1240,12 @@
     root.appendChild(ex);
     root.insertAdjacentHTML("beforeend", `<span class="ex-mat">⬇️</span>`);
     // Lake rooms show 6 random CVC words; village rooms show EVERY word of their group (in order), shrunk to fit.
-    const all = b.kind === "words", list = all ? roomWords(b) : C().shuffle(roomWords(b)).slice(0, 6);
+    const all = b.kind === "words" || b.kind === "sound", list = all ? roomWords(b) : C().shuffle(roomWords(b)).slice(0, 6);
     const lay = roomSpots(list.length);
     list.forEach((p, i) => {
       const [x, y] = lay.spots[i];
       const t = document.createElement("button"); t.className = "ex-thing" + (p.emoji ? "" : " nopic"); t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = Math.round(y * 2); t.style.setProperty("--k", lay.k);
-      const w = b.kind === "vowel" ? `${p.word[0]}<b>${p.word[1]}</b>${p.word.slice(2)}` : p.word;
+      const w = b.kind === "vowel" ? `${p.word[0]}<b>${p.word[1]}</b>${p.word.slice(2)}` : b.kind === "sound" ? chunkHtml(p.word, b.sound).replace(/ class="vw"/g, "") : p.word;
       t.innerHTML = `${p.emoji ? `<span class="em">${p.emoji}</span>` : ""}<span class="wd">${w}</span>`;
       t.setAttribute("aria-label", p.word);
       t.addEventListener("click", (e) => {
@@ -1244,6 +1270,10 @@
     if (b.kind === "vowel") {
       const cvc = lists.find((l) => l.id === "cvc");
       return ((cvc && cvc.items) || []).filter((it) => it.emoji && it.text[1] === b.vowel).map((it) => ({ word: it.text, emoji: it.emoji }));
+    }
+    if (b.kind === "sound") { // 🏜️ every word with that special sound (3 to 6 of them)
+      const snd = lists.find((l) => l.id === "sounds");
+      return ((snd && snd.items) || []).filter((it) => it.chunk === b.sound).map((it) => ({ word: it.text, emoji: it.emoji }));
     }
     return (b.all || b.words || []).map((w) => ({ word: w, emoji: (b.emoji || {})[w] || "" }));
   }
@@ -1271,7 +1301,7 @@
       d.addEventListener("click", () => {
         C().storage.set(LOOT_KEY, []); // 🎁 trying a challenge fills the town's secret item spots again
         root.hidden = true;
-        F().playLevel({ explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, games: null, speed: 1 + j * 0.08 });
+        F().playLevel({ explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, games: null, speed: 1 + j * 0.08 });
       });
       box.querySelector(".ex-doors").appendChild(d);
     }

@@ -223,7 +223,13 @@
     lead: ["B5 D6 B5 G5 B5 - D6 -", "C6 E6 C6 G5 C6 - E6 -", "A5 - F#5 A5 D6 - A5 F#5", "B5 G5 D5 G5 B5 - G5 .",
       "D6 - B5 D6 G6 - D6 B5", "E6 - C6 E6 G6 - E6 C6", "D6 C6 B5 A5 F#5 - A5 .", "G6 - D6 - B5 - G5 -"],
     kick: "x...x...x...x...", snare: "..x...x...x...x.", hat: "x.x.x.x.x.x.x.x." };
-  const CUSTOM = { "dragon-quest": buildQuest, "explore-abc": () => buildHand(TUNE_ABC), "explore-lake": () => buildHand(TUNE_LAKE), "explore-village": () => buildHand(TUNE_VILLAGE) };
+  // 🏜️ Sound Sands: a camel-trot desert tune (D with a flat 2nd and a sharp 3rd: D–E♭–Gm–D, then C), a 3+3+2 bass
+  const TUNE_SANDS = { bpm: 104, wave: "square", bassPat: "x..x..x.x..x..x.", arp: [MAJ, MAJ, MIN, MAJ, MAJ, MAJ, MAJ, MAJ], bass: [38, 39, 43, 38, 38, 39, 36, 38],
+    lead: ["D5 D#5 F#5 - G5 F#5 D#5 D5", "D#5 - G5 A#5 A5 - G5 -", "G5 A#5 D6 - C6 A#5 A5 G5", "F#5 - A5 G5 F#5 D#5 D5 -",
+      "A5 - A#5 A5 G5 A5 F#5 -", "G5 F#5 D#5 - F#5 G5 A5 -", "G5 - E5 G5 C6 A#5 A5 G5", "F#5 G5 F#5 D#5 D5 - - ."],
+    kick: "x.....x.x.....x.", snare: "....x.......x...", hat: "..x...x...x...x." };
+  const CUSTOM = { "dragon-quest": buildQuest, "explore-abc": () => buildHand(TUNE_ABC), "explore-lake": () => buildHand(TUNE_LAKE), "explore-village": () => buildHand(TUNE_VILLAGE),
+    "explore-sands": () => buildHand(TUNE_SANDS) };
 
   // ---------- Hand-written one-shots: a victory fanfare and a defeat sting ----------
   // lead/bass entries: [step (16th), semitones above the key, length in steps]; drums: [step, "k"|"s"|"c"].

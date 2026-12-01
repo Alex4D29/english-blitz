@@ -245,7 +245,7 @@
     const lists = window.WORD_LISTS || [];
     if (listParam) return lists.filter((l) => l.id === listParam);
     if (exploreAdv()) { // 🏘️ Explore: every type, about one letter / the lists with the building's vowel or words in them
-      const all = CONTENT_TYPES.filter((t) => t !== "sounds").map((t) => lists.find((l) => l.type === t)).filter(Boolean); // (no SOUNDS in Explore yet)
+      const all = CONTENT_TYPES.filter((t) => t !== "sounds" || state.adv.sound).map((t) => lists.find((l) => l.type === t)).filter(Boolean); // (SOUNDS only in Sound Sands)
       if (state.adv.letter) return all;
       const n = (l) => l.items.filter((it) => exploreHit(state.adv, l.type, it.text)).length;
       const two = all.filter((l) => n(l) >= 2);
@@ -259,12 +259,15 @@
   // 🏘️ What an Explore building's challenge is about: ABC Town a letter (ABC/PHONICS: that letter; CVC: words with
   // it; HFW: words starting with it), 3 Letter Lake a middle vowel (CVC words like c_a_t), Vocabulary Village a word
   // group (numbers, colours…).
-  const exploreAdv = () => (state.adv && (state.adv.letter || state.adv.vowel || state.adv.words) ? state.adv : null);
+  const exploreAdv = () => (state.adv && (state.adv.letter || state.adv.vowel || state.adv.words || state.adv.sound) ? state.adv : null);
+  // (a SOUNDS word → its special sound, "sheep" → "sh")
+  const soundChunk = (t) => { if (!soundChunk.m) { const l = (window.WORD_LISTS || []).find((x) => x.id === "sounds"); soundChunk.m = new Map(((l && l.items) || []).map((it) => [it.text, it.chunk])); } return soundChunk.m.get(t); };
   function exploreHit(adv, type, text) {
     const t = String(text).toLowerCase();
     if (adv.letter) { const L = adv.letter.toLowerCase(); return type === "hfw" ? t[0] === L : type === "cvc" ? t.includes(L) : t === L; }
     if (adv.vowel) return type === "cvc" && t.length === 3 && t[1] === adv.vowel;
     if (adv.words) return adv.words.includes(t);
+    if (adv.sound) return type === "sounds" && soundChunk(t) === adv.sound; // 🏜️ Sound Sands: words with that special sound (sh, ee, a_e…)
     return false;
   }
   function listsFor(game) {
