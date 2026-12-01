@@ -65,7 +65,7 @@ window.TEXT = {
       { name: "L vs R", letters: ["L", "R"] }, { name: "B vs V", letters: ["B", "V"] }, { name: "F vs H", letters: ["F", "H"] }] },
     { head: "WORD GROUPS", sets: [
       { name: "🔢 Numbers", words: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] },
-      { name: "🎨 Colours", words: ["red", "blue", "yellow", "green", "orange", "pink", "purple", "brown", "black", "white", "grey"] },
+      { name: "🎨 Colours", words: ["red", "blue", "yellow", "green", "orange", "pink", "purple", "brown", "black", "white", "grey", "gold", "silver"] },
       { name: "🏃 Action words", words: ["go", "come", "see", "look", "play", "run", "jump", "eat", "make", "help", "ride", "walk", "sing", "sleep",
         "draw", "drink", "wash", "find", "take", "give", "think", "say", "laugh", "fly", "call", "tell", "work", "want", "like", "sit", "hop", "dig", "hug"] },
       { name: "🏠 Things", words: ["day", "school", "house", "water", "friend"] },

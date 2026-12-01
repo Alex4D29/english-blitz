@@ -183,7 +183,7 @@
   const wordsOf = (re) => { const s = grp.find((x) => re.test(x.name)); return s ? s.words.filter((w) => known.has(w)) : []; };
   const EMOJI = {
     one: "1️⃣", two: "2️⃣", three: "3️⃣", four: "4️⃣", five: "5️⃣", six: "6️⃣", seven: "7️⃣", eight: "8️⃣", nine: "9️⃣", ten: "🔟",
-    red: "🔴", blue: "🔵", yellow: "🟡", green: "🟢", orange: "🟠", pink: "🩷", purple: "🟣", brown: "🟤", black: "⚫", white: "⚪", grey: "🩶",
+    red: "🔴", blue: "🔵", yellow: "🟡", green: "🟢", orange: "🟠", pink: "🩷", purple: "🟣", brown: "🟤", black: "⚫", white: "⚪", grey: "🩶", gold: "🥇", silver: "🥈",
     go: "🚦", come: "👋", see: "👀", look: "👀", play: "⚽", run: "🏃", jump: "🦘", eat: "🍽️", make: "🔨", help: "🆘", ride: "🚲", walk: "🚶",
     sing: "🎤", sleep: "😴", draw: "🖍️", drink: "🥤", wash: "🧼", find: "🔍", give: "🎁", think: "🤔", say: "💬", laugh: "😂", fly: "🕊️",
     call: "📞", tell: "🗣️", work: "💼", like: "👍", sit: "🪑", hop: "🐇", dig: "⛏️", hug: "🤗",

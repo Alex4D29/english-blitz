@@ -92,7 +92,7 @@ window.WORD_LISTS = [
       "give", "day", "going", "has", "his", "just", "first", "only", "every", "school",
       // More (the teacher asked for a few more): colours, then common Dolch / Fry words. Still no sound-alikes
       // (two/too, know, read, eight) and nothing that's in the CVC list.
-      "blue", "yellow", "green", "brown", "black", "white", "orange", "pink", "purple", "grey", "funny", "find", "pretty", "ride",
+      "blue", "yellow", "green", "brown", "black", "white", "orange", "pink", "purple", "grey", "gold", "silver", "funny", "find", "pretty", "ride",
       "say", "soon", "under", "ask", "fly", "live", "once", "open", "put", "stop",
       "take", "thank", "think", "walk", "always", "around", "before", "both", "call", "cold",
       "does", "fast", "found", "made", "sing", "sleep", "tell", "these", "wash", "which",
