@@ -185,7 +185,45 @@
     }
     return { stepDur: 60 / QUEST_BPM / 4, length: ev.length, events: ev, wave: "square", loopFrom: QUEST_INTRO };
   }
-  const CUSTOM = { "dragon-quest": buildQuest };
+  // ---------- Explore: one hand-written tune per place (2026-12-01: the teacher asked for their own music) ----------
+  // spec: { bpm, wave, lead: [8 eighth-note tokens per bar], bass: [root midi per bar], bassPat, arp: [[chord semitones]…] | null,
+  // kick/snare/hat patterns }. 8 bars, then it loops.
+  function buildHand(sp) {
+    const steps = sp.lead.length * 16, ev = [...Array(steps)].map(() => []);
+    sp.lead.forEach((bar, b) => {
+      const toks = bar.split(/\s+/);
+      toks.forEach((t, i) => {
+        if (t === "-" || t === ".") return;
+        let len = 2; for (let j = i + 1; j < toks.length && toks[j] === "-"; j++) len += 2;
+        ev[b * 16 + i * 2].push({ ch: "lead", midi: noteMidi(t), len });
+      });
+      const root = sp.bass[b], bp = sp.bassPat;
+      for (let s = 0; s < 16; s++) {
+        if (bp[s] === "x") ev[b * 16 + s].push({ ch: "bass", midi: root, len: 1 });
+        else if (bp[s] === "f") ev[b * 16 + s].push({ ch: "bass", midi: root + 7, len: 1 });
+        if (sp.arp && s % 2 === 0) { const ch = sp.arp[b]; ev[b * 16 + s].push({ ch: "arp", midi: root + 24 + ch[(s / 2) % ch.length], len: 1 }); }
+      }
+    });
+    drums({ kick: sp.kick, snare: sp.snare, hat: sp.hat }, ev);
+    return { stepDur: 60 / sp.bpm / 4, length: steps, events: ev, wave: sp.wave };
+  }
+  const MAJ = [0, 4, 7, 12], MIN = [0, 3, 7, 12];
+  // 🏘️ ABC Town: a bright, strolling major tune (C–F–G–C, A minor)
+  const TUNE_ABC = { bpm: 114, wave: "square", bassPat: "x...x...x...x...", arp: [MAJ, MAJ, MAJ, MAJ, MIN, MAJ, MAJ, MAJ], bass: [36, 41, 43, 36, 45, 41, 43, 36],
+    lead: ["E5 - G5 E5 C5 E5 G5 -", "A5 - F5 A5 C6 A5 F5 -", "G5 - B5 G5 D5 G5 B5 -", "C6 B5 A5 G5 E5 - C5 -",
+      "A5 - C6 A5 E5 A5 C6 -", "F5 A5 C6 A5 F5 - A5 -", "G5 B5 D6 B5 G5 - F5 D5", "C6 - G5 - E5 - C5 -"],
+    kick: "x.......x.......", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.x." };
+  // 🏞️ 3 Letter Lake: slow and watery, a soft triangle melody over rippling arpeggios (F–Dm–B♭–C)
+  const TUNE_LAKE = { bpm: 88, wave: "triangle", bassPat: "x.......x.......", arp: [MAJ, MIN, MAJ, MAJ, MAJ, MIN, MAJ, MAJ], bass: [41, 38, 46, 36, 41, 38, 46, 36],
+    lead: ["A5 - C6 - A5 G5 F5 -", "D5 - F5 A5 G5 - F5 D5", "D6 - C6 - A5 - F5 -", "G5 - A5 G5 E5 - C5 .",
+      "A5 - C6 D6 C6 - A5 -", "F5 A5 D6 - C6 A5 F5 -", "D6 - F6 - D6 C6 A5 -", "G5 - E5 - D5 - C5 -"],
+    kick: "x.......x.......", snare: "................", hat: "..x.......x....." };
+  // 🏡 Vocabulary Village: a jolly oom-pah polka in G
+  const TUNE_VILLAGE = { bpm: 136, wave: "square", bassPat: "x.f.x.f.x.f.x.f.", arp: null, bass: [43, 48, 50, 43, 43, 48, 50, 43],
+    lead: ["B5 D6 B5 G5 B5 - D6 -", "C6 E6 C6 G5 C6 - E6 -", "A5 - F#5 A5 D6 - A5 F#5", "B5 G5 D5 G5 B5 - G5 .",
+      "D6 - B5 D6 G6 - D6 B5", "E6 - C6 E6 G6 - E6 C6", "D6 C6 B5 A5 F#5 - A5 .", "G6 - D6 - B5 - G5 -"],
+    kick: "x...x...x...x...", snare: "..x...x...x...x.", hat: "x.x.x.x.x.x.x.x." };
+  const CUSTOM = { "dragon-quest": buildQuest, "explore-abc": () => buildHand(TUNE_ABC), "explore-lake": () => buildHand(TUNE_LAKE), "explore-village": () => buildHand(TUNE_VILLAGE) };
 
   // ---------- Hand-written one-shots: a victory fanfare and a defeat sting ----------
   // lead/bass entries: [step (16th), semitones above the key, length in steps]; drums: [step, "k"|"s"|"c"].

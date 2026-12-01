@@ -298,6 +298,8 @@
 #explore .fo-bub{position:absolute;left:50%;bottom:100%;z-index:5;transform:translate(-50%,-4px);white-space:nowrap;background:#fff;color:#222;border:3px solid #333;border-radius:14px;padding:2px 10px;
   font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.03em;font-size:clamp(14px,2.6vw,24px);line-height:1.2;pointer-events:none;animation:foBub 1.9s ease-out forwards}
 #explore .fo.hang .fo-bub{bottom:auto;top:calc(var(--len) - 30px)}
+#explore .cr.sh .fo-face{position:relative}
+#explore .cr.sh .fo-face::after{content:"";position:absolute;left:12%;right:12%;bottom:-5%;height:10%;background:rgba(0,0,0,.2);border-radius:50%;z-index:-1;pointer-events:none}
 #explore .fo-burst{position:absolute;left:50%;top:10%;font-size:min(5vw,30px);pointer-events:none;animation:foBurst 1.3s ease-out forwards}
 @keyframes foBob{to{transform:translateY(-4%)}}
 @keyframes foStep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-8%) rotate(4deg)}}
@@ -385,6 +387,7 @@
     document.head.appendChild(s);
   }
 
+  let musicId = "menu"; // each place has its own tune (js/music.js: explore-abc, explore-lake, explore-village); the map plays the menu one
   function frame(title, bg) {
     css();
     if (!root) { root = document.createElement("div"); root.id = "explore"; document.body.appendChild(root); }
@@ -392,7 +395,7 @@
     clearTimeout(walk.t);
     timers.forEach(clearTimeout); timers = [];
     F().hideAll();
-    if (window.Music) Music.play("menu");
+    if (window.Music) Music.play(musicId);
     const x = document.createElement("button"); x.className = "ex-x"; x.textContent = "✕"; x.setAttribute("aria-label", "Back");
     root.appendChild(x);
     if (title) { const t = document.createElement("div"); t.className = "ex-title"; t.textContent = title; root.appendChild(t); }
@@ -521,7 +524,7 @@
   ];
   // 🧑‍🤝‍🧑 Game characters around town (js/town-folk.js). x/y on that screen; patrol: walks between x and x2.
   const FOLKS = [
-    { id: "spider", s: 0, x: 11, y: 21, hang: 20 }, { id: "gorilla", s: 0, x: 90, y: 99 },
+    { id: "spider", s: 0, x: 5.5, y: 33, hang: 13 } /* (hangs from the park tree's branches) */, { id: "gorilla", s: 0, x: 90, y: 99 },
     { id: "delivery", s: 1, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 86, y: 99, x2: 14, t: 20 },
     { id: "cowboy", s: 2, x: 42, y: 52 }, { id: "farmer", s: 2, x: 9, y: 99 }, { id: "chicken", s: 2, x: 19, y: 99, z: 0.7 },
     { id: "pirate", s: 3, x: 34, y: 52 }, { id: "digger", s: 3, x: 9, y: 99 },
@@ -547,7 +550,7 @@
   const sayBld = (b) => (b.kind === "letter" ? sayLetter(b.letter) : C().say(b.say || b.name));
 
   function town(opts = {}) {
-    lastPlace = P.id;
+    lastPlace = P.id; musicId = `explore-${P.id}`;
     frame(P.name, P.screens[0].theme.grass).addEventListener("click", close);
     root.querySelector(".ex-title").classList.add("place"); // (fitted between the HUD and the little map)
     world = document.createElement("div"); world.className = "ex-world";
@@ -638,9 +641,9 @@
   function critters(put, at) {
     (P.critters || []).forEach((d) => {
       const s = P.screens[d.s];
-      const el = document.createElement("button"); el.className = "fo cr" + (d.still ? " still" : "") + (d.cls ? ` ${d.cls}` : "");
+      const el = document.createElement("button"); el.className = "fo cr" + (d.still ? " still" : "") + (d.cls ? ` ${d.cls}` : "") + (d.act === "fly" || d.nosh ? "" : " sh");
       el.setAttribute("aria-label", d.word || (d.words && d.words[0][0]) || "friend");
-      el.style.setProperty("--fk", d.k || 1);
+      el.style.setProperty("--fk", Math.max(d.k || 1, /class="emo"/.test(d.art) ? 1.2 : 1)); // (nothing tiny: the teacher found some too small to tap)
       el.innerHTML = `<span class="fo-face"><span class="fo-in">${d.art}</span></span>`;
       put(el, at(d.s, d.x, d.y), d.z != null ? zOf(s.r, d.z) : undefined);
       el._home = at(d.s, d.x, d.y); el._at = 0;
@@ -648,7 +651,7 @@
         el.classList.add("patrol");
         el.style.setProperty("--a", worldLeft(at(d.s, d.x, 0))); el.style.setProperty("--b", worldLeft(at(d.s, d.patrol.x2, 0)));
         el.style.setProperty("--t", `${d.patrol.t}s`); el.style.setProperty("--f", (d.patrol.x2 > d.x ? 1 : -1) * (d.flip ? -1 : 1));
-        el.style.animationDelay = `${-Math.random() * d.patrol.t}s`;
+        el.style.animationDelay = `${d.patrol.delay != null ? -d.patrol.delay : -Math.random() * d.patrol.t}s`; // (delay: a fixed place in the line, like a conga line)
       }
       let n = 0;
       el.addEventListener("click", (e) => { e.stopPropagation(); critterTap(el, d, n++); });
@@ -684,7 +687,8 @@
         el.classList.add("flyoff"); el.style.left = worldLeft(el._home);
         setTimeout(() => el.classList.remove("away", "flyoff"), 1500);
       }, 1500);
-    } else act(el, 900);
+    } else if (d.anim) cls(d.anim, d.ms || 1000); // its own CSS move (js/explore-cast.js)
+    else act(el, 900);
   }
 
   // ---------- 🚌 The bus: from any place's bus stop, straight to another place ----------
@@ -792,7 +796,7 @@
   // ---------- 🗺️ The Explore map: one screen with the three places on it ----------
   const HUB = { x: 50, y: 74 };
   function overworld(from) {
-    P = null; world = null; busy = false;
+    P = null; world = null; busy = false; musicId = "menu";
     frame("EXPLORE", "#7cc35a").addEventListener("click", close);
     const loc = (pl) => ({ x: pl.map.x, y: pl.map.y + 11 });  // where you stand, just in front of its sign
     root.insertAdjacentHTML("beforeend", `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

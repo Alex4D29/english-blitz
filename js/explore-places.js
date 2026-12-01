@@ -9,6 +9,7 @@
 (function () {
   "use strict";
   const X = window.Explore;
+  const K = window.Cast || {}; // the game characters (js/explore-cast.js)
   if (!X) return;
   const { eye, eyes, door, shine } = X.H;
   const S = (inner) => `<svg viewBox="0 -6 100 106" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
@@ -92,33 +93,56 @@
     <circle cx="50" cy="44" r="16" fill="#ffd2a8"/>${eyes(44, 42, 6, 57, 42, 7)}<path d="M42 52Q50 60 58 52Z" fill="#7a1a2a"/>
     <path d="M36 24L40 36M64 24L60 36" stroke="#ffd2a8" stroke-width="6"/><rect x="36" y="58" width="28" height="22" rx="8" fill="#ffca28"/><path d="M42 80L36 96M58 80L64 96" stroke="#1565c0" stroke-width="7"/>`);
 
+  // 🕸️ a web strung between two posts, its spider in the middle (it used to float on the grass)
+  const WEB = S(`<path d="M14 98V14M86 98V14" stroke="#8d6e63" stroke-width="6" fill="none"/><g fill="none" stroke="#fff" stroke-width="1.8"><path d="M14 20L50 52L86 22M14 82L50 54L86 84M50 6V96M14 52H86"/><path d="M26 36Q50 28 74 36Q80 52 74 68Q50 76 26 68Q20 52 26 36Z"/><path d="M38 44Q50 40 62 44Q66 52 62 60Q50 64 38 60Q34 52 38 44Z"/></g><circle cx="50" cy="53" r="9" fill="#7e57c2"/>${eyes(46, 51, 4, 55, 51, 4.5)}`);
   // { s, x, y, k, art, word | words, lines, act, … } (js/explore.js critters)
   const ch = () => window.TownFolk ? window.TownFolk.FOLK.chicken.art() : emo("🐔");
   const LAKE_CRITTERS = [
     // _a_
-    { s: 0, x: 76, y: 52, k: 1.7, art: PICNIC, words: [["ham", "🍖"], ["yam", "🍠"], ["nut", "🥜"], ["bun", "🍞"], ["jam", "🍓"]], still: true },
-    { s: 0, x: 90, y: 57, k: 0.8, art: emo("🐱"), words: [["cat", "😺"], ["nap", "💤"]] },
-    { s: 0, x: 8, y: 40, k: 0.7, art: emo("🦇"), words: [["bat", "🦇"]], act: "fly" },
-    { s: 0, x: 30, y: 96, k: 0.9, z: 99, art: DUCK, lines: ["Quack quack!"], bub: ["QUACK!"], burst: "💦", patrol: { x2: 86, t: 18 } },
-    { s: 0, x: 36, y: 97, k: 0.55, z: 99, art: DUCKLING, lines: ["Peep peep!"], bub: ["PEEP!"], patrol: { x2: 92, t: 18 } },
-    { s: 0, x: 22, y: 97, k: 0.7, z: 99, art: FROG, words: [["hop", "💚"]], lines: ["Ribbit! Hop!"], act: "path", pts: PADS[0] },
+    { s: 0, x: 89, y: 47, k: 1.4, art: PICNIC, words: [["ham", "🍖"], ["yam", "🍠"], ["nut", "🥜"], ["bun", "🍞"], ["jam", "🍓"]], still: true },
+    { s: 0, x: 45, y: 44, k: 1.2, art: emo("🐱"), words: [["cat", "😺"], ["nap", "💤"]] },
+    { s: 0, x: 9, y: 43, k: 1.2, art: emo("🦇"), words: [["bat", "🦇"]], act: "fly" }, // (perched on the tree)
+    { s: 0, x: 64, y: 96, k: 1.1, z: 99, nosh: true, art: DUCK, lines: ["Quack quack!"], bub: ["QUACK!"], burst: "💦", patrol: { x2: 92, t: 16, delay: 0 } }, // (the ducks stay on the right of the bridge)
+    { s: 0, x: 60, y: 97, k: 0.8, z: 99, nosh: true, art: DUCKLING, lines: ["Peep peep!"], bub: ["PEEP!"], patrol: { x2: 94, t: 16, delay: 1.6 } },
+    { s: 0, x: 22, y: 97, k: 0.9, z: 99, nosh: true, art: FROG, words: [["hop", "💚"]], lines: ["Ribbit! Hop!"], act: "path", pts: PADS[0] },
     // _e_
     { s: 1, x: 30, y: 57, k: 0.8, art: ch(), words: [["hen", "🥚"]] },
     { s: 1, x: 44, y: 54, k: 0.7, art: ch(), words: [["hen", "🐣"]], flip: true },
     { s: 1, x: 50, y: 14, k: 1, art: emo("✈️"), words: [["jet", "💨"]], act: "fly", auto: 11000, still: true },
-    { s: 1, x: 12, y: 34, k: 0.8, art: emo("🕸️"), words: [["web", "🕷️"]], still: true },
+    { s: 1, x: 22, y: 50, k: 1.7, art: WEB, words: [["web", "🕷️"]], still: true, anim: "k-hang", ms: 1300 }, // (strung between two posts)
     { s: 1, x: 92, y: 82, k: 0.9, art: emo("🥅"), words: [["net", "🐟"]] },
-    { s: 1, x: 30, y: 92, k: 1.3, z: 99, art: BOAT, lines: ["Row, row, row your boat!"], bub: ["ROW ROW!"], burst: "💦", act: "path", pts: [[30, 92], [68, 94], [20, 88]] },
+    { s: 1, x: 14, y: 92, k: 1.3, z: 99, nosh: true, art: BOAT, lines: ["Row, row, row your boat!"], bub: ["ROW ROW!"], burst: "💦", act: "path", pts: [[14, 92], [32, 94], [22, 89]] }, // (stays left of the bridge)
     // _i_
     { s: 2, x: 82, y: 92, k: 1.1, art: emo("🐷"), words: [["pig", "🟤"]], act: "spin" },
-    { s: 2, x: 72, y: 24, k: 1.3, z: 1, art: DOLPHIN, words: [["fin", "💦"]], act: "dive", auto: 7000 },
-    { s: 2, x: 14, y: 44, k: 0.9, art: ZIPKID, lines: ["Zip! Wheee!"], words: [["zip", "💨"]], act: "path", pts: [[14, 44], [86, 49]], still: true },
+    { s: 2, x: 72, y: 24, k: 1.3, z: 1, nosh: true, art: DOLPHIN, words: [["fin", "💦"]], act: "dive", auto: 7000 },
+    { s: 2, x: 14, y: 44, k: 0.9, nosh: true, art: ZIPKID, lines: ["Zip! Wheee!"], words: [["zip", "💨"]], act: "path", pts: [[14, 44], [86, 49]], still: true },
     { s: 2, x: 60, y: 97, k: 1, art: window.TownFolk ? window.TownFolk.FOLK.digger.art() : emo("⛏️"), words: [["dig", "🦴"]] },
     // _o_ / _u_
     { s: 3, x: 50, y: 90, k: 0.9, art: emo("🐶"), words: [["dog", "💦"]], act: "spin" },
     { s: 3, x: 10, y: 70, k: 0.6, art: emo("🐛"), words: [["bug", "🦋"]], patrol: { x2: 38, t: 14 }, flip: true },
     { s: 3, x: 92, y: 60, k: 1, art: emo("🛁"), words: [["tub", "🫧"]], still: true },
     { s: 3, x: 30, y: 20, k: 0.8, z: 1, art: emo("🐢"), words: [["hot", "☀️"]], act: "spin" },
+    // 🎭 game characters (js/explore-cast.js)
+    ...(K.archer ? [
+      { s: 0, x: 72, y: 61, k: 2.6, art: K.archer(), words: [["zap", "🎯"]], lines: ["Zap! Right in the middle!"], anim: "k-shoot", ms: 1700 },
+      { s: 0, x: 8, y: 67, k: 1.3, art: K.crab(), words: [["nab", "🦀"]], lines: ["Snip snap! Nab!"], act: "path", pts: [[8, 67], [16, 70], [10, 64]] },
+      { s: 1, x: 54, y: 62, k: 1.6, art: K.flapChicken(), words: [["red", "🌽"]], lines: ["Flap flap! Bawk!"], anim: "k-flap", ms: 1500 },
+      { s: 1, x: 86, y: 64, k: 2.2, art: K.fusion(), lines: ["Chick, en, ba, nana!"], bub: ["DANCE!"], burst: "🎵",
+        tap: (el, n, api) => {
+          const cb = el.querySelector(".cb");
+          if (cb.classList.contains("dance")) return;
+          if (cb.classList.contains("fused")) { cb.classList.remove("fused"); api.bubble(el, "UN-FUSE!"); return; }
+          cb.classList.add("dance");
+          api.later(() => { cb.classList.remove("dance"); cb.classList.add("fused"); api.bubble(el, "FUUUSION!"); api.burst(el, "✨", 5); api.say("Fusion!"); }, 1800);
+        } },
+      { s: 1, x: 6, y: 70, k: 1.3, art: K.kart("#e53935", "#9ccc65", `<path d="M34 34Q54 12 74 34Z" fill="#43a047"/><rect x="62" y="32" width="22" height="5" fill="#2e7d32"/>`), words: [["rev", "💨"]], patrol: { x2: 94, t: 7, delay: 0 } },
+      { s: 1, x: 6, y: 70, k: 1.3, art: K.kart("#ab47bc", "#ce93d8", `<path d="M38 28L33 6L47 20ZM68 28L74 6L60 20Z" fill="#7b1fa2"/>`), words: [["rev", "💨"]], patrol: { x2: 94, t: 7, delay: 1.1 } },
+      { s: 1, x: 6, y: 70, k: 1.3, art: K.kart("#fdd835", "#ffcc80", `<path d="M36 32Q54 10 72 32Z" fill="#fdd835"/><path d="M44 16H64M54 16V8" stroke-width="3"/>`), words: [["rev", "💨"]], patrol: { x2: 94, t: 7, delay: 2.3 } },
+      { s: 2, x: 6, y: 70, k: 2.6, art: K.train(), words: [["win", "🏁"]], lines: ["Choo choo! Chug chug!"], patrol: { x2: 94, t: 20, delay: 4 } },
+      { s: 3, x: 20, y: 50, k: 1.3, art: K.mole(), words: [["pop", "💥"]], anim: "k-pop", ms: 1400, auto: 6500 },
+      { s: 3, x: 36, y: 57, k: 1.3, art: K.mole(), words: [["hop", "💥"]], anim: "k-pop", ms: 1400, auto: 8000 },
+      { s: 3, x: 82, y: 52, k: 1.6, art: K.boxer(), words: [["box", "🥊"]], anim: "k-bash", ms: 1300 },
+    ] : []),
   ];
 
   X.addPlace({
@@ -262,6 +286,29 @@
     { s: 3, x: 24, y: 95, k: 1.1, art: emo("🦉"), words: W("vv-questions").map((w) => [w, "❓"]) },
     { s: 3, x: 76, y: 95, k: 1.2, art: BOXCAT, words: [["in"], ["on"], ["out"], ["up"], ["down"]], still: true,
       tap: (el, n) => { const b = el.querySelector(".vv-box"); b.dataset.p = ["in", "on", "out", "up", "down"][n % 5]; } },
+    // 🎭 game characters (js/explore-cast.js)
+    ...(K.archer ? [
+      { s: 0, x: 6, y: 70, k: 1.2, art: K.disco(), words: [["one", "1️⃣"]], patrol: { x2: 94, t: 18, delay: 0 } },
+      { s: 0, x: 6, y: 70, k: 1.2, art: K.ballerina(), words: [["two", "2️⃣"]], patrol: { x2: 94, t: 18, delay: 1.1 } },
+      { s: 0, x: 6, y: 70, k: 1.2, art: K.hula(), words: [["three", "3️⃣"]], patrol: { x2: 94, t: 18, delay: 2.2 } },
+      { s: 0, x: 8, y: 79, k: 1.3, art: K.mouse("#ef9a9a"), words: [["red", "🧀"]] },
+      { s: 0, x: 17, y: 80, k: 1.3, art: K.mouse("#90caf9"), words: [["blue", "🧀"]] },
+      { s: 0, x: 91, y: 79, k: 1.3, art: K.mouse("#fff176"), words: [["yellow", "🧀"]] },
+      { s: 1, x: 8, y: 62, k: 1.5, art: K.sack(), words: [["eat", "😋"]], lines: ["Nom nom! Eat them all!"] },
+      { s: 1, x: 36, y: 64, k: 1.15, art: K.hero("A", "#ef5350", `<path d="M92 66V26" stroke="#8d6e3f" stroke-width="4" fill="none"/><circle cx="92" cy="20" r="8" fill="#ff7043"/>`), lines: ["Fireball!"], bub: ["FIREBALL!"], burst: "🔥" },
+      { s: 1, x: 45, y: 66, k: 1.15, art: K.hero("B", "#42a5f5", `<path d="M92 66V30" stroke="#8d6e3f" stroke-width="4" fill="none"/><polygon points="92,8 100,20 92,32 84,20" fill="#80deea"/>`), lines: ["Ice beam!"], bub: ["ICE BEAM!"], burst: "🧊" },
+      { s: 1, x: 54, y: 64, k: 1.15, art: K.hero("C", "#ffca28", `<path d="M88 8L100 8L92 26L102 26L82 54L88 32L80 32Z" fill="#fff176"/>`), lines: ["Lightning!"], bub: ["ZAP!"], burst: "⚡" },
+      { s: 1, x: 63, y: 66, k: 1.15, art: K.hero("D", "#66bb6a", `<path d="M92 66L92 14" stroke="#e0e0e0" stroke-width="7" fill="none"/><rect x="84" y="62" width="16" height="5" fill="#ffd23f"/>`), lines: ["Giant sword!"], bub: ["SLASH!"], burst: "⚔️" },
+      { s: 1, x: 91, y: 64, k: 2.3, art: K.dragon(), words: [["fly", "🔥"]], lines: ["RAWR! Fire!"], anim: "k-fire", ms: 1300 },
+      { s: 2, x: 8, y: 62, k: 1.5, art: K.knight(), lines: ["Clang! I break shields!"], bub: ["CLANG!"], burst: "🛡️" },
+      { s: 2, x: 92, y: 63, k: 1.6, art: K.snowman(), words: [["cold", "❄️"]] },
+      { s: 2, x: 46, y: 71, k: 1.6, art: K.strong(), words: [["big", "💪"]], anim: "k-flex", ms: 1300 },
+      { s: 2, x: 50, y: 50, z: 56, k: 1.3, art: K.monkey(), words: [["jump", "🍌"]], lines: ["Ooh ooh! Jump!"], anim: "k-hang", ms: 1300 },
+      { s: 3, x: 8, y: 63, k: 1.6, art: K.keeper(), words: [["up", "🧤"], ["down", "🧤"]], anim: "k-save", ms: 900 },
+      { s: 3, x: 47, y: 66, k: 2.3, art: K.ufo(), words: [["up", "👽"]], anim: "k-beam", ms: 1700 },
+      { s: 3, x: 70, y: 71, k: 1.5, art: K.golfer(), words: [["in", "⛳"], ["out", "⛳"]], anim: "k-swing", ms: 1500 },
+      { s: 3, x: 92, y: 63, k: 1.6, art: K.parrot(), words: (W("vv-questions").length ? W("vv-questions") : ["who", "what", "where"]).map((w) => [w, "❓"]), lines: ["Polly wants a cracker! Squawk!"], anim: "k-flap", ms: 1400 },
+    ] : []),
   ];
   X.addPlace({
     id: "village", name: "VOCABULARY VILLAGE", ico: "🏡", cols: 2, rows: 2,
