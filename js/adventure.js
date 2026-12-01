@@ -8,15 +8,20 @@
   const KEY = "wwe.adventure";
   const ISLANDS = [
     { id: "jungle", name: "JUNGLE", icon: "🌴", boss: "gorilla", bg: ["#8fe36b", "#3fae4a"], deco: ["🌴", "🌿", "🦜", "🍌", "🌺", "🐒"],
-      games: ["monkey-swing", "froggy-hop", "lake-leap", "bongo-bash", "tug-of-war", "balloon-pop", "chicken-choir"] },
+      games: ["monkey-swing", "froggy-hop", "lake-leap", "bongo-bash", "tug-of-war", "balloon-pop", "chicken-choir",
+        "spider-swing", "treasure-dig", "fossil-dig", "peekaboo-park", "archery"] },
     { id: "ninja", name: "NINJA CASTLE", icon: "🏯", boss: "banana", bg: ["#ffc2dc", "#e86aa6"], deco: ["🏯", "🌸", "⛩️", "🎋", "🌸", "🗻"],
-      games: ["samurai-slice", "shuriken-toss", "maze-run", "whack-a-mole", "shield-breaker", "egg-shuffle", "spot-imposter"] },
+      games: ["samurai-slice", "shuriken-toss", "maze-run", "whack-a-mole", "shield-breaker", "egg-shuffle", "spot-imposter",
+        "ninja-rooftops", "beam-knight", "sneaky-thief", "cartoon-saw", "bunny-burrow"] },
     { id: "funfair", name: "ROBOT FUNFAIR", icon: "🎡", boss: "robot", bg: ["#c7a8ff", "#7a4fe0"], deco: ["🎡", "🎪", "🎠", "🎈", "🍿", "⚙️"],
-      games: ["wire-cut", "pachinko", "dance-off", "monster-boxing", "strength-test", "claw-catch", "hoop-shot"] },
+      games: ["wire-cut", "pachinko", "dance-off", "monster-boxing", "strength-test", "claw-catch", "hoop-shot",
+        "space-blitz", "laser-rescue", "robot-repair", "recycling-robot", "go-kart"] },
     { id: "nursery", name: "TOY NURSERY", icon: "🧸", boss: "baby", bg: ["#ffe0b8", "#f5a95c"], deco: ["🧸", "🪀", "🧩", "🍼", "🚂", "🎈"],
-      games: ["feed-me", "clean-room", "ghost-hunt", "find-my-baby", "stop-sneeze", "train-builder", "window-wiper"] },
+      games: ["feed-me", "clean-room", "ghost-hunt", "find-my-baby", "stop-sneeze", "train-builder", "window-wiper",
+        "smelly-socks", "bubblegum-blow", "cookie-cutter", "glove-hunt", "spaghetti-slurp"] },
     { id: "cottage", name: "COSY COTTAGE", icon: "🏡", boss: "kitty", bg: ["#bfe9ff", "#4aa8e8"], deco: ["🏡", "🐟", "🧶", "🌻", "🐔", "🦜"],
-      games: ["fishing", "mouse-trap", "yarn-chase", "polly-crackers", "tickle-tummy", "chicken-choir", "pizza-chef"] },
+      games: ["fishing", "mouse-trap", "yarn-chase", "polly-crackers", "tickle-tummy", "chicken-choir", "pizza-chef",
+        "burger-stack", "lunch-lady", "doorbell-dash", "egg-catcher", "shopping-sweep"] },
   ];
   const LEVELS = 8;                                    // 7 levels + the boss (the last)
   const SPEEDS = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3];     // a little faster along the path
