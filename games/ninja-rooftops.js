@@ -13,7 +13,7 @@
         ["👀", "Look at the card."],
         ["🏮", "Lanterns float toward you, up high. One matches the card? TAP to jump and grab it!"],
         ["🙅", "A wrong one? Stay down and let it float over you."],
-        ["🕳️", "A gap in the roofs? TAP to jump it!"],
+        ["🕳️", "A gap in the roofs? TAP to jump it! Tap again in the air to double jump!"],
       ],
       tips: ["Fall in a gap and you have to climb out: it costs time.","Grab 4 lanterns to win. Jump into 3 wrong ones and it's over.", "Missed one? More are coming.", "Tap the card to hear it again."],
     } },
@@ -146,9 +146,12 @@
       const jumpMs = 800 / Math.sqrt(pace), jumpH = () => H * 0.34;
       const lanY = () => gy - mz - jumpH() * 0.75 - iz * 0.2;   // (the lanterns float at the top of a jump)
 
-      let air = 0, jumpT = -1;
+      let air = 0, jumpT = -1, jumps = 0, baseAir = 0;
       function jump() {
-        if (done || ctx.ended || jumpT >= 0 || fallT > 0) return;
+        if (done || ctx.ended || fallT > 0) return;
+        if (jumpT >= 0 && (jumps >= 2 || jumpT < 120)) return;   // a double jump: one more tap while in the air
+        baseAir = jumpT >= 0 ? air : 0; jumps++;
+        if (jumps === 2) tone(780, 0.08, "triangle", 0.09);
         jumpT = 0;
         sweep(400, 1000, 0.2, "triangle", 0.07);   // hup!
       }
@@ -203,7 +206,7 @@
         const moving = started && !done && fallT <= 0;
         if (fallT > 0) {
           fallT -= dt;
-          if (fallT <= 0) { if (window.Mascot) window.Mascot.mood(fig, null); jumpT = 0; sweep(300, 900, 0.2, "triangle", 0.07); }   // …and hop back up and out
+          if (fallT <= 0) { if (window.Mascot) window.Mascot.mood(fig, null); jumpT = 0; jumps = 1; baseAir = 0; sweep(300, 900, 0.2, "triangle", 0.07); }   // …and hop back up and out
           else nextAt += dt * 1000;
         }
         if (moving) {
@@ -213,7 +216,7 @@
         } else if (gapAt) gapAt += dt * 1000;
         roof.style.backgroundPositionX = `${-scroll}px`;
         far.style.backgroundPositionX = `${-scroll * 0.3}px, ${60 - scroll * 0.3}px`;
-        if (jumpT >= 0) { jumpT += dt * 1000; air = Math.sin(Math.min(1, jumpT / jumpMs) * Math.PI) * jumpH(); if (jumpT >= jumpMs) { jumpT = -1; air = 0; } }
+        if (jumpT >= 0) { jumpT += dt * 1000; const u = Math.min(1, jumpT / jumpMs); air = baseAir * (1 - u) + Math.sin(u * Math.PI) * jumpH() * (jumps > 1 ? 0.85 : 1); if (jumpT >= jumpMs) { jumpT = -1; air = 0; jumps = 0; } }
         const run = jumpT < 0 && moving ? Math.abs(Math.sin(now / 90)) * mz * 0.06 : 0;   // a little running bounce
         const drop = fallT > 0 ? Math.min(1, (1.1 - fallT) / 0.3) * mz * 0.9 : 0;   // down into the gap
         me.style.transform = `translate(${mx - mz / 2}px, ${gy - mz - air - run + drop}px) rotate(${air > 0 ? -10 : 0}deg)`;

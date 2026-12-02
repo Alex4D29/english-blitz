@@ -31,13 +31,13 @@
   .sta-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; }
   .sta-pip.miss { background:#444; } .sta-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   .sta-hall { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(#d9c6a0 0 27%, #8a5a3b 27% 100%); }
+    background:linear-gradient(#d9c6a0 0 36%, #8a5a3b 36% 100%); }
   .sta-hall { transition:box-shadow .2s; }
   .sta-hall.green { box-shadow:0 7px 0 #111, inset 0 0 0 6px rgba(61,220,132,.7); }
   .sta-hall.warn { box-shadow:0 7px 0 #111, inset 0 0 0 8px rgba(255,170,0,.9); }
   .sta-hall.red { box-shadow:0 7px 0 #111, inset 0 0 0 10px rgba(255,46,59,.85); }
-  .sta-hall::after { content:""; position:absolute; left:8%; right:8%; top:27%; bottom:0; background:repeating-linear-gradient(0deg, transparent 0 46px, rgba(0,0,0,.08) 46px 48px); pointer-events:none; }
-  .sta-shelf { position:absolute; left:0; right:0; top:0; height:27%; z-index:3; display:flex; justify-content:space-around; align-items:flex-end; padding-bottom:2%; }
+  .sta-hall::after { content:""; position:absolute; left:8%; right:8%; top:36%; bottom:0; background:repeating-linear-gradient(0deg, transparent 0 46px, rgba(0,0,0,.08) 46px 48px); pointer-events:none; }
+  .sta-shelf { position:absolute; left:0; right:0; top:0; height:36%; z-index:3; display:flex; justify-content:space-around; align-items:flex-end; padding-bottom:2%; }
   .sta-snack { width:var(--sw); height:var(--sw); background:#fff; border:5px solid #111; border-radius:18px; box-shadow:0 4px 0 #111; display:flex; align-items:center; justify-content:center;
     font-size:calc(var(--sw) * .55); line-height:1; color:#111; white-space:nowrap; z-index:3; }
   .sta-snack.right { background:#7dff9a; box-shadow:0 0 0 5px #fff, 0 0 0 10px #00b86b; }
@@ -52,11 +52,11 @@
   .sta-guard .back { position:absolute; inset:14% 8% 0 8%; background:#5a3fd0; border:5px solid #111; border-radius:50% 50% 38% 38%; z-index:3; opacity:0; transition:opacity .15s; }
   .sta-guard.away .back { opacity:1; }
   .sta-guard.away .eye, .sta-guard.away .mouth { opacity:0; }
-  .sta-guard .eye { position:absolute; top:38%; width:22%; aspect-ratio:1; background:#fff; border:4px solid #111; border-radius:50%; z-index:3; }
-  .sta-guard .eye.l { left:24%; } .sta-guard .eye.r { left:54%; width:18%; top:40%; }
+  .sta-guard .eye { position:absolute; top:30%; width:22%; aspect-ratio:1; background:#fff; border:4px solid #111; border-radius:50%; z-index:3; }
+  .sta-guard .eye.l { left:24%; } .sta-guard .eye.r { left:54%; width:18%; top:32%; }
   .sta-guard .eye i { position:absolute; left:28%; top:30%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; }
   .sta-guard.look .eye { background:#ff3b3b; } .sta-guard.look .eye i { background:#fff; }
-  .sta-guard .mouth { position:absolute; left:38%; top:64%; width:24%; height:10%; background:#5a0f1e; border:3px solid #111; border-radius:0 0 99px 99px; z-index:3; }
+  .sta-guard .mouth { position:absolute; left:38%; top:52%; width:24%; height:9%; background:#5a0f1e; border:3px solid #111; border-radius:0 0 99px 99px; z-index:3; }
   .sta-guard.look .mouth { border-radius:99px 99px 0 0; height:7%; }
   .sta-warn { position:absolute; left:50%; top:-6px; transform:translateX(-50%); font-size:calc(var(--gz) * .5); z-index:5; opacity:0; }
   .sta-guard.warn .sta-warn { opacity:1; animation:sta-pulse .2s ease-in-out infinite alternate; }
@@ -140,14 +140,14 @@
       // ---------- Layout and movement ----------
       let W = 0, H = 0, mz = 70, pos = { x: 0, y: 0 }, targetX = 0, holding = false, frozen = false, done = false, busy = false, misses = 0;
       const startY = () => H - 52;
-      const goalY = () => H * 0.27 + 14;
+      const goalY = () => H * 0.36 + 14;
       function snackX(i) { return W * ((i + 0.5) / N); }
       function layout() {
         W = hall.clientWidth; H = hall.clientHeight;
         mz = Math.max(54, Math.min(W * 0.2, H * 0.17, 92));
         hall.style.setProperty("--mz", `${mz}px`);
-        hall.style.setProperty("--sw", `${Math.max(46, Math.min(W / N - 18, H * 0.16, 96))}px`);
-        hall.style.setProperty("--gz", `${Math.max(80, Math.min(W * 0.3, H * 0.27 - 3, 160))}px`);
+        hall.style.setProperty("--sw", `${Math.max(46, Math.min(W / N - 18, H * 0.11, 80))}px`);
+        hall.style.setProperty("--gz", `${Math.max(80, Math.min(W * 0.4, H * 0.36 - 3, 200))}px`);
         if (!pos.x) { pos.x = W / 2; pos.y = startY(); targetX = pos.x; }
         place();
       }
