@@ -100,7 +100,7 @@
       const N = speed >= 1.75 ? 4 : 3;
       const R = ctx.choiceRows(1, N, { lowercase: true });
       const opts = R.rows[0];
-      const pace = 0.6 + 0.4 * speed;
+      const pace = (0.6 + 0.4 * speed) * (ctx.demo ? 1.8 : 1);   // a tutorial runs the guard faster
 
       const wrap = document.createElement("div");
       wrap.className = "sta";
@@ -165,7 +165,7 @@
         return dy > 0 && Math.atan2(dx, dy) < 36 * Math.PI / 180;
       }
       function place() { me.style.transform = `translate(${pos.x}px, ${pos.y}px)`; }
-      const upSpeed = () => H * 0.62 * 0.21 * pace;     // px per second: about 4.7 s of holding to reach the shelf at 1× (slow, so the turn is easy to see coming)
+      const upSpeed = () => H * 0.62 * 0.21 * pace * (ctx.demo ? 2.2 : 1);     // px per second: about 4.7 s of holding to reach the shelf at 1× (slow, so the turn is easy to see coming)
 
       // ---------- The guard: green (back turned) → warn → red (looking) → away again ----------
       let phase = "green", phaseEnd = 0, now = 0;
@@ -310,12 +310,12 @@
         const goal = () => ({ x: hall.getBoundingClientRect().left + snackX(right) - ctx.root.getBoundingClientRect().left, y: hall.getBoundingClientRect().top + goalY() - ctx.root.getBoundingClientRect().top });
         while (!done) {
           // sneak in short hops, only while the guard has its back turned; stand still (let go) otherwise
-          await f.until(() => done || (!busy && phase === "green" && phaseEnd - now > 900), 9000);
+          await f.until(() => done || (!busy && phase === "green" && phaseEnd - now > 450), 9000);
           if (done) break;
           const g = goal(), h = hall.getBoundingClientRect(), r0 = ctx.root.getBoundingClientRect();
           const cx = h.left - r0.left + pos.x, cy = h.top - r0.top + pos.y;
-          const to = { x: cx + (g.x - cx) * 0.5, y: Math.max(g.y, cy - H * 0.2) };
-          await f.drag(me, to, 650);
+          const to = { x: cx + (g.x - cx) * 0.5, y: Math.max(g.y, cy - H * 0.3) };
+          await f.drag(me, to, 380);
         }
       });
       return () => { done = true; ro.disconnect(); };
