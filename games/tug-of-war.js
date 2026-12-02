@@ -117,7 +117,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 12000,       // 3 heaves (the beats don't count)
     input: "tap",
     tutorial: true,

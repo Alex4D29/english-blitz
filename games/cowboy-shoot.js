@@ -202,7 +202,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 13000, // needs 3 hits, and targets have to be fired first
     input: "tap",
     tutorial: true,

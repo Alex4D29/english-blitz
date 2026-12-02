@@ -89,7 +89,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 15000,
     input: "tap",
     tutorial: true,

@@ -38,7 +38,7 @@
   const LISTENING_KEY = "wwe.listening";             // localStorage: listening games on/off (Settings)
   const PRACTICE_SPEED_KEY = "wwe.practice.speed";   // localStorage: the Practice difficulty
   const BOSS_KEY = "wwe.boss.beaten";                // localStorage: the bosses beaten so far (Boss Battle)
-  const CONTENT_TYPES = ["letter", "phonics", "cvc", "hfw", "sounds"];   // content picker order (SOUNDS: sh, ee, magic e; played as cvc)
+  const CONTENT_TYPES = ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"];   // content picker order (SOUNDS: sh, ee, magic e; VOCAB: picture words; both played as cvc)
   const DEFAULT_TYPES = ["letter", "phonics"];
   const TYPES_KEY = "wwe.content.v2";                // localStorage: the last ticked types
   const OLD_TYPES_KEY = "wwe.content";               // before PHONICS split off from ABC
@@ -66,11 +66,11 @@
   function loadMyWords() {
     const s = C.storage.get(MYWORDS_KEY, null) || {};
     const arr = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === "string") : []);
-    return { on: !!s.on, letter: arr(s.letter), cvc: arr(s.cvc), hfw: arr(s.hfw) };
+    return { on: !!s.on, letter: arr(s.letter), cvc: arr(s.cvc), hfw: arr(s.hfw), vocab: arr(s.vocab), sounds: arr(s.sounds) };
   }
   const saveMyWords = () => C.storage.set(MYWORDS_KEY, state.myWords);
   const chosenFor = (type) => state.myWords[type === "phonics" ? "letter" : type] || [];
-  const chosenCount = () => ["letter", "cvc", "hfw"].reduce((n, t) => n + state.myWords[t].length, 0);
+  const chosenCount = () => ["letter", "cvc", "hfw", "vocab", "sounds"].reduce((n, t) => n + state.myWords[t].length, 0);
   const myWordsOn = () => !listParam && state.myWords.on && chosenCount() > 0;
 
   const $ = (s) => document.querySelector(s);
@@ -245,7 +245,7 @@
     const lists = window.WORD_LISTS || [];
     if (listParam) return lists.filter((l) => l.id === listParam);
     if (exploreAdv()) { // 🏘️ Explore: every type, about one letter / the lists with the building's vowel or words in them
-      const all = CONTENT_TYPES.filter((t) => t !== "sounds" || state.adv.sound).map((t) => lists.find((l) => l.type === t)).filter(Boolean); // (SOUNDS only in Sound Sands)
+      const all = CONTENT_TYPES.filter((t) => (t !== "sounds" || state.adv.sound) && (t !== "vocab" || state.adv.group)).map((t) => lists.find((l) => l.type === t)).filter(Boolean); // (SOUNDS only in Sound Sands, VOCAB only in its Vocabulary Village buildings)
       if (state.adv.letter) return all;
       const n = (l) => l.items.filter((it) => exploreHit(state.adv, l.type, it.text)).length;
       const two = all.filter((l) => n(l) >= 2);
@@ -259,14 +259,16 @@
   // 🏘️ What an Explore building's challenge is about: ABC Town a letter (ABC/PHONICS: that letter; CVC: words with
   // it; HFW: words starting with it), 3 Letter Lake a middle vowel (CVC words like c_a_t), Vocabulary Village a word
   // group (numbers, colours…).
-  const exploreAdv = () => (state.adv && (state.adv.letter || state.adv.vowel || state.adv.words || state.adv.sound) ? state.adv : null);
+  const exploreAdv = () => (state.adv && (state.adv.letter || state.adv.vowel || state.adv.words || state.adv.sound || state.adv.group) ? state.adv : null);
   // (a SOUNDS word → its special sound, "sheep" → "sh")
+  const vocabGroup = (t) => { if (!vocabGroup.m) { const l = (window.WORD_LISTS || []).find((x) => x.id === "vocab"); vocabGroup.m = new Map(((l && l.items) || []).map((it) => [it.text.toLowerCase(), it.group])); } return vocabGroup.m.get(t); };
   const soundChunk = (t) => { if (!soundChunk.m) { const l = (window.WORD_LISTS || []).find((x) => x.id === "sounds"); soundChunk.m = new Map(((l && l.items) || []).map((it) => [it.text, it.chunk])); } return soundChunk.m.get(t); };
   function exploreHit(adv, type, text) {
     const t = String(text).toLowerCase();
     if (adv.letter) { const L = adv.letter.toLowerCase(); return type === "hfw" ? t[0] === L : type === "cvc" ? t.includes(L) : t === L; }
     if (adv.vowel) return type === "cvc" && t.length === 3 && t[1] === adv.vowel;
     if (adv.words) return adv.words.includes(t);
+    if (adv.group) return type === "vocab" && vocabGroup(t) === adv.group; // 🏡 Vocabulary Village: that topic's picture words (pets, farm…)
     if (adv.sound) return type === "sounds" && soundChunk(t) === adv.sound; // 🏜️ Sound Sands: words with that special sound (sh, ee, a_e…)
     return false;
   }
@@ -1153,7 +1155,7 @@
     const ctx = {
       root: els.game,
       items,
-      list: { id: list.id, type: C.gameType(list.type), sounds: list.type === "sounds" }, // (SOUNDS plays as cvc)
+      list: { id: list.id, type: C.gameType(list.type), sounds: list.type === "sounds", vocab: list.type === "vocab" }, // (SOUNDS plays as cvc)
       speed,
       timeLimit,
       demo,         // true while the game plays itself in the tutorial
@@ -1639,15 +1641,18 @@
     // QUICK SETS (T.wordsSetGroups): tricky sounds (L vs R…: every letter, CVC word and sight word starting with
     // those letters), word groups (numbers, colours, action words…: named words from any list) and CVC words by
     // vowel. One tap adds the whole set; a tap when it's all in takes it out again.
-    const setWords = (s) => ["letter", "cvc", "hfw"].map((type) => {
+    const setWords = (s) => ["letter", "cvc", "hfw", "vocab", "sounds"].map((type) => {
       const list = lists.find((l) => l.type === type);
-      const fits = (it) => (s.letters ? s.letters.includes(it.text.charAt(0).toUpperCase())
+      const fits = (it) => (s.group ? type === "vocab" && it.group === s.group : s.letters ? s.letters.includes(it.text.charAt(0).toUpperCase())
         : s.vowel ? type === "cvc" && it.text.charAt(1) === s.vowel
         : type !== "letter" && s.words.includes(it.text));
       return [type, list ? list.items.filter(fits).map((it) => it.text) : []];
     });
     const setOn = (s) => { const all = setWords(s); return all.some(([, ws]) => ws.length) && all.every(([type, ws]) => ws.every((w) => state.myWords[type].includes(w))); };
-    T.wordsSetGroups.forEach((g) => {
+    // 📚 VOCAB TOPICS: one quick set per topic (pets, farm…), made from the vocab list's `groups`
+    const vl = lists.find((l) => l.type === "vocab");
+    const vocabSets = vl && vl.groups ? [{ head: "VOCAB TOPICS (picture words)", sets: vl.groups.map((g) => ({ name: `${g.ico} ${g.name.charAt(0)}${g.name.slice(1).toLowerCase()}`, group: g.id })) }] : [];
+    T.wordsSetGroups.concat(vocabSets).forEach((g) => {
       const sh = document.createElement("h2");
       sh.className = "grid-head";
       sh.textContent = g.head;
@@ -1674,7 +1679,7 @@
       });
       els.wordsGrid.append(sh, sets);
     });
-    ["letter", "cvc", "hfw"].forEach((type) => {
+    ["letter", "cvc", "hfw", "sounds", "vocab"].forEach((type) => {
       const list = lists.find((l) => l.type === type);
       if (!list) return;
       const head = document.createElement("h2");
@@ -1688,7 +1693,7 @@
         const on = state.myWords[type].includes(it.text);
         c.setAttribute("aria-pressed", String(on));
         c.textContent = type === "letter" ? `${it.text} ${it.text.toLowerCase()}` : it.text;
-        if (type === "cvc" && it.emoji) c.insertAdjacentHTML("afterbegin", `<span class="em" aria-hidden="true">${it.emoji}</span>`);
+        if ((type === "cvc" || type === "vocab" || type === "sounds") && it.emoji) c.insertAdjacentHTML("afterbegin", `<span class="em" aria-hidden="true">${it.emoji}</span>`);
         else if (type === "cvc") c.title = T.wordsNoPic;
         c.addEventListener("click", () => {
           const set = state.myWords[type];
@@ -1710,7 +1715,7 @@
   function updateWordsCount() { els.wordsCount.textContent = T.wordsCount(chosenCount()); }
   els.wordsDoneBtn.addEventListener("click", () => { renderSettings(); showScreen("settings"); }); // (back to Settings)
   els.wordsClearBtn.addEventListener("click", () => {
-    state.myWords.letter = []; state.myWords.cvc = []; state.myWords.hfw = []; state.myWords.on = false;
+    state.myWords.letter = []; state.myWords.cvc = []; state.myWords.hfw = []; state.myWords.vocab = []; state.myWords.sounds = []; state.myWords.on = false;
     saveMyWords();
     showWords();
   });

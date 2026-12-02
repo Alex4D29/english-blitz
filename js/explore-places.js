@@ -4,8 +4,10 @@
 // _u_ Mug House), each a CVC word with that vowel; its CHALLENGE is CVC words with that vowel (frame.js exploreHit).
 // One building on three screens and two on the last, so there's lots of room for critters and toys to tap:
 // each says a CVC word, its vowel red in the bubble.
-// Vocabulary Village: one building per Settings word group (Numbers, Colours, Action words…), its CHALLENGE that
-// group's words; the toys around it say words from the groups too.
+// 🏙️ SIGHT CITY (it was Vocabulary Village until 2026-12-01, when your picture words got the Village: js/explore-vocab.js):
+// one building per Settings sight-word group (Numbers, Colours, Action words…), its CHALLENGE that group's words;
+// the toys around it say words from the groups too. Its place id is "city" but it saves its item spots and stars
+// under the old "village-0…" keys (`save`), and its building ids (vv-…) are unchanged, so nobody's stars are lost.
 (function () {
   "use strict";
   const X = window.Explore;
@@ -174,7 +176,7 @@
     map: { x: 50, y: 54, show: ["lake-a", "lake-e", "lake-o"] },
   }, LAKE_BLDS);
 
-  // ---------- 🏡 VOCABULARY VILLAGE ----------
+  // ---------- 🏙️ SIGHT CITY (was Vocabulary Village) ----------
   // The word groups are Settings' QUICK SETS (TEXT.wordsSetGroups → WORD GROUPS), so they stay in step;
   // only words that are in a word list are used (a challenge needs them).
   const T = window.TEXT || {};
@@ -240,25 +242,37 @@
   });
 
   const VV_THEMES = [
-    { name: "VILLAGE", ico: "🔢", grass: "#a5d66a", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
-    { name: "VILLAGE", ico: "🏃", grass: "#9fd466", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
-    { name: "VILLAGE", ico: "🙋", grass: "#a8d870", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
-    { name: "VILLAGE", ico: "❓", grass: "#a2d36a", road: "#cfc6b8", edge: "#a99f90", path: "#efe2c8" },
+    { name: "CITY", ico: "🔢", grass: "#a5d66a", road: "#616161", edge: "#e0e0e0", path: "#d6d6d6" },
+    { name: "CITY", ico: "🏃", grass: "#9fd466", road: "#616161", edge: "#e0e0e0", path: "#d6d6d6" },
+    { name: "CITY", ico: "🙋", grass: "#a8d870", road: "#616161", edge: "#e0e0e0", path: "#d6d6d6" },
+    { name: "CITY", ico: "❓", grass: "#a2d36a", road: "#616161", edge: "#e0e0e0", path: "#d6d6d6" },
   ];
-  const flags = () => [...Array(20).keys()].map((k) => { const x = 2.5 + k * 5, u = (x % 50) / 50, y = 4 + 10 * u * (1 - u);
-    return `<polygon points="${x - 1.8},${y} ${x + 1.8},${y} ${x},${y + 3.5}" fill="${["#e53935", "#fdd835", "#1e88e5", "#43a047", "#ab47bc"][k % 5]}"/>`; }).join("");
-  function villageGround(i, s) {
+  // 🏙️ The city ground: a skyline (tall buildings with lit windows, a different row on each screen), a lawn with
+  // pavement paths, an asphalt road with a dashed middle line and a zebra crossing where the path crosses it.
+  const SKYCOL = ["#90a4ae", "#b0bec5", "#a1887f", "#9fa8da", "#80cbc4", "#ce93d8"];
+  function skyline(i) {
+    let x = -2, out = "", k = i * 3;
+    while (x < 100) {
+      const w = 9 + ((k * 7) % 7), h = 10 + ((k * 13) % 13), top = 24 - h, c = SKYCOL[k % SKYCOL.length];
+      out += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${c}"/>`;
+      for (let wy = top + 2; wy < 22; wy += 3.4) for (let wx = x + 1.5; wx < x + w - 2; wx += 3)
+        out += `<rect x="${wx}" y="${wy}" width="1.6" height="1.8" fill="${(wx * 3 + wy * 5 + k) % 4 < 1.4 ? "#fff59d" : "#eceff1"}"/>`;
+      if (k % 4 === 1) out += `<path d="M${x + w / 2} ${top}V${top - 4}" stroke="#757575" stroke-width=".6"/><circle cx="${x + w / 2}" cy="${top - 4}" r=".8" fill="#e53935"/>`;
+      x += w + 1; k++;
+    }
+    return out;
+  }
+  function cityGround(i, s) {
     const t = s.theme, r = s.r;
-    const cottages = [...Array(7).keys()].map((k) => { const x = k * 15 - 2, c = ["#ffccbc", "#fff9c4", "#c8e6c9", "#bbdefb", "#e1bee7"][(k + i) % 5];
-      return `<rect x="${x}" y="13" width="12" height="11" fill="${c}"/><polygon points="${x - 1},13 ${x + 6},6 ${x + 13},13" fill="${["#d84315", "#6d4c41", "#c62828"][(k + i) % 3]}"/><rect x="${x + 4.5}" y="17" width="3" height="7" fill="#8d6e63"/>`; }).join("");
-    const cobbles = [...Array(34).keys()].map((k) => `<circle cx="${k * 3 + 1.5}" cy="${65 + (k % 3) * 2.5}" r=".7" fill="#b9af9f"/>`).join("");
+    const dashes = [...Array(12).keys()].map((k) => `<rect x="${k * 8.6 + 1}" y="67.1" width="4.6" height=".8" fill="#fff"/>`).join("");
+    const zebra = (x) => [...Array(5).keys()].map((k) => `<rect x="${x - 4}" y="${63.6 + k * 1.7}" width="8" height=".9" fill="#fff"/>`).join("");
     return `<svg class="ex-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="${t.grass}"/>
-      <rect x="0" y="0" width="100" height="14" fill="#b3e5fc"/>${cottages}<rect x="0" y="24" width="100" height="2" fill="#7cb342"/>
-      <path d="M0 3Q25 12 50 3T100 3" fill="none" stroke="#555" stroke-width=".4"/>${flags()}
+      <rect x="0" y="0" width="100" height="24" fill="#b3e5fc"/>${skyline(i)}<rect x="0" y="23" width="100" height="3" fill="#bdbdbd"/>
       <rect x="46" y="${r ? 0 : 72}" width="8" height="${r ? 63 : 28}" fill="${t.path}"/>
       <rect x="0" y="95" width="100" height="5" fill="${t.path}"/><ellipse cx="50" cy="85" rx="13" ry="9" fill="${t.path}"/>
       ${s.slots.map(([x]) => `<rect x="${x - 2.5}" y="48" width="5" height="16" fill="${t.path}"/>`).join("")}
-      <rect x="0" y="63" width="100" height="9" fill="${t.road}"/><rect x="0" y="63" width="100" height=".9" fill="${t.edge}"/><rect x="0" y="71.1" width="100" height=".9" fill="${t.edge}"/>${cobbles}</svg>`;
+      <rect x="0" y="61.6" width="100" height="1.6" fill="${t.path}"/><rect x="0" y="72" width="100" height="1.6" fill="${t.path}"/>
+      <rect x="0" y="63" width="100" height="9" fill="${t.road}"/>${dashes}${zebra(50)}</svg>`;
   }
   const W = (id) => VV_BLDS[id].words;
   const pairs = (id) => W(id).map((w) => [w, EMOJI[w] || "✨"]);
@@ -313,15 +327,15 @@
     ] : []),
   ];
   X.addPlace({
-    id: "village", name: "VOCABULARY VILLAGE", ico: "🏡", cols: 2, rows: 2,
+    id: "city", save: "village", name: "SIGHT CITY", ico: "🏙️", cols: 2, rows: 2,
     screens: [
       { blds: ["vv-numbers", "vv-colours"], slots: [[27, 52], [73, 52]], c: 0, r: 0, label: "🔢 🎨", theme: VV_THEMES[0] },
       { blds: ["vv-actions", "vv-things"], slots: [[27, 52], [73, 52]], c: 1, r: 0, label: "🏃 🎒", theme: VV_THEMES[1] },
       { blds: ["vv-people", "vv-describe"], slots: [[27, 52], [73, 52]], c: 0, r: 1, label: "🙋 🔍", theme: VV_THEMES[2] },
       { blds: ["vv-questions", "vv-where"], slots: [[27, 52], [73, 52]], c: 1, r: 1, label: "❓ 📍", theme: VV_THEMES[3] },
     ],
-    ground: villageGround,
-    decor: [[["🌷", 4, 52, 0.8], ["🌷", 96, 52, 0.8]], [["🌻", 50, 52, 0.9]], [["🌳", 50, 54, 1.3]], [["🌼", 50, 54, 0.8], ["🌷", 96, 54, 0.8]]],
+    ground: cityGround,
+    decor: [[["🚦", 4, 56, 0.9], ["🌳", 96, 54, 1]], [["🚏", 50, 54, 0.9]], [["🌳", 50, 54, 1.3]], [["🚦", 50, 56, 0.9], ["🌷", 96, 54, 0.8]]],
     loot: [["⛲", 50, 88, 1.6], ["📮", 50, 88, 1.3], ["crate", 50, 88, 1.1], ["🍄", 50, 88, 1.4]],
     stars: [
       { p: "bush", x: 94, y: 99, s: 1, word: "RUSTLE!" },
@@ -333,7 +347,7 @@
     folks: [{ id: "delivery", s: 0, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 90, y: 70, x2: 12, t: 18 }, { id: "ninja", s: 2, roofs: true }, { id: "farmer", s: 3, x: 8, y: 99 }],
     critters: VV_CRITTERS,
     exit: { s: 0 }, bus: { s: 0, x: 42, y: 62 },
-    map: { x: 79, y: 72, show: ["vv-numbers", "vv-colours", "vv-questions"] },
+    map: { x: 20, y: 40, show: ["vv-numbers", "vv-colours", "vv-questions"] },
   }, VV_BLDS);
 
   // Little extra CSS for the village toys

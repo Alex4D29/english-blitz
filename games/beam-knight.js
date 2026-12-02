@@ -148,7 +148,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 20000,   // the clock only really runs while droids pop in (it waits while you choose)
     input: "tap",
     tutorial: true,

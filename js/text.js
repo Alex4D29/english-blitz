@@ -7,7 +7,7 @@ window.TEXT = {
   challenge: "ENDLESS\nMODE",           // (was CHALLENGE MODE; the code still says challenge)
   boss: "BOSS\nBATTLE",
   explore: "EXPLORE",
-  exploreDesc: "ABC Town, 3 Letter Lake and Vocabulary Village!",
+  exploreDesc: "Five places to explore: towns, a lake, a city and a desert!",
   practice: "PICK A GAME",              // (Practice mode in the code)
   versus: "VERSUS",                    // ⚔️ two players side by side (js/versus.js)
   // One line under each title-menu button
@@ -43,8 +43,9 @@ window.TEXT = {
     letter: { name: "ABC", sample: "A b C", label: "Letters" },
     phonics: { name: "PHONICS", sample: "a 🍎", label: "First sounds" },
     cvc: { name: "CVC", sample: "cat 🐱", label: "CVC words" },
-    hfw: { name: "HFW", sample: "the", label: "Sight words" },
+    hfw: { name: "SIGHT", sample: "the", label: "Sight words" },
     sounds: { name: "SOUNDS", sample: "sh 🚢", label: "sh, ee, magic e" },
+    vocab: { name: "VOCAB", sample: "dog 🐶", label: "Animals, home, school…" },
   },
   // ⭐ MY WORDS (Word of the Week, the teacher's idea): every target comes from the words you choose
   myWords: { name: "MY WORDS", sample: "⭐", label: "Only the words you choose" },
@@ -57,7 +58,7 @@ window.TEXT = {
   wordsClear: "CLEAR ALL",
   wordsDone: "DONE",
   wordsNone: "Choose some words first!",
-  wordsSections: { letter: "ABC + PHONICS (letters)", cvc: "CVC WORDS", hfw: "SIGHT WORDS" },
+  wordsSections: { letter: "ABC + PHONICS (letters)", cvc: "CVC WORDS", hfw: "SIGHT WORDS", sounds: "SOUNDS (sh, ee, magic e…)", vocab: "VOCAB (picture words)" },
   wordsNoPic: "(no picture: used in word games only)",
   // Quick sets in the word chooser: one tap adds a whole group (the teacher asked for each of these).
   // A set picks words by `letters` (starting with), `vowel` (CVC words with that middle vowel) or `words` (any list).

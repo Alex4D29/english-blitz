@@ -472,7 +472,7 @@
       const ctx = {
         root: S.game,
         items: items.slice(),
-        list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds" },
+        list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds", vocab: list.type === "vocab" },
         speed: 1, timeLimit: paceMs, paceMs, demo: false, boss: null,
         hint: () => {}, tutorial: () => {}, reveal: () => 0, nightTheme: () => {},
         audio: C().audioCtx(),
@@ -1258,7 +1258,7 @@
       later(() => teamRound(ok), 1800);
     };
     const ctx = {
-      root: gameEl, items: items.slice(), list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds" },
+      root: gameEl, items: items.slice(), list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds", vocab: list.type === "vocab" },
       speed: 1, timeLimit: paceMs, paceMs, demo: false, boss: null,
       hint: () => {}, tutorial: () => {}, reveal: () => 0, nightTheme: () => {},
       audio: C().audioCtx(), canSpeak: F().canSpeak(),

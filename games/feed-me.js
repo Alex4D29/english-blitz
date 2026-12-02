@@ -377,7 +377,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["phonics", "cvc", "sounds"], // needs a picture for every item
+    contentTypes: ["phonics", "cvc", "sounds", "vocab"], // needs a picture for every item
     bossContentTypes: ["letter", "phonics", "cvc", "hfw"], // (Baby Boss's dinner works with anything)
     duration: 6000,
     bossDuration: 14000,  // Baby Boss's dinner: 3 spoonfuls

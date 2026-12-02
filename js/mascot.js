@@ -79,10 +79,13 @@
       ["zebra", "Z", "#ffffff", ["Z for zebra! Stripes!", "Zoom zoom zebra! Zzz…"]],
     ].map(([id, letter, color, jokes, line, name, word]) => ({ id, name: name || id[0].toUpperCase() + id.slice(1), letter, word: word || id, color, jokes, line, unlock: "town", lower: true,
       hint: `Beat the ${letter} house in ABC Town!` })),   // (pals show the LOWERCASE letter; ids igloo/ladybug/snowman are kept for saved unlocks but they are now an ice cream, a lighthouse and a seahorse)
+    ...((window.SOUND_PALS || {}).chars || []),   // 🏜️ Sound Sands pals (js/mascot-sounds.js): two-letter bodies, won by beating their house
+    ...((window.WORD_PALS || {}).chars || []).filter((c) => c.unlock !== "superstar"),   // 🏙️🏡 Sight City + Vocabulary Village pals (js/mascot-words.js)
     { id: "superstar", name: "Super Star", color: "#ffd400", unlock: "superstar", line: "I'm Super Star! Shine on!", hint: "Find 6 Super Stars in ABC Town!" },
     { id: "rainbowninja", name: "Rainbow Unicorn Ninja", color: "#2a2a40", unlock: "superstar", line: "Rainbow Unicorn Ninja! Hi-yah! Sparkle!", hint: "Find 4 Super Stars in 3 Letter Lake!" },
-    { id: "coffee", name: "Sleepy Coffee", color: "#f3e3cc", unlock: "superstar", line: "I'm Sleepy Coffee... yaaawn... zzz...", hint: "Find 4 Super Stars in Vocabulary Village!" },
+    { id: "coffee", name: "Sleepy Coffee", color: "#f3e3cc", unlock: "superstar", line: "I'm Sleepy Coffee... yaaawn... zzz...", hint: "Find 4 Super Stars in Sight City!" },
     { id: "sheephero", name: "Sheep Hero", color: "#fafafa", unlock: "superstar", line: "Baa-baa-BAM! Sheep Hero is here!", hint: "Find 6 Super Stars in Sound Sands!" },
+    ...((window.WORD_PALS || {}).chars || []).filter((c) => c.unlock === "superstar"),   // 🍗🍌 Chickanana: Vocabulary Village's Super Star prize
     { id: "banana", name: "Banana Boss", boss: true, unlock: "boss", hint: "Beat Banana Boss!" },
     { id: "baby", name: "Baby Boss", boss: true, unlock: "boss", hint: "Beat Baby Boss!" },
     { id: "robot", name: "Robot Boss", boss: true, unlock: "boss", hint: "Beat Robot Boss!" },
@@ -581,7 +584,7 @@
     if (cssDone) return;
     cssDone = true;
     const s = document.createElement("style");
-    s.textContent = CSS;
+    s.textContent = CSS + ((window.SOUND_PALS || {}).css || "") + ((window.WORD_PALS || {}).css || "");
     document.head.appendChild(s);
   }
 
@@ -735,9 +738,29 @@
     }
     const face = '<div class="ms-face"><div class="ms-eye l"><i></i></div><div class="ms-eye r"><i></i></div><div class="ms-mouth"></div>' +
       '<div class="ms-tear l"></div><div class="ms-tear r"></div></div>';
+    if (c.glyph || c.pic) return soundPal(d, c, face);
     const body = c.letter ? `<div class="ms-glyph">${c.lower ? c.letter.toLowerCase() : c.letter}</div>` : '<div class="ms-body"></div>';
     d.innerHTML = `<div class="ms-in">${DECO[c.id] || ""}<div class="ms-leg l"></div><div class="ms-leg r"></div><div class="ms-arm l"></div><div class="ms-arm r"></div>` +
       `${body}${face}${OVER[c.id] || ""}<div class="ms-mud"></div></div>`;
+    return d;
+  }
+  // 🏜️ A Sound Sands pal: its body is the sound itself ("sh", "ee", "a_e" drawn a‿e), lowercase
+  function soundPal(d, c, face) {
+    const SP = (c.set === "words" ? window.WORD_PALS : window.SOUND_PALS) || {};
+    if (c.pic) { // 🏡 a picture body (Vocabulary Village pals, Chickanana): the SVG, with the usual googly face placed by `face`
+      const art = c.pic === "chickanana" ? ((window.Cast && window.Cast.chickanana()) || "") : (SP.art || {})[c.pic] || "";
+      d.classList.add("ms-pc");
+      if (c.nofig) d.classList.add("ms-nofig");
+      if (c.face) { const [lx, rx, ey, ew, ml, mr, my, mh] = c.face; ["lx", lx, "rx", rx, "ey", ey, "ew", ew, "ml", ml, "mr", mr, "my", my, "mh", mh].forEach((v, i, a) => { if (i % 2 === 0) d.style.setProperty(`--${v}`, `${a[i + 1]}%`); }); }
+      d.innerHTML = `<div class="ms-in"><div class="ms-leg l"></div><div class="ms-leg r"></div><div class="ms-arm l"></div><div class="ms-arm r"></div><div class="ms-pic">${art}</div>${face}<div class="ms-mud"></div></div>`;
+      return d;
+    }
+    d.classList.add(c.wd ? "ms-wd" : "ms-snd", c.wd ? `ms-wd-${c.lay}` : `ms-snd-${c.lay}`);
+    if (c.wd && c.glyph.length < 3) d.classList.add("ms-wd-2");
+    if ((SP.pat || []).includes(c.id)) d.classList.add("ms-pat");
+    const g = c.glyph.includes("_") ? c.glyph.replace("_", '<b class="tie"></b>') : c.glyph;
+    d.innerHTML = `<div class="ms-in">${(SP.deco || {})[c.id] || ""}<div class="ms-leg l"></div><div class="ms-leg r"></div><div class="ms-arm l"></div><div class="ms-arm r"></div>` +
+      `<div class="ms-glyph">${g}</div>${face}${(SP.over || {})[c.id] || ""}<div class="ms-mud"></div></div>`;
     return d;
   }
   function mood(d, m) {

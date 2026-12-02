@@ -130,6 +130,35 @@ window.WORD_LISTS = [
       ...soundWords("magic", "o_e", "bone 🦴", "rose 🌹", "nose 👃"),
     ],
   },
+  // VOCABULARY (your 6th group, 2026-12-01): picture words in topic groups (pets, farm, wild animals, classroom,
+  // home, food, clothes, body, family, transport, weather). Kids learn these from the picture, so every word has
+  // one, and no emoji is used twice in this list. Like SOUNDS, games see it as "cvc" (word → picture; see
+  // Core.gameType), and every game that takes SOUNDS takes it too (frame.js `takes`). Words can also be in CVC
+  // or SOUNDS (dog, cow…): it's a separate list, so they never meet in one game. `group` is the topic id;
+  // `groups` gives each its name and icon (Vocabulary Village has one building per group).
+  {
+    id: "vocab",
+    type: "vocab",
+    groups: [
+      { id: "pets", name: "PETS", ico: "🐶" }, { id: "farm", name: "FARM", ico: "🐮" }, { id: "wild", name: "WILD ANIMALS", ico: "🦁" },
+      { id: "class", name: "CLASSROOM", ico: "✏️" }, { id: "home", name: "HOME", ico: "🏠" }, { id: "food", name: "FOOD", ico: "🍎" },
+      { id: "clothes", name: "CLOTHES", ico: "👕" }, { id: "body", name: "BODY", ico: "👀" }, { id: "family", name: "FAMILY", ico: "👨‍👩‍👧" },
+      { id: "transport", name: "TRANSPORT", ico: "🚗" }, { id: "weather", name: "WEATHER", ico: "☀️" },
+    ],
+    items: [
+      ...groupWords("pets", "dog 🐶", "cat 🐱", "fish 🐟", "rabbit 🐰", "hamster 🐹", "bird 🐦", "turtle 🐢", "parrot 🦜", "mouse 🐭", "frog 🐸", "lizard 🦎", "kitten 🐈", "spider 🕷️"),
+      ...groupWords("farm", "cow 🐮", "pig 🐷", "hen 🐔", "horse 🐴", "sheep 🐑", "goat 🐐", "duck 🦆", "chick 🐤", "donkey 🫏", "tractor 🚜", "rooster 🐓", "turkey 🦃", "farmer 🧑‍🌾", "snail 🐌"),
+      ...groupWords("wild", "lion 🦁", "tiger 🐯", "elephant 🐘", "monkey 🐵", "giraffe 🦒", "zebra 🦓", "bear 🐻", "hippo 🦛", "crocodile 🐊", "gorilla 🦍", "kangaroo 🦘", "snake 🐍", "wolf 🐺", "fox 🦊", "panda 🐼", "camel 🐪", "penguin 🐧", "shark 🦈", "whale 🐳"),
+      ...groupWords("class", "pencil ✏️", "book 📕", "crayon 🖍️", "ruler 📏", "scissors ✂️", "clock 🕰️", "paper 📄", "teacher 🧑‍🏫", "computer 💻", "chair 🪑", "backpack 🎒", "marker 🖊️", "calculator 🧮", "globe 🌍", "bell 🔔", "map 🗺️"),
+      ...groupWords("home", "door 🚪", "window 🪟", "bed 🛏️", "sofa 🛋️", "toilet 🚽", "TV 📺", "mirror 🪞", "shower 🚿", "key 🔑", "cup 🥤", "spoon 🥄", "lamp 💡", "bath 🛁", "phone 📱", "broom 🧹", "candle 🕯️"),
+      ...groupWords("food", "apple 🍎", "banana 🍌", "bread 🍞", "rice 🍚", "egg 🥚", "milk 🥛", "pizza 🍕", "carrot 🥕", "cake 🎂", "cheese 🧀", "grapes 🍇", "orange 🍊", "strawberry 🍓", "ice cream 🍦", "cookie 🍪", "juice 🧃", "tomato 🍅", "burger 🍔", "noodles 🍜", "sushi 🍣"),
+      ...groupWords("clothes", "shirt 👕", "socks 🧦", "shoes 👟", "coat 🧥", "dress 👗", "jeans 👖", "hat 👒", "shorts 🩳", "gloves 🧤", "scarf 🧣", "glasses 👓", "boots 🥾", "cap 🧢"),
+      ...groupWords("body", "eyes 👀", "ears 👂", "nose 👃", "mouth 👄", "hands ✋", "feet 🦶", "leg 🦵", "arm 💪", "tooth 🦷", "tongue 👅", "heart ❤️"),
+      ...groupWords("family", "mum 👩", "dad 👨", "baby 👶", "grandma 👵", "grandpa 👴", "brother 👦", "sister 👧", "family 👨‍👩‍👧", "uncle 🧔", "twins 👯"),
+      ...groupWords("transport", "car 🚗", "bus 🚌", "train 🚆", "plane ✈️", "boat ⛵", "bike 🚲", "truck 🚚", "helicopter 🚁", "taxi 🚕", "ship 🚢", "rocket 🚀", "ambulance 🚑", "scooter 🛴"),
+      ...groupWords("weather", "sunny ☀️", "rainy 🌧️", "cloudy ☁️", "snowy ❄️", "windy 🌬️", "stormy ⛈️", "rainbow 🌈", "foggy 🌫️", "umbrella ☂️", "lightning ⚡"),
+    ],
+  },
 ];
 
 // Famous sight-word mix-ups (reversals, near twins) that spelling similarity alone
@@ -172,6 +201,10 @@ function letterItems(items) {
 // soundWords("cons", "sh", "ship 🚢") → [{ text: "ship", emoji: "🚢", chunk: "sh", kind: "cons" }]
 function soundWords(kind, chunk, ...entries) {
   return pics(...entries).map((p) => ({ text: p.word, emoji: p.emoji, chunk, kind }));
+}
+// groupWords("pets", "dog 🐶") → [{ text: "dog", emoji: "🐶", group: "pets" }]
+function groupWords(group, ...entries) {
+  return pics(...entries).map((p) => ({ text: p.word, emoji: p.emoji, group }));
 }
 function hfwWords(...words) {
   return words.map((text) => ({ text }));

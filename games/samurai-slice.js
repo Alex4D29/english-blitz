@@ -173,7 +173,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 12000, // 3 bandits to slice (it used to be one, which was over too quickly)
     input: "slice",
     tutorial: true,

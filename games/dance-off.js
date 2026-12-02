@@ -140,7 +140,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds"],
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 14000, // (10 s, then 12 s, were too hard at MEDIUM and HARD speeds; the beats between moves don't count either)
     input: "tap",
     tutorial: true,

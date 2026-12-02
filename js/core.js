@@ -311,7 +311,7 @@
     return ex ? `${spelled}, like ${ex.text}` : spelled;
   }
   // SOUNDS lists are played as cvc (word → picture); the frame and Versus pass games this type.
-  const gameType = (t) => (t === "sounds" ? "cvc" : t);
+  const gameType = (t) => (t === "sounds" || t === "vocab" ? "cvc" : t);
   function sortSets(pool, type, n) {
     const half = Math.max(2, Math.floor(n / 2));
     const letterName = (it) => it.say || it.text.toUpperCase();
@@ -333,6 +333,17 @@
       }
       const pics = (o) => shuffle(startPics(o)).map((p) => ({ text: p.emoji, kind: "pic", spoken: p.word }));
       return pack(bins, [pics(a), pics(b)]);
+    }
+    // VOCAB (played as cvc): by topic (🐶 PETS and 🐮 FARM), the bins saying their name.
+    if (pool[0] && pool[0].group) {
+      const meta = ((window.WORD_LISTS || []).find((l) => l.id === "vocab") || { groups: [] }).groups;
+      const g1 = pool[0].group;
+      const gs = shuffle([...new Set(pool.map((o) => o.group))].filter((g) => g !== g1 && pool.filter((o) => o.group === g).length >= 2));
+      const g2 = gs[0];
+      const name = (g) => (meta.find((m) => m.id === g) || { name: g }).name, ico = (g) => (meta.find((m) => m.id === g) || { ico: "" }).ico;
+      const bins = [g1, g2].map((g) => ({ text: ico(g), kind: "pic", say: name(g).toLowerCase() })); // (the topic's picture: the names were too long for a bin)
+      const words = (g) => shuffle(pool.filter((o) => o.group === g)).map((o) => ({ text: o.text, kind: "word", spoken: o.say || o.text, pic: o.emoji }));
+      return pack(bins, [words(g1), words(g2)]);
     }
     // SOUNDS (played as cvc): by special sound, two of the same kind (sh and ch, ee and oo, a_e and i_e).
     if (pool[0] && pool[0].chunk) {
@@ -450,6 +461,14 @@
         const makesWord = (c) => { const t = cells.slice(); t[gap] = c; const ww = t.join(""); return ww !== w && words.has(ww); };
         const wrong = shuffle(others.filter((c) => !makesWord(c))).slice(0, N - 1);
         st = { target: it, cells, gap, answer, pic: it.emoji || null, prompt: it.say || it.text, say: it.say || it.text, spoken: it.text, showFirst: false, kind: "word", wrong };
+      } else if (type === "cvc" && list[0].group) {
+        // VOCAB: a short word (3 to 6 letters, so it fits the burgers and rockets), its first letter missing
+        // (🐶 _og): the picture and the voice say which word, so it's fair; never a letter that makes another word.
+        const it = list.find((x) => /^[a-z]{3,6}$/.test(x.text)) || list[0];
+        const w = it.text.toLowerCase(), cells = w.split("");
+        const makesWord = (l) => { const t = cells.slice(); t[0] = l.toLowerCase(); const ww = t.join(""); return ww !== w && words.has(ww); };
+        st = { target: it, cells, gap: 0, answer: cells[0], pic: it.emoji || null, prompt: it.say || it.text, say: it.say || it.text, spoken: it.text, showFirst: false, kind: "word",
+          wrong: wrongLetters(cells[0], N - 1, VOWELS.includes(cells[0]), makesWord) };
       } else if (type === "cvc") {
         const it = list[0];
         const cells = it.text.toLowerCase().split("");

@@ -169,14 +169,16 @@
   const LOOT_KEY = "wwe.explore.loot", STAR_KEY = "wwe.explore.stars"; // (both per player, like wwe.explore)
   const loadList = (k) => { const v = C().storage.get(k, []); return Array.isArray(v) ? v : []; };
   const pal = (L) => window.Mascot && window.Mascot.CHARS.find((c) => c.unlock === "town" && c.letter === L);
+  // any building's pal: ABC Town's letter pals, or a character that names its building (`bld`: the Sound Sands pals…)
+  const palOf = (id) => pal(id) || (window.Mascot && window.Mascot.CHARS.find((c) => c.bld && c.bld === id));
   // (ABC Town's spots and stars are saved by screen number, the other places' as "lake-0", "vv-2"…)
-  const spotKey = (i) => (P.id === "abc" ? i : `${P.id}-${i}`);
+  const spotKey = (i) => (P.id === "abc" ? i : `${P.save || P.id}-${i}`); // (`save`: Sight City keeps the old Vocabulary Village keys)
   function record(adv, stars) {
     const id = adv.bld || adv.letter, p = load(), k = `${id}-${adv.level}`;
     if (stars > (p[k] || 0)) p[k] = stars;
     C().storage.set(KEY, p);
     // 🎉 the last door beaten: its letter pal is yours to play as
-    const c = adv.letter && pal(adv.letter);
+    const c = palOf(adv.bld || adv.letter);
     if (adv.level === LEVELS - 1 && stars > 0 && c) { const n = window.Mascot.unlock(c.id); if (n) pending.push(n); }
   }
   const starsFor = (L, p = load()) => [...Array(LEVELS).keys()].reduce((n, j) => n + (p[`${L}-${j}`] || 0), 0);
@@ -388,7 +390,7 @@
     document.head.appendChild(s);
   }
 
-  let musicId = "menu"; // each place has its own tune (js/music.js: explore-abc, explore-lake, explore-village, explore-sands); the map plays the menu one
+  let musicId = "menu"; // each place has its own tune (js/music.js: explore-abc, explore-lake, explore-village, explore-sands, explore-city); the map plays the menu one
   function frame(title, bg) {
     css();
     if (!root) { root = document.createElement("div"); root.id = "explore"; document.body.appendChild(root); }
@@ -551,7 +553,7 @@
   const sayBld = (b) => (b.kind === "letter" ? sayLetter(b.letter) : C().say(b.say || b.name));
 
   function town(opts = {}) {
-    lastPlace = P.id; musicId = `explore-${P.id}`;
+    lastPlace = P.id; musicId = `explore-${P.id}`; // (each place's own tune in js/music.js)
     frame(P.name, P.screens[0].theme.grass).addEventListener("click", close);
     root.querySelector(".ex-title").classList.add("place"); // (fitted between the HUD and the little map)
     world = document.createElement("div"); world.className = "ex-world";
@@ -582,8 +584,8 @@
       });
       put(el, h, zOf(h.r, h.y) - 1);
       // 🔤 its letter pal, standing outside by the door (unless it's inside today)
-      const c = b.kind === "letter" && pal(id);
-      if (c && !palInside[id]) put(palEl(c, Math.min(innerWidth, innerHeight) * 0.12), { ...h, x: h.x - hw * 0.62, y: h.y + 5 });
+      const c = palOf(id);
+      if (c && !(b.kind === "letter" && palInside[id])) put(palEl(c, Math.min(innerWidth, innerHeight) * 0.12), { ...h, x: h.x - hw * 0.62, y: h.y + 5 });
     });
     secrets(put, at);
     setTimeout(() => starPrize(false), 900); // (stars found before the prize existed)
@@ -829,7 +831,7 @@
       <ellipse cx="50" cy="37" rx="22" ry="9" fill="#64b5f6" stroke="#4a8fc4" stroke-width=".8"/><ellipse cx="42" cy="34" rx="6" ry="1.6" fill="#bbdefb"/><ellipse cx="60" cy="38" rx="4" ry="1.2" fill="#bbdefb"/>
       ${Object.values(PLACES).map((pl) => { const a = loc(pl); return `<path d="M${HUB.x} ${HUB.y}Q${(HUB.x + a.x) / 2} ${(HUB.y + a.y) / 2 + 6} ${a.x} ${a.y}" fill="none" stroke="#e8d3a2" stroke-width="5" stroke-linecap="round"/>`; }).join("")}
       <circle cx="${HUB.x}" cy="${HUB.y}" r="4" fill="#e8d3a2"/></svg>`);
-    [["🌲", 6, 40], ["🌲", 10, 46], ["🌳", 34, 92], ["🌻", 64, 94], ["🌷", 8, 92], ["🌳", 94, 94], ["🐄", 90, 60], ["🐑", 8, 62], ["⛵", 62, 36], ["⛰️", 14, 26], ["🌵", 97, 33]].forEach(([e, x, y]) => {
+    [["🌲", 4, 44], ["🌳", 34, 92], ["🌻", 64, 94], ["🌷", 8, 92], ["🌳", 94, 94], ["🐑", 6, 66], ["⛵", 62, 36], ["🌵", 97, 33]].forEach(([e, x, y]) => {
       root.insertAdjacentHTML("beforeend", `<span class="ow-deco" style="left:${x}%;top:${y}%">${e}</span>`);
     });
     root.insertAdjacentHTML("beforeend", `<span class="ow-cloud" style="top:6%;animation-delay:-8s">☁️</span><span class="ow-cloud" style="top:13%;animation-delay:-30s;animation-duration:70s">☁️</span><span class="ow-sun">☀️</span>`);
@@ -1301,11 +1303,11 @@
       d.addEventListener("click", () => {
         C().storage.set(LOOT_KEY, []); // 🎁 trying a challenge fills the town's secret item spots again
         root.hidden = true;
-        F().playLevel({ explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, games: null, speed: 1 + j * 0.08 });
+        F().playLevel({ explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, group: b.group, games: null, speed: 1 + j * 0.08 });
       });
       box.querySelector(".ex-doors").appendChild(d);
     }
-    const c = b.kind === "letter" && pal(L);
+    const c = palOf(L);
     if (c) {
       const won = window.Mascot.isUnlocked(c.id);
       const pr = document.createElement("div"); pr.className = "ex-prize" + (won ? " won" : "");
