@@ -58,6 +58,8 @@
   .sta-guard.look .eye { background:#ff3b3b; } .sta-guard.look .eye i { background:#fff; }
   .sta-guard .mouth { position:absolute; left:38%; top:52%; width:24%; height:9%; background:#5a0f1e; border:3px solid #111; border-radius:0 0 99px 99px; z-index:3; }
   .sta-guard.look .mouth { border-radius:99px 99px 0 0; height:7%; }
+  .sta-cone { position:absolute; left:50%; top:0; z-index:1; pointer-events:none; transform-origin:50% 0; transform:rotate(180deg); opacity:0;
+    clip-path:polygon(50% 0, 0 100%, 100% 100%); background:linear-gradient(rgba(255,40,50,.85), rgba(255,40,50,.25)); }
   .sta-warn { position:absolute; left:50%; top:-6px; transform:translateX(-50%); font-size:calc(var(--gz) * .5); z-index:5; opacity:0; }
   .sta-guard.warn .sta-warn { opacity:1; animation:sta-pulse .2s ease-in-out infinite alternate; }
   .sta-me { transition:filter .2s; position:absolute; left:0; top:0; width:var(--mz); height:var(--mz); margin:calc(var(--mz) * -.5) 0 0 calc(var(--mz) * -.5); z-index:6; pointer-events:none; }
@@ -127,13 +129,15 @@
       const guard = document.createElement("div");
       guard.className = "sta-guard away";
       guard.innerHTML = '<div class="turner"><div class="cap"></div><div class="body"></div><div class="back"></div><div class="eye l"><i></i></div><div class="eye r"><i></i></div><div class="mouth"></div></div><div class="sta-warn">❗</div>';
+      const cone = document.createElement("div");
+      cone.className = "sta-cone";
       const me = document.createElement("div");
       me.className = "sta-me";
       const mascot = window.Mascot ? window.Mascot.el(84) : document.createElement("div");
       me.appendChild(mascot);
       const fx = document.createElement("div");
       fx.className = "sta-fx";
-      hall.append(shelf, guard, me, fx);
+      hall.append(shelf, cone, guard, me, fx);
       wrap.append(top, hall);
       ctx.root.appendChild(wrap);
 
@@ -149,10 +153,19 @@
         hall.style.setProperty("--sw", `${Math.max(46, Math.min(W / N - 18, H * 0.11, 80))}px`);
         hall.style.setProperty("--gz", `${Math.max(80, Math.min(W * 0.4, H * 0.36 - 3, 200))}px`);
         if (!pos.x) { pos.x = W / 2; pos.y = startY(); targetX = pos.x; }
+        const L = H * 1.05, HALF = 38;
+        cone.style.top = `${3 + parseFloat(getComputedStyle(guard).height || 0) - 8}px`;
+        cone.style.height = `${L}px`;
+        cone.style.width = `${2 * L * Math.tan(HALF * Math.PI / 180)}px`;
+        cone.style.marginLeft = `${-L * Math.tan(HALF * Math.PI / 180)}px`;
         place();
       }
+      function inCone() {
+        const oy = 3 + guard.offsetHeight - 8, dy = pos.y - oy, dx = Math.abs(pos.x - W / 2);
+        return dy > 0 && Math.atan2(dx, dy) < 36 * Math.PI / 180;
+      }
       function place() { me.style.transform = `translate(${pos.x}px, ${pos.y}px)`; }
-      const upSpeed = () => H * 0.62 * 0.3 * pace;     // px per second: about 3.3 s of holding to reach the shelf at 1× (slow, so the turn is easy to see coming)
+      const upSpeed = () => H * 0.62 * 0.21 * pace;     // px per second: about 4.7 s of holding to reach the shelf at 1× (slow, so the turn is easy to see coming)
 
       // ---------- The guard: green (back turned) → warn → red (looking) → away again ----------
       let phase = "green", phaseEnd = 0, now = 0;
@@ -174,11 +187,16 @@
         }
         if (p === "red") { graceLeft = 450; tone(180, 0.18, "sawtooth", 0.12); word(TEXT.freeze, "cool"); }
         me.classList.toggle("freeze", p === "red");
+        // the red field of view: swings round with the guard, then sweeps away again
+        if (p === "warn") { cone.style.transition = "none"; cone.style.transform = "rotate(180deg)"; cone.style.opacity = "0"; void cone.offsetWidth;
+          cone.style.transition = `transform ${ms}ms ease-in-out, opacity ${ms * 0.6}ms`; cone.style.transform = "rotate(0deg)"; cone.style.opacity = ".4"; }
+        else if (p === "red") { cone.style.transition = "opacity .15s"; cone.style.transform = "rotate(0deg)"; cone.style.opacity = ".6"; }
+        else { cone.style.transition = `transform ${ms * 0.5}ms ease-in-out, opacity ${ms * 0.5}ms`; cone.style.transform = "rotate(-180deg)"; cone.style.opacity = "0"; }
       }
       function nextPhase() {
         if (phase === "green") setPhase("warn", 1100 / pace);
         else if (phase === "warn") setPhase("red", (1000 + Math.random() * 700) / pace);
-        else setPhase("green", (1300 + Math.random() * 1000) / pace);
+        else setPhase("green", (1000 + Math.random() * 800) / pace);
       }
 
       let last = 0;
@@ -188,7 +206,7 @@
         last = t; now += dt * 1000;
         if (!busy) {
           if (now >= phaseEnd) nextPhase();
-          if (holding && phase === "red") {
+          if (holding && phase === "red" && inCone()) {
             if (graceLeft > 0) graceLeft -= dt * 1000;
             else caught();
           }
