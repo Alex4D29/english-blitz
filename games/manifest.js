@@ -91,4 +91,8 @@ window.GAME_FILES = [
   "space-blitz",
   "beam-knight",
   "sneaky-thief",
+  "stop-spinner",
+  "copy-me",
+  "statue",
+  "peel-away",
 ];
