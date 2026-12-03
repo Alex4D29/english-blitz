@@ -94,5 +94,7 @@ window.GAME_FILES = [
   "stop-spinner",
   "copy-me",
   "statue",
+  "laser-spy",
+  "box-sneak",
   "peel-away",
 ];
