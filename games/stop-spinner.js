@@ -69,7 +69,7 @@
   .spn-mouth::after { content:""; position:absolute; left:34%; bottom:-10%; width:32%; height:70%; background:#ff7a9c; border:3px solid #111; border-radius:50%; }
   .spn-wheel.sad .spn-mouth { border-radius:99px 99px 0 0; height:11%; top:70%; } .spn-wheel.sad .spn-mouth::after { display:none; }
   .spn-wheel.sad .spn-eye i { animation:none; left:36%; top:48%; }
-  .spn-me { position:absolute; z-index:7; pointer-events:none; width:var(--mez); height:var(--mez); right:calc(10px + var(--stz) + 2px); bottom:4px; }
+  .spn-me { position:absolute; z-index:7; pointer-events:none; width:var(--mez); height:var(--mez); right:10px; bottom:calc(var(--stz) + 14px); }
   .spn-me.press { animation:spn-press .25s ease-out; }
   @keyframes spn-press { 40% { transform:translate(10px, 8px) scale(.94); } }
   .spn-stop { position:absolute; right:10px; bottom:6px; z-index:8; width:calc(var(--ws) * .3); height:calc(var(--ws) * .3); min-width:76px; min-height:76px; max-width:120px; max-height:120px;
@@ -158,8 +158,12 @@
       // ---------- Layout ----------
       let WS = 300, plates = [];
       function layout() {
-        const w = stage.clientWidth, h = stage.clientHeight;
-        WS = Math.max(180, Math.min(h - 18, w - 28, 520));
+        const h = stage.clientHeight;
+        const stz0 = Math.max(76, Math.min(Math.min(stage.clientHeight, stage.clientWidth) * 0.3, 120));
+        const colW = Math.max(stz0, Math.min(stz0 * 1.1, 120)) + 20; // right column: character above STOP, clear of the wheel
+        stage.style.paddingRight = `${colW}px`;
+        const w = stage.clientWidth - colW;
+        WS = Math.max(150, Math.min(h - 18, w - 16, 520));
         const pw = Math.max(46, Math.min(WS * (N > 3 ? 0.22 : 0.26), 110));
         const aw = Math.max(8, WS * 0.028);
         wheel.style.setProperty("--ws", `${WS}px`);
