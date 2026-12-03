@@ -186,8 +186,9 @@
         // the bottom laser is on at the start (so the first thing you learn is to wait); the others are staggered
         lasers.forEach((l, i) => {
           const fromBottom = K - 1 - i;
-          if (fromBottom === 0) setLaser(l, "on", extra + 1100 / pace);
-          else setLaser(l, "off", extra + (500 + fromBottom * 900) / pace);
+          // everything starts OFF (a child who rushes straight up mustn't be zapped at once); the bottom beam
+          // stays off longest, the higher ones switch on first so you can see what's coming
+          setLaser(l, "off", extra + (fromBottom === 0 ? 2600 : 600 + (fromBottom - 1) * 900) / pace);
         });
       }
       const touching = (l) => Math.abs(pos.y - l.y) < reachY();

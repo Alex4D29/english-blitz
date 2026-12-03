@@ -1,7 +1,7 @@
 // BOX SNEAK — a Statue cousin. You hide in a cardboard box (googly eyes peeking out of the handle hole, little feet
-// pop out when it walks) and sneak up a night yard toward 3 warehouse doors (4 from 1.75×), each with an answer;
-// the card shows the target. HOLD to sneak (slide to steer), LET GO to stop. A searchlight (2 from 1.75×) roams the
-// yard: moving while it's on you = CAUGHT! (back to the start, ✕). Stand still in the light and it's "just a box…"
+// pop out when it walks) and sneak RIGHT across a night yard toward 3 warehouse doors (4 from 1.75×) stacked down the right wall, each with an
+// answer; the card shows the target. HOLD to sneak (slide up/down to steer), LET GO to stop. Two searchlights sweep up
+// and down the yard, one on the left half and one on the right: moving while it's on you = CAUGHT! (back to the start, ✕). Stand still in the light and it's "just a box…"
 // and moves on. A wrong door (EW!) is also a ✕. 3 ✕ lose.
 (function () {
   const TEXT = {
@@ -10,7 +10,7 @@
     howTo: (list) => ({ en: {
       steps: [
         list.type === "hfw" ? ["👂", "Listen to the word, like \"the\". It's on the card too."] : ["👀", "Look at the card. Find it on a door."],
-        ["👆", "Hold your finger down to sneak in your box. Slide left or right to steer."],
+        ["👆", "Hold your finger down to sneak in your box. Slide up or down to steer."],
         ["🔦", "When the light comes, LET GO and freeze. You're just a box!"],
       ],
       tips: [
@@ -31,15 +31,15 @@
   .box-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; }
   .box-pip.miss { background:#444; display:flex; align-items:center; justify-content:center; } .box-pip.miss::after { content:"✕"; color:#fff; font-weight:900; font-size:12px; }
   .box-yard { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(#4a4f5e 0 30%, #22351f 30% 100%); }
-  .box-yard::before { content:""; position:absolute; left:0; right:0; top:30%; bottom:0; pointer-events:none;
+    background:linear-gradient(90deg, #22351f 0 78%, #4a4f5e 78% 100%); }
+  .box-yard::before { content:""; position:absolute; left:0; right:22%; top:0; bottom:0; pointer-events:none;
     background:radial-gradient(circle at 20% 40%, rgba(255,255,255,.05) 0 3px, transparent 4px) 0 0/46px 38px, radial-gradient(circle at 70% 70%, rgba(0,0,0,.18) 0 4px, transparent 5px) 0 0/58px 44px; }
-  .box-wall { position:absolute; left:0; right:0; top:0; height:30%; z-index:6; display:flex; justify-content:space-around; align-items:flex-end;
-    background:repeating-linear-gradient(90deg, transparent 0 36px, rgba(0,0,0,.18) 36px 39px); }
-  .box-door { width:var(--dw); height:90%; background:repeating-linear-gradient(0deg, #8d6a3f 0 10px, #7a5a33 10px 12px); border:5px solid #111; border-bottom:none; border-radius:8px 8px 0 0;
+  .box-wall { position:absolute; right:0; top:0; bottom:0; width:22%; z-index:6; display:flex; flex-direction:column; justify-content:space-around; align-items:flex-start;
+    background:repeating-linear-gradient(0deg, transparent 0 36px, rgba(0,0,0,.18) 36px 39px); }
+  .box-door { width:90%; height:var(--dw); background:repeating-linear-gradient(90deg, #8d6a3f 0 10px, #7a5a33 10px 12px); border:5px solid #111; border-left:none; border-radius:0 8px 8px 0;
     display:flex; align-items:center; justify-content:center; transition:transform .3s; }
-  .box-door b { background:#fff; color:#111; border:4px solid #111; border-radius:12px; padding:0 6px; min-width:60%; text-align:center; font-size:calc(var(--dw) * .5); line-height:1.15; white-space:nowrap; }
-  .box-door.right b { background:#7dff9a; } .box-door.right { transform:scaleY(.15); transform-origin:50% 0; }
+  .box-door b { background:#fff; color:#111; border:4px solid #111; border-radius:12px; padding:0 6px; min-width:60%; text-align:center; font-size:calc(var(--dw) * .45); line-height:1.15; white-space:nowrap; max-width:96%; overflow:hidden; }
+  .box-door.right b { background:#7dff9a; } .box-door.right { transform:scaleX(.15); transform-origin:100% 50%; }
   .box-door.bad b { background:#ff8a99; }
   .box-door.dim { opacity:.45; }
   .box-dark { position:absolute; inset:0; z-index:5; pointer-events:none; background:rgba(5,8,25,.55); }
@@ -105,7 +105,7 @@
       const speed = ctx.speed || 1;
       const { tone, sweep } = ctx.sfx;
       const N = speed >= 1.75 ? 4 : 3;
-      const L = speed >= 1.75 ? 2 : 1;
+      const L = 2;
       const R = ctx.choiceRows(1, N, { lowercase: true });
       const opts = R.rows[0];
       const pace = (0.6 + 0.4 * speed) * (ctx.demo ? 1.5 : 1);
@@ -157,31 +157,33 @@
       ctx.root.appendChild(wrap);
 
       // ---------- Layout ----------
-      let W = 0, H = 0, mz = 70, lr = 60, pos = { x: 0, y: 0 }, targetX = 0, holding = false, done = false, busy = false, misses = 0, now = 0;
-      const startY = () => H - mz * 0.62;
-      const goalY = () => H * 0.3 + mz * 0.35;
-      function doorX(i) { return W * ((i + 0.5) / N); }
+      let W = 0, H = 0, mz = 70, lr = 60, pos = { x: 0, y: 0 }, targetY = 0, holding = false, done = false, busy = false, misses = 0, now = 0;
+      const startX = () => mz * 0.62;
+      const goalX = () => W * 0.78 - mz * 0.35;
+      function doorY(i) { return H * ((i + 0.5) / N); }
+      const laneX = (i) => W * (i === 0 ? 0.28 : 0.56);    // where each searchlight sweeps up and down
       function layout() {
         W = yard.clientWidth; H = yard.clientHeight;
         mz = Math.max(50, Math.min(W * 0.17, H * 0.13, 82));
         lr = Math.max(48, Math.min(W * 0.2, H * 0.15, 110));
         yard.style.setProperty("--mz", `${mz}px`);
         yard.style.setProperty("--lr", `${lr}px`);
-        yard.style.setProperty("--dw", `${Math.max(46, Math.min(W / N - 16, H * 0.14, 90))}px`);
+        yard.style.setProperty("--dw", `${Math.max(46, Math.min(H / N - 16, W * 0.2, 90))}px`);
         // the lamp sits on the wall between two doors, never over one
-        lights.forEach((l) => { l.tower.style.left = `${L === 1 ? W / 3 : W * (0.25 + 0.5 * l.i)}px`; });
-        if (!pos.x) { pos.x = W / 2; pos.y = startY(); targetX = pos.x; }
+        lights.forEach((l) => { l.tower.style.left = `${laneX(l.i)}px`; });
+        if (!pos.x) { pos.x = startX(); pos.y = H / 2; targetY = pos.y; }
         place();
       }
       function place() { me.style.transform = `translate(${pos.x}px, ${pos.y}px)`; }
-      const upSpeed = () => H * 0.62 * 0.21 * pace * (ctx.demo ? 1.8 : 1);
+      const upSpeed = () => (goalX() - startX()) * 0.21 * pace * (ctx.demo ? 1.8 : 1);
 
       // ---------- Searchlights ----------
       let lt = 0;     // light time (s), advances with pace
       function lightAt(l, t) {
-        // side to side across the yard, while drifting slowly up and down the middle: so it visits every spot
-        const yTop = H * 0.3 + lr * 0.6, yBot = H - lr * 0.7;
-        return { x: W / 2 + (W / 2 - lr * 0.5) * Math.sin(t * 0.6 + l.ph), y: (yTop + yBot) / 2 + (yBot - yTop) / 2 * Math.sin(t * 0.27 + l.ph * 1.7) };
+        // up and down its own lane (left half / right half), with a small side-to-side wobble; the two at different speeds
+        const yTop = lr * 0.5, yBot = H - lr * 0.5;
+        const sp = l.i === 0 ? 0.5 : 0.4;
+        return { x: laneX(l.i) + lr * 0.25 * Math.sin(t * 1.3 + l.ph), y: (yTop + yBot) / 2 + (yBot - yTop) / 2 * Math.sin(t * sp + l.ph) };
       }
       function moveLights(dt) {
         lt += dt * pace;
@@ -203,8 +205,8 @@
         if (!busy) {
           moveLights(dt);
           if (holding) {
-            pos.y = Math.max(goalY(), pos.y - upSpeed() * dt);
-            pos.x += (targetX - pos.x) * (1 - Math.exp(-9 * dt));
+            pos.x = Math.min(goalX(), pos.x + upSpeed() * dt);
+            pos.y += (targetY - pos.y) * (1 - Math.exp(-9 * dt));
           }
           me.classList.toggle("walk", holding);
           me.classList.toggle("still", !holding);
@@ -218,17 +220,17 @@
           });
           if (anyLit && holding) { graceLeft -= dt * 1000; if (graceLeft <= 0) caught(); }
           else graceLeft = 260;
-          if (!busy && holding && pos.y <= goalY() + 1) reach();
+          if (!busy && holding && pos.x >= goalX() - 1) reach();
           place();
         }
         ctx.raf(frame);
       }
       function reach() {
         let k = 0, d = 1e9;
-        doors.forEach((s, i) => { const dx = Math.abs(doorX(i) - pos.x); if (dx < d) { d = dx; k = i; } });
+        doors.forEach((s, i) => { const dy = Math.abs(doorY(i) - pos.y); if (dy < d) { d = dy; k = i; } });
         busy = true; holding = false;
         me.classList.remove("walk");
-        pos.x = doorX(k); place();
+        pos.y = doorY(k); place();
         const s = doors[k];
         if (s.o.right) {
           done = true;
@@ -268,21 +270,21 @@
         if (done) return;
         me.classList.remove("caught");
         me.classList.add("glide");
-        pos.x = W / 2; pos.y = startY(); targetX = pos.x; place();
+        pos.x = startX(); pos.y = H / 2; targetY = pos.y; place();
         // move the lights on a bit, so you don't start right under one
         lt += 1.6;
         ctx.later(() => { me.classList.remove("glide"); busy = false; }, 650);
       }
 
       // ---------- Input ----------
-      function xIn(e) { const r = yard.getBoundingClientRect(); return Math.max(mz * 0.5, Math.min(W - mz * 0.5, e.clientX - r.left)); }
+      function yIn(e) { const r = yard.getBoundingClientRect(); return Math.max(mz * 0.5, Math.min(H - mz * 0.5, e.clientY - r.top)); }
       yard.addEventListener("pointerdown", (e) => {
         if (done || ctx.ended) return;
         e.preventDefault();
-        holding = true; targetX = xIn(e);
+        holding = true; targetY = yIn(e);
         try { yard.setPointerCapture(e.pointerId); } catch (_) {}
       });
-      yard.addEventListener("pointermove", (e) => { if (holding) targetX = xIn(e); });
+      yard.addEventListener("pointermove", (e) => { if (holding) targetY = yIn(e); });
       const up = () => { holding = false; };
       yard.addEventListener("pointerup", up);
       yard.addEventListener("pointercancel", up);
@@ -316,7 +318,7 @@
       moveLights(0);
       ctx.later(() => { started = true; }, hold0);
       ctx.raf(frame);
-      ctx.later(() => ctx.hint(me, { x: pos.x, y: H * 0.35 }, { small: true }), 200 + hold0);
+      ctx.later(() => ctx.hint(me, { x: W * 0.6, y: pos.y }, { small: true }), 200 + hold0);
 
       // Tutorial: short hops, only when no light is near the box or the stretch just above it.
       ctx.tutorial(R.target, async (f) => {
@@ -324,9 +326,9 @@
         const right = doors.findIndex((s) => s.o.right);
         // look ahead: where the box and every light will be over the next second of the hop
         const clear = () => {
-          const gx = doorX(right);
-          for (let k = 0; k <= 10; k++) {
-            const s = k * 0.1, bx = pos.x + (gx - pos.x) * Math.min(1, s * 2), by = pos.y - upSpeed() * Math.min(s, 0.75);
+          const gy = doorY(right);
+          for (let k = 0; k <= 15; k++) {
+            const s = k * 0.1, by = pos.y + (gy - pos.y) * Math.min(1, s * 2), bx = pos.x + upSpeed() * Math.min(s, 0.9);
             for (const l of lights) { const p = lightAt(l, lt + s * pace); if (Math.hypot(p.x - bx, p.y - by) < lr * 0.62 + mz * 0.6) return false; }
           }
           return true;
@@ -336,8 +338,8 @@
           if (done) break;
           const h = yard.getBoundingClientRect(), r0 = ctx.root.getBoundingClientRect();
           const cx = h.left - r0.left + pos.x, cy = h.top - r0.top + pos.y;
-          const gx = h.left - r0.left + doorX(right);
-          await f.drag(me, { x: cx + (gx - cx) * 0.6, y: cy - H * 0.2 }, 380);
+          const gy = h.top - r0.top + doorY(right);
+          await f.drag(me, { x: cx + W * 0.2, y: cy + (gy - cy) * 0.6 }, 380);
         }
       });
       return () => { done = true; ro.disconnect(); };
