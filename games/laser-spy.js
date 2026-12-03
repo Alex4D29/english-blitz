@@ -55,7 +55,7 @@
   .lsr-laser.warn .beam { height:6px; top:-3px; background:#ff4d5a; animation:lsr-flick .12s steps(2) infinite; }
   .lsr-laser.on .beam { height:14px; top:-7px; background:linear-gradient(#ff9aa2, #ff1f30 40%, #ff1f30 60%, #ff9aa2); box-shadow:0 0 14px 6px rgba(255,30,50,.7); animation:lsr-hum .25s ease-in-out infinite alternate; }
   .lsr-me { position:absolute; left:0; top:0; width:var(--mz); height:var(--mz); margin:calc(var(--mz) * -.5) 0 0 calc(var(--mz) * -.5); z-index:6; pointer-events:none; }
-  .lsr-me.walk { animation:lsr-step .4s ease-in-out infinite alternate; }
+  .lsr-me.walk { animation:lsr-step .7s ease-in-out infinite alternate; }
   .lsr-me.glide { transition:transform .6s cubic-bezier(.3,.7,.3,1); }
   .lsr-me.zapped { filter:brightness(.25) contrast(2); }
   .lsr-shades { position:absolute; left:16%; right:16%; top:30%; height:15%; z-index:2; display:flex; gap:8%; justify-content:center; }
@@ -67,7 +67,7 @@
   .lsr-word.bad { color:#ff4d6d; } .lsr-word.cool { color:#5ee7ff; }
   @keyframes lsr-flick { to { opacity:.15; } }
   @keyframes lsr-hum { to { box-shadow:0 0 20px 9px rgba(255,30,50,.85); } }
-  @keyframes lsr-step { from { rotate:-4deg; } to { rotate:4deg; translate:0 -3px; } }
+  @keyframes lsr-step { from { rotate:-3deg; } to { rotate:3deg; } }
   @keyframes lsr-flash { from { opacity:.8; } to { opacity:0; } }
   @keyframes lsr-word { from { opacity:1; transform:translate(-50%, -50%) rotate(-8deg) scale(.5); } 25% { transform:translate(-50%, -60%) rotate(-8deg) scale(1.15); }
     75% { opacity:1; } to { opacity:0; transform:translate(-50%, -110%) rotate(-8deg); } }
@@ -152,7 +152,7 @@
       function doorX(i) { return W * ((i + 0.5) / N); }
       function layout() {
         W = hall.clientWidth; H = hall.clientHeight;
-        mz = Math.max(50, Math.min(W * 0.18, H * 0.13, 84));
+        mz = Math.max(38, Math.min(W * 0.13, H * 0.095, 62));
         hall.style.setProperty("--mz", `${mz}px`);
         hall.style.setProperty("--dw", `${Math.max(46, Math.min(W / N - 16, H * 0.14, 90))}px`);
         // spread the lasers evenly between the start and the doors
