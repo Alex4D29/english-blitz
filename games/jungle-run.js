@@ -1,0 +1,430 @@
+// JUNGLE RUN — a turn-left-or-right runner (the teacher's idea, a take on the endless-runner genre; "Maze Run" was
+// already taken by the tatami maze). Your explorer runs away from you down a stone jungle path, drawn in a canvas in
+// perspective. The path ends at a T: a sign on each side. Swipe or tap that way (or tap the sign, or ← →): the right
+// way and you whoosh round the corner onto the next path; the wrong way is a dead end: BONK! into the hedge, a dizzy
+// second, and the same junction again (signs reshuffled). After 3 right turns the path runs out at a CLIFF: the
+// explorer runs straight off, hangs in the air, looks down, looks at you, waves… and drops (whistle, tiny puff far
+// below). Only then is the win reported (the clock stops at the last turn).
+(function () {
+  const TEXT = {
+    name: { en: "Jungle Run" },
+    icon: "🏃",
+    howTo: { en: {
+      steps: [
+        ["👀", "Look at the card."],
+        ["↔️", "At the end of the path, swipe or tap the way with the matching sign."],
+        ["🏁", "Turn the right way 3 times!"],
+      ],
+      tips: ["The wrong way is a dead end: BONK!", "Tap the card to hear it again."],
+    } },
+    instruction: { en: "RUN AND\nTURN!" },
+    cardLabel: "The card. Tap to hear it again.",
+    turn: ["THIS WAY!", "ZOOM!", "WHEEE!"],
+    bonk: "BONK!",
+    uhoh: "UH-OH…",
+  };
+  const STEPS = 3, ZN = 1.2, START = 15, STOP = 3.3, CLIFF_STOP = 2.4;
+
+  const CSS = `
+  .jr { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
+  .jr-top { flex:none; display:flex; align-items:center; gap:10px; }
+  .jr-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
+    line-height:1.05; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .jr-card .spk { font-size:.45em; }
+  .jr-pips { display:flex; gap:4px; }
+  .jr-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; }
+  .jr-pip.on { background:#7ee07e; } .jr-pip.on::after { content:"✔"; }
+  .jr-stage { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+    background:#8fd8ff; touch-action:none; cursor:pointer; }
+  .jr-cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .jr-clip { position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:4; }
+  /* The explorer (--rz): seen from behind while running (backpack), turns round to face you at the cliff */
+  .jr-run { position:absolute; left:0; top:0; width:var(--rz); height:calc(var(--rz) * 1.2); }
+  .jr-in { position:absolute; inset:0; }
+  .jr-in > * { position:absolute; box-sizing:border-box; }
+  .jr-leg { bottom:0; width:20%; height:30%; background:#ff8a1f; border:4px solid #111; border-radius:40% 40% 50% 50%; }
+  .jr-leg.l { left:24%; animation:jr-step .26s ease-in-out infinite alternate; } .jr-leg.r { right:24%; animation:jr-step .26s ease-in-out infinite alternate-reverse; }
+  .jr-arm { top:44%; width:18%; height:30%; background:#ff8a1f; border:4px solid #111; border-radius:50%; }
+  .jr-arm.l { left:-4%; transform-origin:80% 10%; animation:jr-swing .26s ease-in-out infinite alternate; } .jr-arm.r { right:-4%; transform-origin:20% 10%; animation:jr-swing .26s ease-in-out infinite alternate-reverse; }
+  .jr-body { left:6%; right:6%; top:16%; bottom:18%; background:#ff8a1f; border:4px solid #111; border-radius:50%; }
+  .jr-pack { left:24%; right:24%; top:42%; height:34%; background:#8a5a2b; border:4px solid #111; border-radius:30%; }
+  .jr-pack::after { content:""; position:absolute; left:15%; right:15%; top:20%; height:22%; background:#b07a40; border:3px solid #111; border-radius:6px; }
+  .jr-hat { left:-2%; right:-2%; top:6%; height:16%; background:#d8c08a; border:4px solid #111; border-radius:50%; }
+  .jr-hat::before { content:""; position:absolute; left:22%; right:22%; bottom:40%; height:180%; background:#d8c08a; border:4px solid #111; border-bottom:none; border-radius:50% 50% 10% 10%; }
+  .jr-hat::after { content:""; position:absolute; left:22%; right:22%; bottom:40%; height:30%; background:#7a4b22; }
+  .jr-face { left:12%; right:12%; top:26%; height:46%; display:none; }
+  .jr-run.front .jr-face { display:block; } .jr-run.front .jr-pack { display:none; }
+  .jr-eye { position:absolute; top:0; width:42%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; }
+  .jr-eye.l { left:2%; } .jr-eye.r { right:6%; width:34%; top:6%; }
+  .jr-eye i { position:absolute; left:28%; top:28%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; transition:transform .3s; }
+  .jr-run.down .jr-eye i { transform:translateY(55%); }
+  .jr-run.look .jr-eye i { transform:translate(0, -10%) scale(.6); }
+  .jr-mouth { position:absolute; left:30%; right:30%; top:62%; height:24%; background:#7a1020; border:3px solid #111; border-radius:50%; }
+  .jr-run.look .jr-mouth { left:40%; right:40%; }
+  .jr-run.stop .jr-leg, .jr-run.stop .jr-arm { animation-duration:.9s; }
+  .jr-run.hover .jr-leg, .jr-run.hover .jr-arm { animation-duration:.08s; }
+  .jr-run.wave .jr-arm.r { animation:jr-wave .3s ease-in-out infinite alternate; }
+  .jr-run.dizzy .jr-in { animation:jr-shake .5s ease-in-out 2; }
+  .jr-run.sad .jr-leg, .jr-run.sad .jr-arm { animation:none; }
+  .jr-sign { position:absolute; z-index:5; display:flex; flex-direction:column; align-items:center; pointer-events:auto; touch-action:none; }
+  .jr-plate { padding:4px 12px; background:#fff3cf; border:5px solid #5a3410; border-radius:12px; box-shadow:0 4px 0 #5a3410; font-weight:900; color:#111; line-height:1.1; white-space:nowrap;
+    display:flex; align-items:center; gap:6px; }
+  .jr-arrow { font-size:.8em; color:#5a3410; }
+  .jr-post { width:12px; height:30px; background:#7a4b22; border:3px solid #111; border-top:none; }
+  .jr-sign.pop { animation:jr-pop .3s ease-out; }
+  .jr-sign.right .jr-plate { box-shadow:0 0 0 4px #fff, 0 0 0 9px #00b86b; }
+  .jr-sign.no { filter:grayscale(1); opacity:.6; }
+  .jr-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
+  .jr-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#7ee07e; -webkit-text-stroke:2px #111; paint-order:stroke fill;
+    text-shadow:0 4px 0 #111; white-space:nowrap; animation:jr-word 1.1s ease-out forwards; }
+  .jr-word.bad { color:#ff6b3d; } .jr-word.big { font-size:2.6rem; color:#fff; animation-duration:1.6s; }
+  .jr-bit { position:absolute; line-height:1; pointer-events:none; }
+  @keyframes jr-step { from { translate:0 0; } to { translate:0 -22%; } }
+  @keyframes jr-swing { from { rotate:-35deg; } to { rotate:35deg; } }
+  @keyframes jr-wave { from { rotate:-150deg; } to { rotate:-110deg; } }
+  @keyframes jr-shake { 25% { rotate:-14deg; } 75% { rotate:14deg; } }
+  @keyframes jr-pop { from { scale:.3; } 70% { scale:1.15; } to { scale:1; } }
+  @keyframes jr-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
+  @media (prefers-reduced-motion: reduce) { .jr-in > *, .jr-word, .jr-sign.pop { animation:none !important; } }
+  `;
+  function injectCss() { if (document.getElementById("jr-css")) return; const s = document.createElement("style"); s.id = "jr-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  registerMicrogame({
+    id: "jungle-run",
+    name: TEXT.name,
+    icon: TEXT.icon,
+    howTo: TEXT.howTo,
+    instruction: TEXT.instruction,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
+    duration: 22000,
+    input: "tap",
+    tutorial: true,
+
+    start(ctx) {
+      injectCss();
+      const speed = ctx.speed || 1, pace = 0.6 + 0.4 * speed;
+      const { tone, sweep, noise } = ctx.sfx;
+      const C = ctx.choiceRows(STEPS + 4, 2, { lowercase: true });
+
+      const wrap = document.createElement("div");
+      wrap.className = "jr";
+      const top = document.createElement("div");
+      top.className = "jr-top";
+      const card = document.createElement("button");
+      card.className = "jr-card";
+      card.setAttribute("aria-label", TEXT.cardLabel);
+      card.innerHTML = '<span class="ct"></span>';
+      card.firstChild.textContent = C.listen ? C.target.text : C.cardText;
+      if (ctx.canSpeak) card.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
+      card.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); ctx.say(C.prompt); });
+      const pips = document.createElement("div");
+      pips.className = "jr-pips";
+      pips.innerHTML = '<span class="jr-pip"></span>'.repeat(STEPS);
+      top.append(card, pips);
+      const stage = document.createElement("div");
+      stage.className = "jr-stage";
+      const cv = document.createElement("canvas");
+      cv.className = "jr-cv";
+      const clip = document.createElement("div");
+      clip.className = "jr-clip";
+      const run = document.createElement("div");
+      run.className = "jr-run";
+      run.innerHTML = '<div class="jr-in"><div class="jr-leg l"></div><div class="jr-leg r"></div><div class="jr-arm l"></div><div class="jr-arm r"></div><div class="jr-body"></div>' +
+        '<div class="jr-pack"></div><div class="jr-face"><div class="jr-eye l"><i></i></div><div class="jr-eye r"><i></i></div><div class="jr-mouth"></div></div><div class="jr-hat"></div></div>';
+      clip.appendChild(run);
+      const signs = [0, 1].map((side) => {
+        const s = document.createElement("div");
+        s.className = "jr-sign";
+        s.innerHTML = `<div class="jr-plate">${side ? "" : '<span class="jr-arrow">◀</span>'}<span class="tx"></span>${side ? '<span class="jr-arrow">▶</span>' : ""}</div><div class="jr-post"></div>`;
+        s.style.display = "none";
+        s.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); choose(side); });
+        return s;
+      });
+      const fx = document.createElement("div");
+      fx.className = "jr-fx";
+      stage.append(cv, clip, ...signs, fx);
+      wrap.append(top, stage);
+      ctx.root.appendChild(wrap);
+      const g = cv.getContext("2d");
+
+      let W = 0, H = 0, hy = 0, rz = 80, dpr = 1;
+      function layout() {
+        W = stage.clientWidth; H = stage.clientHeight; hy = H * 0.3;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        rz = Math.max(56, Math.min(H * 0.22, W * 0.2, 120));
+        stage.style.setProperty("--rz", `${rz}px`);
+        const fs = Math.max(22, Math.min(W * 0.075, H * 0.1, 46));
+        signs.forEach((s, i) => {
+          s.style.fontSize = `${fs}px`;
+          s.style[i ? "right" : "left"] = "3%"; s.style[i ? "left" : "right"] = "auto";
+          s.style.top = `${H * 0.3}px`;
+        });
+        fitSigns();
+      }
+      const Y = (z) => hy + (H - hy) * (ZN / z);
+      const HW = (z) => W * 0.3 * (ZN / z);
+
+      // ---------- The world ----------
+      let phase = "wait", zEnd = START, s = 0, step = 0, opts = null, cliff = false, runX = 0, runY = 0, runS = 1, fall = 0;
+      function deal() {
+        const row = C.rows[step];
+        opts = ctx.shuffle([row.find((o) => o.right), row.find((o) => !o.right)]);
+        signs.forEach((sg, i) => {
+          sg.querySelector(".tx").textContent = opts[i].text;
+          sg.classList.remove("no", "right");
+        });
+        fitSigns();
+      }
+      function fitSigns() {
+        if (!opts) return;
+        signs.forEach((sg, i) => {
+          const tx = sg.querySelector(".tx");
+          tx.style.fontSize = opts[i].kind === "word" ? `${Math.min(1, 5 / Math.max(3, [...opts[i].text].length))}em` : "1em";
+        });
+      }
+      function showSigns(on) {
+        signs.forEach((sg) => { sg.style.display = on ? "" : "none"; if (on) { sg.classList.remove("pop"); void sg.offsetWidth; sg.classList.add("pop"); } });
+      }
+
+      function draw() {
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const yEnd = Y(zEnd);
+        // sky (down to the cliff edge when there is one)
+        const skyB = cliff ? yEnd : hy;
+        const sky = g.createLinearGradient(0, 0, 0, skyB);
+        sky.addColorStop(0, "#5cc4ff"); sky.addColorStop(1, cliff ? "#dff4ff" : "#c8ecff");
+        g.fillStyle = sky; g.fillRect(0, 0, W, skyB + 1);
+        if (cliff) {
+          // far canyon walls in the haze
+          g.fillStyle = "#e3a77a";
+          g.beginPath(); g.moveTo(0, hy + 30); g.lineTo(W * 0.1, hy - 10); g.lineTo(W * 0.28, hy - 10); g.lineTo(W * 0.34, hy + 20); g.lineTo(W * 0.6, hy + 25);
+          g.lineTo(W * 0.68, hy - 20); g.lineTo(W * 0.9, hy - 20); g.lineTo(W, hy + 10); g.lineTo(W, hy + 60); g.lineTo(0, hy + 60); g.fill();
+          g.fillStyle = "rgba(223,244,255,.6)"; g.fillRect(0, hy + 10, W, yEnd - hy);
+        } else {
+          // distant jungle hills
+          g.fillStyle = "#3d9a4f";
+          for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(((i * W) / 5 - s * 2) % (W * 1.4) + (s * 2 > 0 ? W * 0.2 : 0), hy, W * 0.12, Math.PI, 0); g.fill(); }
+        }
+        // jungle floor
+        g.fillStyle = "#2f7d3b"; g.fillRect(0, skyB, W, H - skyB);
+        // the path, in bands that rush toward you
+        const zTop = zEnd;
+        const frac = s % 1;
+        for (let z = ZN; z < zTop; ) {
+          const zi = Math.floor(z + frac) - frac + 1;
+          const z2 = Math.min(zTop, Math.max(z + 0.01, zi));
+          const odd = Math.floor(z + s) % 2;
+          g.fillStyle = odd ? "#b9a68a" : "#a8957a";
+          const y1 = Y(z), y2 = Y(z2), w1 = HW(z), w2 = HW(z2);
+          g.beginPath(); g.moveTo(W / 2 - w1, y1); g.lineTo(W / 2 + w1, y1); g.lineTo(W / 2 + w2, y2); g.lineTo(W / 2 - w2, y2); g.fill();
+          z = z2;
+        }
+        // path edges
+        g.strokeStyle = "#5e4a32"; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(W / 2 - HW(ZN), Y(ZN)); g.lineTo(W / 2 - HW(zTop), Y(zTop)); g.moveTo(W / 2 + HW(ZN), Y(ZN)); g.lineTo(W / 2 + HW(zTop), Y(zTop)); g.stroke();
+        if (cliff) {
+          g.fillStyle = "#7a5a3a"; g.fillRect(0, yEnd - 3, W, 7);   // the rocky lip
+        } else {
+          // the T: a cross path, and a hedge wall behind it
+          const zB = zEnd + 1.6, yB = Y(zB);
+          g.fillStyle = "#b9a68a"; g.fillRect(0, yB, W, yEnd - yB);
+          g.strokeStyle = "#5e4a32"; g.beginPath(); g.moveTo(0, yEnd); g.lineTo(W / 2 - HW(zEnd), yEnd); g.moveTo(W / 2 + HW(zEnd), yEnd); g.lineTo(W, yEnd); g.moveTo(0, yB); g.lineTo(W, yB); g.stroke();
+          const wh = (H * 0.9 * ZN) / zB;
+          g.fillStyle = "#1f5e2a"; g.fillRect(0, yB - wh, W, wh);
+          g.fillStyle = "#2c7a37";
+          const r = wh * 0.22;
+          for (let x = r; x < W + r; x += r * 1.6) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + (k % 2) * r * 0.8, yB - wh + r * (0.6 + k * 1.3), r, 0, 7); g.fill(); }
+          g.strokeStyle = "#111"; g.lineWidth = 3; g.strokeRect(-3, yB - wh, W + 6, wh);
+        }
+        // bushes and palms along the path, rushing by
+        for (let i = 0; i < 12; i++) {
+          const z = ZN + ((i * 1.5 - s) % 18 + 18) % 18;
+          if (z < ZN + 0.15 || z > zEnd) continue;
+          const sc = ZN / z, y = Y(z);
+          [-1, 1].forEach((side) => {
+            const x = W / 2 + side * (HW(z) + W * 0.08 * sc + 10 * sc);
+            g.fillStyle = i % 3 ? "#3fae4c" : "#56c35c";
+            g.beginPath(); g.arc(x, y - W * 0.06 * sc, W * 0.09 * sc, 0, 7); g.fill();
+            g.strokeStyle = "#111"; g.lineWidth = Math.max(1, 3 * sc); g.stroke();
+          });
+        }
+      }
+
+      // ---------- Choosing ----------
+      function choose(side) {
+        if (phase !== "choose" || done || ctx.ended) return;
+        const o = opts[side];
+        if (o.kind === "pic") ctx.say(o.spoken);
+        if (o.right) turn(side); else bonk(side);
+      }
+      function turn(side) {
+        phase = "turn";
+        signs[1 - side].classList.add("no");
+        pipsEl[step].classList.add("on");
+        step++;
+        tone(660, 0.1, "triangle", 0.1); tone(990, 0.12, "triangle", 0.1, 0.08);
+        word(TEXT.turn[(step - 1) % TEXT.turn.length], false, side ? W * 0.7 : W * 0.3, H * 0.25);
+        const dir = side ? 1 : -1;
+        const last = step >= STEPS;
+        if (last) ctx.freezeTimer();
+        target.x = W / 2 + dir * W * 0.3;
+        ctx.later(() => {
+          sweep(300, 900, 0.25, "sawtooth", 0.05);   // whoosh round the corner
+          cv.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-dir * 50}%) scaleX(.6)`, opacity: 0 }], { duration: 220, fill: "forwards" });
+          ctx.later(() => {
+            showSigns(false);
+            zEnd = START; cliff = last; target.x = W / 2;
+            if (!last) deal();
+            cv.animate([{ transform: `translateX(${dir * 50}%) scaleX(.6)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, fill: "forwards" });
+            runX = W / 2; phase = "run";
+          }, 230);
+        }, 350);
+      }
+      function bonk(side) {
+        phase = "bonk";
+        const dir = side ? 1 : -1;
+        signs[side].classList.add("no");
+        target.x = W / 2 + dir * W * 0.34; target.y = H * 0.62;
+        ctx.later(() => {
+          noise(0.15, "lowpass", 600, 150, 0.4); tone(110, 0.2, "square", 0.08);   // BONK
+          word(TEXT.bonk, true, target.x, H * 0.45);
+          run.classList.add("dizzy");
+          stars(target.x, H * 0.5);
+          ctx.later(() => {
+            run.classList.remove("dizzy");
+            target.x = W / 2; target.y = null;
+            ctx.later(() => { if (done || ctx.ended) return; deal(); showSigns(true); phase = "choose"; }, 400);
+          }, 1000);
+        }, 300);
+      }
+      function stars(x, y) {
+        for (let i = 0; i < 4; i++) {
+          const b = document.createElement("div");
+          b.className = "jr-bit"; b.textContent = "⭐"; b.style.fontSize = `${rz * 0.3}px`;
+          b.style.left = `${x}px`; b.style.top = `${y}px`;
+          fx.appendChild(b);
+          const a = (i / 4) * Math.PI * 2;
+          b.animate([{ transform: "translate(-50%,-50%) scale(.3)" }, { transform: `translate(${Math.cos(a) * rz * 0.8 - rz * 0.15}px, ${Math.sin(a) * rz * 0.4 - rz * 0.3}px) scale(1)`, opacity: 0 }], { duration: 900, fill: "forwards" });
+          ctx.later(() => b.remove(), 920);
+        }
+      }
+
+      // ---------- The cliff gag ----------
+      function cliffGag() {
+        phase = "gag";
+        const edge = Y(zEnd);
+        // keep running… straight off the edge
+        target.y = edge - rz * 0.9; target.s = 0.8;
+        ctx.later(() => {
+          run.classList.add("hover");
+          target.y = edge - rz * 1.15;   // hanging in mid-air, legs still going
+          ctx.later(() => {
+            run.classList.remove("hover"); run.classList.add("stop", "front", "down");   // turns round… looks down
+            word(TEXT.uhoh, true, W / 2, edge - rz * 2);
+            tone(300, 0.15, "sine", 0.1); tone(240, 0.25, "sine", 0.1, 0.15);   // gulp
+            ctx.later(() => {
+              run.classList.remove("down"); run.classList.add("look", "wave", "sad");   // looks at you, waves bye-bye
+              ctx.later(() => {
+                run.classList.remove("wave");
+                clip.style.bottom = `${H - edge}px`;   // so it drops BEHIND the edge
+                sweep(1600, 250, 1.0, "sine", 0.1);   // falling whistle
+                fall = performance.now();
+                ctx.later(() => {
+                  const p = document.createElement("div");
+                  p.className = "jr-bit"; p.textContent = "💨"; p.style.fontSize = `${rz * 0.35}px`;
+                  p.style.left = `${W / 2}px`; p.style.top = `${edge - rz * 0.35}px`;
+                  fx.appendChild(p);
+                  p.animate([{ transform: "translate(-50%,0) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-30%) scale(1)", opacity: 1 }, { transform: "translate(-50%,-60%) scale(1.3)", opacity: 0 }], { duration: 900, fill: "forwards" });
+                  noise(0.15, "lowpass", 300, 100, 0.25);   // tiny thud far below
+                  ctx.later(() => { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.3, { count: 90 }); ctx.say(C.answer); }, 500);
+                }, 1100);
+              }, 1100);
+            }, 900);
+          }, 900);
+        }, 500 / pace);
+      }
+
+      // ---------- Input: tap / swipe left or right ----------
+      let sx = null;
+      stage.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sx = e.clientX;
+        const r = stage.getBoundingClientRect();
+        if (e.clientY - r.top > H * 0.25) choose(e.clientX - r.left < W / 2 ? 0 : 1);
+      });
+      stage.addEventListener("pointermove", (e) => { if (sx == null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 30) { choose(dx < 0 ? 0 : 1); sx = null; } });
+      stage.addEventListener("pointerup", () => { sx = null; });
+      function onKey(e) {
+        if (e.key === "ArrowLeft") { e.preventDefault(); choose(0); } else if (e.key === "ArrowRight") { e.preventDefault(); choose(1); }
+        else if (e.key === " ") { e.preventDefault(); ctx.say(C.prompt); }
+      }
+      document.addEventListener("keydown", onKey);
+
+      const pipsEl = pips.children;
+      const target = { x: null, y: null, s: 1 };
+      let done = false, last = null;
+      function frame(ts) {
+        const dt = last == null ? 0 : Math.min(50, ts - last) / 1000;
+        last = ts;
+        const v = 5 * pace;
+        if (phase === "run") {
+          zEnd -= v * dt; s += v * dt;
+          const stop = cliff ? CLIFF_STOP : STOP;
+          if (zEnd <= stop) {
+            zEnd = stop;
+            if (cliff) cliffGag(); else { phase = "choose"; showSigns(true); run.classList.add("stop"); }
+          } else run.classList.remove("stop");
+        }
+        draw();
+        // the explorer
+        const baseY = H * 0.94 - rz * 1.2;
+        const tx = target.x == null ? W / 2 : target.x, ty = target.y == null ? baseY : target.y;
+        runX += (tx - runX) * Math.min(1, dt * 8);
+        if (fall) runY = ty + Math.pow((performance.now() - fall) / 1000, 2) * H * 1.6;
+        else runY += (ty - runY) * Math.min(1, dt * 6);
+        runS += ((target.s || 1) - runS) * Math.min(1, dt * 5);
+        run.style.transform = `translate(${runX - rz / 2}px, ${runY}px) scale(${runS})`;
+        if (!ctx.ended) ctx.raf(frame);
+      }
+      function word(text, bad, x, y, big) {
+        const w = document.createElement("div");
+        w.className = "jr-word" + (bad ? " bad" : "") + (big ? " big" : "");
+        w.textContent = text;
+        w.style.left = `${Math.max(80, Math.min(W - 80, x))}px`; w.style.top = `${Math.max(26, y)}px`;
+        fx.appendChild(w);
+        ctx.later(() => w.remove(), 1600);
+      }
+
+      ctx.onTimeout(() => {
+        done = true; phase = "end";
+        run.classList.add("stop", "sad");
+        if (opts) signs.forEach((sg, i) => { if (opts[i].right) sg.classList.add("right"); });
+        ctx.say(C.answer);
+      });
+
+      layout();
+      runX = W / 2; runY = H * 0.94 - rz * 1.2;
+      const ro = new ResizeObserver(layout);
+      ro.observe(stage);
+      deal();
+      ctx.say(C.prompt);
+      const rev = ctx.reveal(card);
+      ctx.later(() => { if (phase === "wait") phase = "run"; }, (rev || 0) + 200);
+      ctx.raf(frame);
+
+      // Tutorial: at each junction, tap the sign on the right side.
+      ctx.tutorial(C.target, async (f) => {
+        await f.point(card, 800);
+        while (!done && step < STEPS) {
+          const ok = await f.until(() => phase === "choose" || done, 9000);
+          if (!ok || done) break;
+          const side = opts.findIndex((o) => o.right);
+          await f.tap(signs[side]);
+          await f.until(() => phase !== "choose" || done, 3000);
+        }
+      });
+      return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };
+    },
+  });
+})();

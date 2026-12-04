@@ -72,6 +72,8 @@ window.GAME_FILES = [
   "skateboard-dash",
   "ninja-rooftops",
   "penguin-slide",
+  "rail-grind",
+  "jungle-run",
   "magic-hats",
   "peekaboo-park",
   "alien-twins",
