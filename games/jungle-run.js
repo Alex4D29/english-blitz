@@ -97,7 +97,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 22000,
+    duration: 15000,   // thinking time only: the clock holds still while the explorer runs (runMs)
     input: "tap",
     tutorial: true,
 
@@ -148,6 +148,8 @@
       ctx.root.appendChild(wrap);
       const g = cv.getContext("2d");
 
+      // How long the explorer takes to run a stretch of path (it moves at 5 × pace units a second)
+      const runMs = (dz) => (dz / (5 * pace)) * 1000;
       let W = 0, H = 0, hy = 0, rz = 80, dpr = 1;
       function layout() {
         W = stage.clientWidth; H = stage.clientHeight; hy = H * 0.3;
@@ -270,7 +272,7 @@
         signs[1 - side].classList.add("no");
         if (o.right) { pipsEl[step].classList.add("on"); step++; tone(660, 0.1, "triangle", 0.1); tone(990, 0.12, "triangle", 0.1, 0.08); }
         else { ctx.freezeTimer(); tone(300, 0.15, "triangle", 0.08); }
-        if (step >= STEPS) ctx.freezeTimer();
+        if (step >= STEPS) ctx.freezeTimer(); else if (o.right) ctx.pauseTimer(runMs(START - TURN_AT + STOP - TURN_AT) + 650);
         run.classList.remove("stop");
         phase = "approach";
       }
@@ -425,7 +427,7 @@
       deal();
       ctx.say(C.prompt);
       const rev = ctx.reveal(card);
-      ctx.later(() => { if (phase === "wait") phase = "run"; }, (rev || 0) + 200);
+      ctx.later(() => { if (phase === "wait") { phase = "run"; ctx.pauseTimer(runMs(START - STOP)); } }, (rev || 0) + 200);
       ctx.raf(frame);
 
       // Tutorial: at each junction, tap the sign on the right side.
