@@ -10,17 +10,17 @@
     howTo: { en: {
       steps: [
         ["👀", "Look at the card."],
-        ["🛹", "Tap a rail to hop onto it."],
+        ["🛹", "Tap left or right to hop to the next rail."],
         ["⭐", "Grab the signs that match the card. Dodge the wrong ones!"],
       ],
-      tips: ["Grab 3 to win.", "A wrong sign makes you crash and wobble for a second.", "Tap the card to hear it again."],
+      tips: ["Grab 5 to win.", "You hop one rail at a time.", "A wrong sign makes you crash and wobble for a second.", "Tap the card to hear it again."],
     } },
     instruction: { en: "GRIND THE\nRAILS!" },
     cardLabel: "The card. Tap to hear it again.",
     yay: ["GRIND!", "RAD!", "SWEET!"],
     crash: "CRASH!",
   };
-  const GOAL = 3, STUN = 1000;
+  const GOAL = 5, STUN = 1000;
 
   const CSS = `
   .rgd { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
@@ -45,23 +45,23 @@
   .rgd-posts { position:absolute; top:0; bottom:0; width:30px; margin-left:-15px; pointer-events:none;
     background:linear-gradient(0deg, transparent 0 calc(100% - 14px), #555 calc(100% - 14px)) 0 0 / 100% 120px; }
   .rgd-rail.glow { box-shadow:0 0 0 4px #fff, 0 0 18px 6px #ffd23f; }
-  /* The skateboard (--bz), seen from above, nose up: a pill deck with googly eyes and a grin, wheels at the sides */
-  .rgd-bd { position:absolute; left:0; top:0; width:calc(var(--bz) * .62); height:calc(var(--bz) * 1.35); z-index:4; pointer-events:none; }
-  .rgd-shadow { position:absolute; left:8%; right:8%; top:12%; bottom:2%; background:rgba(0,0,0,.25); border-radius:50%; }
+  /* The skateboard (--bz), seen from above, lying sideways: a pill deck with googly eyes and a grin, wheels top and bottom */
+  .rgd-bd { position:absolute; left:0; top:0; width:calc(var(--bz) * 1.1); height:calc(var(--bz) * .5); z-index:4; pointer-events:none; }
+  .rgd-shadow { position:absolute; left:4%; right:4%; top:14%; bottom:-10%; background:rgba(0,0,0,.25); border-radius:50%; }
   .rgd-bin { position:absolute; inset:0; }
   .rgd-bin > * { position:absolute; box-sizing:border-box; }
-  .rgd-wh { width:22%; height:16%; background:#ffd23f; border:3px solid #111; border-radius:6px; }
-  .rgd-wh.a { left:-14%; top:16%; } .rgd-wh.b { right:-14%; top:16%; } .rgd-wh.c { left:-14%; bottom:16%; } .rgd-wh.d { right:-14%; bottom:16%; }
-  .rgd-deck { inset:0; background:linear-gradient(180deg, #ff7a2f 0 30%, #ffb03a 30% 38%, #ff7a2f 38% 62%, #ffb03a 62% 70%, #ff7a2f 70%); border:4px solid #111; border-radius:50% / 22%; }
-  .rgd-eye { top:9%; width:46%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:2; }
-  .rgd-eye.l { left:2%; } .rgd-eye.r { right:4%; width:38%; top:12%; }
+  .rgd-wh { width:15%; height:26%; background:#ffd23f; border:3px solid #111; border-radius:6px; }
+  .rgd-wh.a { left:16%; top:-18%; } .rgd-wh.b { right:16%; top:-18%; } .rgd-wh.c { left:16%; bottom:-18%; } .rgd-wh.d { right:16%; bottom:-18%; }
+  .rgd-deck { inset:0; background:linear-gradient(90deg, #ff7a2f 0 22%, #ffb03a 22% 28%, #ff7a2f 28% 72%, #ffb03a 72% 78%, #ff7a2f 78%); border:4px solid #111; border-radius:22% / 50%; }
+  .rgd-eye { top:4%; height:56%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:2; }
+  .rgd-eye.l { left:24%; } .rgd-eye.r { left:52%; height:46%; top:8%; }
   .rgd-eye i { position:absolute; left:28%; top:28%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; animation:rgd-roll .9s ease-in-out infinite alternate; }
-  .rgd-mouth { left:18%; right:18%; top:37%; height:17%; background:#7a1020; border:3px solid #111; border-radius:0 0 50% 50% / 0 0 100% 100%; overflow:hidden; z-index:2; }
+  .rgd-mouth { left:36%; right:30%; top:60%; height:30%; background:#7a1020; border:3px solid #111; border-radius:0 0 50% 50% / 0 0 100% 100%; overflow:hidden; z-index:2; }
   .rgd-mouth::before { content:""; position:absolute; left:10%; right:10%; top:0; height:30%; background:#fff; }
   .rgd-mouth::after { content:""; position:absolute; left:30%; right:30%; bottom:0; height:40%; background:#ff6f8f; border-radius:50% 50% 0 0; }
-  .rgd-cheek { top:34%; width:16%; height:9%; background:#ff6f8f; border-radius:50%; opacity:.8; z-index:2; }
-  .rgd-cheek.l { left:4%; } .rgd-cheek.r { right:4%; }
-  .rgd-spark { left:50%; bottom:-14%; width:70%; height:22%; margin-left:-35%; background:radial-gradient(circle, #fff27a 0 18%, #ff9a1f 22%, transparent 34%) 0 0 / 33% 50%; animation:rgd-spark .12s linear infinite; }
+  .rgd-cheek { top:60%; width:10%; height:18%; background:#ff6f8f; border-radius:50%; opacity:.8; z-index:2; }
+  .rgd-cheek.l { left:22%; } .rgd-cheek.r { right:18%; }
+  .rgd-spark { left:50%; bottom:-40%; width:50%; height:40%; margin-left:-25%; background:radial-gradient(circle, #fff27a 0 18%, #ff9a1f 22%, transparent 34%) 0 0 / 33% 50%; animation:rgd-spark .12s linear infinite; }
   .rgd-bd.air .rgd-spark { opacity:0; }
   .rgd-bd.hop .rgd-bin { animation:rgd-hop .32s ease-out; }
   .rgd-bd.hop .rgd-shadow { animation:rgd-shad .32s ease-out; }
@@ -99,7 +99,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 20000,
+    duration: 28000,
     input: "tap",
     tutorial: true,
 
@@ -145,9 +145,9 @@
       let W = 0, H = 0, bz = 80, tz = 70, by = 0, railX = [0, 0, 0];
       function layout() {
         W = park.clientWidth; H = park.clientHeight;
-        bz = Math.max(56, Math.min(H * 0.2, W * 0.22, 120));
+        bz = Math.max(56, Math.min(H * 0.2, W * 0.2, 120));
         tz = Math.max(56, Math.min(H * 0.16, W * 0.22, 100));
-        railX = [W * 0.24, W * 0.5, W * 0.76]; by = H * 0.74;
+        railX = [W * 0.24, W * 0.5, W * 0.76]; by = H * 0.82;
         park.style.setProperty("--bz", `${bz}px`); park.style.setProperty("--tz", `${tz}px`);
         rails.forEach((r, i) => { r.style.left = `${railX[i]}px`; posts[i].style.left = `${railX[i]}px`; });
       }
@@ -155,7 +155,7 @@
       // ---------- Hopping between rails ----------
       let rail = 1, bx = null, stunUntil = 0;
       function go(r) {
-        r = Math.max(0, Math.min(2, r));
+        r = Math.max(0, Math.min(2, rail + Math.sign(r - rail)));   // one rail at a time
         if (done || ctx.ended || r === rail || performance.now() < stunUntil) return;
         rail = r;
         bd.classList.remove("hop"); void bd.offsetWidth; bd.classList.add("hop");
@@ -214,12 +214,12 @@
         posts.forEach((p) => { p.style.backgroundPositionY = `${scroll}px`; });
         const want = railX[rail];
         bx = bx == null ? want : bx + (want - bx) * Math.min(1, dt * 14);
-        bd.style.transform = `translate(${bx - bz * 0.31}px, ${by - bz * 0.675}px)`;
+        bd.style.transform = `translate(${bx - bz * 0.55}px, ${by - bz * 0.25}px)`;
         for (let i = toks.length - 1; i >= 0; i--) {
           const t = toks[i];
           if (started && !done) t.y += v * dt;
           t.el.style.transform = `translate(${railX[t.rail] - tz / 2}px, ${t.y - tz / 2}px)`;
-          if (!t.judged && t.y >= by - bz * 0.5) judge(t);
+          if (!t.judged && t.y >= by - bz * 0.3) judge(t);
           if (t.y > H + tz) { t.el.remove(); toks.splice(i, 1); }
         }
         if (!ctx.ended || toks.length) ctx.raf(frame);
@@ -284,7 +284,7 @@
           const good = live.find((x) => x.o.right);
           const bad = live.filter((x) => !x.o.right).map((x) => x.rail);
           const want = good ? good.rail : [0, 1, 2].find((r) => !bad.includes(r));
-          if (want !== rail) await f.tapNow(railAt(want));
+          while (want !== rail && !done) { await f.tapNow(railAt(rail + Math.sign(want - rail))); await f.until(() => false, 350); }
           await f.until(() => live.every((x) => x.judged) || done, 5000);
         }
       });

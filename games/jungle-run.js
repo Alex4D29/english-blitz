@@ -15,15 +15,15 @@
         ["↔️", "At the end of the path, swipe or tap the way with the matching sign."],
         ["🏁", "Turn the right way 3 times!"],
       ],
-      tips: ["The wrong way is a dead end: BONK!", "Tap the card to hear it again."],
+      tips: ["The wrong way has a BOMB! Only one try.", "Tap the card to hear it again."],
     } },
     instruction: { en: "RUN AND\nTURN!" },
     cardLabel: "The card. Tap to hear it again.",
     turn: ["THIS WAY!", "ZOOM!", "WHEEE!"],
-    bonk: "BONK!",
+    boom: "BOOM!",
     uhoh: "UH-OH…",
   };
-  const STEPS = 3, ZN = 1.2, START = 15, STOP = 3.3, CLIFF_STOP = 2.4;
+  const STEPS = 3, ZN = 1.2, START = 15, STOP = 3.3, CLIFF_STOP = 2.4, TURN_AT = 0.55, BOMB_STOP = 1.75;
 
   const CSS = `
   .jr { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
@@ -65,6 +65,7 @@
   .jr-run.hover .jr-leg, .jr-run.hover .jr-arm { animation-duration:.08s; }
   .jr-run.wave .jr-arm.r { animation:jr-wave .3s ease-in-out infinite alternate; }
   .jr-run.dizzy .jr-in { animation:jr-shake .5s ease-in-out 2; }
+  .jr-run.burnt .jr-in { filter:brightness(.35) saturate(.4); }
   .jr-run.sad .jr-leg, .jr-run.sad .jr-arm { animation:none; }
   .jr-sign { position:absolute; z-index:5; display:flex; flex-direction:column; align-items:center; pointer-events:auto; touch-action:none; }
   .jr-plate { padding:4px 12px; background:#fff3cf; border:5px solid #5a3410; border-radius:12px; box-shadow:0 4px 0 #5a3410; font-weight:900; color:#111; line-height:1.1; white-space:nowrap;
@@ -166,7 +167,7 @@
       const HW = (z) => W * 0.3 * (ZN / z);
 
       // ---------- The world ----------
-      let phase = "wait", zEnd = START, s = 0, step = 0, opts = null, cliff = false, runX = 0, runY = 0, runS = 1, fall = 0;
+      let phase = "wait", zEnd = START, s = 0, step = 0, opts = null, cliff = false, bomb = false, chosen = -1, runX = 0, runY = 0, runS = 1, fall = 0;
       function deal() {
         const row = C.rows[step];
         opts = ctx.shuffle([row.find((o) => o.right), row.find((o) => !o.right)]);
@@ -222,8 +223,15 @@
         }
         // path edges
         g.strokeStyle = "#5e4a32"; g.lineWidth = 3;
-        g.beginPath(); g.moveTo(W / 2 - HW(ZN), Y(ZN)); g.lineTo(W / 2 - HW(zTop), Y(zTop)); g.moveTo(W / 2 + HW(ZN), Y(ZN)); g.lineTo(W / 2 + HW(zTop), Y(zTop)); g.stroke();
-        if (cliff) {
+        if (zTop > ZN) { g.beginPath(); g.moveTo(W / 2 - HW(ZN), Y(ZN)); g.lineTo(W / 2 - HW(zTop), Y(zTop)); g.moveTo(W / 2 + HW(ZN), Y(ZN)); g.lineTo(W / 2 + HW(zTop), Y(zTop)); g.stroke(); }
+        if (bomb) {
+          // a dead end: hedge right across the path, and a bomb sitting on it
+          const yE = Y(zEnd), wh = (H * 0.9 * ZN) / zEnd;
+          g.fillStyle = "#1f5e2a"; g.fillRect(0, yE - wh, W, wh);
+          g.strokeStyle = "#111"; g.lineWidth = 3; g.strokeRect(-3, yE - wh, W + 6, wh);
+          const zb = zEnd - 0.35;
+          if (zb > ZN * 0.8) { const sz = W * 0.16 * (ZN / zb); g.font = `${sz}px sans-serif`; g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText("💣", W / 2, Y(zb)); }
+        } else if (cliff) {
           g.fillStyle = "#7a5a3a"; g.fillRect(0, yEnd - 3, W, 7);   // the rocky lip
         } else {
           // the T: a cross path, and a hedge wall behind it
@@ -252,51 +260,55 @@
       }
 
       // ---------- Choosing ----------
+      // Pick a way: run up the path to the junction, turn onto the cross path, whoosh round the corner.
+      // Right: the next path. Wrong: a dead-end path with a BOMB on it. One try.
       function choose(side) {
         if (phase !== "choose" || done || ctx.ended) return;
         const o = opts[side];
         if (o.kind === "pic") ctx.say(o.spoken);
-        if (o.right) turn(side); else bonk(side);
-      }
-      function turn(side) {
-        phase = "turn";
+        chosen = side;
         signs[1 - side].classList.add("no");
-        pipsEl[step].classList.add("on");
-        step++;
-        tone(660, 0.1, "triangle", 0.1); tone(990, 0.12, "triangle", 0.1, 0.08);
-        word(TEXT.turn[(step - 1) % TEXT.turn.length], false, side ? W * 0.7 : W * 0.3, H * 0.25);
-        const dir = side ? 1 : -1;
-        const last = step >= STEPS;
-        if (last) ctx.freezeTimer();
-        target.x = W / 2 + dir * W * 0.3;
+        if (o.right) { pipsEl[step].classList.add("on"); step++; tone(660, 0.1, "triangle", 0.1); tone(990, 0.12, "triangle", 0.1, 0.08); }
+        else { ctx.freezeTimer(); tone(300, 0.15, "triangle", 0.08); }
+        if (step >= STEPS) ctx.freezeTimer();
+        run.classList.remove("stop");
+        phase = "approach";
+      }
+      function atJunction() {
+        phase = "turn";
+        const side = chosen, right = opts[side].right, dir = side ? 1 : -1, last = right && step >= STEPS;
+        showSigns(false);
+        if (right) word(TEXT.turn[(step - 1) % TEXT.turn.length], false, side ? W * 0.7 : W * 0.3, H * 0.25);
+        target.x = W / 2 + dir * W * 0.42;   // along the cross path
         ctx.later(() => {
           sweep(300, 900, 0.25, "sawtooth", 0.05);   // whoosh round the corner
           cv.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-dir * 50}%) scaleX(.6)`, opacity: 0 }], { duration: 220, fill: "forwards" });
           ctx.later(() => {
-            showSigns(false);
-            zEnd = START; cliff = last; target.x = W / 2;
-            if (!last) deal();
+            zEnd = START; cliff = last; bomb = !right; target.x = W / 2;
+            if (right && !last) deal();
             cv.animate([{ transform: `translateX(${dir * 50}%) scaleX(.6)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, fill: "forwards" });
-            runX = W / 2; phase = "run";
+            runX = W / 2 - dir * W * 0.3; phase = "run";
           }, 230);
-        }, 350);
+        }, 380);
       }
-      function bonk(side) {
-        phase = "bonk";
-        const dir = side ? 1 : -1;
-        signs[side].classList.add("no");
-        target.x = W / 2 + dir * W * 0.34; target.y = H * 0.62;
+      function boom() {
+        phase = "gag";
+        run.classList.add("stop");
+        tone(1200, 0.08, "square", 0.04); tone(1200, 0.08, "square", 0.04, 0.25);   // tick... tick...
         ctx.later(() => {
-          noise(0.15, "lowpass", 600, 150, 0.4); tone(110, 0.2, "square", 0.08);   // BONK
-          word(TEXT.bonk, true, target.x, H * 0.45);
-          run.classList.add("dizzy");
-          stars(target.x, H * 0.5);
-          ctx.later(() => {
-            run.classList.remove("dizzy");
-            target.x = W / 2; target.y = null;
-            ctx.later(() => { if (done || ctx.ended) return; deal(); showSigns(true); phase = "choose"; }, 400);
-          }, 1000);
-        }, 300);
+          noise(0.6, "lowpass", 900, 80, 0.5); tone(70, 0.4, "sawtooth", 0.1);   // BOOM
+          const y = H * 0.94 - rz * 0.6;
+          const b = document.createElement("div");
+          b.className = "jr-bit"; b.textContent = "💥"; b.style.fontSize = `${rz * 1.6}px`; b.style.left = `${W / 2}px`; b.style.top = `${y}px`;
+          fx.appendChild(b);
+          b.animate([{ transform: "translate(-50%,-50%) scale(.2)" }, { transform: "translate(-50%,-50%) scale(1.3)", offset: 0.3 }, { transform: "translate(-50%,-50%) scale(1.6)", opacity: 0 }], { duration: 900, fill: "forwards" });
+          word(TEXT.boom, true, W / 2, H * 0.4, true);
+          stage.animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 300, iterations: 2 });
+          run.classList.add("burnt", "front", "sad", "dizzy");
+          target.y = H * 0.94 - rz * 1.6;
+          ctx.later(() => { target.y = null; }, 250);
+          ctx.later(() => { done = true; ctx.lose(); ctx.say(C.answer); }, 1100);
+        }, 550);
       }
       function stars(x, y) {
         for (let i = 0; i < 4; i++) {
@@ -370,11 +382,14 @@
         const v = 5 * pace;
         if (phase === "run") {
           zEnd -= v * dt; s += v * dt;
-          const stop = cliff ? CLIFF_STOP : STOP;
+          const stop = cliff ? CLIFF_STOP : bomb ? BOMB_STOP : STOP;
           if (zEnd <= stop) {
             zEnd = stop;
-            if (cliff) cliffGag(); else { phase = "choose"; showSigns(true); run.classList.add("stop"); }
+            if (cliff) cliffGag(); else if (bomb) boom(); else { phase = "choose"; showSigns(true); run.classList.add("stop"); }
           } else run.classList.remove("stop");
+        } else if (phase === "approach") {
+          zEnd -= v * dt; s += v * dt;
+          if (zEnd <= TURN_AT) { zEnd = TURN_AT; atJunction(); }
         }
         draw();
         // the explorer
