@@ -124,6 +124,7 @@
     { s: 3, x: 10, y: 70, k: 0.6, art: emo("🐛"), words: [["bug", "🦋"]], patrol: { x2: 38, t: 14 }, flip: true },
     { s: 3, x: 92, y: 60, k: 1, art: emo("🛁"), words: [["tub", "🫧"]], still: true },
     { s: 3, x: 30, y: 20, k: 0.8, z: 1, art: emo("🐢"), words: [["hot", "☀️"]], act: "spin" },
+    ...(window.Toys ? [{ s: 2, x: 38, y: 97, k: 1.2, ...Toys.hat([["cat", "🐱"], ["dog", "🐶"], ["pig", "🐷"], ["hen", "🐔"], ["bat", "🦇"], ["bug", "🐛"]]) }] : []),   // 🎩 magic hat
     // 🎭 game characters (js/explore-cast.js)
     ...(K.archer ? [
       { s: 0, x: 72, y: 61, k: 2.6, art: K.archer(), words: [["zap", "🎯"]], lines: ["Zap! Right in the middle!"], anim: "k-shoot", ms: 1700 },
@@ -300,8 +301,14 @@
     { s: 2, x: 10, y: 97, k: 0.8, art: emo("🍦"), words: [["cold", "❄️"]], act: "spin" },
     // ❓ 📍
     { s: 3, x: 24, y: 95, k: 1.1, art: emo("🦉"), words: W("vv-questions").map((w) => [w, "❓"]) },
-    { s: 3, x: 76, y: 95, k: 1.2, art: BOXCAT, words: [["in"], ["on"], ["out"], ["up"], ["down"]], still: true,
-      tap: (el, n) => { const b = el.querySelector(".vv-box"); b.dataset.p = ["in", "on", "out", "up", "down"][n % 5]; } },
+    { s: 3, x: 76, y: 95, k: 1.2, art: BOXCAT, words: [["in"], ["on"], ["out"], ["above"], ["by"]], still: true,
+      tap: (el, n) => { const b = el.querySelector(".vv-box"); b.dataset.p = ["in", "on", "out", "above", "by"][n % 5]; } },
+    // 🧸 toys that change to show their word (js/explore-toys.js)
+    ...(window.Toys ? [
+      { s: 0, x: 5, y: 60, k: 1.2, ...Toys.light() },   // 🚦 stop / go
+      { s: 1, x: 52, y: 96, k: 1.2, ...Toys.jack() },   // 🤡 up / down
+      { s: 2, x: 50, y: 97, k: 1.1, ...Toys.swap([["happy", "😀"], ["sad", "😢"], ["mad", "😠"], ["funny", "🤪"]]) },
+    ] : []),
     // 🎭 game characters (js/explore-cast.js)
     ...(K.archer ? [
       { s: 0, x: 6, y: 70, k: 1.2, art: K.disco(), words: [["one", "1️⃣"]], patrol: { x2: 94, t: 18, delay: 0 } },
@@ -335,7 +342,7 @@
       { blds: ["vv-questions", "vv-where"], slots: [[27, 52], [73, 52]], c: 1, r: 1, label: "❓ 📍", theme: VV_THEMES[3] },
     ],
     ground: cityGround,
-    decor: [[["🚦", 4, 56, 0.9], ["🌳", 96, 54, 1]], [["🚏", 50, 54, 0.9]], [["🌳", 50, 54, 1.3]], [["🌷", 96, 54, 0.8]]],
+    decor: [[["🌳", 96, 54, 1]], [["🚏", 50, 54, 0.9]], [["🌳", 50, 54, 1.3]], [["🌷", 96, 54, 0.8]]],
     loot: [["⛲", 50, 88, 1.6], ["📮", 50, 88, 1.3], ["crate", 50, 88, 1.1], ["🍄", 50, 88, 1.4]],
     stars: [
       { p: "bush", x: 94, y: 99, s: 1, word: "RUSTLE!" },
@@ -359,8 +366,8 @@
 #explore .vv-box .cat{bottom:30%;transform:translateX(-50%);font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .55);z-index:1}
 #explore .vv-box[data-p="on"] .cat{bottom:62%;z-index:3}
 #explore .vv-box[data-p="out"] .cat{bottom:0;left:110%;z-index:3}
-#explore .vv-box[data-p="up"] .cat{bottom:130%;z-index:3}
-#explore .vv-box[data-p="down"] .cat{bottom:0;left:-10%;z-index:3}
+#explore .vv-box[data-p="above"] .cat{bottom:130%;z-index:3}
+#explore .vv-box[data-p="by"] .cat{bottom:0;left:-10%;z-index:3}
 #explore .vv-tramp.act .kid{animation:vvBounce .9s}
 @keyframes vvBounce{40%{transform:translateY(-40%)}}
 `;

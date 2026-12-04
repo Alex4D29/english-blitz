@@ -261,6 +261,7 @@
     { s: 1, x: 8, y: 71, k: 1.3, art: SWEEPER, words: [["broom", "🧹"]], lines: ["Sweep sweep! Sand everywhere!"], patrol: { x2: 92, t: 22 } },
     { s: 1, x: 15, y: 98, k: 2, art: LIZARD, words: [["sleep", "😴"]], lines: ["Huh? I was asleep! Zzz…"], still: true, anim: "s-wake", ms: 1800 },
     { s: 1, x: 38, y: 98, k: 1.6, art: SKULL, words: [["tooth", "🦷"]], lines: ["Chomp! Look at my tooth!"], still: true, anim: "s-chomp", ms: 900 },
+    ...(window.Toys ? [{ s: 1, x: 92, y: 98, k: 1.2, ...Toys.hat([["ship", "🚢"], ["fish", "🐟"], ["shell", "🐚"], ["chick", "🐤"], ["cheese", "🧀"], ["sheep", "🐑"]]) }] : []),   // 🎩 sh / ch magic hat
     { s: 1, x: 58, y: 97, k: 1.25, art: FEET, words: [["feet", "🦶"]], lines: ["Stomp stomp! Big feet!"], patrol: { x2: 78, t: 11 } },
     // 🔺 PYRAMIDS: oa ow (bottom middle)
     { s: 4, x: 8, y: 60, k: 1.3, art: emo("🐐"), words: [["goat", "🐐"]], lines: ["Maa! Goat!"], act: "spin" },

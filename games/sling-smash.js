@@ -288,7 +288,8 @@
         restBands();
         (function go(now) {
           if (done && !crashed) return;
-          if (!done && ctx.pauseTimer) ctx.pauseTimer(200);   // the clock holds while you're in the air
+          // the clock runs while you fly, but a shot already in the air when time's nearly up gets to land
+          if (!done && ctx.pauseTimer && ctx.timeFrac && ctx.timeFrac() > 0.97) ctx.pauseTimer(200);
           acc += Math.min(0.05, (now - last) / 1000); last = now;
           let end = null;
           while (acc >= DT && !end) {
@@ -352,7 +353,7 @@
         (function go(now) {
           const k = Math.min(1, (now - t0) / ms);
           place({ x: from.x + (anchor.x - from.x) * k, y: from.y + (anchor.y - from.y) * k - Math.sin(k * Math.PI) * H * 0.25 });
-          if (k < 1) { if (!done && ctx.pauseTimer) ctx.pauseTimer(200); ctx.raf(go); return; }
+          if (k < 1) { ctx.raf(go); return; }
           flying = false;
           drawBands();
         })(t0);

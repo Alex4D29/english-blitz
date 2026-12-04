@@ -129,6 +129,7 @@
     { s: 2, x: 10, y: 97, k: 1, art: emo("👶"), words: [["baby", "👶"]], lines: ["Goo goo! Baby!"], act: "hop" },
     { s: 2, x: 26, y: 97, k: 1.1, art: emo("👵"), words: [["grandma", "👵"]], lines: ["Hello, dear! Grandma!"], act: "spin" },
     { s: 2, x: 6, y: 70, k: 1.1, art: emo("👴"), words: [["grandpa", "👴"]], lines: ["Grandpa! Out for a walk!"], patrol: { x2: 94, t: 30 } },
+    ...(window.Toys ? [{ s: 2, x: 45, y: 98, k: 1.1, ...Toys.hat([["baby", "👶"], ["mum", "👩"], ["dad", "👨"], ["grandma", "👵"], ["grandpa", "👴"]]) }] : []),   // 🎩 who's in the family hat?
     { s: 2, x: 66, y: 98, k: 1.2, art: emo("🛋️"), words: [["sofa", "🛋️"]], act: "spin" },
     { s: 2, x: 80, y: 98, k: 1, art: emo("📺"), words: [["TV", "📺"]], act: "spin" },
     { s: 2, x: 94, y: 98, k: 0.9, art: emo("🔑"), words: [["key", "🔑"]], act: "spin" },
@@ -146,6 +147,7 @@
     { s: 4, x: 62, y: 98, k: 0.9, art: emo("☔"), words: [["rainy", "🌧️"]], lines: ["Rainy! Splish splash!"], act: "spin" },
     { s: 4, x: 76, y: 98, k: 0.9, art: emo("😎"), words: [["sunny", "☀️"]], lines: ["Sunny! Hot hot hot!"], act: "hop" },
     ...(K.snowman ? [{ s: 4, x: 92, y: 98, k: 1.4, art: K.snowman(), words: [["snowy", "❄️"]], lines: ["Snowy! Brrr!"] }] : []),
+    ...(window.Toys ? [{ s: 4, x: 45, y: 98, k: 1.1, ...Toys.swap([["sunny", "☀️"], ["rainy", "🌧️"], ["snowy", "❄️"], ["windy", "🌬️"]]) }] : []),   // 🌤️ the weather changes
     { s: 4, x: 6, y: 70, k: 1, art: emo("🍃"), words: [["windy", "🌬️"]], lines: ["Whoosh! Windy!"], patrol: { x2: 94, t: 8 } },
     // 🚗 transport (bottom right)
     ...(K.kart ? [
@@ -154,6 +156,7 @@
     { s: 5, x: 50, y: 14, k: 1.3, nosh: true, art: emo("✈️"), words: [["plane", "✈️"]], lines: ["Zoom! Plane!"], act: "fly", auto: 12000, still: true },
     { s: 5, x: 10, y: 98, k: 1.1, art: emo("🚲"), words: [["bike", "🚲"]], lines: ["Ding ding! Bike!"], act: "hop" },
     { s: 5, x: 28, y: 98, k: 1.3, art: emo("🚚"), words: [["truck", "🚚"]], lines: ["Truck! Beep beep, backing up!"], act: "spin" },
+    ...(window.Toys ? [{ s: 5, x: 47, y: 98, k: 1.1, ...Toys.light() }] : []),   // 🚦 stop / go
     { s: 5, x: 66, y: 98, k: 1.4, art: emo("🚌"), words: [["bus", "🚌"]], act: "hop" },
     { s: 5, x: 88, y: 98, k: 1.1, art: emo("⛵"), words: [["boat", "⛵"]], act: "spin" },
   ];
