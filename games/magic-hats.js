@@ -49,7 +49,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 24000,
+    duration: 28000,
     input: "tap",
     tutorial: true,
 
@@ -57,7 +57,7 @@
       injectCss();
       const { noise, sweep, tone } = ctx.sfx;
       const api = window.FlipCards.start(ctx, {
-        cls: "mh",
+        cls: "mh", preview: true,
         text: TEXT,
         topPad: (H) => H * 0.18,
         cell: () => '<div class="mh-table"></div><div class="mh-ears"></div><div class="mh-hat"><div class="mh-crown"></div><div class="mh-band"></div><div class="mh-brim"></div></div>',

@@ -49,7 +49,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 24000,
+    duration: 28000,
     input: "tap",
     tutorial: true,
 
@@ -58,7 +58,7 @@
       const { noise, sweep, tone } = ctx.sfx;
       const who = ctx.shuffle(ANIMALS.slice());
       const api = window.FlipCards.start(ctx, {
-        cls: "pbp",
+        cls: "pbp", preview: true,
         text: TEXT,
         cell: (i) => `<div class="pbp-ani">${who[i % who.length]}</div><div class="pbp-bush"></div>`,
         onOpen: (c) => { c.el.classList.remove("rustle"); void c.el.offsetWidth; c.el.classList.add("rustle"); noise(0.15, "bandpass", 2500, 1200, 0.15); },   // rustle rustle

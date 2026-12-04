@@ -11,6 +11,7 @@
 //     scene(stage),   // draw the background into the stage (optional)
 //     cell(i),        // the HTML inside a closed cell (the hat, the bush…); the engine adds `.fc-face` with the label
 //     onOpen(cell), onClose(cell), onMatch(a, b, api), onMiss(a, b, api), onWin(api)   // (optional)
+//     preview,        // true: show every pair side by side first, then they scatter into the cells (optional)
 //     text: { found: [...], nope: "…", win: "…" }, cols(n) (optional), topPad (px, room for something above the grid)
 //   }
 //   api = { stage, fx, cells, W, H, word(text, bad, x, y), pop(emoji, x, y, size), centre(cell) }
@@ -29,6 +30,9 @@
   .fc-cell.open .fc-face, .fc-cell.matched .fc-face { transform:translate(-50%, -50%) scale(1); }
   .fc-cell.matched .fc-face { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
   .fc-cell.hint .fc-face { transform:translate(-50%, -50%) scale(1); box-shadow:0 0 0 4px #fff, 0 0 0 8px #ffd400; }
+  .fc-pvpair { position:absolute; transform:translate(-50%, -50%) scale(0); background:rgba(255,255,255,.35); border:4px dashed #111; border-radius:18px; animation:fc-pvin .35s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .fc-pv { position:absolute; transform:translate(-50%, -50%); padding:2px 8px; background:#fff; border:4px solid #111; border-radius:12px; box-shadow:0 4px 0 #111; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:11; }
+  @keyframes fc-pvin { to { transform:translate(-50%, -50%) scale(1); } }
   .fc-fx { position:absolute; inset:0; pointer-events:none; z-index:9; overflow:visible; }
   .fc-pop { position:absolute; line-height:1; transform:translate(-50%, -50%); pointer-events:none; }
   .fc-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill;
@@ -150,12 +154,60 @@
       ctx.later(() => p.remove(), ms + 20);
     }
 
+    // Preview: all the pairs together in the middle, so you know what you're hunting; then each card dashes off to
+    // its (random) hiding place and vanishes into it. Taps are blocked until they're all hidden.
+    function showPreview() {
+      busy = true;
+      const cz = parseFloat(stage.style.getPropertyValue("--cz")) || 100, s = cz * 0.8;
+      const perRow = Math.max(1, Math.min(P.length, Math.floor((api.W - 16) / (s * 2.5 + 12)), P.length === 4 ? 2 : 3));
+      const rowsN = Math.ceil(P.length / perRow), gw = s * 2.5, gh = s * 1.3;
+      const els = [];
+      for (let k = 0; k < P.length; k++) {
+        const r = Math.floor(k / perRow), inRow = Math.min(perRow, P.length - r * perRow), col = k % perRow;
+        const x = api.W / 2 + (col - (inRow - 1) / 2) * (gw + 12), y = api.H / 2 + (r - (rowsN - 1) / 2) * (gh + 12);
+        const box = document.createElement("div");
+        box.className = "fc-pvpair";
+        Object.assign(box.style, { left: `${x}px`, top: `${y}px`, width: `${gw}px`, height: `${gh}px`, animationDelay: `${k * 0.12}s` });
+        fx.appendChild(box);
+        els.push(box);
+        cells.filter((c) => c.h.pair === k).forEach((c, j) => {
+          const f = document.createElement("div");
+          f.className = "fc-pv";
+          f.textContent = c.h.text;
+          const len = [...c.h.text].length;
+          f.style.fontSize = `${c.h.kind === "pic" ? s * 0.42 : Math.min(s * 0.36, (s * 0.95) / (len * 0.62))}px`;
+          f.style.left = `${x + (j ? 1 : -1) * gw * 0.24}px`; f.style.top = `${y}px`;
+          box.after(f);
+          f.animate([{ transform: "translate(-50%, -50%) scale(0)" }, { transform: "translate(-50%, -50%) scale(1)" }], { duration: 350, delay: k * 120 + 80, easing: "cubic-bezier(.2,1.6,.4,1)", fill: "backwards" });
+          els.push(f);
+          c.pv = f;
+        });
+        ctx.later(() => tone(600 + k * 120, 0.08, "triangle", 0.07), k * 120);
+      }
+      const hold = 900 + P.length * 450;
+      ctx.later(() => {
+        if (done) return;
+        sweep(900, 300, 0.4, "sine", 0.05);   // whoosh!
+        els.forEach((e) => { if (e.className === "fc-pvpair") e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }); });
+        cells.forEach((c, i) => {
+          const m = centre(c), x0 = parseFloat(c.pv.style.left), y0 = parseFloat(c.pv.style.top);
+          c.pv.animate([
+            { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+            { transform: `translate(calc(-50% + ${(m.x - x0) * 0.85}px), calc(-50% + ${(m.y - y0) * 0.85 - 30}px)) scale(.9)`, opacity: 1, offset: 0.7 },
+            { transform: `translate(calc(-50% + ${m.x - x0}px), calc(-50% + ${m.y - y0}px)) scale(.2)`, opacity: 0 },
+          ], { duration: reduceMotion ? 300 : 750, delay: reduceMotion ? 0 : i * 60, easing: "ease-in-out", fill: "forwards" });
+        });
+      }, hold);
+      ctx.later(() => { els.forEach((e) => e.remove()); busy = false; }, hold + (reduceMotion ? 350 : 800 + cells.length * 60));
+    }
+
     ctx.onTimeout(() => {
       done = true;
       cells.forEach((c) => { if (c.state !== "matched") { c.el.classList.add("hint"); if (skin.onOpen) skin.onOpen(c, api); } });
     });
 
     layout();
+    if (skin.preview) showPreview();
     const ro = new ResizeObserver(layout);
     ro.observe(stage);
 
@@ -163,7 +215,7 @@
     ctx.tutorial(P.map((p) => p.item), async (f) => {
       for (let k = 0; k < P.length && !done; k++) {
         const two = cells.filter((c) => c.h.pair === k);
-        await f.until(() => !busy, 3000);
+        await f.until(() => !busy, 6000);
         await f.tap(two[0].el);
         await f.until(() => !busy, 1000);
         await f.tap(two[1].el);
