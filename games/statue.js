@@ -90,6 +90,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 16000,
+    hardBonusMs: 2500,   // +2.5 s on HARD (you asked: it was too tight)
     input: "drag",
     tutorial: true,
 

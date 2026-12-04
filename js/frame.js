@@ -1129,7 +1129,8 @@
     // (and a showdown game can have its own too: `showdownDuration`, e.g. Archery: kids wait for the power bar)
     const bossDur = !demo && bossFight() && ((state.boss.phase === "battle" && game.bossDuration) || (state.boss.phase === "showdown" && game.showdownDuration));
     const bossEase = !demo && bossFight() ? 1.5 : 1; // boss rounds get 50% more time (the 5-year-olds found them too hard)
-    const paceMs = Math.round((bossDur || game.duration || BASE_MS) * bossEase / speed);
+    // `hardBonusMs`: extra real time at the top speed (Statue: the guard turns too fast to get anywhere on HARD)
+    const paceMs = Math.round((bossDur || game.duration || BASE_MS) * bossEase / speed + (speed >= 2.5 ? game.hardBonusMs || 0 : 0));
     let timeLimit = demo ? Math.max(paceMs, 20000) : Math.max(paceMs, warmupMsFor(state.round));
     // 🧸 FUN play style (the teacher's toddler mode): about 3× the time, never under 30 s (speed-ups still shorten it a
     // little in Endless, with the 30 s floor); a retry after a wrong answer gets the time that was left (`timeLeft`).
@@ -1204,6 +1205,7 @@
         if (!alive() || state.reported || !c || c.frozenAt || demo) return;
         const now = performance.now();
         settlePause(c, now);
+        if (c.pauseTo) c.t0 += now - c.pauseFrom;   // re-paused mid-pause: bank the time already held
         c.pauseFrom = now; c.pauseTo = now + ms;
       },
       // A night-time round (Rock-a-Bye): the whole screen goes dark navy until the round ends.

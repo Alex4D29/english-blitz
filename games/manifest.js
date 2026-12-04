@@ -97,4 +97,5 @@ window.GAME_FILES = [
   "laser-spy",
   "box-sneak",
   "peel-away",
+  "sling-smash",
 ];
