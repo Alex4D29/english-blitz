@@ -214,7 +214,7 @@
         T = (bw - 10) / COLS;
         board.style.setProperty("--bw", `${bw}px`);
         board.style.setProperty("--t", `${T}px`);
-        items.forEach((it) => { if (it.o.kind === "word") it.el.firstChild.style.fontSize = `${Math.min(T * 0.5, (T * 1.3) / ([...it.o.text].length * 0.62))}px`; });
+        items.forEach((it) => { if (it.o.kind === "word") it.el.firstChild.style.fontSize = `${Math.min(T * 0.5, (T * 0.86) / ([...it.o.text].length * 0.72))}px`; });
         draw();
       }
 

@@ -478,7 +478,8 @@
         audio: C().audioCtx(),
         canSpeak: F().canSpeak(),
         get ended() { return !alive() || side.state !== "playing"; },
-        say: (text) => { if (alive() && i === 0) C().say(text); }, // (one voice: player 1's game speaks for both)
+        // One voice: the first side still playing speaks for both (player 1's, or player 2's once player 1 is out).
+        say: (text) => { if (alive() && match.sides.slice(0, i).every((s) => s.state !== "playing")) C().say(text); },
         sfx: C().sfx,
         win: () => result(side, true),
         lose: () => result(side, false),
@@ -499,7 +500,7 @@
         pickOptions: (t, n) => C().pickOptions(ctx.items, t, n),
         lowerLookalikes: (t) => C().lowerLookalikes(ctx.items, t),
         choiceRows: (R, N, o = {}) => C().choiceRows(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
-        choiceSteps: (R, N, o = {}) => C().choiceSteps(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
+        choiceSteps: (R, N, o = {}) => C().choiceSteps(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o, sameTarget: true }),
         gapSteps: (R, N, o = {}) => C().gapSteps(ctx.items, C().gameType(list.type), R, N, { slow: true, ...o }),
         phonics: { pics: C().startPics, set: (t, a, b) => C().phonicsSet(ctx.items, t, a, b) },
       };

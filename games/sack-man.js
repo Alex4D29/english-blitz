@@ -330,7 +330,7 @@
         board.style.height = `${TS * (ROWS - 2) + 10}px`;
         if (kind === "word") {
           const longest = Math.max(...tiles.map((t) => t.text.length));
-          const fs = Math.min(TS * 0.5, (TS * 1.3) / (longest * 0.62));
+          const fs = Math.min(TS * 0.5, (TS * 0.86) / (longest * 0.72)); // (Arial Black is wide: fit inside the tile, not past it)
           tiles.forEach((t) => { t.el.firstChild.style.fontSize = `${fs}px`; });
         }
         render();
@@ -447,7 +447,7 @@
           eaten++;
           const slot = pips.children[eaten - 1];
           slot.textContent = t.text;
-          if ([...t.text].length > 2) slot.style.fontSize = `${Math.max(0.7, 2.4 / [...t.text].length)}rem`;
+          if ([...t.text].length > 2) slot.style.fontSize = `${Math.min(24, 40 / ([...t.text].length * 0.72))}px`;
           slot.classList.add("on");
           tone(660, 0.07, "square", 0.1);
           tone(990, 0.1, "square", 0.1, 0.07);

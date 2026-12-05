@@ -56,9 +56,9 @@
   .hs-hoop { position:absolute; left:0; top:0; width:var(--hw); padding:0; border:0; background:none; font:inherit; cursor:pointer; touch-action:manipulation; z-index:2; }
   .hs-board { position:relative; width:100%; height:calc(var(--hw) * .66); background:#fff; border:5px solid #111; border-radius:10px; box-shadow:0 5px 0 rgba(0,0,0,.35);
     display:flex; align-items:center; justify-content:center; }
-  .hs-sign { position:relative; z-index:1; margin-bottom:12%; min-width:56%; padding:0 6px; color:#111; font-size:calc(var(--hw) * .3); line-height:1.1; white-space:nowrap;
+  .hs-sign { position:relative; z-index:1; margin-bottom:12%; min-width:56%; padding:0 6px; color:#111; font-size:calc(var(--hw) * .42); line-height:1.1; white-space:nowrap;
     background:#fff; border-radius:8px; }
-  .hs-sign.pic { font-size:calc(var(--hw) * .3); }
+  .hs-sign.pic { font-size:calc(var(--hw) * .46); }
   .hs-rim { position:relative; z-index:3; width:66%; height:calc(var(--hw) * .1); margin:-3px auto 0; border:5px solid #ff6a00; border-radius:50%; box-shadow:0 2px 0 #111, inset 0 2px 0 #111; }
   .hs-net { position:relative; z-index:1; width:58%; height:calc(var(--hw) * .36); margin:-4px auto 0; clip-path:polygon(0 0, 100% 0, 84% 100%, 16% 100%); transform-origin:50% 0;
     background:repeating-linear-gradient(60deg, transparent 0 7px, #fff 7px 10px), repeating-linear-gradient(-60deg, transparent 0 7px, #fff 7px 10px); }
@@ -211,7 +211,7 @@
       let W = 0, H = 0, hw = 100, bz = 70, hoopY = 10, homeX = 0, homeY = 0;
       function layout() {
         W = court.clientWidth; H = court.clientHeight;
-        hw = Math.max(70, Math.min((W - 16) / N - 12, H * 0.34, 150));
+        hw = Math.max(80, Math.min((W - 16) / N - 10, H * 0.42, 210));
         bz = Math.max(54, Math.min(W * 0.2, H * 0.22, 100));
         court.style.setProperty("--hw", `${hw}px`);
         court.style.setProperty("--bz", `${bz}px`);
@@ -253,7 +253,7 @@
           h.opt = row[i];
           h.sign.textContent = h.opt.text;
           h.sign.classList.toggle("pic", h.opt.kind === "pic");
-          h.sign.style.fontSize = h.opt.kind === "word" ? `${Math.min(hw * 0.3, (hw * 0.9) / (h.opt.text.length * 0.6))}px` : "";
+          h.sign.style.fontSize = h.opt.kind === "word" ? `${Math.min(hw * 0.42, (hw * 0.88) / (h.opt.text.length * 0.7))}px` : "";
           h.el.setAttribute("aria-label", TEXT.hoopLabel(h.opt.spoken));
           if (flip) { h.el.classList.remove("flip"); void h.el.offsetWidth; h.el.classList.add("flip"); }
         });

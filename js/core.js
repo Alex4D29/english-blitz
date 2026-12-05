@@ -377,7 +377,9 @@
     for (let s = 0; s < R; s++) {
       const fresh = pool.filter((it) => !used.has(it.text)), old = pool.filter((it) => used.has(it.text));
       const mine = (a) => (F ? a.filter((it) => F.has(it.text)) : []), rest = (a) => (F ? a.filter((it) => !F.has(it.text)) : a);
-      const order = F ? [...shuffle(mine(fresh)), ...shuffle(mine(old)), ...rest(fresh), ...rest(old)] : fresh.length ? [...fresh, ...old] : pool;
+      let order = F ? [...shuffle(mine(fresh)), ...shuffle(mine(old)), ...rest(fresh), ...rest(old)] : fresh.length ? [...fresh, ...old] : pool;
+      // opts.sameTarget (Versus / Team Up): every step keeps the first step's target, so one voice serves both halves.
+      if (opts.sameTarget && steps.length) order = [steps[0].target, ...shuffle(pool.filter((it) => it.text !== steps[0].target.text))];
       const c = choiceRows(order, type, opts.rowsPer || 1, N, o); // the target comes from the front
       used.add(c.target.text);
       steps.push({ ...c, row: c.rows[0] }); // (opts.rowsPer: several rows for that target, in `rows`: Monkey Swing's race sections)
