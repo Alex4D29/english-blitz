@@ -2206,8 +2206,8 @@
     listsInPlay, allowed, prepItems, showScreen, setTheme, goTitle, renderCharBtn,
     // 🗺️ Adventure: play a level (3 of the island's games) or its boss (that boss's final battle).
     playLevel: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = null; startMode("adventure"); },
-    playBoss: (adv) => { state.adv = adv; state.bossPick = adv.boss; state.showdownPick = null; startMode("boss"); },
-    playShowdown: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = adv.showdown; startMode("boss"); },
+    playBoss: (adv) => { state.adv = adv; state.bossPick = adv.boss; state.showdownPick = null; askWatch("boss"); }, // (👀 Watch first?, as in PICK A GAME)
+    playShowdown: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = adv.showdown; askWatch("boss"); },
     canSpeak: () => C.canSpeak && state.listening,
     hideAll: () => { ["title", "settings", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = true; }); state.screen = "versus"; updateScrollbar(); },
   };
