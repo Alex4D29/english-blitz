@@ -99,6 +99,50 @@
       instruction: ["FEED THE\nKITTY! 🐟", "CHASE THE\nYARN! 🧶", "TICKLE THE\nTUMMY! 🤭"],
       stages: [["fishing"], ["yarn-chase"], ["tickle-tummy"]],
     },
+    // The three added 2026-12-05 (to make 8). Their stages are existing games; the boss watches from its
+    // seat in the corner (no `bossArt` versions yet), so the story lives in the instructions and scenes.
+    octopus: {
+      id: "octopus", icon: "🐙", name: "OCTOPUS BOSS", color: "#c77dff", dark: "#5a1f85",
+      intro: "Blub blub! I am Octopus Boss! Eight arms, eight times the trouble!",
+      taunt: "Blub blub! Ha ha ha!",
+      angry: "Blub! Not fair!",
+      battleLine: "Catch me if you can! Blub blub!",
+      defeatLine: "Hee hee hee! Stop! Ahh... ahh... SPLOOSH!",
+      defeatWord: "SPLOOSH!",
+      hitWord: "BLUB!",
+      // He grabbed the sea's treasure: dive down for it, wipe off his ink, then tickle all eight arms until he
+      // giggles so hard he squirts ink everywhere and swims off. Never hurt: he gets giggly.
+      instruction: ["DIVE FOR THE\nTREASURE! 💰", "WIPE OFF\nTHE INK! 🐙", "TICKLE HIS\nARMS! 🤭"],
+      stages: [["dolphin-dive", "treasure-dig"], ["window-wiper", "ghost-hunt"], ["tickle-tummy"]],
+    },
+    alien: {
+      id: "alien", icon: "👽", name: "ALIEN BOSS", color: "#8de04a", dark: "#2a5e12",
+      intro: "Zorp zorp! I am Alien Boss! I am taking your toys to my planet!",
+      taunt: "Zorp! Ha ha ha!",
+      angry: "Zorp! Not fair!",
+      battleLine: "You can't catch me! Zorp!",
+      defeatLine: "Waaah! I want my mummy! Zorp... bye bye!",
+      defeatWord: "ZORP... BYE!",
+      hitWord: "ZAP!",
+      // He hides among fakes (spot the imposter), you fix your rocket to chase him, then a space battle;
+      // beaten, he cries and blasts off home.
+      instruction: ["SPOT THE\nFAKE! 👽", "FIX THE\nROCKET! 🚀", "SPACE\nBATTLE! 🛸"],
+      stages: [["spot-imposter", "alien-twins"], ["rocket-fix", "robot-repair"], ["space-blitz", "beam-knight"]],
+    },
+    snowman: {
+      id: "snowman", icon: "⛄", name: "SNOWMAN BOSS", color: "#9fdcff", dark: "#2d6f99",
+      intro: "Brrr! I am Snowman Boss! I stole the sunshine! Winter forever!",
+      taunt: "Brrr ha ha ha!",
+      angry: "Grrr! You're making me melt!",
+      battleLine: "Snow way you can beat me!",
+      defeatLine: "Oh no... the sunshine... I'm melting!",
+      defeatWord: "MELTY!",
+      hitWord: "DRIP!",
+      // Build a snowman army bigger than his, race him down the mountain, then carve his ice palace;
+      // beaten, the sunshine comes back and he melts into a puddle with his hat and carrot on top.
+      instruction: ["BUILD A\nSNOWMAN! ⛄", "RACE DOWN\nTHE HILL! 🐧", "CARVE THE\nICE! 🧊"],
+      stages: [["snowman"], ["penguin-slide", "rail-grind"], ["ice-sculptor", "glove-hunt"]],
+    },
   };
   const IDS = Object.keys(BOSSES);
   // Games the boss plays alongside you in the showdown, drawn into the game itself (each has `bossRival`:
@@ -276,6 +320,79 @@
   /* The gold banana: the prize for every stage won against Gorilla Boss */
   .bx-gold { filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 10px #ffd400); }
 
+  /* Octopus Boss: a huge purple octopus with a sailor's cap, big googly eyes, pink cheeks and eight wiggly arms
+     covered in suckers (2026-12-05). Moods add "happy" (closed eyes, giggly wiggle). */
+  .bx-octopus .bx-tent { position:absolute; top:50%; width:13%; height:46%; z-index:1; background:radial-gradient(circle at 50% 30%, #f7c6ff 0 9%, transparent 11%) 0 0 / 100% 22%, #b45ad9;
+    border:var(--bw) solid #111; border-radius:40% 40% 60% 60% / 20% 20% 80% 80%; transform-origin:50% 0; animation:bx-tent .7s ease-in-out infinite alternate; }
+  .bx-octopus .bx-tent:nth-child(1) { left:4%; --r:28deg; } .bx-octopus .bx-tent:nth-child(2) { left:15%; --r:16deg; animation-delay:-.1s; }
+  .bx-octopus .bx-tent:nth-child(3) { left:27%; --r:6deg; animation-delay:-.2s; } .bx-octopus .bx-tent:nth-child(4) { left:38%; --r:-2deg; animation-delay:-.3s; }
+  .bx-octopus .bx-tent:nth-child(5) { left:49%; --r:2deg; animation-delay:-.4s; } .bx-octopus .bx-tent:nth-child(6) { left:60%; --r:-6deg; animation-delay:-.5s; }
+  .bx-octopus .bx-tent:nth-child(7) { left:72%; --r:-16deg; animation-delay:-.6s; } .bx-octopus .bx-tent:nth-child(8) { left:83%; --r:-28deg; animation-delay:-.7s; }
+  .bx-octopus .bx-head { position:absolute; left:12%; right:12%; top:8%; height:58%; z-index:2; background:radial-gradient(circle at 30% 25%, #e6a3ff, #b45ad9 60%, #8a3db0);
+    border:var(--bw) solid #111; border-radius:50% 50% 42% 42% / 60% 60% 40% 40%; }
+  .bx-octopus .bx-cap { position:absolute; left:32%; right:32%; top:0; height:14%; z-index:3; background:#fff; border:var(--bw) solid #111; border-radius:50% 50% 10% 10%;
+    box-shadow:inset 0 calc(var(--bs) * -.03) 0 #2f6fe0; transform:rotate(-10deg); }
+  .bx-octopus .bx-eye.l { left:24%; top:26%; } .bx-octopus .bx-eye.r { left:52%; top:24%; }
+  .bx-octopus .bx-cheek { position:absolute; top:46%; width:12%; height:7%; border-radius:50%; background:#ff8fc8; z-index:3; }
+  .bx-octopus .bx-cheek.l { left:18%; } .bx-octopus .bx-cheek.r { right:18%; }
+  .bx-octopus .bx-mouth { top:48%; width:20%; height:11%; border-radius:50%; }
+  .bx-octopus .bx-mouth::before { display:none; }
+  .bx-octopus.angry .bx-tent { animation-duration:.2s; }
+  @keyframes bx-tent { from { transform:rotate(var(--r)); } to { transform:rotate(calc(var(--r) * -1)) scaleY(.92); } }
+
+  /* Alien Boss: a lime-green alien with a huge head, THREE googly eyes, two bobbly antennae, a silver
+     space suit and a ray gun (2026-12-05). Moods add "cry" (tears). */
+  .bx-alien .bx-body { position:absolute; left:30%; right:30%; top:62%; bottom:0; background:linear-gradient(90deg, #e2e9ef, #a9b6c2); border:var(--bw) solid #111; border-radius:40% 40% 20% 20%; }
+  .bx-alien .bx-body::after { content:"★"; position:absolute; left:0; right:0; top:14%; text-align:center; color:#ff4d6d; font-size:calc(var(--bs) * .1); line-height:1; }
+  .bx-alien .bx-arm { position:absolute; top:66%; width:18%; height:8%; background:#8de04a; border:var(--bw) solid #111; border-radius:99px; z-index:1; }
+  .bx-alien .bx-arm.l { left:16%; transform:rotate(25deg); } .bx-alien .bx-arm.r { right:14%; transform:rotate(-30deg); }
+  .bx-alien .bx-gun { position:absolute; right:2%; top:56%; width:14%; height:9%; z-index:2; background:#ff4d6d; border:var(--bw) solid #111; border-radius:30% 60% 60% 30%; transform:rotate(-30deg); }
+  .bx-alien .bx-ant { position:absolute; top:0; width:4%; height:20%; z-index:1; background:#111; border-radius:99px; transform-origin:50% 100%; animation:bx-tent .5s ease-in-out infinite alternate; }
+  .bx-alien .bx-ant::after { content:""; position:absolute; left:-150%; top:-30%; width:400%; height:40%; border-radius:50%; background:#ffe14d; border:var(--bw) solid #111; }
+  .bx-alien .bx-ant.l { left:32%; --r:-18deg; } .bx-alien .bx-ant.r { right:32%; --r:18deg; animation-delay:-.25s; }
+  .bx-alien .bx-head { position:absolute; left:6%; right:6%; top:12%; height:56%; z-index:2; background:radial-gradient(circle at 35% 30%, #c4ff8a, #8de04a 60%, #5aa82a);
+    border:var(--bw) solid #111; border-radius:50% 50% 46% 46% / 56% 56% 44% 44%; }
+  .bx-alien .bx-eye { width:20%; height:20%; } .bx-alien .bx-eye.l { left:18%; top:30%; } .bx-alien .bx-eye.r { right:18%; top:31%; }
+  .bx-alien .bx-eye.mid { left:39%; top:17%; width:22%; height:22%; }
+  .bx-alien .bx-mouth { top:51%; width:34%; height:12%; }
+  .bx-alien .bx-tear { position:absolute; top:46%; width:5%; height:0; background:#5ec8ff; border-radius:0 0 99px 99px; z-index:6; display:none; }
+  .bx-alien .bx-tear.l { left:24%; } .bx-alien .bx-tear.r { left:70%; }
+  .bx-alien.cry .bx-tear { display:block; animation:bx-tear .5s linear infinite; } .bx-alien.cry .bx-tear.r { animation-delay:.25s; }
+  .bx-alien.cry .bx-mouth { animation:bx-wail .3s ease-in-out infinite alternate; border-radius:50%; width:20%; }
+  .bx-alien.cry .bx-mouth::before { display:none; }
+
+  /* Snowman Boss: a giant grumpy snowman with a top hat, a GIANT carrot nose, coal buttons, a stripy scarf
+     and stick arms (2026-12-05). Moods add "melt" (squished into a puddle). */
+  .bx-snowman .bx-body { position:absolute; left:14%; right:14%; top:46%; bottom:0; background:radial-gradient(circle at 35% 30%, #fff, #dbeaf5 70%); border:var(--bw) solid #111; border-radius:50%; }
+  .bx-snowman .bx-body::after { content:""; position:absolute; left:46%; top:22%; width:8%; height:56%;
+    background:radial-gradient(circle, #111 0 40%, transparent 44%) 0 0 / 100% 33%; }   /* coal buttons */
+  .bx-snowman .bx-arm { position:absolute; top:52%; width:26%; height:3%; z-index:0; background:#6b4320; border-radius:99px; }
+  .bx-snowman .bx-arm::after { content:""; position:absolute; top:-180%; width:30%; height:100%; background:#6b4320; border-radius:99px; }
+  .bx-snowman .bx-arm.l { left:0; transform:rotate(-30deg); transform-origin:100% 50%; animation:bx-dance-l .5s ease-in-out infinite alternate; } .bx-snowman .bx-arm.l::after { left:10%; transform:rotate(40deg); }
+  .bx-snowman .bx-arm.r { right:0; transform:rotate(30deg); transform-origin:0 50%; animation:bx-dance-r .5s ease-in-out infinite alternate; } .bx-snowman .bx-arm.r::after { right:10%; transform:rotate(-40deg); }
+  .bx-snowman .bx-head { position:absolute; left:24%; right:24%; top:14%; height:40%; z-index:2; background:radial-gradient(circle at 35% 30%, #fff, #dbeaf5 70%); border:var(--bw) solid #111; border-radius:50%; }
+  .bx-snowman .bx-hat { position:absolute; left:32%; right:32%; top:0; height:18%; z-index:4; background:linear-gradient(#222 0 62%, #e8173c 62% 78%, #222 78%); border:var(--bw) solid #111; border-radius:6% 6% 0 0; }
+  .bx-snowman .bx-hat::after { content:""; position:absolute; left:-30%; right:-30%; bottom:calc(var(--bw) * -1 - var(--bs) * .03); height:calc(var(--bs) * .04); background:#222; border:var(--bw) solid #111; border-radius:99px; }
+  .bx-snowman .bx-eye { width:16%; height:16%; z-index:4; } .bx-snowman .bx-eye.l { left:32%; top:22%; } .bx-snowman .bx-eye.r { left:52%; top:21%; width:13%; height:13%; }
+  .bx-snowman .bx-brow { width:14%; height:4%; z-index:5; } .bx-snowman .bx-brow.l { left:32%; top:19%; transform:rotate(18deg); } .bx-snowman .bx-brow.r { left:52%; top:18%; transform:rotate(-18deg); }
+  .bx-snowman .bx-nose { position:absolute; left:48%; top:31%; width:40%; height:10%; z-index:5; background:linear-gradient(180deg, #ffa53a, #e86a00);
+    clip-path:polygon(0 0, 100% 50%, 0 100%); transform-origin:0 50%; animation:bx-nose 1s ease-in-out infinite alternate; }
+  .bx-snowman .bx-mouth { top:41%; width:22%; height:9%; z-index:4; }
+  .bx-snowman .bx-scarf { position:absolute; left:26%; right:26%; top:50%; height:8%; z-index:3; border:var(--bw) solid #111; border-radius:99px;
+    background:repeating-linear-gradient(90deg, #e8173c 0 14%, #fff 14% 28%); }
+  .bx-snowman .bx-scarf::after { content:""; position:absolute; right:12%; top:80%; width:22%; height:260%; border:var(--bw) solid #111; border-radius:4px; transform:rotate(-8deg);
+    background:repeating-linear-gradient(180deg, #e8173c 0 25%, #fff 25% 50%); }
+  .bx-snowman .bx-drip { position:absolute; top:60%; width:5%; height:0; background:#9fdcff; border-radius:0 0 99px 99px; z-index:6; display:none; }
+  .bx-snowman .bx-drip.l { left:26%; } .bx-snowman .bx-drip.r { left:68%; }
+  .bx-snowman.hurt .bx-drip, .bx-snowman.melt .bx-drip { display:block; animation:bx-tear .5s linear infinite; } .bx-snowman .bx-drip.r { animation-delay:.25s; }
+  @keyframes bx-nose { from { transform:rotate(-4deg); } to { transform:rotate(6deg) scaleX(1.06); } }
+  .bx-melt { position:absolute; left:2%; right:2%; bottom:0; height:16%; z-index:0; background:radial-gradient(ellipse at 50% 40%, #e9f7ff, #9fdcff 70%); border:3px solid #111; border-radius:50%; }
+
+  /* Happy (closed, smiling eyes) for the new bosses */
+  .bx-octopus.happy .bx-eye, .bx-alien.happy .bx-eye, .bx-snowman.happy .bx-eye { height:7%; background:none; border-bottom-color:transparent; border-left-color:transparent; border-right-color:transparent; border-radius:50% 50% 0 0; }
+  .bx-octopus.happy .bx-eye i, .bx-alien.happy .bx-eye i, .bx-snowman.happy .bx-eye i { display:none; }
+  .bx-octopus.happy .bx-in { animation:bx-laugh .25s ease-in-out infinite alternate; }
+
   /* Dead: X eyes */
   .bx-boss.dead .bx-eye { background:#fff; }
   .bx-boss.dead .bx-eye i { left:12%; top:42%; width:76%; height:16%; border-radius:2px; transform:rotate(45deg); animation:none; box-shadow:none; }
@@ -367,6 +484,13 @@
     kitty: '<div class="bx-tail"></div><div class="bx-body"></div><div class="bx-paw l"></div><div class="bx-paw r"></div><div class="bx-ear l"><i></i></div><div class="bx-ear r"><i></i></div>' +
       '<div class="bx-head"></div><div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-nose"></div><div class="bx-mouth"></div>' +
       '<div class="bx-whisk l"></div><div class="bx-whisk r"></div><div class="bx-collar"><span>💎</span></div>',
+    octopus: '<div class="bx-tent"></div>'.repeat(8) + '<div class="bx-head"></div><div class="bx-cap"></div>' +
+      '<div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-cheek l"></div><div class="bx-cheek r"></div><div class="bx-mouth"></div>',
+    alien: '<div class="bx-ant l"></div><div class="bx-ant r"></div><div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-gun"></div><div class="bx-head"></div>' +
+      '<div class="bx-eye l"><i></i></div><div class="bx-eye mid big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div>',
+    snowman: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-head"></div><div class="bx-scarf"></div><div class="bx-hat"></div>' +
+      '<div class="bx-brow l"></div><div class="bx-brow r"></div><div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-nose"></div><div class="bx-mouth"></div>' +
+      '<div class="bx-drip l"></div><div class="bx-drip r"></div>',
   };
   // A boss character, `size` px square (a number), or any CSS length ("1.3em", "var(--mz)").
   function el(id, size) {
@@ -546,7 +670,7 @@
     f.className = "bx-fly"; f.textContent = emoji; f.style.setProperty("--fs", size);
     parent.appendChild(f);
     f.animate([{ transform: `translate(calc(-50% + ${from.x}px), calc(-50% + ${from.y}px)) rotate(0)` },
-      { transform: `translate(calc(-50% + ${to.x}px), calc(-50% + ${to.y}px)) rotate(${(Math.random() - 0.5) * 720}deg)`, opacity: to.fade ? 0 : 1 }],
+      { transform: `translate(calc(-50% + ${to.x}px), calc(-50% + ${to.y}px)) rotate(${to.spin === false ? 0 : (Math.random() - 0.5) * 720}deg)`, opacity: to.fade ? 0 : 1 }],
       { duration: ms, easing: to.ease || "ease-in-out", fill: "forwards" });
     return f;
   }
@@ -662,6 +786,23 @@
       g.classList.add("bx-gold");
       [0, 0.1, 0.2].forEach((t, i) => tone(1047 + i * 260, 0.12, "triangle", 0.08, t)); // ting ting ting
       for (let i = 0; i < 5; i++) fly(wrap, "✨", { x: 0, y: size * 0.25 }, { x: (Math.random() - 0.6) * size, y: (Math.random() - 0.2) * size, fade: true }, 700, env, `${size * 0.12}px`);
+    } else if (boss.id === "octopus") {
+      // Giggles: bubbles fly and he wiggles, happy (never hurt), then gets cross again.
+      for (let i = 0; i < 8; i++) fly(wrap, "🫧", { x: 0, y: size * 0.1 }, { x: (Math.random() - 0.5) * size * 1.2, y: -size * 0.7, fade: true }, 800, env, `${size * 0.14}px`);
+      for (let i = 0; i < 6; i++) tone(500 + Math.random() * 500, 0.06, "sine", 0.08, i * 0.08); // blub blub
+      setMood(b, "happy");
+      word(wrap, boss.hitWord, "", null);
+      env.later(() => { name.style.visibility = ""; setMood(b, "angry"); env.say(stageNext >= 3 ? "Blub! Don't tickle me!" : "Blub! You won't get my treasure!"); }, 1500);
+      return 2500;
+    } else if (boss.id === "alien") {
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * 6.28;
+        fly(wrap, "⭐", { x: 0, y: 0 }, { x: Math.cos(a) * size * 0.7, y: Math.sin(a) * size * 0.7, fade: true }, 600, env, `${size * 0.14}px`);
+      }
+      sweep(1800, 300, 0.3, "square", 0.08);
+    } else if (boss.id === "snowman") {
+      for (let i = 0; i < 8; i++) fly(wrap, "❄️", { x: 0, y: -size * 0.1 }, { x: (Math.random() - 0.5) * size * 1.3, y: (Math.random() - 0.3) * size, fade: true }, 700, env, `${size * 0.13}px`);
+      noise(0.25, "highpass", 2000, 5000, 0.3); // crunch
     } else {
       for (let i = 0; i < 8; i++) {
         const a = Math.random() * 6.28;
@@ -762,6 +903,51 @@
       sweep(400, 1400, 1.2, "sine", 0.05, 0.2);
       for (let i = 0; i < 4; i++) env.later(() => sweep(700, 380, 0.35, "triangle", 0.07), 500 + i * 650); // waaah
       burst(100);
+    } else if (boss.id === "octopus") {
+      // Tickled silly: he giggles and wiggles, then SPLOOSH, a huge cloud of ink, and he's gone, the treasure left behind.
+      b.classList.remove("dead");
+      setMood(b, "happy");
+      for (let i = 0; i < 10; i++) tone(700 + (i % 2) * 220, 0.07, "triangle", 0.08, i * 0.12); // hee hee hee
+      word(s, "HEE HEE!", "", { x: "50%", y: "16%" });
+      env.later(() => {
+        noise(0.6, "lowpass", 900, 120, 0.8); sweep(500, 90, 0.5, "sawtooth", 0.1);
+        const ink = document.createElement("div");
+        ink.style.cssText = `position:absolute; left:50%; top:50%; width:${size}px; height:${size}px; margin:${-size / 2}px; border-radius:50%; background:radial-gradient(#1a0d2e 55%, transparent 70%); z-index:20;`;
+        wrap.appendChild(ink);
+        ink.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "scale(2.2)", opacity: 1, offset: 0.5 }, { transform: "scale(2.6)", opacity: 0 }], { duration: 1800, fill: "forwards" });
+        env.later(() => { b.remove(); fly(wrap, "🐚", { x: 0, y: size * 0.3 }, { x: 0, y: 0, spin: false }, 500, env, `${size * 0.35}px`); burst(); }, 900);
+      }, 1900);
+    } else if (boss.id === "alien") {
+      // Crying, he blasts off home in a little rocket.
+      b.classList.remove("dead");
+      setMood(b, "cry");
+      for (let i = 0; i < 4; i++) env.later(() => sweep(800, 420, 0.35, "triangle", 0.07), i * 500); // waaah
+      env.later(() => {
+        const r = fly(wrap, "🚀", { x: 0, y: size * 0.55 }, { x: 0, y: size * 0.45, spin: false }, 300, env, `${size * 0.4}px`);
+        env.later(() => {
+          sweep(200, 1600, 1, "sawtooth", 0.08);
+          [b, r].forEach((x) => x.animate([{ translate: "0 0" }, { translate: `0 ${-H}px` }], { duration: 1200, easing: "ease-in", fill: "forwards" }));
+          for (let i = 0; i < 6; i++) env.later(() => fly(wrap, "💨", { x: (Math.random() - 0.5) * size * 0.3, y: size * 0.5 }, { x: (Math.random() - 0.5) * size, y: size * 0.8, fade: true }, 800, env, `${size * 0.16}px`), i * 120);
+          burst();
+        }, 500);
+      }, 1500);
+    } else if (boss.id === "snowman") {
+      // The sunshine comes back and he melts into a puddle, with his hat and carrot on top.
+      b.classList.remove("dead");
+      setMood(b, "hurt");
+      b.classList.add("melt");
+      const sun = fly(s, "☀️", { x: 0, y: -H * 0.6 }, { x: 0, y: -H * 0.32, spin: false }, 900, env, `${size * 0.4}px`);
+      sun.animate([{ rotate: "0deg" }, { rotate: "360deg" }], { duration: 4000, iterations: Infinity });
+      env.later(() => {
+        sweep(900, 200, 1.6, "sine", 0.08);
+        b.querySelector(".bx-in").animate([{ transform: "scale(1)" }, { transform: "scale(1.15, .1)", opacity: 0.6 }], { duration: 1600, easing: "ease-in", fill: "forwards" });
+        env.later(() => {
+          const p = document.createElement("div"); p.className = "bx-melt"; wrap.appendChild(p);
+          fly(wrap, "🎩", { x: -size * 0.15, y: size * 0.1 }, { x: -size * 0.15, y: size * 0.36, spin: false }, 400, env, `${size * 0.22}px`);
+          fly(wrap, "🥕", { x: size * 0.15, y: size * 0.1 }, { x: size * 0.15, y: size * 0.4, spin: false }, 400, env, `${size * 0.2}px`);
+          burst();
+        }, 1500);
+      }, 900);
     } else if (boss.id === "robot" && opts.finished) {
       b.remove();
       [["🔩", -0.3, 0.3], ["⚙️", 0.05, 0.38], ["🔧", 0.32, 0.28], ["⚙️", -0.12, 0.12], ["🔩", 0.22, 0.05]].forEach(([e, x, y]) => {

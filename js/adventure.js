@@ -22,6 +22,16 @@
     { id: "cottage", name: "COSY COTTAGE", icon: "🏡", boss: "kitty", bg: ["#bfe9ff", "#4aa8e8"], deco: ["🏡", "🐟", "🧶", "🌻", "🐔", "🦜"],
       games: ["fishing", "mouse-trap", "yarn-chase", "polly-crackers", "tickle-tummy", "chicken-choir", "pizza-chef",
         "burger-stack", "lunch-lady", "doorbell-dash", "egg-catcher", "shopping-sweep"] },
+    // 2026-12-05: three more islands, one per new boss (8 in all)
+    { id: "sea", name: "SPLASHY SEA", icon: "🌊", boss: "octopus", bg: ["#9ff0ff", "#1f9ed1"], deco: ["🐚", "🐠", "🦀", "🌊", "⚓", "🐬"],
+      games: ["dolphin-dive", "treasure-dig", "fishing", "belly-flop", "polly-crackers", "conga-line", "window-wiper",
+        "lake-leap", "bubblegum-blow", "ghost-hunt", "smelly-socks", "sling-smash"] },
+    { id: "space", name: "SPACE STATION", icon: "🚀", boss: "alien", bg: ["#6b5bd6", "#1c1452"], deco: ["🪐", "⭐", "🛸", "🌙", "☄️", "🛰️"],
+      games: ["space-blitz", "alien-twins", "rocket-fix", "robot-repair", "laser-rescue", "spot-imposter", "beam-knight",
+        "recycling-robot", "plug-it-in", "track-switch", "pachinko", "claw-catch"] },
+    { id: "frosty", name: "FROSTY PEAKS", icon: "🏔️", boss: "snowman", bg: ["#f0fbff", "#8cc8ee"], deco: ["❄️", "🌲", "🐧", "⛷️", "🧣", "☃️"],
+      games: ["snowman", "penguin-slide", "ice-sculptor", "rail-grind", "glove-hunt", "skateboard-dash", "stop-sneeze",
+        "flying-kites", "gem-miner", "go-kart", "monster-golf", "archery"] },
   ];
   const LEVELS = 8;                                    // 7 levels + the boss (the last)
   const SPEEDS = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3];     // a little faster along the path
@@ -51,9 +61,12 @@
     funfair: { icon: "🍭", name: "giant lollipop" },
     nursery: { icon: "🧸", name: "teddy bear" },
     cottage: { icon: "🐟", name: "golden fish", gold: true },
+    sea: { icon: "🐚", name: "magic shell" },
+    space: { icon: "🪐", name: "little planet" },
+    frosty: { icon: "☀️", name: "sunshine" },
   };
   // How each boss looks when it's lost (Kitty is never hurt: it purrs; Baby falls asleep).
-  const LOSER = { gorilla: "cry", baby: "calm", kitty: "happy" };
+  const LOSER = { gorilla: "cry", baby: "calm", kitty: "happy", octopus: "happy", alien: "cry", snowman: "hurt" };
 
   const CSS = `
   #adventure { position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; background:transparent;
@@ -307,7 +320,7 @@
   // 🌍 THE WORLD MAP (the teacher's idea): the sea with all the islands on a dotted route, your character on
   // their ship beside the island they're at. Tap an open island: the ship sails there, then the close-up
   // SAILING TO… scene, then that island's map. Locked islands are grey under clouds with a 🔒.
-  const WORLD = [[16, 74], [42, 56], [76, 70], [70, 26], [30, 24]]; // % positions, in route order
+  const WORLD = [[14, 86], [42, 76], [76, 84], [82, 58], [50, 50], [18, 44], [28, 16], [72, 18]]; // % positions, in route order
   function world(opts) {
     const p = load();
     let at = typeof p.at === "number" && islandOpen(p, p.at) ? p.at : 0;
