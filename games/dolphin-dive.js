@@ -96,6 +96,14 @@
   @keyframes dlp-flap { 0% { transform:rotate(0); } 40% { transform:rotate(60deg); } 100% { transform:rotate(0); } }
   @keyframes dlp-squash { 0% { scale:1 1; } 35% { scale:1.1 .88; } 100% { scale:1 1; } }
   @keyframes dlp-tear { from { transform:translateY(0); opacity:1; } to { transform:translateY(calc(var(--cz) * .5)); opacity:0; } }
+  /* Octopus Boss's stage 1: he swims along behind you; lose and he overtakes and inks the screen */
+  .dlp-oct { position:absolute; left:0; top:0; pointer-events:none; will-change:transform; }
+  .dlp-oct .dlp-oin { transition:transform .25s; }
+  .dlp-oct.turn .dlp-oin { transform:scaleX(-1); }
+  .dlp-ink { position:absolute; inset:0; z-index:20; pointer-events:none; }
+  .dlp-ink i { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #3a2a55, #0d0a16 60%); transform:translate(-50%, -50%) scale(0);
+    animation:dlp-splat .35s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes dlp-splat { to { transform:translate(-50%, -50%) scale(1); } }
   @keyframes dlp-loop { to { rotate:-360deg; } }
   @keyframes dlp-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
   @media (prefers-reduced-motion: reduce) { .dlp-eye i, .dlp-hen.flap .dlp-wing, .dlp-hen.flap .dlp-tilt, .dlp-hen.party .dlp-tilt, .dlp-word { animation:none !important; } }
@@ -112,6 +120,8 @@
     duration: 22000,
     input: "tap",
     tutorial: true,
+    bossArt: ["octopus"],   // Boss Battle: Octopus Boss's stage 1 (he swims behind you)
+    bossDuration: 30000,
 
     start(ctx) {
       injectCss();
@@ -119,6 +129,7 @@
       const N = speed >= 1.75 ? 3 : 2;   // gaps per column
       const { tone, sweep, noise } = ctx.sfx;
       const C = ctx.choiceRows(10, N, { lowercase: true });
+      const octo = !!(window.Boss && window.Boss.fighting(ctx) === "octopus");
       let rowI = 0;
 
       const wrap = document.createElement("div");
@@ -148,6 +159,16 @@
       const fx = document.createElement("div");
       fx.className = "dlp-fx";
       sky.append(hen, fx);
+      // Octopus Boss swims along just behind you (behind the coral too), creeping closer with each miss.
+      let oct = null, ob = null, ox = null, oy = null, oTarget = null, oMode = "chase";
+      if (octo) {
+        oct = document.createElement("div");
+        oct.className = "dlp-oct";
+        oct.innerHTML = '<div class="dlp-oin"></div>';
+        ob = window.Boss.el("octopus", "calc(var(--cz) * 1.3)");
+        oct.firstChild.appendChild(ob);
+        sky.insertBefore(oct, hen);
+      }
       wrap.append(top, sky);
       ctx.root.appendChild(wrap);
       const hitPips = pips.querySelector(".hits").children, missPips = pips.children[1].children;
@@ -164,7 +185,7 @@
         cz = Math.max(48, Math.min(F * (N === 3 ? 0.15 : 0.2), W * 0.17, 112));
         cw = Math.max(56, Math.min(W * 0.15, 96));
         gapH = Math.max(cz * 1.5, (F / N) * 0.62);
-        hx = W * 0.24;
+        hx = W * (octo ? 0.45 : 0.24);   // (room behind for Octopus Boss)
         sky.style.setProperty("--gh", `${gh}px`); sky.style.setProperty("--cz", `${cz}px`); sky.style.setProperty("--cw", `${cw}px`);
         cols.forEach(build);
       }
@@ -259,6 +280,15 @@
         if (done && won) { vy = 0; }
         else if (done && !won) { y = Math.min(F - cz * 0.5, y + F * 0.9 * dt); }   // a sad sink to the sand
         const hy = y + (flying ? 0 : Math.sin(bob * 4) * cz * 0.08);
+        if (oct) {
+          const oz = cz * 1.3;
+          if (oMode === "chase") oTarget = Math.max(oz * 0.4, hx - cz * (1.5 - 0.35 * missN));
+          if (ox == null) { ox = -oz; oy = hy; }
+          ox += (oTarget - ox) * Math.min(1, dt * (oMode === "chase" ? 2 : 5));
+          oy += (hy - oy) * Math.min(1, dt * 1.6);
+          const swim = Math.sin(ts / 420) * cz * 0.35;   // up and down
+          oct.style.transform = `translate(${ox - oz / 2}px, ${Math.max(-oz * 0.2, Math.min(F - oz * 0.8, oy + swim - oz / 2))}px)`;
+        }
         hen.style.transform = `translate(${hx - cz / 2}px, ${hy - cz / 2}px)`;
         tilt.style.rotate = done ? "0deg" : `${Math.max(-25, Math.min(35, (vy / F) * 40))}deg`;   // diving = nose down
         if (inked > 0) { inked -= dt; if (inked <= 0 && !(done && !won)) hen.classList.remove("bald"); }
@@ -300,6 +330,7 @@
           ctx.win();
           hen.classList.remove("flap"); hen.classList.add("party");
           ctx.later(spitPearl, 500);
+          if (oct) { window.Boss.setMood(ob, "angry"); oMode = "away"; oTarget = -cz * 3; }
           ctx.say(C.answer);
         }
       }
@@ -317,8 +348,28 @@
           hen.classList.add("sad");
           ctx.lose();
           showRight();
+          octoWins();
           ctx.later(() => ctx.say(C.answer), 400);
         }
+      }
+      // Lost: he zooms past you, turns round, laughs and squirts ink all over the screen.
+      function octoWins() {
+        if (!oct || oMode === "won") return;
+        oMode = "won"; oTarget = hx + cz * 2.4;
+        window.Boss.setMood(ob, "laugh");
+        sweep(300, 900, 0.35, "sine", 0.08);   // whoosh past
+        ctx.later(() => { oct.classList.add("turn"); word("HA HA HA!", true, hx + cz * 2.4, y - cz * 1.4); }, 600);
+        ctx.later(() => {
+          noise(0.5, "lowpass", 600, 150, 0.4); sweep(500, 120, 0.4, "sawtooth", 0.08);   // SPLOOSH
+          const ink = document.createElement("div");
+          ink.className = "dlp-ink";
+          for (let i = 0; i < 16; i++) {
+            const b = document.createElement("i"), r = Math.max(W, H) * (0.18 + Math.random() * 0.22);
+            b.style.cssText = `left:${Math.random() * W}px;top:${Math.random() * H}px;width:${r}px;height:${r}px;animation-delay:${(i * 0.03).toFixed(2)}s`;
+            ink.appendChild(b);
+          }
+          sky.appendChild(ink);
+        }, 1100);
       }
       function spitPearl() {
         const e = document.createElement("div");
@@ -368,7 +419,7 @@
         ctx.later(() => w.remove(), big ? 1800 : 1000);
       }
 
-      ctx.onTimeout(() => { done = true; hen.classList.add("sad"); showRight(); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; hen.classList.add("sad"); showRight(); octoWins(); ctx.say(C.answer); });
 
       layout();
       const ro = new ResizeObserver(layout);

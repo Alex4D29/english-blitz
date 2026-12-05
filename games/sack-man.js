@@ -524,7 +524,7 @@
         const d = Math.hypot(sx - cx, sy - cy);
         if (d < 2.5 && now > nextSnipSound && now - t0 > snipDelay) { nextSnipSound = now + 450; noise(0.04, "highpass", 4000, 7000, 0.18); }
         render();
-        if (!done && d < 0.62) { caught(); return; }
+        if (!done && !ctx.demo && d < 0.62) { caught(); return; } // (in a tutorial the waiting scissors can't snip either)
         ctx.raf(frame);
       }
       measure();

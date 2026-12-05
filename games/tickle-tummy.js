@@ -90,6 +90,15 @@
   .tt-mon.kitty .tt-leg::before { content:""; position:absolute; left:8%; right:8%; top:-22%; height:18%; opacity:0; transition:opacity .1s;
     background:linear-gradient(90deg, transparent 10%, #fff 10% 22%, transparent 22% 44%, #fff 44% 56%, transparent 56% 78%, #fff 78% 90%, transparent 90%); clip-path:polygon(0 100%, 16% 0, 33% 100%, 50% 0, 66% 100%, 84% 0, 100% 100%); }
   .tt-mon.kitty.claws .tt-leg::before { opacity:1; }   /* claws out! */
+  /* The octopus version (Octopus Boss): the boss himself sits there, patches on his arms; a wrong rub = ink */
+  .tt-mon.octo > * { display:none !important; }
+  .tt-oct { position:absolute; left:0; top:0; pointer-events:none; z-index:1; }
+  .tt-oct.giggle { animation:tt-jiggle .1s linear infinite alternate; }
+  .tt-oct .tt-omood { position:absolute; right:6%; top:2%; font-size:calc(var(--bs) * .14); opacity:0; z-index:5; }
+  .tt-oct.grumpy .tt-omood { opacity:1; animation:tt-pulse .3s ease-in-out infinite alternate; }
+  .tt-blot { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #3a2a55, #0d0a16 60%); transform:translate(-50%, -50%) scale(0);
+    animation:tt-blot .25s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes tt-blot { to { transform:translate(-50%, -50%) scale(1); } }
   .tt-mood { font-size:calc(var(--hz) * .34); line-height:1; z-index:5; opacity:0; transition:opacity .15s; }
   .tt-mon.grumpy .tt-mood { opacity:1; animation:tt-pulse .3s ease-in-out infinite alternate; }
 
@@ -141,7 +150,7 @@
     duration: 14000,       // 3 tickles (the beats don't count)
     input: "drag",
     tutorial: true,
-    bossArt: true,         // Boss Battle: Kitty Boss's finale (the kitten lies there)
+    bossArt: ["kitty", "octopus"], // Boss Battle: Kitty Boss's finale (the kitten lies there) / Octopus Boss's (tickle his arms)
     bossDuration: 36000,   // (18 s at the stage's 2×)
 
     start(ctx) {
@@ -150,6 +159,7 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
       const kitty = !!(window.Boss && window.Boss.fighting(ctx) === "kitty");
+      const octo = !!(window.Boss && window.Boss.fighting(ctx) === "octopus");
       const GOAL = 3, MISSES = 3;
       const N = speed >= 1.75 ? 4 : 3;
       const S = ctx.choiceSteps(GOAL, N, { lowercase: true });
@@ -179,7 +189,7 @@
       const stage = document.createElement("div");
       stage.className = "tt-stage";
       const mon = document.createElement("div");
-      mon.className = "tt-mon" + (kitty ? " kitty" : "");
+      mon.className = "tt-mon" + (kitty ? " kitty" : "") + (octo ? " octo" : "");
       mon.style.setProperty("--bc", kitty ? "#ffa94d" : "#3ccfc0");
       mon.style.setProperty("--pc", kitty ? "#fff3dc" : "#dffaf0");
       mon.innerHTML = '<div class="tt-pillow"></div><div class="tt-tail"></div><div class="tt-leg a"></div><div class="tt-leg b"></div><div class="tt-leg b"></div><div class="tt-leg a"></div>' +
@@ -196,6 +206,24 @@
       const fx = document.createElement("div");
       fx.className = "tt-fx";
       stage.append(mon, feather, claws, warn, fx);
+      // Octopus Boss: he sits there himself (the monster's parts are hidden); his moods follow the monster's
+      // classes (giggle → happy, grumpy → angry, sad → laugh).
+      let oct = null, ob = null;
+      if (octo) {
+        oct = document.createElement("div");
+        oct.className = "tt-oct";
+        ob = window.Boss.el("octopus", 100);
+        ob.insertAdjacentHTML("beforeend", '<div class="tt-omood">💢</div>');
+        oct.appendChild(ob);
+        stage.insertBefore(oct, feather);
+        let cur = "";
+        new MutationObserver(() => {
+          const c = mon.classList, m = c.contains("sad") ? "laugh" : c.contains("grumpy") ? "angry" : c.contains("giggle") ? "happy" : "";
+          oct.classList.toggle("giggle", c.contains("giggle"));
+          oct.classList.toggle("grumpy", c.contains("grumpy"));
+          if (m !== cur) { cur = m; window.Boss.setMood(ob, m || null); }
+        }).observe(mon, { attributes: true, attributeFilter: ["class"] });
+      }
       wrap.append(top, stage);
       ctx.root.appendChild(wrap);
 
@@ -246,8 +274,20 @@
         pr = N === 3 ? Math.min(bw * 0.13, bh * 0.25) : Math.min(bw * 0.13, bh * 0.19);
         stage.style.setProperty("--pr2", `${pr * 2}px`);
         const spots = N === 3 ? [[-0.27, 0.06], [0, 0.06], [0.27, 0.06]] : [[-0.18, -0.15], [0.18, -0.15], [-0.18, 0.23], [0.18, 0.23]];
+        // The octopus: a big boss filling the stage, the patches along his arms (a row, a little arc).
+        let os = 0, ox = 0, oy = 0;
+        if (octo) {
+          os = Math.min(W * 0.95, H * 0.97, 600);
+          ox = (W - os) / 2; oy = H - os * 0.99;
+          ob.style.setProperty("--bs", `${os}px`);
+          oct.style.transform = `translate(${ox}px, ${oy}px)`;
+          pr = Math.min(os * (N === 3 ? 0.11 : 0.09), H * 0.13);
+          stage.style.setProperty("--pr2", `${pr * 2}px`);
+        }
+        const ospots = N === 3 ? [[0.22, 0.8], [0.5, 0.84], [0.78, 0.8]] : [[0.15, 0.78], [0.38, 0.84], [0.62, 0.84], [0.85, 0.78]];
         patches.forEach((p, i) => {
-          p.x = cx + spots[i][0] * bw; p.y = cy + spots[i][1] * bh;
+          if (octo) { p.x = ox + ospots[i][0] * os; p.y = oy + ospots[i][1] * os; }
+          else { p.x = cx + spots[i][0] * bw; p.y = cy + spots[i][1] * bh; }
           p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`;
           sizeText(p);
         });
@@ -351,7 +391,15 @@
         // Three claw marks rip across the screen.
         claws.innerHTML = "";
         const ang = -18 + Math.random() * 36, y0 = H * (0.3 + Math.random() * 0.2);
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < 3 && octo; k++) {   // the octopus squirts ink instead of scratching
+          for (let j = 0; j < 4; j++) {
+            const b = document.createElement("div"), r = Math.max(W, H) * (0.12 + Math.random() * 0.14);
+            b.className = "tt-blot";
+            b.style.cssText = `left:${Math.random() * W}px;top:${Math.random() * H}px;width:${r}px;height:${r}px;animation-delay:${((k * 4 + j) * 0.03).toFixed(2)}s`;
+            claws.appendChild(b);
+          }
+        }
+        for (let k = 0; k < 3 && !octo; k++) {
           const c = document.createElement("div");
           c.className = "tt-claw";
           c.style.top = `${y0 + k * 30}px`;
@@ -362,7 +410,7 @@
         stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
         noise(0.25, "highpass", 2500, 5000, 0.5); sweep(1400, 300, 0.25, "sawtooth", 0.09); // SCRRRATCH
         sweep(900, 500, 0.3, "sawtooth", 0.06, 0.15);                                      // hiss
-        word(TEXT.scratch, true, cx, cy - bh * 0.5);
+        word(octo ? "SQUIRT!" : TEXT.scratch, true, cx, cy - bh * 0.5);
         miss.children[scratches].classList.add("x");
         scratches++;
         if (final) {

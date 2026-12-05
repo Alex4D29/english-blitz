@@ -94,6 +94,20 @@
   .wp-cloth.on { opacity:1; }
   .wp-spark { position:absolute; font-size:1.8rem; transform:translate(-50%, -50%); animation:wp-spark .8s ease-out forwards; }
 
+  /* Octopus Boss's stage 2: he pops up in front of the window and inks it */
+  .wp-oct { position:absolute; left:50%; bottom:-6%; z-index:8; pointer-events:none; transform:translateX(-50%); }
+  .wp-oct.in { animation:wp-octin .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .wp-oct.down { left:auto; right:-3%; bottom:auto; top:-10%; transform:scale(.36); transform-origin:100% 0; animation:wp-pop2 .3s ease-out; }
+  .wp-oct.down.run { transition:transform .7s ease-in; transform:translateX(120vw) scale(.36); }
+  .wp-oct.front { left:50%; right:auto; top:auto; bottom:-4%; transform:translateX(-50%) scale(1.3); transform-origin:50% 100%; animation:wp-octin .3s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes wp-pop2 { from { opacity:0; } }
+  .wp-dirt.squirt { animation:wp-squirt .4s cubic-bezier(.2,1.6,.4,1) both; }
+  .wp-camink { position:absolute; inset:0; z-index:30; pointer-events:none; }
+  .wp-camink i { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #3a2a55, #0d0a16 60%); transform:translate(-50%, -50%) scale(0);
+    animation:wp-splat .3s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes wp-octin { from { transform:translate(-50%, 70%); } }
+  @keyframes wp-squirt { from { opacity:0; transform:scale(.2); } }
+  @keyframes wp-splat { to { transform:translate(-50%, -50%) scale(1); } }
   @keyframes wp-in { from { transform:scale(.6); opacity:0; } }
   @keyframes wp-scrub { from { transform:rotate(-12deg); } to { transform:rotate(12deg); } }
   @keyframes wp-hop { 50% { transform:translateY(-14%); } }
@@ -140,6 +154,7 @@
     duration: 11000,
     input: "drag",
     tutorial: true, // has a ctx.tutorial script
+    bossArt: ["octopus"], // Boss Battle: Octopus Boss's stage 2 (he inks the window; wipe it off in time and he runs away)
 
     start(ctx) {
       injectCss();
@@ -150,6 +165,7 @@
       const cols = 2, rows = n / cols;
       const letterName = (it) => it.say || it.text.toUpperCase();
       const { sweep, noise, tone } = ctx.sfx;
+      const octo = !!(window.Boss && window.Boss.fighting(ctx) === "octopus");
 
       // ---------- Content ----------
       let cardText, prompt, answer, tags, answerItem; // answerItem: the list item the round is about (tutorial)
@@ -219,6 +235,24 @@
       const canvas = glass.querySelector(".wp-dirt");
       const mull = glass.querySelector(".wp-mull");
       const fx = glass.querySelector(".wp-fx");
+      // Octopus Boss pops up in front of the window, squirts ink all over it, then ducks down below the sill
+      // to watch. The bucket makes way for him.
+      let oct = null, ob = null;
+      if (octo) {
+        bucket.style.display = "none";
+        oct = document.createElement("div");
+        oct.className = "wp-oct in";
+        ob = window.Boss.el("octopus", "min(70vw, 55vh, 340px)");
+        oct.appendChild(ob);
+        frame.appendChild(oct);
+        canvas.style.opacity = "0";
+        ctx.later(() => {
+          window.Boss.setMood(ob, "laugh");
+          noise(0.45, "lowpass", 700, 150, 0.35); sweep(500, 140, 0.35, "sawtooth", 0.08);   // SPLOOSH
+          canvas.style.opacity = ""; canvas.classList.add("squirt");
+        }, 450);
+        ctx.later(() => { window.Boss.setMood(ob, null); oct.classList.remove("in"); oct.classList.add("down"); }, 1300);
+      }
       const cloth = document.createElement("div");
       cloth.className = "wp-cloth";
       fx.appendChild(cloth);
@@ -271,14 +305,15 @@
         canvas.height = Math.max(1, Math.round(H));
         const c = g2;
         c.globalCompositeOperation = "source-over";
-        c.fillStyle = "rgba(122, 101, 70, .95)";
+        c.fillStyle = octo ? "rgba(16, 12, 26, .97)" : "rgba(122, 101, 70, .95)";
         c.fillRect(0, 0, W, H);
         // Smudges, muck and splats.
         const blobs = Math.round((W * H) / 900);
         for (let i = 0; i < blobs; i++) {
           const x = Math.random() * W, y = Math.random() * H, r = 6 + Math.random() * 34;
           const dark = Math.random() < 0.55;
-          c.fillStyle = dark ? `rgba(70, 55, 35, ${0.15 + Math.random() * 0.3})` : `rgba(170, 150, 110, ${0.1 + Math.random() * 0.25})`;
+          c.fillStyle = octo ? (dark ? `rgba(0, 0, 0, ${0.3 + Math.random() * 0.4})` : `rgba(70, 50, 110, ${0.15 + Math.random() * 0.3})`)
+            : dark ? `rgba(70, 55, 35, ${0.15 + Math.random() * 0.3})` : `rgba(170, 150, 110, ${0.1 + Math.random() * 0.25})`;
           c.beginPath();
           c.ellipse(x, y, r, r * (0.5 + Math.random() * 0.7), Math.random() * 3, 0, Math.PI * 2);
           c.fill();
@@ -286,7 +321,7 @@
         // Drips running down.
         for (let i = 0; i < Math.round(W / 26); i++) {
           const x = Math.random() * W, y = Math.random() * H * 0.6, len = 30 + Math.random() * 90, w = 4 + Math.random() * 7;
-          c.fillStyle = `rgba(80, 62, 38, ${0.35 + Math.random() * 0.3})`;
+          c.fillStyle = octo ? `rgba(5, 3, 12, ${0.6 + Math.random() * 0.3})` : `rgba(80, 62, 38, ${0.35 + Math.random() * 0.3})`;
           c.fillRect(x - w / 2, y, w, len);
           c.beginPath(); c.arc(x, y + len, w * 0.8, 0, Math.PI * 2); c.fill();
         }
@@ -430,6 +465,11 @@
         [1318, 1568, 2093].forEach((f, i) => tone(f, 0.12, "triangle", 0.12, i * 0.07)); // squeaky clean "ting-ting-ting"
         ctx.confetti(fx, p.r.x + p.r.w / 2, p.r.y + p.r.h / 2);
         ctx.say(answer);
+        if (oct) {   // clean! he pops up, gasps and runs off
+          window.Boss.setMood(ob, "angry");
+          sweep(900, 400, 0.3, "square", 0.06);
+          ctx.later(() => { oct.classList.add("run"); noise(0.3, "bandpass", 1200, 600, 0.12); }, 450);
+        }
       }
 
       ctx.onTimeout(() => {
@@ -441,6 +481,21 @@
           else if (p.state === "dirty") p.el.classList.add("dim");
         });
         ctx.say(answer);
+        if (oct) {   // too slow: he jumps up in front and squirts ink right at YOU
+          oct.classList.remove("down"); oct.classList.add("front"); window.Boss.setMood(ob, "laugh");
+          ctx.later(() => {
+            noise(0.5, "lowpass", 600, 150, 0.4); sweep(500, 120, 0.4, "sawtooth", 0.08);
+            const ink = document.createElement("div");
+            ink.className = "wp-camink";
+            const R = ctx.root.getBoundingClientRect();
+            for (let i = 0; i < 16; i++) {
+              const b = document.createElement("i"), r = Math.max(R.width, R.height) * (0.18 + Math.random() * 0.24);
+              b.style.cssText = `left:${Math.random() * R.width}px;top:${Math.random() * R.height}px;width:${r}px;height:${r}px;animation-delay:${(i * 0.03).toFixed(2)}s`;
+              ink.appendChild(b);
+            }
+            ctx.root.appendChild(ink);
+          }, 450);
+        }
       });
 
       function replay() { if (!done) ctx.say(prompt); }

@@ -337,6 +337,17 @@ body.demo #stage::before {
   animation: demo-ripple .45s ease-out forwards;
 }
 @keyframes demo-ripple { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+/* ⏭ SKIP (tutorials): small, grey and quiet in the bottom-right corner, so children don't go for it;
+   it fades in a moment after the demo starts and only works when held (the fill shows the hold). */
+#skipDemoBtn {
+  position: fixed; right: 8px; bottom: 8px; z-index: 90;
+  font: 700 .8rem/1 system-ui, sans-serif; letter-spacing: .03em; color: rgba(255, 255, 255, .85);
+  padding: 7px 11px; border: 2px solid rgba(255, 255, 255, .35); border-radius: 999px;
+  background: linear-gradient(to right, rgba(255, 255, 255, .45), rgba(255, 255, 255, .45)) no-repeat 0 0 / 0% 100%, rgba(0, 0, 0, .45);
+  opacity: 0; transition: opacity .4s; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+#skipDemoBtn.on { opacity: .75; }
+#skipDemoBtn.holding { background-size: 100% 100%, auto; transition: opacity .4s, background-size .7s linear; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   #roundPill.watch, .demo-ring, body.demo #stage::before { animation: none; }
 }

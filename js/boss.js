@@ -99,8 +99,8 @@
       instruction: ["FEED THE\nKITTY! 🐟", "CHASE THE\nYARN! 🧶", "TICKLE THE\nTUMMY! 🤭"],
       stages: [["fishing"], ["yarn-chase"], ["tickle-tummy"]],
     },
-    // The three added 2026-12-05 (to make 8). Their stages are existing games; the boss watches from its
-    // seat in the corner (no `bossArt` versions yet), so the story lives in the instructions and scenes.
+    // The three added 2026-12-05 (to make 8). Octopus Boss's games draw him in (bossArt: ["octopus"]);
+    // Alien and Snowman still watch from the corner seat, so their story lives in the instructions and scenes.
     octopus: {
       id: "octopus", icon: "🐙", name: "OCTOPUS BOSS", color: "#c77dff", dark: "#5a1f85",
       intro: "Blub blub! I am Octopus Boss! Eight arms, eight times the trouble!",

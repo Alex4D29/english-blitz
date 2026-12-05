@@ -110,6 +110,8 @@ window.TEXT = {
   watch: "WATCH!",                    // banner before a game's tutorial
   watchPill: "👀 TUTORIAL 👀",         // fills the top bar while the game plays itself
   yourTurn: "YOUR\nTURN!",             // banner after it
+  skipDemo: "⏭ SKIP",                  // the small hold-to-skip button in the corner during a tutorial
+  skipDemoHold: "HOLD ⏭",              // what it says after a quick tap (it needs a hold)
   howToPlay: "HOW TO PLAY",
   tips: "Tips",
   play: "PLAY",

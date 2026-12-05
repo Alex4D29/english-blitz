@@ -21,13 +21,16 @@
   const SPEECH_WAIT_MS = 2500;  // max extra wait for speech to finish after feedback
   const END_MS = 1500;
   // Tutorial (see runDemo): WATCH! banner → the game plays itself → YOUR TURN! banner → the real round.
-  // The teacher found tutorials slow in Challenge, so everything a tutorial controls runs 1.5× faster:
-  // these banners, and every glide, pause, drag and swipe of the ghost finger (DEMO_PACE, in demoFinger).
-  // The games' own animations keep their normal speed.
-  const DEMO_PACE = 1.5;
-  const WATCH_MS = 870;
-  const TURN_MS = 1200;
-  const DEMO_AFTER_MS = 1000;   // after the demo's win, let the game's own celebration play
+  // The teacher found tutorials slow in Challenge, so everything a tutorial controls runs 2× faster
+  // (1.5× until 2026-12-05, when they asked for quicker again): these banners, and every glide, pause,
+  // drag and swipe of the ghost finger (DEMO_PACE, in demoFinger). The games' own animations keep their
+  // normal speed. A small hold-to-skip ⏭ button sits in the bottom-right corner (see skipDemo).
+  const DEMO_PACE = 2;
+  const WATCH_MS = 650;
+  const TURN_MS = 950;
+  const DEMO_AFTER_MS = 700;    // after the demo's win, let the game's own celebration play
+  const SKIP_SHOW_MS = 1500;    // the ⏭ SKIP button fades in this long into a demo (not at once: kids tap what appears)
+  const SKIP_HOLD_MS = 700;     // ...and only skips when held this long (a quick tap just says HOLD ⏭)
   const DEMO_MAX_MS = 24000;    // give up on a demo that never reports (a script that missed)
   const DEMO_POINTER = 4242;    // pointerId of the ghost finger's events
   const TUTORIAL_KEY = "wwe.tutorial";               // localStorage: the last 👀 Watch first? answer
@@ -93,7 +96,7 @@
     backBtn: $("#backBtn"), quitBtn: $("#quitBtn"), helpBtn: $("#helpBtn"),
     practiceGrid: $("#practiceGrid"), practiceBackBtn: $("#practiceBackBtn"),
     pickerTitle: $("#pickerTitle"), pickerNote: $("#pickerNote"),
-    tutorialsBtn: $("#tutorialsBtn"), howtoWatchBtn: $("#howtoWatchBtn"),
+    tutorialsBtn: $("#tutorialsBtn"), howtoWatchBtn: $("#howtoWatchBtn"), skipDemoBtn: $("#skipDemoBtn"),
     diffRow: $("#diffRow"),
     howtoIcon: $("#howtoIcon"), howtoName: $("#howtoName"), howtoSteps: $("#howtoSteps"),
     howtoTipsBox: $("#howtoTipsBox"), howtoTips: $("#howtoTips"),
@@ -518,6 +521,7 @@
     state.gameRafs = [];
     if (state.gameActive) C.stopSpeech();
     state.gameActive = false;
+    hideSkip();
     state.current = null;
     state.coach = null;
     els.game.innerHTML = "";
@@ -695,6 +699,50 @@
       els.banner.hidden = true;
       startGame(game, list, { demo: true });
     }, WATCH_MS);
+  }
+
+  // ⏭ SKIP: small and grey in the corner, fading in after SKIP_SHOW_MS; it has to be HELD for SKIP_HOLD_MS
+  // (the fill shows it), so a child's stray tap does nothing. Skipping ends the demo as if it had finished.
+  let skipHold = 0, skipNote = 0;
+  function showSkip(ctx) {
+    const b = els.skipDemoBtn;
+    b.textContent = T.skipDemo;
+    b.classList.remove("on", "holding");
+    b.hidden = false;
+    ctx.later(() => b.classList.add("on"), SKIP_SHOW_MS);
+  }
+  function hideSkip() {
+    clearTimeout(skipHold); clearTimeout(skipNote);
+    els.skipDemoBtn.hidden = true;
+    els.skipDemoBtn.classList.remove("on", "holding");
+  }
+  function skipDemo() {
+    if (!state.current || !state.current.demo || state.reported) return;
+    hideSkip();
+    C.stopSpeech();
+    report(state.token, false);
+  }
+  {
+    const b = els.skipDemoBtn;
+    const release = () => {
+      if (!b.classList.contains("holding")) return;
+      clearTimeout(skipHold);
+      b.classList.remove("holding");
+      b.textContent = T.skipDemoHold; // (it needs a hold)
+      clearTimeout(skipNote);
+      skipNote = setTimeout(() => { b.textContent = T.skipDemo; }, 1500);
+    };
+    b.addEventListener("pointerdown", (e) => {
+      if (!b.classList.contains("on")) return;
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch (err) { /* (not every browser) */ }
+      b.classList.add("holding");
+      clearTimeout(skipHold);
+      skipHold = setTimeout(skipDemo, SKIP_HOLD_MS);
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => b.addEventListener(t, release));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    b.addEventListener("click", (e) => { if (e.detail === 0) skipDemo(); }); // keyboard (Enter / Space) skips at once
   }
 
   function finishDemo(game, list, avoid) {
@@ -1290,6 +1338,7 @@
       document.body.classList.add("demo");
       renderHud();
       setBar(1);
+      showSkip(ctx);
       const f = demoFinger(ctx);
       ctx.later(async () => {
         try { await demoScript.run(f); } catch (err) { console.error(`${game.id} tutorial:`, err); }
@@ -1308,7 +1357,7 @@
     // watches from the corner: Baby Boss wails until a 🍼 flies to it.
     let seat = null;
     const showdown = bossFight() && state.boss.phase === "showdown";
-    if (bossFight() && (showdown ? !game.bossRival : !(game.bossArt && window.Boss.fighting(ctx)))) {
+    if (bossFight() && (showdown ? !game.bossRival : !(game.bossArt && window.Boss.fighting(ctx) && (game.bossArt === true || game.bossArt.includes(window.Boss.fighting(ctx)))))) {
       seat = window.Boss.seat(els.game.parentElement, state.boss.id, state.boss.phase === "showdown", C.sfx);
       state.seat = seat;
     }
@@ -1560,7 +1609,7 @@
     if (state.boss) state.boss.hp = window.Boss.HP - state.boss.stage; // (a battle started at stage 2 has already lost one)
     if (state.boss && q.get("phase") === "showdown") state.boss.levels = 0; // ?phase=showdown (testing; add &game=fishing for one game)
     // PICK A GAME → BOSS BATTLE: that boss, straight into its final battle (no levels, no showdown).
-    if (state.boss && state.bossPick) Object.assign(state.boss, { id: state.bossPick, phase: "battle", stage: 0, hp: window.Boss.HP, picked: true });
+    if (state.boss && state.bossPick) Object.assign(state.boss, { id: state.bossPick, phase: "battle", stage: q.get("stage") ? state.boss.stage : 0, hp: window.Boss.HP - (q.get("stage") ? state.boss.stage : 0), picked: true }); // (?stage=n for testing)
     // 🗺️ An Adventure island's level 7: that boss, straight into the SHOWDOWN (best of 3, no levels, no battle).
     if (state.boss && state.showdownPick) Object.assign(state.boss, { id: state.showdownPick, phase: "showdown", levels: 0, showdownOnly: true });
     state.showdownPick = null; // (used up, so a later Boss Battle from the title isn't a showdown)
