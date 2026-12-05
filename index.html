@@ -29,6 +29,7 @@
     <button class="mode-btn practice" id="practiceBtn" disabled><span class="ico" aria-hidden="true">🎯</span><span class="mode-txt"><span data-text="practice"></span><span class="mode-desc" data-text="practiceDesc"></span></span></button>
     <button class="mode-btn tutorials" id="tutorialsBtn" disabled><span class="ico" aria-hidden="true">👀</span><span class="mode-txt"><span data-text="tutorials"></span><span class="mode-desc" data-text="tutorialsDesc"></span></span></button>
     <button class="chunky char-btn" id="charBtn"><span class="char-mini" aria-hidden="true"></span><span data-text="character"></span></button>
+    <button class="chunky" id="trackingBtn">📊 <span data-text="trackingBtn"></span></button>
     <button class="chunky" id="settingsBtn">⚙️ <span data-text="settings"></span></button>
   </div>
   <p id="loading" data-text="loading"></p>
@@ -127,6 +128,12 @@
 </section>
 
 <!-- ⭐ MY WORDS: choose the words every game's targets come from (Word of the Week) -->
+<section id="tracking" class="screen scroll" hidden>
+  <h1 class="shout" data-text="trackingBtn"></h1>
+  <div id="trackingBox"></div>
+  <button class="chunky" id="trackingBackBtn">⬅️ <span data-text="back"></span></button>
+</section>
+
 <section id="words" class="screen scroll" hidden>
   <h1 class="shout" data-text="wordsTitle"></h1>
   <p class="card" data-text="wordsNote"></p>
@@ -218,6 +225,7 @@
 <script src="js/mascot-words.js"></script>
 <script src="js/mascot.js"></script>
 <script src="js/players.js"></script>
+<script src="js/tracking.js"></script>
 <script src="js/items.js"></script>
 <script src="js/boss.js"></script>
 <script src="js/versus.js"></script>

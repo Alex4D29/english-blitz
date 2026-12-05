@@ -21,6 +21,16 @@ window.TEXT = {
   practiceDesc: "Play one game you like",
   tutorialsDesc: "Watch how each game works",
   tutorials: "TUTORIALS",
+  trackingBtn: "TRACKING",               // 📊 js/tracking.js (for grown-ups: how each player is doing)
+  tracking: {
+    known: "got it", close: "getting there", weak: "struggling", fresh: "not seen",
+    legend: [["known", "Got it! (over 80%, 3+ tries)"], ["close", "Getting there"], ["weak", "Struggling (under 50%)"], ["new", "Not seen yet"]],
+    tapHint: "Tap a tile to see the numbers.",
+    empty: "Nothing played yet with this one. Play some games and come back!",
+    notSeen: (t) => `${t}: not seen yet`,
+    detail: (t, ok, n, rok, rn, when) => `${t}: ${ok}/${n} right · last ${rn}: ${rok}/${rn} · ${when}`,
+    justNow: "just now", minsAgo: (m) => `${m} min ago`, hoursAgo: (h) => (h === 1 ? "1 hour ago" : `${h} hours ago`), daysAgo: (d) => (d === 1 ? "yesterday" : `${d} days ago`),
+  },
   // Characters (js/mascot.js): pick one the first time; change it from the title menu
   character: "CHARACTER",
   pickChar: "CHOOSE YOUR\nCHARACTER!",

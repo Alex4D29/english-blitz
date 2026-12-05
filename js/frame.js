@@ -84,6 +84,7 @@
     funBtn: $("#funBtn"), challengeBtn: $("#challengeBtn"), practiceBtn: $("#practiceBtn"), versusBtn: $("#versusBtn"), adventureBtn: $("#adventureBtn"), coopBtn: $("#coopBtn"),
     bossBtn: $("#bossBtn"),
     settingsBtn: $("#settingsBtn"), loading: $("#loading"),
+    tracking: $("#tracking"), trackingBox: $("#trackingBox"), trackingBtn: $("#trackingBtn"), trackingBackBtn: $("#trackingBackBtn"),
     words: $("#words"), wordsGrid: $("#wordsGrid"), wordsCount: $("#wordsCount"), wordsDoneBtn: $("#wordsDoneBtn"), wordsClearBtn: $("#wordsClearBtn"),
     myWordsNote: $("#myWordsNote"), myWordsBtn: $("#myWordsBtn"), wordsEditBtn: $("#wordsEditBtn"), myWordsSetNote: $("#myWordsSetNote"),
     itemsBtn: $("#itemsBtn"),
@@ -164,7 +165,7 @@
     state.timers.push(setTimeout(() => guard("frame", fn), ms));
   }
   function showScreen(name) {
-    ["title", "settings", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = n !== name; });
+    ["title", "settings", "tracking", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = n !== name; });
     els.askWatch.hidden = true;
     els.askRetry.hidden = true;
     state.screen = name;
@@ -1100,6 +1101,8 @@
   // the chosen words before it reaches the others. (Versus uses this too.)
   function prepItems(list) {
     let items = C.shuffle(list.items.map((it) => (it.pics && it.pics.length ? { ...it, ...C.pick(it.pics) } : it)));
+    // 📊 Tracking: lean towards what this player doesn't know yet, with easy wins mixed in (js/tracking.js)
+    if (window.Tracking) items = Tracking.order(list, items);
     C.focus = null;
     if (myWordsOn()) {
       const mine = new Set(chosenFor(list.type));
@@ -1340,6 +1343,8 @@
       later(() => whenQuiet(finish), won ? DEMO_AFTER_MS : 300);
       return;
     }
+    // 📊 Tracking: log this round's answer (from the game's ctx.tutorial call) as right or wrong
+    if (window.Tracking && !state.current.skipped && state.current.script) Tracking.record(state.current.list, state.current.script.answer, won);
     const { game, timeLimit, t0, onTimeout, onEnd } = state.current;
     const timeMs = Math.max(0, Math.round(Math.min(elapsedOf(state.current, state.current.frozenAt || performance.now()), timeLimit)));
     els.game.classList.add("locked");
@@ -1964,6 +1969,9 @@
     renderSettings();
   });
   els.settingsBtn.addEventListener("click", () => { renderSettings(); showScreen("settings"); });
+  // 📊 TRACKING (js/tracking.js): each player's right/wrong per item, as a colour grid per content type
+  els.trackingBtn.addEventListener("click", () => { if (window.Tracking) Tracking.render(els.trackingBox); showScreen("tracking"); });
+  els.trackingBackBtn.addEventListener("click", () => showScreen("title"));
   // ---------- Characters (js/mascot.js) ----------
   // The title menu's 👤 button shows your character; tap it to choose another.
   function renderCharBtn() {
@@ -1989,6 +1997,7 @@
     const c = state.current;
     if (c.retrying) return;
     c.retrying = true;
+    if (window.Tracking && c.script) Tracking.record(c.list, c.script.answer, false); // 📊 a FUN-style wrong answer still counts as a miss
     const now = performance.now();
     const left = Math.max(FUN_RETRY_MIN_MS, c.timeLimit - elapsedOf(c, now));
     c.frozenAt = now; cancelAnimationFrame(state.timerRaf);   // the clock waits while the "nope" plays
