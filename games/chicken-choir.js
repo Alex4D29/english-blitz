@@ -323,6 +323,7 @@
           if (n) await f.point(card, 400);
           await f.tap(() => (chicks.find((c) => c.opt.right) || chicks[0]).el);
           await f.until(() => step > n || done, 2000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

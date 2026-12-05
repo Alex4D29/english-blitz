@@ -396,6 +396,7 @@
           const b = junctions[k].find((x) => x.item.right);
           await f.tap(b.sign);
           await f.until(() => !busy || done, 4000);
+          await f.step();
         }
       });
 

@@ -286,6 +286,7 @@
           const want = good ? good.rail : [0, 1, 2].find((r) => !bad.includes(r));
           while (want !== rail && !done) { await f.tapNow(railAt(rail + Math.sign(want - rail))); await f.until(() => false, 350); }
           await f.until(() => live.every((x) => x.judged) || done, 5000);
+          if (good) await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

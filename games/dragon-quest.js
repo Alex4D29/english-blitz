@@ -488,6 +488,7 @@
     duration: 30000,
     input: "tap",
     tutorial: true,
+    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
       injectCss();
@@ -1171,6 +1172,7 @@
         for (let n = 0; n < GOAL && !done; n++) {
           await f.until(() => !busy || done, 15000);
           if (done) break;
+          if (n) await f.step(); // (after the first attack has played)
           await f.tap(() => (opts.find((o) => o.opt && o.opt.right && !o.btn.disabled) || opts[0]).btn);
           await f.wait(300);
         }

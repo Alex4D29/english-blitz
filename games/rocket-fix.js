@@ -236,6 +236,7 @@
           await f.point(rocket, 600);
           await f.tap(() => (spares.find((s) => s.l === st.answer) || spares[0]).el);
           await f.until(() => hits > n || done, 3000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); };

@@ -539,6 +539,7 @@
           if (n) await f.point(card, 500); // the new one
           await f.slice(at(-0.55, -0.35), at(0.55, 0.35));
           await f.until(() => step > n || done, 2500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
 

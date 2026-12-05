@@ -152,6 +152,7 @@
     duration: 20000,   // the clock only really runs while droids pop in (it waits while you choose)
     input: "tap",
     tutorial: true,
+    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
       injectCss();
@@ -554,6 +555,7 @@
           await f.point(card, n ? 450 : 800);
           await f.tap(() => (alive().find((q) => q.o && q.o.right) || alive()[0] || { el: card }).el);
           await f.until(() => hits > n || finalWon, 5000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
         await f.until(() => ctx.ended, 9000);
       });

@@ -335,6 +335,7 @@
         for (let r = 0; r < R; r++) {
           await f.until(() => !busy && step === r && doors.length && C.rows[r].includes(doors[0].item) && doors[0].el.isConnected, 5000);
           await f.tap(() => doors.find((o) => o.item.right).el);
+          await f.step();
         }
       });
       return () => { done = true; document.removeEventListener("keydown", onKey); };

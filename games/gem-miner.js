@@ -94,7 +94,7 @@
 
     start(ctx) {
       injectCss();
-      const { tone, noise } = ctx.sfx;
+      const { tone, noise, sweep } = ctx.sfx;
       let cart = null, miner = null, lastChop = 0, dark = null, walk = null, nextRoom = false, room = 0, found = 0;
       const holes = [];
       const last = () => ++found >= 3;   // (the carve engine's GOAL)

@@ -294,6 +294,7 @@
           const want = nx.o.right ? nx.lane : 1 - nx.lane;
           if (want !== lane) await f.tapNow(laneAt(want));
           await f.until(() => nx.judged || done, 4000);
+          if (nx.o.right) await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

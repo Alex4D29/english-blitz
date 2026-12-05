@@ -351,6 +351,7 @@
           await f.until(() => !busy && step === r && opts.length && S[r].row.includes(opts[0].item) && opts[0].el.isConnected, 5000);
           if (r) await f.point(card, 500); // the new one
           await f.tap(() => opts.find((o) => o.item.right).el);
+          await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

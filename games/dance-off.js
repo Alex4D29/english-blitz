@@ -365,6 +365,7 @@
           if (n) await f.point(card, 500); // the new one
           await f.tap(() => pads.find((p) => p.opt.right).el);
           await f.until(() => step > n || done, 2000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
 

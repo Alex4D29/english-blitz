@@ -313,6 +313,7 @@
           const n = nanas.find((x) => x.o.right);
           await f.tap(n.el);
           await f.until(() => step > k || done, 3000);
+          await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

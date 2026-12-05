@@ -266,6 +266,7 @@
           await f.point(() => teeth[st.gap], 600);
           await f.tap(() => (opts.find((o) => o.l === st.answer) || opts[0]).b);
           await f.until(() => hits > n || done, 2500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

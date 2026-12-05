@@ -220,6 +220,7 @@
         await f.until(() => !busy, 1000);
         await f.tap(two[1].el);
         await f.until(() => two[1].state === "matched" || done, 2000);
+        await f.step();
       }
     });
     api.cleanup = () => { done = true; ro.disconnect(); };

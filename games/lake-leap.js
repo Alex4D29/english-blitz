@@ -281,6 +281,7 @@
         for (let c = 0; c < JUMPS && !done; c++) {
           await f.until(() => !busy && step === c, 3000);
           await f.tap(cols[c].find((s) => s.item.right).el);
+          await f.step();
         }
         await f.until(() => done, 3000);
       });

@@ -371,6 +371,7 @@
           await f.until(() => bar.charging && Math.abs(bar.level - bar.zoneCenter(t.i)) < 0.06, 6000);
           await f.tapNow(btn);                                                   // tap again: shoot
           await f.until(() => !busy || done, 2500);
+          await f.step();
         }
       });
 

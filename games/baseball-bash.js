@@ -335,6 +335,7 @@
           await f.until(() => state === "fly" && (performance.now() - t0) / flyMs >= 0.75, 4000);
           await f.tapNow(s.el);
           await f.until(() => hits > n || done, 2500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

@@ -439,6 +439,7 @@
           const side = opts.findIndex((o) => o.right);
           await f.tap(signs[side]);
           await f.until(() => phase !== "choose" || done, 3000);
+          await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

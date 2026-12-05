@@ -417,6 +417,7 @@
           const t = tb;
           await f.tapNow(() => t.el);
           await f.until(() => hits > n || done, 2500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

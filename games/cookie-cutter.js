@@ -276,6 +276,7 @@
           await f.point(cookie, 600);
           await f.drag(() => (chocs.find((c) => c.l === st.answer) || chocs[0]).el, () => ls[st.gap], 700);
           await f.until(() => hits > n || done, 3500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); if (drag && drag.ghost) drag.ghost.remove(); };

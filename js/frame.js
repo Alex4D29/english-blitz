@@ -31,6 +31,8 @@
   const DEMO_AFTER_MS = 700;    // after the demo's win, let the game's own celebration play
   const SKIP_SHOW_MS = 1500;    // the ⏭ SKIP button fades in this long into a demo (not at once: kids tap what appears)
   const SKIP_HOLD_MS = 700;     // ...and only skips when held this long (a quick tap just says HOLD ⏭)
+  const DEMO_STEPS = 2;         // a tutorial shows this many right answers (f.step()), then cuts to YOUR TURN!
+  const DEMO_CUT_MS = 500;      // ...after letting that answer's reaction start (then DEMO_AFTER_MS more, with a happy sound)
   const DEMO_MAX_MS = 24000;    // give up on a demo that never reports (a script that missed)
   const DEMO_POINTER = 4242;    // pointerId of the ghost finger's events
   const TUTORIAL_KEY = "wwe.tutorial";               // localStorage: the last 👀 Watch first? answer
@@ -766,7 +768,7 @@
 
   // The ghost finger for one demo round. Targets are an element, { x, y } px inside #game,
   // or a function returning either (read every frame, so the finger follows moving things).
-  function demoFinger(ctx) {
+  function demoFinger(ctx, onStep = () => Promise.resolve()) {
     const finger = document.createElement("div");
     finger.className = "demo-finger";
     finger.setAttribute("aria-hidden", "true");
@@ -980,6 +982,10 @@
         await wait(300);
       },
       hide() { hideRing(); finger.remove(); },
+      // A script calls this after each right answer it has shown. Once the game's `tutorialSteps` (default
+      // DEMO_STEPS) have been shown, the demo is cut there (it never resolves, so the script stops) and
+      // the child's turn comes: kids only need to see one or two answers, not the whole round.
+      step: () => onStep(),
     };
   }
 
@@ -1054,6 +1060,7 @@
     const wait = (ms) => new Promise((done) => ctx.later(done, ms));
     return {
       wait,
+      step: () => Promise.resolve(), // (the child plays the whole round)
       async point() {},
       async move() {},
       tap: (t) => act(t),
@@ -1339,7 +1346,13 @@
       renderHud();
       setBar(1);
       showSkip(ctx);
-      const f = demoFinger(ctx);
+      let shown = 0;
+      const f = demoFinger(ctx, () => {
+        if (++shown < (game.tutorialSteps || DEMO_STEPS) || !alive()) return Promise.resolve();
+        f.hide();
+        ctx.later(() => report(token, true), DEMO_CUT_MS);
+        return new Promise(() => {}); // (the script stops here)
+      });
       ctx.later(async () => {
         try { await demoScript.run(f); } catch (err) { console.error(`${game.id} tutorial:`, err); }
         if (alive() && !state.reported) ctx.later(() => report(token, false), 3500); // the script missed (or the outcome is still animating)
@@ -1860,7 +1873,7 @@
         const name = document.createElement("span");
         name.textContent = B.name;
         b.append(ico, name);
-        b.addEventListener("click", () => { state.bossPick = id; startMode("boss"); });
+        b.addEventListener("click", () => { state.bossPick = id; askWatch("boss"); }); // (👀 Watch first? like PLAY: the stage games can show their tutorials)
         els.practiceGrid.appendChild(b);
       });
     }

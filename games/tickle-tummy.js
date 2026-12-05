@@ -501,6 +501,7 @@
           const a = rootPt(p, -pr * 0.7), b = rootPt(p, pr * 0.7);
           await f.path([a, b, a, b, a, b, a, b, a], 130);
           await f.until(() => hits > n || done, 1500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); patches.forEach((p) => clearTimeout(p.gt)); };

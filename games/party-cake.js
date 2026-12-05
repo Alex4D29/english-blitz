@@ -325,6 +325,7 @@
             await f.path([pt(j, 0.08), pt(j, 0.55), pt(j, 1.02)], 260);
           }
           await f.until(() => hits > n || done, 2500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); };

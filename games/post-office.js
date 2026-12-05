@@ -250,6 +250,7 @@
           const c = cur;
           await f.tap(vans[c.bin]);
           await f.until(() => cur !== c || done, 2000);
+          await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

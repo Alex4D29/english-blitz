@@ -390,7 +390,9 @@
         // (tap the empty sky behind the chicken, never on a hoop: a finger on an answer reads as "tap this one")
         const flapAt = () => { const rr = ctx.root.getBoundingClientRect(), r = sky.getBoundingClientRect(); return { x: r.left - rr.left + W * 0.1, y: r.top - rr.top + F * 0.8 }; };
         await f.point(card, 800);
+        let passed = 0;
         while (!done) {
+          if (hits > passed) { passed = hits; await f.step(); } // (a right hoop just went by)
           const nx = cols.find((c) => !c.judged);
           if (!nx) { if (!(await f.until(() => done || cols.some((c) => !c.judged), 6000))) break; continue; }
           const k = nx.gaps.findIndex((g) => g.o.right);

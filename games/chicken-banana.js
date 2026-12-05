@@ -337,6 +337,7 @@
           await f.until(() => mi === n && t0 && !picked && performance.now() - t0 > RING_MS * 0.55, 6000);
           await f.tapNow(() => (buttons.find((x) => x.o.right) || buttons[0]).b);
           await f.until(() => mi > n || done, 4000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); };

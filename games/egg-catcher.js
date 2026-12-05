@@ -338,6 +338,7 @@
           else if (nx.lane === lane) want = [0, 1, 2].find((l) => l !== nx.lane && !eggs.some((g) => g !== nx && g.laid && !g.judged && g.lane === l && !g.o.right)) ?? (nx.lane + 1) % 3;
           if (want !== lane) await f.tapNow(laneAt(want));
           await f.until(() => nx.judged || done, 4000);
+          if (nx.o.right) await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

@@ -245,6 +245,7 @@
           if (n) await f.point(card, 400);
           await f.tap(() => (buttons.find((x) => x.o.right) || buttons[0]).b);
           await f.until(() => hits > n || done, 2000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); };

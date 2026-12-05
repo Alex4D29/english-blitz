@@ -197,6 +197,7 @@
     duration: 18000,   // the clock only really runs while the track is at full speed (it crawls while you choose)
     input: "tap",
     tutorial: true,
+    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
       injectCss();
@@ -716,6 +717,7 @@
           await f.point(card, n ? 450 : 800);
           await f.tap(() => (boxes.find((b) => b.o.right && !b.dead) || boxes[0] || { el: card }).el);
           await f.until(() => hits > n || finalWon, 4000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
         await f.until(() => ctx.ended, 5000);
       });

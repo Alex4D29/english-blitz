@@ -389,6 +389,7 @@
           if (!it) break;
           await f.tap(it.el);
           await f.until(() => it.gone || done, 6000);
+          await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

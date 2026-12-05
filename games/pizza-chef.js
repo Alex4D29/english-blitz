@@ -337,6 +337,7 @@
           await f.until(() => !busy && step === r && boxes.length && S[r].row.includes(boxes[0].item) && boxes[0].el.isConnected, 5000);
           if (r) await f.point(card, 500); // the new one
           await f.tap(() => boxes.find((o) => o.item.right).el);
+          await f.step();
         }
       });
       return () => { done = true; document.querySelectorAll(".pz-fly").forEach((f) => f.remove()); document.removeEventListener("keydown", onKey); };

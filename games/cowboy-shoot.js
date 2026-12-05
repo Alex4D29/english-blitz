@@ -675,6 +675,7 @@
           const b = live(), before = hits;
           await f.tap(() => (b.gone ? null : b.el));
           await f.until(() => hits > before || b.gone, 2000); // let the bullet land
+          if (hits > before) await f.step();
         }
       });
 

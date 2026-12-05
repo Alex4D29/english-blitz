@@ -308,6 +308,7 @@
     duration: 20000,   // the clock only runs while the thief walks in; it waits for everything else
     input: "tap",
     tutorial: true,
+    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
       injectCss();
@@ -821,6 +822,7 @@
           await f.until(() => phase === "choose" && hits === n && !!rightItem, 12000);
           await f.point(card, n ? 450 : 800);
           await f.tap(() => (rightItem || { el: card }).el);
+          await f.wait(1600); await f.step(); // (cut once the thief is hiding, before the guards come by)
           await f.until(() => hits > n || finalWon, 9000);
         }
         await f.until(() => ctx.ended, 14000);

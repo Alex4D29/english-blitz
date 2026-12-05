@@ -604,6 +604,7 @@
           await f.point(rightFoe.el, 600);
           await f.slice(across(-1), across(1));
           await f.until(() => hits > n || ctx.ended, 2000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
 

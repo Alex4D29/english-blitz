@@ -337,6 +337,7 @@
           await f.until(() => spinning && angleDiffToRight() < 180 / N * 0.35, 9000);
           await f.tapNow(stopBtn);
           await f.until(() => step > n || done, 2000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; spinning = false; ro.disconnect(); document.removeEventListener("keydown", onKey); };

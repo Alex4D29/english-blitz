@@ -257,6 +257,7 @@
         await f.path([...Array(13)].map((_, k) => around(p, k)), 70);
         if (p.state === "whole") await f.path([...Array(13)].map((_, k) => around(p, k)), 70);
         await f.until(() => hits > n || done, 2500);
+        await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
       }
     });
     api.cleanup = () => { done = true; ro.disconnect(); };

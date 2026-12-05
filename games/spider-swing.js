@@ -438,6 +438,7 @@
           await f.point(card, n ? 450 : 900);
           await f.tap(() => (signs.find((x) => x.o.right && !x.dead) || signs[0]).el);
           await f.until(() => hits > n || done, 3000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
         await f.until(() => ctx.ended, 3000);
       });

@@ -74,6 +74,7 @@
     duration: 26000,
     input: "drag",
     tutorial: true,
+    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
       injectCss();
@@ -238,6 +239,7 @@
             });
             await f.path(pts, 50);
           }
+          await f.step();
         }
         await f.until(() => done, 2000);
       });

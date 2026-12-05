@@ -340,6 +340,7 @@
           await f.point(card, n ? 450 : 900);
           await f.tap(() => (waiting.find((x) => x.o.right) || waiting[0]).b);
           await f.until(() => hits > n || done, 2000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

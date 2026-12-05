@@ -274,6 +274,7 @@
           await f.point(stack, 600);
           await f.tap(() => (tiles.find((t) => t.l === st.answer) || tiles[0]).b);
           await f.until(() => hits > n || done, 3000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); };

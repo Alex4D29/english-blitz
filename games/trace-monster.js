@@ -151,6 +151,7 @@
     duration: 18000, // three monsters to trace (one was over too quickly: the teacher); the pops between don't count
     input: "drag",
     tutorial: true, // has a ctx.tutorial script
+    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
       injectCss();
@@ -564,6 +565,7 @@
             await f.path(stroke.map(m.at), Math.max(30, 900 / stroke.length));
           }
           await f.until(() => m.isDone(), 1500);
+          await f.step();
         }
       });
 

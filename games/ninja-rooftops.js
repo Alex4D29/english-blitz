@@ -300,8 +300,10 @@
           const ok = await f.until(() => jumpT < 0 && (things.some((t) => !t.judged && t.o.right && t.x - mx < iz * 1.3 && t.x - mx > iz * 0.6) ||
             gaps.some((g) => !g.fell && g.x - mx > 0 && g.x - mx < lead())), 9000);
           if (!ok || done) break;
+          const lantern = things.some((t) => !t.judged && t.o.right && t.x - mx < iz * 1.3 && t.x - mx > iz * 0.6);
           await f.tapNow(night);
           await f.until(() => jumpT < 0, 2000);
+          if (lantern) await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

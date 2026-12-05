@@ -256,6 +256,7 @@
           if (!ok || done) break;
           await f.tapNow(street);
           await f.until(() => jumpT < 0, 2000);
+          await f.step();
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

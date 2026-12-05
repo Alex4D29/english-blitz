@@ -293,6 +293,7 @@
           await f.point(mon, n ? 500 : 900);
           await f.tap(() => (houses.find((o) => o.opt && o.opt.right) || houses[0]).door);
           await f.until(() => hits > n || done, 3000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

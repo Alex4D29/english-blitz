@@ -421,6 +421,7 @@
           if (!(await f.until(() => { const n = inZone(); return n && n.opt.right && Math.abs(n.x - W / 2) < ns * 0.25; }, 8000))) break;
           await f.tapNow(bongos);
           await f.until(() => !inZone() || !inZone().opt.right, 1500);
+          await f.step();
         }
       });
 

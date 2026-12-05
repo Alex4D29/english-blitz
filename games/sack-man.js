@@ -597,6 +597,7 @@
           if (done) break;
           await f.tap(t.el);
           await f.until(() => t.gone || done, 7000);
+          await f.step();
         }
       });
 

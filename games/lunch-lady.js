@@ -301,6 +301,7 @@
           await f.point(() => cust, n ? 400 : 800);
           await f.tap(() => (trays.find((x) => x.o.right) || trays[0]).el);
           await f.until(() => hits > n || done, 2500);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };
