@@ -20,7 +20,7 @@
     ["w-me", "me", "vv-people", "#ec407a", "x", E("👋", 70, 4, 0.26, "wave") + E("💖", -2, 4, 0.2), ["Me! It's me! Hello!", "Me and you! We're friends!"]],
     ["w-big", "big", "vv-describe", "#00897b", "t", E("🔍", 68, -2, 0.32), ["Big! I'm so big!", "Big and small! I'm both!"]],
     ["w-why", "why", "vv-questions", "#7e57c2", "t", E("❓", 70, -6, 0.26, "bob") + E("❓", -4, 4, 0.2) + E("🤔", 76, 56, 0.2), ["Why? Why? Why?", "Who? What? Where? Why!"]],
-    ["w-up", "up", "vv-where", "#8d6e3f", "x", E("🎈", 56, -10, 0.3, "bob") + E("🎈", 12, -8, 0.26, "bob"), ["Up, up, up I go!", "Up and down! Up and down!"]],
+    ["w-up", "up", "vv-where", "#8d6e3f", "x", E("🎈", 72, 20, 0.3, "bob") + E("🎈", 2, 22, 0.26, "bob"), ["Up, up, up I go!", "Up and down! Up and down!"]],
   ];
   const HOUSE = { "vv-numbers": "NUMBER", "vv-colours": "COLOUR", "vv-actions": "ACTION", "vv-things": "THINGS", "vv-people": "ME AND YOU",
     "vv-describe": "BIG AND SMALL", "vv-questions": "QUESTION", "vv-where": "UP AND DOWN" };

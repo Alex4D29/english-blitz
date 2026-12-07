@@ -93,7 +93,7 @@
     { id: "kitty", name: "Kitty Boss", boss: true, unlock: "boss", hint: "Beat Kitty Boss!" },
     { id: "octopus", name: "Octopus Boss", boss: true, unlock: "boss", hint: "Beat Octopus Boss!" },
     { id: "alien", name: "Alien Boss", boss: true, unlock: "boss", hint: "Beat Alien Boss!" },
-    { id: "snowman", name: "Snowman Boss", boss: true, unlock: "boss", hint: "Beat Snowman Boss!" },
+    { id: "snowmanboss", bossId: "snowman", name: "Snowman Boss", boss: true, unlock: "boss", hint: "Beat Snowman Boss!" },
   ];
   const byId = (id) => CHARS.find((c) => c.id === id);
 
@@ -403,7 +403,7 @@
   .ms.ms-noodles .ms-mouth { top:44%; }
   /* O ostrich: fluffy white tail feathers, long pink legs */
   .ms-ostrich .ms-leg { background:#f8a5c2; width:8%; height:26%; }
-  .ms-ostrich .ms-d.plume { left:74%; top:32%; width:34%; height:40%; transform-origin:0 70%; animation:ms-wag .8s ease-in-out infinite alternate;
+  .ms-ostrich .ms-d.plume { left:64%; top:34%; width:34%; height:40%; transform-origin:0 70%; animation:ms-wag .8s ease-in-out infinite alternate;
     background:radial-gradient(circle at 30% 60%, #fff 0 26%, transparent 28%), radial-gradient(circle at 60% 35%, #fff 0 28%, transparent 30%), radial-gradient(circle at 70% 70%, #f3f3f3 0 24%, transparent 26%); }
   .ms-ostrich .ms-d.tuft { left:36%; top:16%; width:28%; height:14%; background:radial-gradient(circle at 25% 60%, #fff 0 30%, transparent 32%), radial-gradient(circle at 55% 40%, #fff 0 34%, transparent 36%), radial-gradient(circle at 80% 65%, #fff 0 28%, transparent 30%); }
   /* P penguin: a white tummy, an orange beak and feet, a red bow tie */
@@ -599,7 +599,8 @@
   // only the bosses still need unlocking.
   // (except the ABC Town pals: they're won by beating their house)
   const freeLetter = (c) => !!c.letter && c.unlock !== "town";
-  const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || freeLetter(c) || unlockedSet().has(id)); };
+  const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || freeLetter(c) || unlockedSet().has(id) ||
+    (!!c.bossId && (load("wwe.boss.beaten", []) || []).includes(c.bossId))); };   // (Snowman Boss beaten before its id changed)
   const chosen = () => load(CHAR_KEY, null);                       // null: never picked (the first run)
   const current = () => { const id = chosen(); return id && isUnlocked(id) ? id : "blitz"; };
   function choose(id) { if (isUnlocked(id)) store(CHAR_KEY, id); }
@@ -624,7 +625,7 @@
       if (c.unlock === "fun" && run.mode === "fun" && run.cleared >= c.at) add(c.id);
       if (c.unlock === "endless" && run.mode === "challenge" && run.cleared >= c.at) add(c.id);
     });
-    if (run.bossWon) add(run.bossWon);
+    if (run.bossWon) add(run.bossWon === "snowman" ? "snowmanboss" : run.bossWon);  // (the pal seahorse kept the id "snowman")
     // 🗺️ Adventure islands beaten (read from the save, so islands beaten before V–Z existed count too)
     const isles = window.Adventure && window.Adventure.beaten ? window.Adventure.beaten() : [];
     CHARS.forEach((c) => { if (c.unlock === "island" && isles.includes(c.island)) add(c.id); });
@@ -734,7 +735,7 @@
     d.setAttribute("aria-hidden", "true");
     if (c.boss && window.Boss) { // a boss: its own drawing (moods move the whole thing)
       d.innerHTML = '<div class="ms-in"></div><div class="ms-mud"></div>';
-      const b = window.Boss.el(c.id, "var(--mz)");
+      const b = window.Boss.el(c.bossId || c.id, "var(--mz)");
       b.classList.add("ms-boss");
       d.firstChild.appendChild(b);
       return d;
