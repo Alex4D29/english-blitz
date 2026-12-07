@@ -92,6 +92,15 @@
   .sw-scene.vs .sw-stack.sw-bstack { left:62%; }
   .sw-boss { position:absolute; right:4px; bottom:30px; z-index:4; pointer-events:none; }
   .sw-boss.throw .bx-boss { animation:sw-hop .3s ease-out; }
+  /* Boss Battle (Snowman Boss's stage 1, a snowball fight): your snowman on the left, Snowman Boss on the right */
+  .sw-scene.bb .sw-stack { left:34%; }
+  .sw-bb { position:absolute; right:2%; bottom:26px; z-index:4; pointer-events:none; }
+  .sw-bb .bx-bub { left:30%; }
+  .sw-sb { position:absolute; left:0; top:0; border-radius:50%; border:3px solid #111; z-index:7; pointer-events:none;
+    background:radial-gradient(circle at 35% 30%, #fff 0 45%, #d3e5f5); }
+  .sw-splat { position:absolute; z-index:8; pointer-events:none; transform:translate(-50%, -50%); background:#fff;
+    clip-path:polygon(50% 0, 61% 30%, 95% 15%, 72% 45%, 100% 62%, 66% 66%, 75% 100%, 50% 74%, 22% 98%, 32% 66%, 0 60%, 28% 44%, 6% 14%, 40% 30%);
+    filter:drop-shadow(0 0 2px #7fb6e0); }
 
   @keyframes sw-snow { from { transform:translateY(0); } to { transform:translateY(110vh); } }
   @keyframes sw-wave { from { transform:rotate(-20deg); } to { transform:rotate(-50deg); } }
@@ -119,6 +128,7 @@
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     bossRival: true, // Boss Battle showdown: the boss builds its own snowman
+    bossArt: ["snowman"], // Boss Battle: Snowman Boss's stage 1, a snowball fight (he knocks your snowman down; finish it and it pelts him)
 
     start(ctx) {
       injectCss();
@@ -179,6 +189,67 @@
         scene.insertBefore(bstack, fx);
         scene.insertBefore(bossBox, fx);
       }
+      // Boss Battle (Snowman Boss's stage 1): a snowball fight. He stands on the right with a snowball; each
+      // right piece worries him more; a wrong one and he throws it and knocks your snowman down. Finish it
+      // and it comes alive and throws a big one right in his face (his hat flies off).
+      const sb = !rv && !!(window.Boss && window.Boss.fighting(ctx) === "snowman");
+      let bb = null, bEl = null, bBub = null;
+      if (sb) {
+        scene.classList.add("bb");
+        bb = document.createElement("div");
+        bb.className = "sw-bb";
+        bEl = window.Boss.el("snowman", "var(--bbz)");
+        bb.appendChild(bEl);
+        scene.insertBefore(bb, fx);
+      }
+      function bossSay(text, mood, ms) {
+        if (!sb) return;
+        if (bBub) bBub.remove();
+        const s = (bBub = document.createElement("div"));
+        s.className = "bx-bub";
+        s.textContent = text;
+        bEl.appendChild(s);
+        if (mood !== undefined) window.Boss.setMood(bEl, mood);
+        ctx.later(() => { if (bBub === s) { s.remove(); bBub = null; } if (!done && mood) window.Boss.setMood(bEl, null); }, ms || 1200);
+      }
+      // A snowball arcs from one point to another (fx px), then SPLAT.
+      function snowball(a, b, size, ms, onHit) {
+        const s = document.createElement("div");
+        s.className = "sw-sb";
+        s.style.width = s.style.height = `${size}px`;
+        fx.appendChild(s);
+        const arc = Math.max(40, Math.abs(b.x - a.x) * 0.35), kf = [];
+        for (let k = 0; k <= 8; k++) {
+          const t = k / 8;
+          kf.push({ transform: `translate(${a.x + (b.x - a.x) * t - size / 2}px, ${a.y + (b.y - a.y) * t - arc * 4 * t * (1 - t) - size / 2}px) rotate(${t * 360}deg)` });
+        }
+        s.animate(kf, { duration: reduceMotion ? 1 : ms, fill: "forwards" });
+        sweep(300, 900, 0.2, "sine", 0.06); // whoosh
+        ctx.later(() => { s.remove(); splat(b.x, b.y, size * 1.6); if (onHit) onHit(); }, reduceMotion ? 10 : ms);
+      }
+      function splat(x, y, size, stay) {
+        const s = document.createElement("div");
+        s.className = "sw-splat";
+        s.style.cssText = `left:${x}px; top:${y}px; width:${size}px; height:${size}px;`;
+        fx.appendChild(s);
+        noise(0.18, "lowpass", 1400, 300, 0.45); // SPLAT
+        for (let k = 0; k < 6; k++) {
+          const f = document.createElement("div");
+          f.className = "sw-flake"; f.textContent = "❄"; f.style.cssText = `left:${x}px; top:${y}px; animation:none; font-size:${size * 0.25}px;`;
+          fx.appendChild(f);
+          const ang = k * 1.05;
+          f.animate([{ transform: "translate(-50%, -50%)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * size}px), calc(-50% + ${Math.sin(ang) * size}px))`, opacity: 0 }], { duration: 600, fill: "forwards" });
+          ctx.later(() => f.remove(), 620);
+        }
+        if (!stay) { s.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 900, fill: "forwards" }); ctx.later(() => s.remove(), 920); }
+      }
+      const fxPt = (el, fx0, fy0) => { const r = el.getBoundingClientRect(), f = fx.getBoundingClientRect(); return { x: r.left - f.left + r.width * fx0, y: r.top - f.top + r.height * fy0 }; };
+      // He throws at the top of your snowman (or the ground where it would be).
+      function bossThrow(onHit) {
+        bb.animate([{ translate: "0 0" }, { translate: "0 -14%" }, { translate: "0 0" }], { duration: 300 });
+        const top = placed.length ? placed[placed.length - 1].el : stack;
+        snowball(fxPt(bEl, 0.3, 0.45), fxPt(top, 0.5, 0.5), Math.max(18, bs * 0.28), 420, onHit);
+      }
       const tray = document.createElement("div");
       tray.className = "sw-tray";
       wrap.append(card, scene, tray);
@@ -190,8 +261,9 @@
       function layout() {
         const H = scene.clientHeight, W = scene.clientWidth;
         const total = R >= 4 ? 1 + 0.78 + 0.6 + 0.62 : 1 + 0.78 + 0.6;
-        bs = Math.max(rv ? 44 : 56, Math.min((H - 70) / (total * 0.9), W * (rv ? 0.3 : 0.42), 150)); // (two snowmen in the showdown)
+        bs = Math.max(rv ? 44 : 56, Math.min((H - 70) / (total * 0.9), W * (rv ? 0.3 : sb ? 0.32 : 0.42), 150)); // (two snowmen in the showdown)
         if (rv) scene.style.setProperty("--bbs", `${Math.max(50, Math.min(bs * 0.75, 90))}px`);
+        if (sb) scene.style.setProperty("--bbz", `${Math.max(80, Math.min(bs * 2, (H - 30) * 0.8, W * 0.4, 220))}px`);
         scene.style.setProperty("--bs", `${bs}px`);
         scene.style.setProperty("--hs", `${bs * 0.6}px`);
         tray.style.setProperty("--os", `${Math.min(84, (tray.clientWidth - 12 * N - 20) / N)}px`);
@@ -277,30 +349,48 @@
           step++;
           busy = false;
           if (step >= R) win();
-          else { nextTarget(o.item.kind === "pic"); showStep(); }
+          else { nextTarget(o.item.kind === "pic"); showStep(); bossSay(["HMPH!", "UH-OH!", "NO NO NO!"][step - 1], "angry", 900); }
         }, reduceMotion ? 10 : 390);
       }
 
       function win() {
         done = true;
-        ctx.win();
+        if (sb) ctx.freezeTimer(); else ctx.win();
         tray.innerHTML = "";
         stack.classList.add("alive");
         [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.12, "triangle", 0.12, k * 0.08));
         const sr = stack.getBoundingClientRect(), fr = fx.getBoundingClientRect();
         ctx.confetti(fx, sr.left - fr.left, sr.top - fr.top - baseOf(Math.min(R, 3)) * 0.6);
         ctx.say(C.answer);
+        if (!sb) return;
+        // Your snowman comes alive and throws a big one: SPLAT, right in his face, and his hat flies off.
+        bossSay("EEK!", "angry", 700);
+        ctx.later(() => {
+          const head = placed.find((p) => p.step === 2) || placed[placed.length - 1];
+          snowball(fxPt(head.el, 0.9, 0.5), fxPt(bEl, 0.5, 0.36), Math.max(26, bs * 0.4), 480, () => {
+            splat(fxPt(bEl, 0.5, 0.36).x, fxPt(bEl, 0.5, 0.36).y, bEl.offsetWidth * 0.42, true);
+            const hat = bEl.querySelector(".bx-hat"), z = bEl.offsetWidth;
+            if (hat && !reduceMotion) hat.animate([{ transform: "none" }, { transform: `translate(${z * 0.35}px, ${-z * 0.5}px) rotate(80deg)`, opacity: 1 }, { transform: `translate(${z * 0.6}px, ${-z * 0.2}px) rotate(200deg)`, opacity: 0 }], { duration: 800, fill: "forwards" });
+            bossSay("BRRR!", "hurt", 1500);
+            tone(110, 0.25, "square", 0.1, 0.05);
+            ctx.later(() => ctx.win(), 500);
+          });
+        }, 650);
       }
 
       function topple() {
         done = true;
         ctx.lose();
+        if (sb) bossThrow(() => { fall(); bossSay(window.Boss.BOSSES.snowman.taunt.toUpperCase(), "laugh", 2000); });
+        else fall();
+      }
+      function fall(quiet) {
         stack.classList.add("fall");
         // Each piece rolls away a different distance.
         placed.forEach((p, k) => { p.el.style.transform = `translate(calc(-50% + ${(k - 1) * 30}px), ${-80 - k * 40}px) rotate(${180 + k * 90}deg)`; });
         sweep(400, 80, 0.8, "sawtooth", 0.1); // wobble... crash
         noise(0.5, "lowpass", 1200, 150, 0.6, 0.35);
-        ctx.later(() => { showRight(); ctx.say(C.answer); }, 600);
+        if (!quiet) ctx.later(() => { showRight(); ctx.say(C.answer); }, 600);
       }
       function showRight() { opts.forEach((o) => { o.el.classList.remove("gone"); o.el.classList.add(o.item.right ? "right" : "dim"); o.el.disabled = true; }); }
       function replay() { if (!done) ctx.say(C.prompt); }
@@ -328,7 +418,11 @@
         });
       }
 
-      ctx.onTimeout(() => { done = true; showRight(); ctx.say(C.answer); });
+      ctx.onTimeout(() => {
+        done = true; showRight(); ctx.say(C.answer);
+        // Snowman Boss: too slow, and he knocks down whatever you built.
+        if (sb) bossThrow(() => { if (placed.length) fall(true); bossSay("TOO SLOW!", "laugh", 2000); });
+      });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < N) { e.preventDefault(); choose(i); }

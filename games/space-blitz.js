@@ -5,6 +5,11 @@
 //          burst through them, 3rd 🚀 a rocket explodes the whole fleet and you barrel-roll (= win).
 //   Wrong: 1st ⚡ the enemy fires first and hits you, 2nd 💥 it crashes into you, 3rd 🎯 a missile hits: your ship
 //          explodes and your character flies off into space (= lose).
+// Boss Battle (bossArt: Alien Boss's finale): no little ships, just ONE big UFO with Alien Boss in its dome and the 3
+// answers on plates round its rim (fresh ones each wave). Right: 1st 🔫 your lasers blow that plate off (he's hurt),
+// 2nd 🛡️ you ram the UFO with your shield and knock it spinning, 3rd 🚀 a rocket blows it up and it falls out of the
+// sky, smoking, with him crying. Wrong: 1st ⚡ that plate's cannon zaps you, 2nd 💥 the UFO revs and rams you, 3rd 🎯 it
+// fires a missile from its belly (your ship explodes, as normal). He laughs at every miss.
 (function () {
   const TEXT = {
     name: { en: "Space Blitz" },
@@ -22,6 +27,7 @@
     shipLabel: (t) => `Enemy ship ${t}`,
     pew: "PEW PEW!", blast: "BLASTED!", shield: "SHIELD UP!", smash: "SMASH!", rocket: "ROCKET!", win: "YOU WIN!",
     hit: "OUCH!", crash: "CRASH!", missile: "MISSILE!", oops: "OH NO!", boom: "BOOM!", watch: "WATCH OUT!",
+    plateLabel: (t) => `UFO plate ${t}`, clang: "CLANG!", haha: "HA HA!", bye: "BYE BYE!",
   };
   const GOAL = 3;
 
@@ -156,6 +162,38 @@
   @keyframes sbz-sl { from { translate:0 0; } to { translate:-140vw 0; } }
   @keyframes sbz-siren { to { opacity:1; } }
   @keyframes sbz-warn { from { scale:1; } to { scale:1.3; } }
+  /* Boss Battle: Alien Boss's big UFO (--uw wide), the answers on plates round its rim */
+  .sbz-uf { width:var(--uw); height:calc(var(--uw) * .72); will-change:transform; }
+  .sbz-ufi { position:absolute; inset:0; animation:sbz-hover 1s ease-in-out infinite alternate; }
+  .sbz-uf.rev .sbz-ufi { animation:sbz-rev .07s linear infinite alternate; }
+  .sbz-uf.jolt .sbz-ufi { animation:sbz-zap .06s linear 10 alternate; }
+  .sbz-ufi > * { position:absolute; box-sizing:border-box; }
+  .sbz-ufb { left:30%; width:40%; top:2%; z-index:1; }
+  .sbz-ufg { left:23%; right:23%; top:0; height:46%; z-index:2; border:5px solid #111; border-bottom:0; border-radius:50% 50% 0 0 / 90% 90% 0 0;
+    background:radial-gradient(ellipse 24% 18% at 30% 26%, rgba(255,255,255,.8), transparent 70%), rgba(170,230,255,.28); }
+  .sbz-uf.d2 .sbz-ufg::after { content:""; position:absolute; left:52%; top:12%; width:22%; height:60%; background:#fff; clip-path:polygon(30% 0, 60% 30%, 40% 48%, 80% 100%, 25% 52%, 45% 34%); filter:drop-shadow(0 0 1px #111); }
+  .sbz-ufd { left:0; right:0; top:38%; height:36%; z-index:3; border:5px solid #111; border-radius:50%; box-shadow:inset 0 -9px 0 rgba(0,0,0,.16);
+    background:linear-gradient(#f4f7fb, #aab5c6 65%, #6c7788); }
+  .sbz-ufl { left:8%; right:8%; top:42%; height:7%; z-index:4; background:radial-gradient(circle, #ffd400 0 34%, transparent 40%) 0 0 / 12.5% 100%; animation:sbz-blink .4s steps(2) infinite; }
+  .sbz-ufu { left:31%; right:31%; top:70%; height:14%; z-index:2; background:#ffe066; border:4px solid #111; border-radius:0 0 50% 50%; box-shadow:0 10px 24px 6px rgba(255,230,100,.55); }
+  .sbz-uf.d1 .sbz-ufd, .sbz-uf.d1 .sbz-ufu { filter:brightness(.82) sepia(.3); }
+  .sbz-uf.d2 .sbz-ufd, .sbz-uf.d2 .sbz-ufu { filter:brightness(.62) sepia(.45); }
+  .sbz-uf.burnt .sbz-ufd, .sbz-uf.burnt .sbz-ufu, .sbz-uf.burnt .sbz-ufg { filter:brightness(.3) saturate(.3); }
+  .sbz-uf.burnt .sbz-ufl { animation:none; opacity:0; }
+  .sbz-scorch { z-index:4; width:12%; height:12%; border-radius:50%; background:radial-gradient(circle, #111 0 35%, rgba(40,30,20,.6) 55%, transparent 72%); pointer-events:none; }
+  .sbz-pt { left:calc(var(--px) - 12%); top:calc(var(--py) - 9%); width:24%; height:18%; z-index:5; padding:0; background:#fff; border:4px solid #111; border-radius:14px; font:inherit; color:#111;
+    display:flex; align-items:center; justify-content:center; line-height:1; white-space:nowrap; cursor:pointer; touch-action:manipulation; pointer-events:none; box-shadow:0 4px 0 #111; }
+  .sbz-pt.live { pointer-events:auto; animation:sbz-ptp .7s ease-in-out infinite alternate; }
+  .sbz-pt.off { scale:0 1; transition:scale .18s ease-in; }
+  .sbz-pt.flip { animation:sbz-flip .35s cubic-bezier(.2,1.6,.4,1); }
+  .sbz-pt.tgt { box-shadow:0 0 0 5px #8ff, 0 0 18px 6px #8ff; }
+  .sbz-pt.bad { filter:grayscale(1); opacity:.5; }
+  .sbz-pt.right { box-shadow:0 0 0 6px #fff, 0 0 0 12px #00d27a; }
+  .sbz-pt.hurt { background:#ff5a5a; }
+  @keyframes sbz-blink { 50% { filter:hue-rotate(140deg); } }
+  @keyframes sbz-ptp { to { scale:1.06; } }
+  @keyframes sbz-flip { from { scale:0 1; } }
+  @media (prefers-reduced-motion: reduce) { .sbz-ufi, .sbz-ufl, .sbz-pt.live { animation:none !important; } }
   @media (prefers-reduced-motion: reduce) { .sbz-en .in, .sbz-en .ey i, .sbz-sl, .sbz-warn, .sbz-siren.on, .sbz-k.shield .sbz-sh, .sbz-en.tgt::after { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("sbz-css")) return; const s = document.createElement("style"); s.id = "sbz-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -173,6 +211,7 @@
     duration: 18000,   // the clock only really runs while the next wave flies in (it waits while you choose)
     input: "tap",
     tutorial: true,
+    bossArt: ["alien"], // Boss Battle: Alien Boss's finale (one big UFO with the answers on it)
     tutorialSteps: 1, // (one answer is enough: each one is a long animation)
 
     start(ctx) {
@@ -210,7 +249,9 @@
       const pipEls = [...pips.querySelectorAll(".sbz-pip")];
 
       // ---------- Layout ----------
-      let W = 0, H = 0, u = 80, sw = 140, sh = 76, ew = 120, eh = 66;
+      let W = 0, H = 0, u = 80, sw = 140, sh = 76, ew = 120, eh = 66, uw = 300, uh = 216;
+      const alien = !!(window.Boss && window.Boss.fighting(ctx) === "alien");
+      const ufoRestX = () => W - uw * 0.5 - W * 0.02;
       const LANES = [0.2, 0.5, 0.8];
       const laneY = (l) => H * LANES[l];
       function layout() {
@@ -219,6 +260,7 @@
         sw = u * 1.75; sh = u * 0.95; ew = u * 1.5; eh = u * 0.82;
         const set = (k, v) => view.style.setProperty(k, `${v}px`);
         set("--u", u); set("--dz", u * 0.5); set("--sw", sw); set("--sh", sh); set("--ew", ew); set("--eh", eh);
+        uw = Math.min(W * 0.56, H * 1.25); uh = uw * 0.72; set("--uw", uw);
         planA.style.cssText = `width:${H * 0.34}px;height:${H * 0.34}px;top:${H * 0.12}px;`;
         planB.style.cssText = `width:${H * 0.12}px;height:${H * 0.12}px;top:${H * 0.68}px;`;
       }
@@ -237,6 +279,56 @@
       const inEl = shipEl.querySelector(".sbz-in"), bankEl = shipEl.querySelector(".sbz-bank");
       const P = { el: shipEl, x: 0, y: 0, tx: 0, rate: 4, lane: 1, sx: 0, sy: 0, dash: false, dead: false, dmg: 0 };
       const mood = (m) => { if (window.Mascot && window.Mascot.mood) window.Mascot.mood(mascot, m); };
+
+      // ---------- Boss Battle: the big UFO ----------
+      const PLATE = [[0.2, 0.57], [0.5, 0.62], [0.8, 0.57]];
+      let U = null, bEl = null, PL = [];
+      if (alien) {
+        const el = document.createElement("div");
+        el.className = "sbz-uf";
+        el.innerHTML = '<div class="sbz-ufi"><div class="sbz-ufb"></div><i class="sbz-ufg"></i><i class="sbz-ufu"></i><i class="sbz-ufd"></i><i class="sbz-ufl"></i></div>';
+        bEl = window.Boss.el("alien", "calc(var(--uw) * .4)");
+        el.querySelector(".sbz-ufb").appendChild(bEl);
+        world.appendChild(el);
+        U = { el, inner: el.querySelector(".sbz-ufi"), x: 0, y: 0, tx: 0, ty: 0, rate: 1.6, rot: 0, rotV: 0, dmg: 0, charging: false, falling: false };
+        PL = PLATE.map(([fx, fy], i) => {
+          const b = document.createElement("button");
+          b.className = "sbz-pt off";
+          b.style.setProperty("--px", `${fx * 100}%`); b.style.setProperty("--py", `${fy * 100}%`);
+          const e = { el: b, o: null, lane: 1, x: 0, y: 0, fx, fy, dead: false, plate: true };
+          b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); pick(e); });
+          U.inner.appendChild(b);
+          return e;
+        });
+      }
+      let bmT = null;
+      function bossMood(m, ms) {
+        if (!alien) return;
+        window.Boss.setMood(bEl, m);
+        clearTimeout(bmT);
+        if (ms) bmT = setTimeout(() => { if (!done) window.Boss.setMood(bEl, null); }, ms);
+      }
+      function dealPlates(row) {
+        row.forEach((o, i) => {
+          const p = PL[i];
+          p.o = o; p.dead = false;
+          p.el.className = "sbz-pt flip";
+          p.el.textContent = o.text;
+          p.el.setAttribute("aria-label", TEXT.plateLabel(o.spoken || o.text));
+          const len = [...o.text].length;
+          p.el.style.fontSize = `calc(var(--uw) * ${o.kind === "pic" ? 0.1 : Math.min(0.1, 0.2 / (len * 0.62)).toFixed(3)})`;
+        });
+        sweep(400, 900, 0.2, "square", 0.05);
+        return PL.slice();
+      }
+      function hidePlates() { PL.forEach((p) => { p.el.classList.remove("live", "tgt", "flip"); p.el.classList.add("off"); }); }
+      function scorch() {
+        const s = document.createElement("i");
+        s.className = "sbz-scorch";
+        s.style.left = `${8 + Math.random() * 78}%`; s.style.top = `${42 + Math.random() * 22}%`;
+        U.inner.appendChild(s);
+      }
+      function ufoSmoke(n) { smoke(U.x + (Math.random() - 0.5) * uw * 0.5, U.y, n, false); }
 
       // ---------- State ----------
       let cam = 0, ts = 1, tsT = 1, camV = 1;
@@ -390,6 +482,17 @@
       function spawnWave() {
         if (done) return;
         const row = ctx.shuffle(st.row.slice());
+        if (alien) {
+          EN = dealPlates(row);
+          ctx.later(() => {
+            if (done) return;
+            phase = "choose"; tsT = 0.12;
+            EN.forEach((e) => e.el.classList.add("live"));
+            tone(659, 0.08, "triangle", 0.09); tone(880, 0.1, "triangle", 0.09, 0.09);
+            ctx.say(st.prompt);
+          }, 700 / pace);
+          return;
+        }
         EN = row.map((o, i) => {
           const e = mkEnemy(o, i, false);
           e.tx = W * (0.56 + 0.065 * i); e.ty = laneY(i);
@@ -409,6 +512,7 @@
         phase = "approach"; chosen = e; tsT = 1;
         EN.forEach((q) => q.el.classList.remove("live"));
         e.el.classList.add("tgt");
+        if (alien) e.el.classList.remove("live");
         P.lane = e.lane; P.rate = 6;
         tone(880, 0.06, "square", 0.08); sweep(300, 900, 0.3, "sawtooth", 0.06);
         ctx.later(resolve, 520 / pace);
@@ -434,6 +538,7 @@
         hits++; setPip(hits - 1);
         if (chosen.o.kind === "pic") ctx.say(chosen.o.spoken);
         mood("cheer");
+        if (alien) { if (hits === 1) bossLasers(); else if (hits === 2) bossRam(); else bossRocket(); return; }
         if (hits === 1) lasers(); else if (hits === 2) shieldBurst(); else rocketFinale();
       }
       function lasers() {
@@ -530,6 +635,9 @@
         misses++; setPip(3 + misses - 1);
         mood("sad");
         ctx.say(st.answer);
+        if (alien) { bossMood("laugh", misses >= 3 ? 0 : 1800); word(TEXT.haha, true, U.x, U.y - uh * 0.55); }
+        if (alien && misses === 2) { bossCharge(); return; }
+        if (alien && misses === 3) { bossMissile(); return; }
         if (misses === 1) laserHit(); else if (misses === 2) crash(); else missileDeath();
       }
       function damage(level) {
@@ -550,7 +658,7 @@
           ctx.later(() => shipEl.classList.remove("zapped"), 600);
           ctx.later(() => shipEl.classList.remove("dz"), 2200);
           smoke(P.sx, P.sy, 4, true);
-          retreat(500);
+          if (alien) ctx.later(hidePlates, 500); else retreat(500);
           ctx.later(nextQuestion, 1900 / pace);
         }
       }
@@ -640,6 +748,128 @@
         ctx.say(st.answer);
       }
 
+      // ---------- Boss Battle: the big UFO's moves ----------
+      function bossLasers() {
+        itemPop("🔫"); word(TEXT.pew, false, P.sx + u * 0.6, P.sy - u * 1.1);
+        const e = chosen;
+        for (let v = 0; v < 3; v++) {
+          ctx.later(() => {
+            [-1, 1].forEach((s) => bolt(P.sx + sw * 0.18, P.sy + s * sh * 0.4, e.x - uw * 0.1, e.y, "#5dff7a", 260 / pace, v === 2 && s === 1 ? blowIt : (v < 2 ? hurtIt : null)));
+            tone(1300 - v * 100, 0.07, "square", 0.08); sweep(1800, 500, 0.12, "sawtooth", 0.06);
+          }, (v * 170) / pace);
+        }
+        function hurtIt() { e.el.classList.add("hurt"); ctx.later(() => e.el.classList.remove("hurt"), 90); burst(e.x - uw * 0.1, e.y, ["#5dff7a", "#fff"], 4, u * 0.4, u * 0.07, 300); }
+        function blowIt() {
+          boom(e.x, e.y, u * 2.2); shake(320, 6); flash("#e9fff0", 240);
+          word(TEXT.blast, false, e.x, e.y - u, true);
+          // The plate flies off, spinning.
+          const r = e.el.getBoundingClientRect(), v = view.getBoundingClientRect();
+          const c = e.el.cloneNode(true);
+          c.className = "sbz-pt"; c.style.cssText += `;position:absolute;left:${r.left - v.left}px;top:${r.top - v.top}px;width:${r.width}px;height:${r.height}px;margin:0;font-size:${getComputedStyle(e.el).fontSize}`;
+          fx.appendChild(c);
+          if (!reduce) c.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${u * 2}px, ${H * 0.7}px) rotate(540deg) scale(.5)`, opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.3,0,.8,.6)", fill: "forwards" });
+          ctx.later(() => c.remove(), 1150);
+          e.el.classList.add("off");
+          scorch();
+          U.dmg = 1; U.el.classList.add("d1");
+          U.x += u * 0.6;   // knocked back (it springs back to its spot)
+          U.el.classList.remove("jolt"); void U.el.offsetWidth; U.el.classList.add("jolt");
+          bossMood("hurt", 1400);
+          ctx.later(hidePlates, 300);
+          ctx.later(nextQuestion, 1600 / pace);
+        }
+      }
+      function bossRam() {
+        itemPop("🛡️"); word(TEXT.shield, false, P.sx + u * 0.8, P.sy - u * 1.1);
+        shipEl.classList.add("shield");
+        [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.1, "triangle", 0.09, i * 0.06));
+        bossMood("angry");
+        ctx.later(() => {
+          P.ram = true; P.tx = U.x; P.rate = 5;
+          speedLines(800 / pace); sweep(180, 1500, 0.6, "sawtooth", 0.08); noise(0.5, "bandpass", 700, 2600, 0.12);
+        }, 650 / pace);
+      }
+      function ramHit() {
+        P.ram = false;
+        const x = U.x - uw * 0.45, y = P.y;
+        boom(x, y, u * 2.8); flash("#dffcff", 300); shake(600, 11);
+        word(TEXT.clang, false, x, y - u * 1.1, true);
+        burst(x, y, ["#8ff", "#fff"], 10, u, u * 0.09, 600);
+        tone(1800, 0.1, "square", 0.08); tone(900, 0.2, "triangle", 0.08, 0.05);
+        U.x += u * 2.2; U.rotV = 520; U.dmg = 2; U.el.classList.add("d2"); scorch();
+        bossMood("hurt", 1600);
+        hidePlates();
+        P.tx = restX(); P.x -= u * 0.6; P.rate = 3;   // bounce back
+        ctx.later(() => shipEl.classList.remove("shield"), 900 / pace);
+        ctx.later(nextQuestion, 1800 / pace);
+      }
+      function bossRocket() {
+        done = true; phase = "final"; ctx.freezeTimer();
+        itemPop("🚀"); word(TEXT.rocket, false, P.sx + u * 0.8, P.sy - u * 1.1);
+        [523, 659, 784].forEach((f, i) => tone(f, 0.1, "triangle", 0.1, i * 0.08));
+        bossMood("angry");
+        ctx.later(() => {
+          sweep(200, 1400, 0.7, "sawtooth", 0.08); noise(0.7, "bandpass", 600, 2200, 0.12);
+          missile(P.sx + sw * 0.45, P.sy, U.x - uw * 0.2, U.y, 700 / pace, false, "#e63946", () => {
+            flash("#fff", 900); shake(900, 12);
+            boom(U.x - uw * 0.2, U.y, u * 5);
+            word(TEXT.boom, false, U.x, U.y - uh * 0.6, true);
+            hidePlates();
+            for (let i = 0; i < 5; i++) ctx.later(() => boom(U.x + (Math.random() - 0.5) * uw * 0.8, U.y + (Math.random() - 0.5) * uh * 0.5, u * (1.6 + Math.random())), 120 + i * 150);
+            U.el.classList.add("burnt");
+            bossMood("cry");
+            // ... and down it goes, spinning and smoking.
+            ctx.later(() => {
+              U.falling = true; U.rotV = 160; U.tx = U.x + u; U.ty = H + uh; U.rate = 0.9;
+              sweep(1400, 120, 1.6, "sawtooth", 0.07);
+              for (let i = 0; i < 8; i++) ctx.later(() => ufoSmoke(1), i * 140);
+            }, 700);
+            ctx.later(celebrate, 1300);
+          });
+        }, 600 / pace);
+      }
+      function bossCharge() {
+        itemPop("💥"); word(TEXT.watch, true, W * 0.5, H * 0.14);
+        hidePlates();
+        U.el.classList.add("rev");
+        sweep(300, 900, 0.4, "sawtooth", 0.07);
+        ctx.later(() => {
+          U.el.classList.remove("rev"); U.charging = true; U.tx = P.x; U.rate = 4.5;
+          sweep(500, 150, 0.5, "sawtooth", 0.07);
+        }, 700 / pace);
+      }
+      function chargeHit() {
+        U.charging = false;
+        const x = P.x + sw * 0.4, y = P.y;
+        boom(x, y, u * 2.6); flash("#fff6c9", 400); shake(600, 10);
+        word(TEXT.crash, true, x, y - u * 1.1, true);
+        shipEl.classList.add("spin", "dz"); damage(2);
+        ctx.later(() => shipEl.classList.remove("spin"), 1200);
+        ctx.later(() => shipEl.classList.remove("dz"), 2500);
+        smoke(P.sx, P.sy, 6, false);
+        U.tx = ufoRestX(); U.rate = 1.4;
+        ctx.later(nextQuestion, 2000 / pace);
+      }
+      function bossMissile() {
+        done = true; phase = "final"; ctx.freezeTimer();
+        itemPop("🎯"); word(TEXT.missile, true, W * 0.5, H * 0.16, true);
+        siren.classList.add("on");
+        hidePlates();
+        const wn = document.createElement("div");
+        wn.className = "sbz-warn"; wn.textContent = "⚠️"; wn.style.cssText = `left:${P.sx}px;top:${Math.max(u * 0.4, P.sy - sh * 0.8)}px;`;
+        fx.appendChild(wn);
+        for (let i = 0; i < 4; i++) { tone(1000, 0.1, "square", 0.09, i * 0.22); tone(750, 0.1, "square", 0.09, i * 0.22 + 0.11); }
+        U.el.classList.add("rev");
+        ctx.later(() => {
+          U.el.classList.remove("rev");
+          sweep(1600, 300, 0.7, "sawtooth", 0.07);
+          missile(U.x - uw * 0.15, U.y + uh * 0.3, P.sx + sw * 0.25, P.sy, 800 / pace, true, "#ffb300", () => {
+            wn.remove(); siren.classList.remove("on");
+            explodeShip();
+          });
+        }, 1000 / pace);
+      }
+
       // ---------- The loop ----------
       let last = null;
       function frame(t) {
@@ -674,8 +904,24 @@
           EN.forEach((e) => { if (!e.dead && P.x + sw * 0.42 >= e.x - ew * 0.3) smash(e); });
           if (P.x >= W + sw * 1.1) dashDone();
         }
+        // Boss Battle: the big UFO and its plates
+        if (alien) {
+          if (P.ram && P.x + sw * 0.42 >= U.x - uw * 0.45) ramHit();
+          if (!U.charging && !U.falling && U.x < W + uw * 0.4) U.tx = ufoRestX();   // (follows a resize)
+          U.x += (U.tx - U.x) * Math.min(1, dt * U.rate);
+          U.y += (U.ty - U.y) * Math.min(1, dt * (U.falling ? U.rate : 3));
+          U.rot += U.rotV * dt;
+          if (!U.falling) {
+            U.rotV *= Math.max(0, 1 - dt * 2.2);
+            if (Math.abs(U.rotV) < 60) { U.rotV = 0; U.rot = ((U.rot % 360) + 540) % 360 - 180; U.rot += (0 - U.rot) * Math.min(1, dt * 3); }
+          }
+          U.el.style.transform = `translate(${(U.x - uw / 2).toFixed(1)}px, ${(U.y - uh / 2).toFixed(1)}px) rotate(${U.rot.toFixed(1)}deg)`;
+          PL.forEach((p) => { p.x = U.x + (p.fx - 0.5) * uw; p.y = U.y + (p.fy - 0.5) * uh; });
+          if (U.charging && U.x - uw * 0.45 <= P.x + sw * 0.42) chargeHit();
+          if (U.dmg && !U.falling && Math.random() < 0.03 * U.dmg && !done) ufoSmoke(1);
+        }
         // the enemies
-        EN.forEach((e) => {
+        if (!alien) EN.forEach((e) => {
           if (e.dead) return;
           e.x += (e.tx - e.x) * Math.min(1, dt * e.rate);
           e.y += (e.ty - e.y) * Math.min(1, dt * 5);
@@ -692,6 +938,7 @@
         done = true;
         EN.forEach((e) => { if (!e.dead && e.o) e.el.classList.add(e.o.right ? "right" : "bad"); });
         shipEl.classList.add("dz"); mood("sad");
+        if (alien) { bossMood("laugh"); word(TEXT.haha, true, U.x, U.y - uh * 0.55); }
         ctx.say(st.answer);
       });
       function onKey(e) {
@@ -703,6 +950,7 @@
 
       layout();
       P.x = restX(); P.tx = P.x; P.y = laneY(1); P.lane = 1;
+      if (alien) { U.x = W + uw; U.tx = ufoRestX(); U.y = U.ty = H * 0.5; }
       setCard();
       const ro = new ResizeObserver(layout);
       ro.observe(view);
@@ -721,7 +969,7 @@
         }
         await f.until(() => ctx.ended, 6000);
       });
-      return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };
+      return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); clearTimeout(bmT); };
     },
   });
 })();

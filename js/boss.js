@@ -99,8 +99,7 @@
       instruction: ["FEED THE\nKITTY! 🐟", "CHASE THE\nYARN! 🧶", "TICKLE THE\nTUMMY! 🤭"],
       stages: [["fishing"], ["yarn-chase"], ["tickle-tummy"]],
     },
-    // The three added 2026-12-05 (to make 8). Octopus Boss's games draw him in (bossArt: ["octopus"]);
-    // Alien and Snowman still watch from the corner seat, so their story lives in the instructions and scenes.
+    // The three added 2026-12-05 (to make 8). Their games draw them in (bossArt: ["octopus"] / ["alien"] / ["snowman"]).
     octopus: {
       id: "octopus", icon: "🐙", name: "OCTOPUS BOSS", color: "#c77dff", dark: "#5a1f85",
       intro: "Blub blub! I am Octopus Boss! Eight arms, eight times the trouble!",
@@ -124,10 +123,11 @@
       defeatLine: "Waaah! I want my mummy! Zorp... bye bye!",
       defeatWord: "ZORP... BYE!",
       hitWord: "ZAP!",
-      // He hides among fakes (spot the imposter), you fix your rocket to chase him, then a space battle;
-      // beaten, he cries and blasts off home.
-      instruction: ["SPOT THE\nFAKE! 👽", "FIX THE\nROCKET! 🚀", "SPACE\nBATTLE! 🛸"],
-      stages: [["spot-imposter", "alien-twins"], ["rocket-fix", "robot-repair"], ["space-blitz", "beam-knight"]],
+      // He escapes in his UFO while you fix your rocket (Rocket Fix), his bomb-carrying aliens get beamed up into
+      // his UFO and blow up in it (Alien Twins), then a space battle against his one big UFO (Space Blitz);
+      // beaten, he cries and blasts off home. Each game draws him in (bossArt: ["alien"]).
+      instruction: ["FIX THE\nROCKET! 🚀", "BEAM UP\nTHE TWINS! 💣", "SPACE\nBATTLE! 🛸"],
+      stages: [["rocket-fix", "robot-repair"], ["alien-twins", "spot-imposter"], ["space-blitz", "beam-knight"]],
     },
     snowman: {
       id: "snowman", icon: "⛄", name: "SNOWMAN BOSS", color: "#9fdcff", dark: "#2d6f99",
@@ -138,9 +138,11 @@
       defeatLine: "Oh no... the sunshine... I'm melting!",
       defeatWord: "MELTY!",
       hitWord: "DRIP!",
-      // Build a snowman army bigger than his, race him down the mountain, then carve his ice palace;
-      // beaten, the sunshine comes back and he melts into a puddle with his hat and carrot on top.
-      instruction: ["BUILD A\nSNOWMAN! ⛄", "RACE DOWN\nTHE HILL! 🐧", "CARVE THE\nICE! 🧊"],
+      // A snowball fight (build your snowman; a wrong piece and he knocks it down, finish it and it pelts him),
+      // a race down the hill (every fish gets your penguin closer, then BONK, off his sled), then free the sunshine
+      // he froze in a block of ice (it bursts out and he starts melting). Each game draws him in (bossArt: ["snowman"]).
+      // Beaten, the sunshine comes back and he melts into a puddle with his hat and carrot on top.
+      instruction: ["SNOWBALL\nFIGHT! ⛄", "CATCH\nHIM! 🐧", "FREE THE\nSUN! ☀️"],
       stages: [["snowman"], ["penguin-slide", "rail-grind"], ["ice-sculptor", "glove-hunt"]],
     },
   };

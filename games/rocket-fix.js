@@ -3,6 +3,9 @@
 // missing (dashed). Spare sections float about beside it: tap the right one and it clicks into place, then
 // 3-2-1… BLAST OFF (flames, smoke, it zooms up) and a new rocket rolls in. A wrong section fizzles and the
 // rocket wobbles (✕). 3 launches win; 2 fizzles and you lose (it's dramatic: one mistake allowed).
+// Boss Battle (bossArt: Alien Boss's stage 1): his UFO is parked on a little planet at the top right and he stands
+// beside it. Each launch scares him: 1 he hops into the UFO, 2 it lifts off and starts to drift away, 3 it zooms off
+// (and your rocket blasts off after it). A fizzle makes him laugh; losing (or the clock) and he flies off laughing.
 (function () {
   const TEXT = {
     name: { en: "Rocket Fix" },
@@ -20,6 +23,7 @@
     blast: "BLAST OFF!",
     fizz: "FIZZLE!",
     missing: "What's missing?",
+    boss: { laugh: "HA HA!", zorp: "ZORP!", eek: "UH-OH!", bye: "BYE BYE!", catchMe: "CATCH ME!" },
   };
   const GOAL = 3, MISSES = 2, BEAT_MS = 900;
   const COLORS = ["#e8173c", "#ffffff", "#2f8fe0", "#ffd400", "#4dd36b", "#b04dff"];
@@ -65,6 +69,37 @@
   @keyframes rk-wobble { 25% { rotate:-6deg; } 75% { rotate:6deg; } }
   @keyframes rk-float { from { translate:0 -6px; rotate:-4deg; } to { translate:0 6px; rotate:4deg; } }
   @keyframes rk-word { from { opacity:1; scale:.4; } 30% { scale:1.2; } 80% { opacity:1; } to { opacity:0; scale:1; } }
+  /* Boss Battle: Alien Boss's little planet at the top right with his UFO parked on it (--bu) */
+  .rk-sky.boss .rk-moon { display:none; }
+  .rk-sky.boss .rk-pic { right:auto; left:3%; top:4%; }
+  .rk-bs { position:absolute; right:2%; top:3%; width:calc(var(--bu) * 1.55); height:calc(var(--bu) * 1.25); z-index:2; pointer-events:none; }
+  .rk-planet { position:absolute; left:8%; width:84%; top:calc(var(--bu) * .64); height:calc(var(--bu) * .5); border:4px solid #111; border-radius:50%; box-sizing:border-box;
+    background:radial-gradient(ellipse 16% 12% at 30% 30%, #8a6fc4 0 90%, transparent 100%), radial-gradient(ellipse 11% 8% at 68% 24%, #8a6fc4 0 90%, transparent 100%),
+      radial-gradient(ellipse 13% 10% at 55% 66%, #8a6fc4 0 90%, transparent 100%), radial-gradient(circle at 35% 25%, #d9c8ff, #9a7ae0 55%, #5f45a8); box-shadow:inset -10px -8px 0 rgba(0,0,0,.2); }
+  .rk-bu { position:absolute; right:4%; top:0; width:var(--bu); height:calc(var(--bu) * .7); transition:translate 1.8s ease-in-out; }
+  .rk-bu.lift { translate:calc(var(--bu) * -.4) calc(var(--bu) * -.06); }
+  .rk-bu.go { transition:translate 1.5s cubic-bezier(.5,0,.9,.5); translate:calc(var(--bu) * 3) calc(var(--bu) * -2.4); }
+  .rk-bui { position:absolute; inset:0; }
+  .rk-bu.lift .rk-bui, .rk-bu.go .rk-bui { animation:rk-hover .6s ease-in-out infinite alternate; }
+  .rk-bui > * { position:absolute; box-sizing:border-box; }
+  .rk-bglass { left:22%; right:22%; top:0; height:62%; z-index:2; border:4px solid #111; border-bottom:0; border-radius:50% 50% 0 0 / 90% 90% 0 0;
+    background:radial-gradient(ellipse 30% 22% at 34% 26%, rgba(255,255,255,.75), transparent 70%), rgba(170,230,255,.32); }
+  .rk-bdisc { left:0; right:0; top:52%; height:36%; z-index:3; background:linear-gradient(#f2f5fa, #8a96a6); border:4px solid #111; border-radius:50%; }
+  .rk-bdisc::after { content:""; position:absolute; left:10%; right:10%; top:34%; height:30%; background:radial-gradient(circle, #ffd400 0 38%, transparent 42%) 0 0 / 20% 100%; filter:grayscale(1) brightness(.7); }
+  .rk-bu.on .rk-bdisc::after { filter:none; animation:rk-blink .4s steps(2) infinite; }
+  .rk-bfoot { top:80%; width:6%; height:20%; z-index:2; background:#8a96a6; border:3px solid #111; border-radius:3px; }
+  .rk-bfoot.l { left:24%; rotate:12deg; } .rk-bfoot.r { right:24%; rotate:-12deg; }
+  .rk-bu.lift .rk-bfoot, .rk-bu.go .rk-bfoot { display:none; }
+  .rk-bglow { left:28%; right:28%; top:78%; height:40%; z-index:1; opacity:0; transition:opacity .4s; background:radial-gradient(ellipse at 50% 0, rgba(255,240,120,.9), rgba(255,200,60,.3) 50%, transparent 72%); }
+  .rk-bu.lift .rk-bglow, .rk-bu.go .rk-bglow { opacity:1; }
+  .rk-ba { position:absolute; left:calc(var(--bu) * -.46); top:calc(var(--bu) * .25); width:calc(var(--bu) * .5); height:calc(var(--bu) * .5); z-index:1; scale:1.3; transform-origin:50% 100%; }
+  .rk-ba.in { left:25%; top:calc(var(--bu) * .03); scale:1; }
+  .rk-bub { position:absolute; right:88%; top:-4%; padding:.2em .45em; background:#fff; border:3px solid #111; border-radius:12px; font-size:max(13px, calc(var(--bu) * .12)); line-height:1;
+    color:#111; white-space:nowrap; z-index:5; opacity:0; transition:opacity .15s; }
+  .rk-bub.on { opacity:1; animation:rk-bub .3s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes rk-hover { from { translate:0 -4px; rotate:-3deg; } to { translate:0 4px; rotate:3deg; } }
+  @keyframes rk-blink { 50% { filter:hue-rotate(140deg); } }
+  @keyframes rk-bub { from { scale:.4; } }
   @media (prefers-reduced-motion: reduce) { .rk-sec.gap, .rk-spare, .rk-flame, .rk-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("rk-css")) return; const s = document.createElement("style"); s.id = "rk-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -79,6 +114,8 @@
     duration: 15000, // (the countdowns and launches are beats: they don't count)
     input: "tap",
     tutorial: true,
+    bossArt: ["alien"], // Boss Battle: Alien Boss's stage 1 (he escapes in his UFO while you fix the rocket)
+    bossDuration: 20000,
 
     start(ctx) {
       injectCss();
@@ -98,13 +135,61 @@
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
       pic.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
 
-      let W = 0, H = 0, sw = 80, sh = 50;
+      let W = 0, H = 0, sw = 80, sh = 50, bu = 120;
+
+      // ---------- Boss Battle: Alien Boss escaping in his UFO ----------
+      const alien = !!(window.Boss && window.Boss.fighting(ctx) === "alien");
+      let bScene = null, bUfo = null, bWrap = null, bEl = null, bBub = null, seated = false, gone = false;
+      if (alien) {
+        sky.classList.add("boss");
+        bScene = document.createElement("div");
+        bScene.className = "rk-bs";
+        bScene.innerHTML = '<div class="rk-planet"></div><div class="rk-bu"><div class="rk-bui"><div class="rk-bglow"></div><div class="rk-bfoot l"></div><div class="rk-bfoot r"></div>' +
+          '<div class="rk-ba"><div class="rk-bub"></div></div><div class="rk-bglass"></div><div class="rk-bdisc"></div></div></div>';
+        sky.insertBefore(bScene, rocket);
+        bUfo = bScene.querySelector(".rk-bu"); bWrap = bScene.querySelector(".rk-ba"); bBub = bScene.querySelector(".rk-bub");
+        bEl = window.Boss.el("alien", "calc(var(--bu) * .5)");
+        bWrap.prepend(bEl);
+      }
+      let bubT = null;
+      function bossSay(text, mood, ms) {
+        if (!alien) return;
+        bBub.textContent = text;
+        bBub.classList.remove("on"); void bBub.offsetWidth; bBub.classList.add("on");
+        if (mood !== undefined) window.Boss.setMood(bEl, mood);
+        clearTimeout(bubT);
+        bubT = setTimeout(() => { bBub.classList.remove("on"); if (!gone && !done) window.Boss.setMood(bEl, null); }, ms || 1300);
+      }
+      function hop() {
+        if (!alien || seated) return;
+        seated = true;
+        const dx = bu * 0.71, dy = bu * -0.22;
+        sweep(300, 900, 0.25, "square", 0.06); // boing
+        if (reduceMotion) { bWrap.classList.add("in"); return; }
+        const a = bWrap.animate([{ translate: "0 0" }, { translate: `${dx * 0.5}px ${-bu * 0.5}px`, scale: 1.15, offset: 0.5 }, { translate: `${dx}px ${dy}px`, scale: 1 }], { duration: 650, easing: "ease-in-out", fill: "forwards" });
+        ctx.later(() => { bWrap.classList.add("in"); a.cancel(); }, 660);
+      }
+      // A launch scares him: 1 into the UFO, 2 lift off, 3 away he goes.
+      function bossStep(n) {
+        if (!alien || gone) return;
+        if (n === 1) { bossSay(TEXT.boss.eek, "angry", 900); ctx.later(hop, 350); ctx.later(() => { bUfo.classList.add("on"); tone(140, 0.4, "sawtooth", 0.05); }, 1100); }
+        else if (n === 2) { hop(); bUfo.classList.add("on", "lift"); bossSay(TEXT.boss.zorp, "angry", 1100); sweep(150, 500, 1.4, "sine", 0.06); }
+        else flyOff(TEXT.boss.catchMe, "laugh");
+      }
+      function flyOff(text, mood) {
+        if (!alien || gone) return;
+        gone = true;
+        bossSay(text, mood, 2400);
+        const go = () => { bUfo.classList.add("on", "lift"); ctx.later(() => { bUfo.classList.add("go"); sweep(200, 1500, 1.2, "sine", 0.07); }, 250); };
+        if (!seated) { hop(); ctx.later(go, 700); } else go();
+      }
       function layout() {
         W = sky.clientWidth; H = sky.clientHeight;
         const n = st.cells.length;
         sh = Math.max(30, Math.min((H * 0.72) / (n + 0.6), 70));
         sw = Math.min(sh * 1.7, W * 0.26);
         sky.style.setProperty("--sh", `${sh}px`); sky.style.setProperty("--sw", `${sw}px`);
+        if (alien) { bu = Math.max(70, Math.min(W * 0.26, H * 0.34, 190)); sky.style.setProperty("--bu", `${bu}px`); }
         placeSpares();
       }
 
@@ -197,6 +282,7 @@
             ctx.later(() => s.remove(), 920);
           }
           ctx.confetti(fx, W * 0.34, H * 0.3, { count: 40 });
+          bossStep(hits);
         }, 350 + 3 * 380);
         if (last) { ctx.later(() => { done = true; ctx.win(); }, 1700); busy = true; return; }
         ctx.later(() => {
@@ -211,8 +297,9 @@
         rocket.classList.remove("wobble"); void rocket.offsetWidth; rocket.classList.add("wobble");
         noise(0.5, "highpass", 3000, 800, 0.3); sweep(600, 150, 0.5, "sawtooth", 0.07); // fzzzz…
         word(TEXT.fizz, true);
+        if (missN < MISSES) bossSay(TEXT.boss.laugh, "laugh");
         if (!reduceMotion) sp.el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.3) rotate(90deg)" }], { duration: 400 });
-        if (missN >= MISSES) { done = true; ctx.lose(); showAnswer(); ctx.say(st.say); return; }
+        if (missN >= MISSES) { done = true; ctx.lose(); showAnswer(); ctx.say(st.say); flyOff(TEXT.boss.bye, "laugh"); return; }
         ctx.later(() => { busy = false; }, 500);
       }
       function showAnswer() { const g = secs[st.gap]; g.classList.remove("gap"); g.classList.add("answer"); g.firstChild.textContent = st.answer; }
@@ -225,7 +312,7 @@
       }
       function replay() { if (!done && st.prompt) ctx.say(st.prompt); }
 
-      ctx.onTimeout(() => { done = true; showAnswer(); ctx.say(st.say); });
+      ctx.onTimeout(() => { done = true; showAnswer(); ctx.say(st.say); flyOff(TEXT.boss.bye, "laugh"); });
       const ro = new ResizeObserver(layout);
       ro.observe(sky);
       showStep();
@@ -239,7 +326,7 @@
           await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
         }
       });
-      return () => { done = true; ro.disconnect(); };
+      return () => { done = true; ro.disconnect(); clearTimeout(bubT); };
     },
   });
 })();

@@ -79,6 +79,15 @@
   .png-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:1.9rem; color:#3d8bfd; -webkit-text-stroke:2px #111; paint-order:stroke fill;
     text-shadow:0 4px 0 #111; white-space:nowrap; animation:png-word 1s ease-out forwards; }
   .png-word.bad { color:#a86a35; }
+  /* Boss Battle (Snowman Boss's stage 2): he sleds along ahead of you at the top right */
+  .png-bb { position:absolute; left:0; top:0; width:var(--bbz); height:calc(var(--bbz) * 1.2); z-index:5; pointer-events:none; }
+  .png-bbi { position:absolute; inset:0; animation:png-sled .35s ease-in-out infinite alternate; }
+  .png-bb .bx-boss { position:absolute; left:0; top:0; }
+  .png-bb .bx-bub { left:20%; }
+  .png-sled { position:absolute; left:-8%; right:-8%; top:84%; height:10%; background:#e8173c; border:3px solid #111; border-radius:6px 40% 6px 6px; z-index:1; }
+  .png-sled::after { content:""; position:absolute; left:-4%; right:-12%; top:130%; height:50%; border:3px solid #111; border-top:none; border-radius:0 0 30% 6px; }
+  .png-bspray { position:absolute; left:-36%; top:74%; width:34%; height:26%; background:radial-gradient(circle, #fff 0 30%, transparent 32%) 0 0 / 33% 50%; animation:png-spray .2s linear infinite; }
+  @keyframes png-sled { from { translate:0 0; rotate:-2deg; } to { translate:0 -4%; rotate:2deg; } }
   @keyframes png-roll { from { transform:translate(-25%, -15%); } to { transform:translate(25%, 15%); } }
   @keyframes png-chomp { to { transform:scaleY(.4); } }
   @keyframes png-flap { from { transform:rotate(-20deg); } to { transform:rotate(20deg); } }
@@ -99,6 +108,8 @@
     duration: 22000,
     input: "tap",
     tutorial: true,
+    bossArt: ["snowman"], // Boss Battle: Snowman Boss's stage 2 (race him down the hill: every fish gets you closer)
+    bossDuration: 26000,
 
     start(ctx) {
       injectCss();
@@ -142,6 +153,39 @@
       ctx.root.appendChild(wrap);
       const hitPips = pips.querySelector(".hits").children, missPips = pips.children[1].children;
       const lanes = ice.querySelectorAll(".png-lane");
+
+      // ---------- Boss Battle: race Snowman Boss down the hill ----------
+      // He sleds along ahead of you at the top right. Every fish you catch, your penguin slides closer; every
+      // boot, he pulls away again (HA HA!). The 4th fish: you catch him up and BONK his sled, and he tumbles off
+      // into the snow. Lose and he zooms off laughing.
+      const sb = !!(window.Boss && window.Boss.fighting(ctx) === "snowman");
+      let bb = null, bEl = null, bBub = null, gain = 0, bonk = false, bbz = 0;
+      if (sb) {
+        bb = document.createElement("div");
+        bb.className = "png-bb";
+        bb.innerHTML = '<div class="png-bbi"><div class="png-bspray"></div><div class="png-sled"></div></div>';
+        bEl = window.Boss.el("snowman", "var(--bbz)");
+        bb.firstChild.appendChild(bEl);
+        ice.insertBefore(bb, fx);
+      }
+      function bossSay(text, mood, ms) {
+        if (!sb) return;
+        if (bBub) bBub.remove();
+        const s = (bBub = document.createElement("div"));
+        s.className = "bx-bub";
+        s.textContent = text;
+        bEl.appendChild(s);
+        if (mood !== undefined) window.Boss.setMood(bEl, mood);
+        ctx.later(() => { if (bBub === s) { s.remove(); bBub = null; } if (!done && mood) window.Boss.setMood(bEl, null); }, ms || 1200);
+      }
+      const pxAt = () => W * (0.2 + 0.075 * gain);
+      // He zooms off to the right, laughing (you lost).
+      function bossEscape(text) {
+        if (!sb || bonk) return;
+        bossSay(text, "laugh", 2500);
+        if (!reduceMotion) bb.animate([{ transform: "none" }, { transform: `translateX(${bbz * 0.4}px)`, offset: 0.3 }, { transform: `translateX(${bbz * 2}px)` }], { duration: 1200, delay: 500, easing: "ease-in", fill: "forwards" });
+        sweep(500, 1200, 0.5, "square", 0.05, 0.5);
+      }
       const bits = ice.querySelector(".png-bits"), trees = ice.querySelector(".png-trees"), hills = ice.querySelector(".png-hills");
 
       let W = 0, H = 0, pz = 60, fz = 70, px = 0, laneY = [0, 0];
@@ -149,7 +193,12 @@
         W = ice.clientWidth; H = ice.clientHeight;
         pz = Math.max(46, Math.min(H * 0.17, W * 0.12, 84));
         fz = Math.max(56, Math.min(H * 0.22, W * 0.16, 100));
-        laneY = [H * 0.42, H * 0.76]; px = W * 0.2;
+        laneY = [H * 0.42, H * 0.76]; px = sb ? pxAt() : W * 0.2;
+        if (sb) {
+          bbz = Math.max(50, Math.min(H * 0.22, W * 0.2, 120));
+          ice.style.setProperty("--bbz", `${bbz}px`);
+          bb.style.left = `${W - bbz * 1.2}px`; bb.style.top = `${Math.max(2, H * 0.3 - bbz * 1.2)}px`;
+        }
         ice.style.setProperty("--pz", `${pz}px`); ice.style.setProperty("--fz", `${fz}px`); ice.style.setProperty("--lh", `${H * 0.26}px`);
         lanes[0].style.top = `${laneY[0]}px`; lanes[1].style.top = `${laneY[1]}px`;
       }
@@ -199,7 +248,12 @@
         const dt = last == null ? 0 : Math.min(50, ts - last) / 1000;
         last = ts;
         const now = performance.now();
-        const v = (W + fz - px) / cross;
+        const v = (W + fz - W * 0.2) / cross;
+        // (Boss Battle: the penguin creeps up on Snowman Boss; on the 4th fish it whooshes up into his sled.)
+        if (sb) {
+          const tx = bonk ? W - bbz * 1.2 - pz * 0.5 : pxAt();
+          px += (tx - px) * Math.min(1, dt * (bonk ? 9 : 4));
+        }
         if (started && !done && now >= nextAt) { spawn(); nextAt = now + gap * 1000; }
         // The world whizzes past (the ice at the fish's speed, the trees a bit slower, the hills slower still).
         if (started && !done) scroll += v * dt;
@@ -219,7 +273,7 @@
           ctx.later(() => s.remove(), 470);
         }
         // The penguin glides to its lane.
-        const want = laneY[lane] - pz / 2;
+        const want = bonk ? Math.max(2, H * 0.3 - pz * 0.9) : laneY[lane] - pz / 2;
         py = py == null ? want : py + (want - py) * Math.min(1, dt * 12);
         pen.style.transform = `translate(${px - pz * 0.7}px, ${py}px)`;
         if (spin > 0) spin -= dt;
@@ -245,7 +299,33 @@
         if (f.o.kind === "pic") ctx.say(f.o.spoken);
         hitPips[hits].classList.add("on");
         hits++;
+        if (sb && hits >= GOAL) { done = true; bossBonk(); return; }
+        if (sb) { gain++; bossSay(["HEY!", "GO AWAY!", "NOT FAIR!"][Math.min(2, hits - 1)], "angry", 900); }
         if (hits >= GOAL) { done = true; ctx.win(); ctx.confetti(fx, px, laneY[lane] - pz, { count: 90 }); ctx.say(C.answer); }
+      }
+      // The 4th fish: the penguin whooshes up and BONKs his sled; he flies off it, tumbling, and lands head first in the snow.
+      function bossBonk() {
+        ctx.freezeTimer();
+        bonk = true;
+        fish.forEach((f) => { f.judged = true; f.el.classList.add("gone"); });   // (clear the ice for the chase)
+        bossSay("UH-OH!", "angry", 600);
+        sweep(300, 1400, 0.4, "triangle", 0.08);   // whoosh
+        ctx.later(() => {
+          sweep(500, 80, 0.3, "square", 0.12); noise(0.2, "lowpass", 900, 200, 0.5);   // BONK
+          word("BONK!", false, W - bbz, H * 0.3);
+          window.Boss.setMood(bEl, "hurt");
+          if (bBub) { bBub.remove(); bBub = null; }
+          const inner = bb.firstChild;
+          if (!reduceMotion) {
+            bEl.animate([{ transform: "none" }, { transform: `translate(${bbz * 0.15}px, ${-bbz * 0.8}px) rotate(140deg)`, offset: 0.45 }, { transform: `translate(${-bbz * 0.05}px, ${bbz * 0.95}px) rotate(180deg)` }], { duration: 900, easing: "ease-in", fill: "forwards" });
+            inner.querySelector(".png-sled").animate([{ transform: "none" }, { transform: `translateX(${bbz * 3}px) rotate(20deg)` }], { duration: 700, easing: "ease-in", fill: "forwards" });
+          }
+          inner.querySelector(".png-bspray").remove();
+          ctx.later(() => { noise(0.3, "lowpass", 1200, 200, 0.5); word("SPLAT!", false, W - bbz * 0.7, H * 0.3 + bbz * 1.3); }, 900);
+          ctx.confetti(fx, px, H * 0.3, { count: 90 });
+          ctx.say(C.answer);
+          ctx.later(() => ctx.win(), 1000);
+        }, 350);
       }
       // A wrong fish turns into a stinky old boot; the penguin spins.
       function boot(f) {
@@ -261,7 +341,8 @@
         if (f.o.kind === "pic") ctx.say(f.o.spoken);
         missPips[missN].classList.add("on");
         missN++;
-        if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(() => ctx.say(C.answer), 400); }
+        if (sb) { gain = Math.max(0, gain - 1); if (missN < MISSES) bossSay("HA HA!", "laugh", 1000); }
+        if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(() => ctx.say(C.answer), 400); bossEscape("BYE BYE!"); }
       }
       function word(text, bad, x, y) {
         const w = document.createElement("div");
@@ -272,7 +353,7 @@
         ctx.later(() => w.remove(), 1000);
       }
 
-      ctx.onTimeout(() => { done = true; fish.forEach((f) => { if (f.o.right && !f.judged) f.el.classList.add("right"); }); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; fish.forEach((f) => { if (f.o.right && !f.judged) f.el.classList.add("right"); }); ctx.say(C.answer); bossEscape("TOO SLOW!"); });
 
       layout();
       const ro = new ResizeObserver(layout);

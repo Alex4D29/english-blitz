@@ -6,6 +6,10 @@
 // (BEAM ME UP!), which wobbles happily. The wrong one: the beam fizzles, ZAP!, both drop back down with frizzy hair
 // and run about in a panic for a moment, ✕. Beam up every pair (3, 4 from 1.5×) and the saucer zooms off; 3 zaps lose.
 // They wander faster with speed.
+// Boss Battle (bossArt: Alien Boss's stage 2): Alien Boss sits in the saucer's dome and your character stands on the
+// moon at the top left. Every little alien carries a bomb: beam up a right pair and the bombs go off inside the saucer
+// (KA-BOOM!, he's hurt, the saucer gets sootier and smokes), and the last pair sends it spinning off. A wrong pair:
+// the beam fizzles and both aliens throw their bombs at YOU (BOOM, sooty and dizzy; he laughs), then grab new ones.
 (function () {
   const TEXT = {
     name: { en: "Alien Twins" },
@@ -23,6 +27,7 @@
     found: ["BEAM ME UP!", "TWINS!", "ZOOP!", "WHEEE!"],
     zap: "ZAP!",
     win: "TAKE OFF!",
+    boss: { boom: ["BOOM!", "KA-BOOM!", "KABLAM!", "BOOM!"], ouch: "OUCH!", haha: "HA HA!", hahaha: "HA HA HA!", bye: "BYE BYE!" },
   };
   const MISSES = 3;
   const SKINS = ["#7dff6a", "#6ad7ff", "#ff8af0", "#ffd84d", "#b28aff", "#ff9a5c", "#6affc8", "#ff6a8a"];
@@ -89,6 +94,32 @@
   @keyframes alt-step { to { transform:translateY(-30%); } }
   @keyframes alt-roll { from { transform:translate(-25%, -15%); } to { transform:translate(25%, 15%); } }
   @keyframes alt-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
+  /* Boss Battle: Alien Boss in a bigger dome, your character on the moon (--alz), bombs */
+  .alt-sky.boss .alt-ufo { top:calc(3% + var(--uz) * .14); }
+  .alt-sky.boss .alt-dome { left:23%; right:23%; top:-26%; height:84%; background:rgba(190,235,255,.35); }
+  .alt-sky.boss .alt-dome::after { content:""; position:absolute; inset:0; z-index:2; background:radial-gradient(ellipse 26% 18% at 30% 24%, rgba(255,255,255,.8), transparent 70%); }
+  .alt-sky.boss .alt-pilot { display:none; }
+  .alt-boss { position:absolute; left:2%; right:2%; top:4%; }
+  .alt-ufo.hurt { animation:alt-jolt .08s linear 8; }
+  .alt-ufo.d1 .alt-disc, .alt-ufo.d1 .alt-belly { filter:brightness(.75) sepia(.3); }
+  .alt-ufo.d2 .alt-disc, .alt-ufo.d2 .alt-belly { filter:brightness(.5) sepia(.4); }
+  .alt-ufo.d2 .alt-disc::before { content:""; position:absolute; left:58%; top:10%; width:16%; height:70%; background:#111; clip-path:polygon(40% 0, 70% 30%, 45% 50%, 80% 100%, 30% 55%, 55% 35%); }
+  .alt-ufo.crash { animation:none; transition:transform 1.6s cubic-bezier(.5,0,.9,.6); transform:translate(140%, 180%) rotate(260deg); }
+  .alt-me { position:absolute; left:0; top:0; z-index:2; pointer-events:none; }
+  .alt-me .ms { position:absolute; left:0; top:0; }
+  .alt-me.sooty .ms { filter:brightness(.3) saturate(.3); }
+  .alt-me.hit { animation:alt-jolt .07s linear 8; }
+  .alt-bomb { left:68%; top:40%; width:38%; aspect-ratio:1; z-index:1; border:3px solid #111; border-radius:50%; background:radial-gradient(circle at 34% 30%, #888 0 12%, #222 40%, #000); transition:scale .2s; }
+  .alt-bomb::before { content:""; position:absolute; left:52%; top:-34%; width:12%; height:40%; background:#c8a165; border:2px solid #111; border-radius:3px; rotate:20deg; }
+  .alt-bomb::after { content:""; position:absolute; left:58%; top:-62%; width:40%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, #fff 0 20%, #ffd400 40%, #ff6a00 60%, transparent 70%); animation:alt-spark .12s steps(2) infinite; }
+  .alt-al.nobomb .alt-bomb { scale:0; }
+  .alt-fb { position:absolute; left:0; top:0; z-index:9; pointer-events:none; }
+  .alt-fb .alt-bomb { position:absolute; left:0; top:0; width:100%; }
+  .alt-boom { position:absolute; transform:translate(-50%, -50%); line-height:1; pointer-events:none; z-index:9; }
+  .alt-flash { position:absolute; inset:0; z-index:20; background:#fff; opacity:0; pointer-events:none; }
+  .alt-smoke { position:absolute; width:22px; height:22px; border-radius:50%; background:#6a6a78; border:3px solid #111; pointer-events:none; z-index:4; }
+  @keyframes alt-jolt { 0% { translate:-4px 0; } 50% { translate:4px 2px; } 100% { translate:0 -2px; } }
+  @keyframes alt-spark { 50% { scale:.6; } }
   @media (prefers-reduced-motion: reduce) { .alt-ufo, .alt-disc::after, .alt-eye i, .alt-al.walk .alt-in, .alt-al.walk .alt-leg, .alt-beam.fizz, .alt-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("alt2-css")) return; const s = document.createElement("style"); s.id = "alt2-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -103,6 +134,8 @@
     duration: 20000,
     input: "tap",
     tutorial: true,
+    bossArt: ["alien"], // Boss Battle: Alien Boss's stage 2 (he's in the saucer; the aliens carry bombs)
+    bossDuration: 36000,
 
     start(ctx) {
       injectCss();
@@ -125,6 +158,25 @@
       wrap.appendChild(sky);
       ctx.root.appendChild(wrap);
       const ufo = sky.querySelector(".alt-ufo"), beam = sky.querySelector(".alt-beam");
+
+      // ---------- Boss Battle: Alien Boss in the saucer, you on the moon, bombs ----------
+      const alien = !!(window.Boss && window.Boss.fighting(ctx) === "alien");
+      let bEl = null, me = null, meCh = null, dmg = 0;
+      if (alien) {
+        sky.classList.add("boss");
+        const bw = document.createElement("div");
+        bw.className = "alt-boss";
+        bEl = window.Boss.el("alien", "calc(var(--uz) * .5)");
+        bw.appendChild(bEl);
+        sky.querySelector(".alt-dome").appendChild(bw);
+        me = document.createElement("div");
+        me.className = "alt-me";
+        meCh = window.Mascot ? window.Mascot.el("var(--alz)") : document.createElement("div");
+        me.appendChild(meCh);
+        sky.insertBefore(me, fx);
+      }
+      const bossMood = (m, ms) => { if (!alien) return; window.Boss.setMood(bEl, m); if (ms) ctx.later(() => { if (!done) window.Boss.setMood(bEl, null); }, ms); };
+      const meMood = (m) => { if (meCh && window.Mascot && window.Mascot.mood) window.Mascot.mood(meCh, m); };
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
 
       // ---------- The aliens (each half of each pair, a random colour each) ----------
@@ -135,7 +187,7 @@
         el.className = "alt-al walk";
         el.style.setProperty("--ac", cols[i % cols.length]);
         el.style.animationDelay = `${-Math.random()}s`;
-        el.innerHTML = '<div class="alt-in"><div class="alt-ant"></div><div class="alt-leg l"></div><div class="alt-leg r"></div><div class="alt-body"></div><div class="alt-frizz"></div>' +
+        el.innerHTML = '<div class="alt-in"><div class="alt-ant"></div><div class="alt-leg l"></div><div class="alt-leg r"></div><div class="alt-body"></div><div class="alt-frizz"></div>' + (alien ? '<div class="alt-bomb"></div>' : '') +
           '<div class="alt-eye a"><i></i></div><div class="alt-eye b"><i></i></div><div class="alt-eye c"><i></i></div><span class="alt-sign"></span></div>';
         el.querySelector(".alt-sign").textContent = x.h.text;
         el.setAttribute("aria-label", TEXT.alienLabel(x.h.spoken || x.h.text));
@@ -144,14 +196,21 @@
         return { el, pi: x.pi, h: x.h, x: 0, y: 0, dx: Math.cos(a), dy: Math.sin(a), lift: 0, state: "walk", panic: 0 };
       });
 
-      let W = 0, H = 0, az = 80, uz = 160, my = 0;
-      const ufoPt = () => ({ x: W / 2, y: H * 0.03 + uz * 0.46 });
+      let W = 0, H = 0, az = 80, uz = 160, my = 0, mz = 80, meX = 0, meY = 0;
+      const ufoTop = () => H * 0.03 + (alien ? uz * 0.14 : 0);
+      const ufoPt = () => ({ x: W / 2, y: ufoTop() + uz * 0.46 });
       function layout() {
         const first = !W;
         W = sky.clientWidth; H = sky.clientHeight;
         uz = Math.max(110, Math.min(W * 0.34, H * 0.36, 200));
         az = Math.max(62, Math.min(H * 0.21, W / (N + 1.6), 104));
-        my = H * 0.03 + uz * 0.62;
+        my = ufoTop() + uz * 0.62;
+        if (alien) {   // you stand on the moon's rim at the top left
+          mz = Math.min(az * 1.25, uz * 0.75);
+          meX = Math.max(mz * 0.6, W * 0.1); meY = my + az * 0.15;   // (the middle of your feet)
+          sky.style.setProperty("--alz", `${mz}px`);
+          me.style.transform = `translate(${meX - mz / 2}px, ${meY - mz}px)`;
+        }
         sky.style.setProperty("--uz", `${uz}px`); sky.style.setProperty("--az", `${az}px`); sky.style.setProperty("--my", `${my}px`); sky.style.setProperty("--bw", `${az * 1.3}px`);
         als.forEach((a, i) => {
           a.el.querySelector(".alt-sign").style.fontSize = `${a.h.kind === "pic" ? az * 0.32 : Math.min(az * 0.32, (az * 0.92) / ([...a.h.text].length * 0.62))}px`;
@@ -167,6 +226,10 @@
         const x0 = az * 0.55, x1 = W - az * 0.55, y0 = my + az * 0.45, y1 = H - az * 0.55;
         if (a.x < x0) { a.x = x0; a.dx = Math.abs(a.dx); } if (a.x > x1) { a.x = x1; a.dx = -Math.abs(a.dx); }
         if (a.y < y0) { a.y = y0; a.dy = Math.abs(a.dy); } if (a.y > y1) { a.y = y1; a.dy = -Math.abs(a.dy); }
+        if (alien) {   // keep clear of you
+          const cx = meX + mz * 0.5 + az * 0.5, cy = meY + az * 0.5;
+          if (a.x < cx && a.y < cy) { if (cx - a.x < cy - a.y) { a.x = cx; a.dx = Math.abs(a.dx); } else { a.y = cy; a.dy = Math.abs(a.dy); } }
+        }
       }
 
       // ---------- Moving and drawing ----------
@@ -243,10 +306,12 @@
         ctx.later(() => {
           [a, b].forEach((x) => x.el.remove());
           beam.className = "alt-beam"; sel = null;
-          ufo.classList.remove("happy"); void ufo.offsetWidth; ufo.classList.add("happy");
+          if (alien) ufoBoom(found >= N);
+          else { ufo.classList.remove("happy"); void ufo.offsetWidth; ufo.classList.add("happy"); }
           [659, 880].forEach((f, k) => tone(f, 0.1, "triangle", 0.08, k * 0.08));
           ctx.say(P[a.pi].say);
-          if (found >= N) {
+          if (found >= N && alien) { done = true; ctx.freezeTimer(); ctx.later(() => ctx.win(), 1300); }
+          else if (found >= N) {
             done = true; ctx.win();
             ctx.later(() => { ufo.classList.add("go"); sweep(200, 1400, 1.1, "sine", 0.08); word(TEXT.win, false, W / 2, H * 0.3); ctx.confetti(fx, W / 2, H * 0.3, { count: 90 }); }, 300);
           } else busy = false;
@@ -260,10 +325,11 @@
         [a, b].forEach((x) => { x.el.classList.add("zapped"); pop("⚡", x.x, x.y - az * 0.6); });
         missPips[missN].classList.add("on");
         missN++;
+        if (alien) { bombsAtMe(a, b, missN >= MISSES); if (missN >= MISSES) ctx.freezeTimer(); }
         ctx.later(() => {
           beam.className = "alt-beam"; sel = null;
           [a, b].forEach((x) => { release(x); x.panic = 1.2; const t = Math.random() * Math.PI * 2; x.dx = Math.cos(t); x.dy = Math.sin(t); });
-          if (missN >= MISSES) { done = true; ctx.lose(); showPair(); return; }
+          if (missN >= MISSES) { done = true; if (alien) ctx.later(() => ctx.lose(), 600); else ctx.lose(); showPair(); return; }
           busy = false;
         }, 520);
         ctx.later(() => [a, b].forEach((x) => x.el.classList.remove("zapped")), 1700);
@@ -277,6 +343,84 @@
         p.animate([{ opacity: 1, transform: "translate(-50%, -50%) scale(.5)" }, { opacity: 0, transform: "translate(-50%, -120%) scale(1.3)" }], { duration: 600, fill: "forwards" });
         ctx.later(() => p.remove(), 620);
       }
+      // ---------- Boss Battle: booms ----------
+      function boom(x, y, size) {
+        const b = document.createElement("div");
+        b.className = "alt-boom"; b.textContent = "💥"; b.style.fontSize = `${size}px`; b.style.left = `${x}px`; b.style.top = `${y}px`;
+        fx.appendChild(b);
+        b.animate([{ scale: 0.2, opacity: 1 }, { scale: 1.2, opacity: 1, offset: 0.4 }, { scale: 1.5, opacity: 0 }], { duration: reduceMotion ? 1 : 700, fill: "forwards" });
+        ctx.later(() => b.remove(), 720);
+        noise(0.5, "lowpass", 1600, 120, 0.5); tone(70, 0.4, "square", 0.12); sweep(220, 40, 0.5, "sawtooth", 0.09);
+      }
+      function flash() {
+        const f = document.createElement("div");
+        f.className = "alt-flash"; sky.appendChild(f);
+        f.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 350, fill: "forwards" });
+        ctx.later(() => f.remove(), 360);
+      }
+      function shake() { if (!reduceMotion) sky.animate([{ translate: "0 0" }, { translate: "-7px 4px" }, { translate: "7px -4px" }, { translate: "-4px -3px" }, { translate: "0 0" }], { duration: 420 }); }
+      function smoke(x, y, n) {
+        for (let i = 0; i < n; i++) {
+          const s = document.createElement("div");
+          s.className = "alt-smoke"; s.style.left = `${x + (Math.random() - 0.5) * uz * 0.4}px`; s.style.top = `${y}px`;
+          fx.appendChild(s);
+          s.animate([{ transform: "translate(-50%,-50%) scale(.5)", opacity: 0.9 }, { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * uz * 0.5}px), calc(-50% - ${uz * (0.3 + Math.random() * 0.4)}px)) scale(1.8)`, opacity: 0 }],
+            { duration: 1100, delay: i * 90, fill: "both" });
+          ctx.later(() => s.remove(), 1200 + i * 90);
+        }
+      }
+      // A right pair: their bombs go off inside the saucer.
+      function ufoBoom(last) {
+        const u = ufoPt();
+        dmg++;
+        boom(u.x, u.y - uz * 0.1, uz * 0.7); flash(); shake();
+        ctx.later(() => boom(u.x + uz * 0.3, u.y, uz * 0.45), 160);
+        word(TEXT.boss.boom[(found - 1) % TEXT.boss.boom.length], false, u.x, u.y + uz * 0.35);
+        ufo.classList.remove("hurt"); void ufo.offsetWidth; ufo.classList.add("hurt");
+        if (dmg >= 1) ufo.classList.add("d1"); if (dmg >= 2) ufo.classList.add("d2");
+        bossMood("hurt", last ? 0 : 1300);
+        smoke(u.x, u.y, 5);
+        if (!last) { ctx.later(() => ufo.classList.remove("hurt"), 700); return; }
+        // The last one: it spins off, smoking, with him crying inside.
+        ctx.later(() => {
+          window.Boss.setMood(bEl, "cry");
+          ufo.classList.remove("hurt"); ufo.classList.add("crash");
+          sweep(1200, 150, 1.4, "sawtooth", 0.07);
+          for (let i = 0; i < 6; i++) ctx.later(() => { const r = ufo.getBoundingClientRect(), s = sky.getBoundingClientRect(); smoke(r.left - s.left + r.width / 2, r.top - s.top + r.height / 2, 1); }, i * 180);
+          meMood("cheer");
+          ctx.confetti(fx, W / 2, H * 0.35, { count: 70 });
+        }, 700);
+      }
+      // A wrong pair: both aliens throw their bombs at you.
+      function bombsAtMe(a, b, last) {
+        const tx = meX, ty = meY - mz * 0.5;
+        [a, b].forEach((x, k) => {
+          x.el.classList.add("nobomb");
+          const fb = document.createElement("div");
+          fb.className = "alt-fb"; fb.innerHTML = '<div class="alt-bomb"></div>';
+          const s = az * 0.38;
+          fb.style.width = `${s}px`;
+          fx.appendChild(fb);
+          const x0 = x.x + az * 0.35, y0 = x.y - x.lift;
+          fb.animate([{ transform: `translate(${x0}px, ${y0}px) rotate(0)` }, { transform: `translate(${(x0 + tx) / 2}px, ${Math.min(y0, ty) - az * 1.2}px) rotate(300deg)`, offset: 0.5 },
+            { transform: `translate(${tx - s / 2}px, ${ty - s / 2}px) rotate(600deg)` }], { duration: reduceMotion ? 1 : 650 + k * 120, easing: "ease-in", fill: "forwards" });
+          ctx.later(() => fb.remove(), 660 + k * 120);
+        });
+        bossMood("laugh", last ? 0 : 1800);
+        ctx.later(() => {
+          boom(tx, ty, mz * 1.3); flash(); shake();
+          ctx.later(() => boom(tx + mz * 0.3, ty - mz * 0.2, mz * 0.9), 120);
+          me.classList.add("sooty"); me.classList.remove("hit"); void me.offsetWidth; me.classList.add("hit");
+          meMood("sad");
+          pop("💫", tx, ty - mz * 0.6);
+          word(last ? TEXT.boss.hahaha : TEXT.boss.haha, true, W / 2, ufoPt().y + uz * 0.4);
+          smoke(tx, ty, 3);
+        }, 700);
+        if (!last) {
+          ctx.later(() => { me.classList.remove("sooty"); meMood(null); }, 2300);
+          ctx.later(() => [a, b].forEach((x) => x.el.classList.remove("nobomb")), 1900);   // they grab new ones
+        }
+      }
       function word(text, bad, x, y) {
         const w = document.createElement("div");
         w.className = "alt-word" + (bad ? " bad" : "");
@@ -286,7 +430,7 @@
         ctx.later(() => w.remove(), 1000);
       }
 
-      ctx.onTimeout(() => { done = true; showPair(); });
+      ctx.onTimeout(() => { done = true; showPair(); if (alien) { bossMood("laugh"); meMood("sad"); word(TEXT.boss.hahaha, true, W / 2, ufoPt().y + uz * 0.4); } });
 
       layout();
       const ro = new ResizeObserver(layout);
