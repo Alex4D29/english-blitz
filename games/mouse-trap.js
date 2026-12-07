@@ -98,9 +98,10 @@
   .mt-sign.pic { font-size:calc(var(--ms) * .4); }
   .mt-m.caught.right .mt-eye::after { width:24%; height:24%; left:38%; top:38%; animation:none; }
   .mt-m.caught.right .mt-mouth { border-radius:50%; width:26%; left:52%; }
-  .mt-m.caught.wrong .mt-eye { height:8%; top:30%; }
-  .mt-m.caught.wrong .mt-eye::after { display:none; }
-  .mt-m.caught.wrong .mt-mouth { height:10%; top:70%; border-radius:60% 60% 10% 10%; }
+  /* Crying in the cage: googly eyes stay round, pupils droop to the bottom; a small sad frown (no open mouth) */
+  .mt-m.caught.wrong .mt-eye::after { left:30%; top:52%; animation:none; }
+  .mt-m.caught.wrong .mt-mouth { left:46%; width:34%; top:66%; height:14%; background:none; border:0; border-top:4px solid #111; border-radius:50% 50% 0 0; }
+  .mt-m.caught.wrong .mt-mouth::before { display:none; }
   .mt-m.answer .mt-sign { box-shadow:0 0 0 5px #fff, 0 0 0 9px #00b86b; }
   .mt-tear { position:absolute; font-size:1.1rem; animation:mt-tear .6s ease-in infinite; }
   .mt-pop { position:absolute; transform:translate(-50%, -100%) rotate(-5deg); padding:3px 12px; background:#fff; border:4px solid #111; border-radius:99px;

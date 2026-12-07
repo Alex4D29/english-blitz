@@ -70,9 +70,13 @@
   .mk-eye.l { left:16%; } .mk-eye.r { right:12%; top:10%; width:36%; height:38%; }
   .mk-eye.r::after { left:14%; top:40%; }
   .mk-mouth { position:absolute; left:28%; right:28%; top:54%; height:22%; background:#a0263a; border:3px solid #111; border-radius:10% 10% 60% 60%; }
-  .mk-monkey.dizzy .mk-eye { height:5%; top:40%; }
-  .mk-monkey.dizzy .mk-mouth { border-bottom:0; border-top:3px solid #111; border-radius:50% 50% 0 0; top:56%; }
-  .mk-monkey.happy .mk-mouth { height:12%; background:#c0392b; border:3px solid #111; }
+  /* Dizzy (BONK): big googly eyes stay round, pupils whirl in circles; mouth turns into a small wobbly frown */
+  .mk-monkey.dizzy .mk-eye::after { left:26%; top:26%; animation:mk-whirl .45s linear infinite; }
+  .mk-monkey.dizzy .mk-eye.r::after { animation-direction:reverse; }
+  .mk-monkey.dizzy .mk-mouth { left:34%; right:34%; top:62%; height:8%; background:none; border:0; border-top:3px solid #111; border-radius:50% 50% 0 0; }
+  /* Happy: an even bigger grin than the everyday one */
+  .mk-monkey.happy .mk-mouth { left:22%; right:22%; height:28%; background:#c0392b; }
+  @keyframes mk-whirl { from { transform:rotate(0) translateX(22%) rotate(0); } to { transform:rotate(360deg) translateX(22%) rotate(-360deg); } }
   .mk-stars { position:absolute; left:50%; top:0; transform:translateX(-50%); font-size:1.2rem; animation:mk-spin 1s linear infinite; white-space:nowrap; }
   .mk-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:6; }
   /* Boss Battle showdown: the boss climbs its own lane of plain vines on the right */
@@ -89,7 +93,7 @@
   @keyframes mk-live { from { transform:translate(-50%, 0) scale(1); } to { transform:translate(-50%, 0) scale(1.07); } }
   @keyframes mk-fall { to { transform:translateY(240px) rotate(40deg); opacity:0; } }
   @keyframes mk-spin { from { transform:translateX(-50%) rotate(0); } to { transform:translateX(-50%) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .mk-banana, .mk-vine.live .mk-sign, .mk-stars { animation:none !important; } }`;
+  @media (prefers-reduced-motion: reduce) { .mk-banana, .mk-vine.live .mk-sign, .mk-stars, .mk-eye::after { animation:none !important; } }`;
 
   function injectCss() {
     if (document.getElementById("mk-css")) return;
