@@ -78,10 +78,17 @@
   .mt-m.walk .mt-body { animation:mt-scurry .14s ease-in-out infinite alternate; }
   .mt-m.nibble .mt-body { animation:mt-nibble .22s ease-in-out infinite alternate; }
   .mt-torso { position:absolute; left:10%; right:14%; top:28%; bottom:4%; background:var(--mc); border:4px solid #111; border-radius:55% 70% 40% 45% / 60% 70% 40% 40%; }
-  .mt-head { position:absolute; right:-4%; top:16%; width:44%; height:52%; background:var(--mc); border:4px solid #111; border-radius:40% 70% 60% 40%; }
-  .mt-ear { position:absolute; top:-2%; right:22%; width:34%; height:40%; background:#ffb3c7; border:4px solid #111; border-radius:50%; box-shadow:inset 0 0 0 4px var(--mc); }
-  .mt-eye { position:absolute; right:26%; top:38%; width:12%; height:14%; background:#111; border-radius:50%; }
-  .mt-nose { position:absolute; right:-6%; top:50%; width:12%; height:12%; background:#ff5c8a; border:3px solid #111; border-radius:50%; }
+  .mt-head { position:absolute; right:-12%; top:0%; width:62%; height:72%; background:var(--mc); border:4px solid #111; border-radius:45% 60% 55% 50%; }
+  .mt-ear { position:absolute; top:-40%; left:46%; width:54%; height:60%; transform:rotate(20deg); background:#ffb3c7; border:4px solid #111; border-radius:50%; box-shadow:inset 0 0 0 5px var(--mc); }
+  .mt-eye { position:absolute; top:14%; width:30%; height:34%; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; }
+  .mt-eye::after { content:""; position:absolute; left:38%; top:30%; width:46%; height:46%; background:#111; border-radius:50%; animation:mt-roll 1.6s ease-in-out infinite alternate; }
+  .mt-eye.a { left:30%; } .mt-eye.b { left:60%; top:8%; width:36%; height:40%; }
+  .mt-eye.b::after { animation-delay:-.7s; }
+  .mt-nose { position:absolute; right:-10%; top:44%; width:22%; height:20%; background:#ff5c8a; border:3px solid #111; border-radius:50%; }
+  .mt-cheek { position:absolute; left:26%; top:56%; width:20%; height:14%; background:#ff8fb0; border-radius:50%; opacity:.8; }
+  .mt-mouth { position:absolute; left:40%; top:58%; width:50%; height:34%; background:#7a1530; border:3px solid #111; border-top-width:4px; border-radius:10% 10% 60% 60%; overflow:hidden; }
+  .mt-mouth::before { content:""; position:absolute; left:24%; top:0; width:48%; height:46%; background-color:#fff; border:2px solid #111; border-top:0; border-radius:0 0 3px 3px;
+    background-image:linear-gradient(90deg, transparent 47%, #111 47% 53%, transparent 53%); }
   .mt-tail { position:absolute; left:-26%; top:52%; width:40%; height:30%; border:4px solid #111; border-color:#111 transparent transparent transparent; border-radius:50%; transform:rotate(-20deg); }
   .mt-feet { position:absolute; left:28%; right:30%; bottom:-6%; height:10%; border-left:8px solid #111; border-right:8px solid #111; }
   .mt-sign { position:absolute; left:50%; bottom:68%; transform:translateX(-50%); min-width:calc(var(--ms) * .7); height:calc(var(--ms) * .56); padding:0 6px;
@@ -89,8 +96,11 @@
     font-size:calc(var(--ms) * .4); line-height:1; white-space:nowrap; box-shadow:0 4px 0 rgba(0,0,0,.3); }
   .mt-sign::after { content:""; position:absolute; left:50%; top:100%; width:4px; height:calc(var(--ms) * .12); margin-left:-2px; background:#111; }
   .mt-sign.pic { font-size:calc(var(--ms) * .4); }
-  .mt-m.caught.right .mt-eye { height:22%; width:18%; background:#fff; border:3px solid #111; }
-  .mt-m.caught.wrong .mt-eye { height:5%; top:44%; }
+  .mt-m.caught.right .mt-eye::after { width:24%; height:24%; left:38%; top:38%; animation:none; }
+  .mt-m.caught.right .mt-mouth { border-radius:50%; width:26%; left:52%; }
+  .mt-m.caught.wrong .mt-eye { height:8%; top:30%; }
+  .mt-m.caught.wrong .mt-eye::after { display:none; }
+  .mt-m.caught.wrong .mt-mouth { height:10%; top:70%; border-radius:60% 60% 10% 10%; }
   .mt-m.answer .mt-sign { box-shadow:0 0 0 5px #fff, 0 0 0 9px #00b86b; }
   .mt-tear { position:absolute; font-size:1.1rem; animation:mt-tear .6s ease-in infinite; }
   .mt-pop { position:absolute; transform:translate(-50%, -100%) rotate(-5deg); padding:3px 12px; background:#fff; border:4px solid #111; border-radius:99px;
@@ -100,6 +110,7 @@
   @keyframes mt-pulse { 50% { transform:scale(1.05); } }
   @keyframes mt-scurry { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-6%) rotate(3deg); } }
   @keyframes mt-nibble { from { transform:rotate(0); } to { transform:rotate(6deg) translateY(4%); } }
+  @keyframes mt-roll { from { transform:translate(-40%,-25%); } to { transform:translate(10%,15%); } }
   @keyframes mt-tear { from { transform:translateY(0); opacity:1; } to { transform:translateY(150%); opacity:0; } }
   .mt-m.left.walk .mt-body { animation-name:mt-scurry-l; } .mt-m.left.nibble .mt-body { animation-name:mt-nibble-l; }
   @keyframes mt-scurry-l { from { transform:scaleX(-1) translateY(0) rotate(-3deg); } to { transform:scaleX(-1) translateY(-6%) rotate(3deg); } }
@@ -232,7 +243,7 @@
         el.className = "mt-m walk";
         el.style.setProperty("--mc", ctx.pick(MOUSE_TINTS));
         el.innerHTML = '<div class="mt-body"><div class="mt-tail"></div><div class="mt-torso"></div><div class="mt-feet"></div>' +
-          '<div class="mt-head"><div class="mt-ear"></div><div class="mt-eye"></div><div class="mt-nose"></div></div></div><div class="mt-sign"></div>';
+          '<div class="mt-head"><div class="mt-ear"></div><div class="mt-cheek"></div><div class="mt-mouth"></div><div class="mt-eye a"></div><div class="mt-eye b"></div><div class="mt-nose"></div></div></div><div class="mt-sign"></div>';
         const s = el.querySelector(".mt-sign");
         s.textContent = sign.text;
         if (sign.kind === "pic") s.classList.add("pic");

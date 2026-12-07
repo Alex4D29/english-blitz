@@ -61,13 +61,15 @@
   .mk-arm { position:absolute; top:-6%; width:14%; height:44%; background:#8b5a2b; border:3px solid #111; border-radius:99px; }
   .mk-arm.l { left:22%; transform:rotate(-14deg); } .mk-arm.r { right:22%; transform:rotate(14deg); }
   .mk-body { position:absolute; left:26%; right:26%; top:52%; bottom:0; background:#8b5a2b; border:3px solid #111; border-radius:45%; }
-  .mk-head { position:absolute; left:14%; right:14%; top:14%; height:52%; background:#8b5a2b; border:3px solid #111; border-radius:50%; }
+  .mk-head { position:absolute; left:6%; right:6%; top:4%; height:64%; background:#8b5a2b; border:3px solid #111; border-radius:50%; }
   .mk-face { position:absolute; left:16%; right:16%; top:30%; bottom:8%; background:#f2c99a; border-radius:50% 50% 46% 46%; }
   .mk-ear { position:absolute; top:26%; width:22%; height:30%; background:#f2c99a; border:3px solid #111; border-radius:50%; }
   .mk-ear.l { left:4%; } .mk-ear.r { right:4%; }
-  .mk-eye { position:absolute; top:34%; width:14%; height:16%; background:#111; border-radius:50%; }
-  .mk-eye.l { left:32%; } .mk-eye.r { right:32%; }
-  .mk-mouth { position:absolute; left:38%; right:38%; top:50%; height:8%; border-bottom:3px solid #111; border-radius:0 0 50% 50%; }
+  .mk-eye { position:absolute; top:16%; width:30%; height:32%; background:#fff; border:3px solid #111; border-radius:50%; z-index:1; }
+  .mk-eye::after { content:""; position:absolute; left:30%; top:30%; width:48%; height:48%; background:#111; border-radius:50%; }
+  .mk-eye.l { left:16%; } .mk-eye.r { right:12%; top:10%; width:36%; height:38%; }
+  .mk-eye.r::after { left:14%; top:40%; }
+  .mk-mouth { position:absolute; left:28%; right:28%; top:54%; height:22%; background:#a0263a; border:3px solid #111; border-radius:10% 10% 60% 60%; }
   .mk-monkey.dizzy .mk-eye { height:5%; top:40%; }
   .mk-monkey.dizzy .mk-mouth { border-bottom:0; border-top:3px solid #111; border-radius:50% 50% 0 0; top:56%; }
   .mk-monkey.happy .mk-mouth { height:12%; background:#c0392b; border:3px solid #111; }

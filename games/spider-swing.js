@@ -183,7 +183,7 @@
       let W = 0, H = 0, sz = 70, az = 70, gy = 0, vz = 90;
       function layout() {
         W = city.clientWidth; H = city.clientHeight;
-        sz = Math.max(50, Math.min(H * 0.15, W * 0.15, 90));
+        sz = Math.max(56, Math.min(H * 0.22, W * 0.2, 130));   // bigger and sillier (was 15%, max 90)
         az = Math.max(56, Math.min(H * 0.17, W * 0.18, 92));
         vz = sz * 1.35;
         gy = H * 0.9;

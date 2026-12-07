@@ -78,27 +78,39 @@
 
   .fh-frog { position:absolute; left:0; top:0; width:var(--fs); height:calc(var(--fs) * .82); margin:calc(var(--fs) * -.56) 0 0 calc(var(--fs) * -.5); z-index:5;
     will-change:transform; pointer-events:none; }
-  .fh-fbody { position:absolute; left:4%; right:4%; top:30%; bottom:0; background:#5fd35a; border:4px solid #111; border-radius:50% 50% 44% 44%;
+  .fh-fin { position:absolute; inset:0; } /* inner layer: the hop-for-joy animates this, never the translated .fh-frog */
+  .fh-fbody { position:absolute; left:2%; right:2%; top:32%; bottom:2%; background:#5fd35a; border:4px solid #111; border-radius:50% 50% 44% 44%;
     box-shadow:inset -5px -5px 0 rgba(0,0,0,.15); }
-  .fh-belly { position:absolute; left:28%; right:28%; bottom:6%; height:36%; background:#d9f7a8; border-radius:50%; }
-  .fh-feye { position:absolute; top:0; width:34%; height:44%; background:#5fd35a; border:4px solid #111; border-radius:50%; }
-  .fh-feye::after { content:""; position:absolute; left:20%; top:18%; width:60%; height:60%; background:#fff; border:3px solid #111; border-radius:50%;
-    background-image:radial-gradient(circle at 50% 55%, #111 0 30%, transparent 32%); }
-  .fh-feye.l { left:6%; } .fh-feye.r { right:6%; }
-  .fh-fmouth { position:absolute; left:28%; right:28%; top:52%; height:14%; border-bottom:4px solid #111; border-radius:0 0 50% 50%; }
-  .fh-frog.sad .fh-fmouth { border-bottom:0; border-top:4px solid #111; border-radius:50% 50% 0 0; top:58%; }
-  .fh-frog.sad .fh-feye::after { background-image:radial-gradient(circle at 50% 75%, #111 0 30%, transparent 32%); }
+  .fh-belly { position:absolute; left:26%; right:26%; bottom:6%; height:30%; background:#d9f7a8; border-radius:50%; }
+  .fh-ffoot { position:absolute; bottom:-4%; width:26%; height:16%; background:#4cc247; border:4px solid #111; border-radius:50% 50% 40% 40%; }
+  .fh-ffoot.l { left:4%; } .fh-ffoot.r { right:4%; }
+  /* Big mismatched googly eyes on top of the head (they overlap the body, so they touch it), pupils rolling */
+  .fh-feye { position:absolute; background:#5fd35a; border:4px solid #111; border-radius:50%; z-index:1; }
+  .fh-feye.l { left:0; top:2%; width:42%; height:50%; } .fh-feye.r { right:0; top:-10%; width:50%; height:60%; }
+  .fh-ball { position:absolute; inset:12%; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; }
+  .fh-ball i { position:absolute; left:28%; top:28%; width:48%; height:48%; background:#111; border-radius:50%; animation:fh-roll 1.4s ease-in-out infinite alternate; }
+  .fh-feye.r .fh-ball i { width:40%; height:40%; animation-delay:-.6s; animation-duration:1.1s; }
+  .fh-cheek { position:absolute; top:52%; width:16%; height:12%; background:#ff8fab; border-radius:50%; opacity:.85; z-index:1; }
+  .fh-cheek.l { left:8%; } .fh-cheek.r { right:8%; }
+  .fh-fmouth { position:absolute; left:20%; right:20%; top:52%; height:28%; background:#8a1538; border:4px solid #111; border-top-width:3px; z-index:1;
+    border-radius:12% 12% 50% 50% / 12% 12% 90% 90%; overflow:hidden; }
+  .fh-fmouth::after { content:""; position:absolute; left:22%; right:22%; bottom:-20%; height:66%; background:#ff6f93; border-radius:50%; }
+  .fh-frog.sad .fh-fmouth { left:32%; right:32%; top:62%; height:12%; background:none; border:0; border-top:4px solid #111; border-radius:50% 50% 0 0; }
+  .fh-frog.sad .fh-fmouth::after { display:none; }
+  .fh-frog.sad .fh-ball i { animation:none; left:30%; top:50%; }
   .fh-frog.wet { filter:saturate(.6) brightness(.9); }
   /* Full of fly: hopping for joy (the teacher asked for a happier, livelier frog) — happy closed eyes, a huge grin, rosy cheeks */
-  .fh-frog.happy { animation:fh-joy .32s cubic-bezier(.3,.1,.5,1) infinite alternate; }
-  .fh-frog.happy .fh-feye::after { background:none; background-image:none; border:0; border-top:5px solid #111; border-radius:50% 50% 0 0; top:42%; height:30%; }
-  .fh-frog.happy .fh-fmouth { left:18%; right:18%; top:48%; height:26%; background:#c2185b; border:4px solid #111; border-top-width:3px; border-radius:10% 10% 50% 50% / 10% 10% 90% 90%; }
-  .fh-frog.happy .fh-fbody::before, .fh-frog.happy .fh-fbody::after { content:""; position:absolute; top:22%; width:16%; height:12%; background:#ff8fab; border-radius:50%; opacity:.85; }
-  .fh-frog.happy .fh-fbody::before { left:8%; } .fh-frog.happy .fh-fbody::after { right:8%; }
+  .fh-frog.happy .fh-fin { animation:fh-joy .32s cubic-bezier(.3,.1,.5,1) infinite alternate; }
+  .fh-frog.happy .fh-ball { background:none; border:0; border-radius:0; }
+  .fh-frog.happy .fh-ball i { display:none; }
+  .fh-frog.happy .fh-ball::after { content:""; position:absolute; left:10%; right:10%; top:40%; height:40%; border-top:5px solid #111; border-radius:50% 50% 0 0; }
+  .fh-frog.happy .fh-fmouth { left:12%; right:12%; height:32%; }
+  .fh-frog.happy .fh-cheek { transform:scale(1.25); }
   .fh-frog.munch .fh-fmouth { animation:fh-munch .14s ease-in-out infinite alternate; }
   .fh-joyword { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111;
     white-space:nowrap; z-index:8; pointer-events:none; animation:fh-joyword 1.2s ease-out forwards; }
   @keyframes fh-joy { from { translate:0 0; rotate:-8deg; scale:1.04 .94; } to { translate:0 -22%; rotate:8deg; scale:.96 1.06; } }
+  @keyframes fh-roll { from { transform:translate(-40%,-30%); } to { transform:translate(35%,25%); } }
   @keyframes fh-munch { from { scale:1 1; } to { scale:1 .4; } }
   @keyframes fh-joyword { from { opacity:1; scale:.4; } 25% { scale:1.2; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
   .fh-tongue { position:absolute; left:50%; top:58%; width:8px; margin-left:-4px; height:0; background:#ff4d7a; border:3px solid #111; border-radius:99px;
@@ -121,7 +133,7 @@
   @keyframes fh-wiggle { 25% { rotate:-8deg; } 75% { rotate:8deg; } }
   @keyframes fh-ring { from { transform:scale(.4); opacity:1; } to { transform:scale(4.5); opacity:0; } }
   @media (prefers-reduced-motion: reduce) {
-    .fh-card, .fh-river::before, .fh-fly, .fh-pad.live .fh-leaf, .fh-pad.right, .fh-splash { animation:none !important; }
+    .fh-card, .fh-river::before, .fh-fly, .fh-pad.live .fh-leaf, .fh-pad.right, .fh-splash, .fh-ball i { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -199,7 +211,9 @@
       }));
       const frog = document.createElement("div");
       frog.className = "fh-frog";
-      frog.innerHTML = '<div class="fh-tongue"></div><div class="fh-fbody"><div class="fh-belly"></div></div><div class="fh-feye l"></div><div class="fh-feye r"></div><div class="fh-fmouth"></div>';
+      frog.innerHTML = '<div class="fh-fin"><div class="fh-tongue"></div><div class="fh-ffoot l"></div><div class="fh-ffoot r"></div><div class="fh-fbody"><div class="fh-belly"></div></div>' +
+        '<div class="fh-feye l"><div class="fh-ball"><i></i></div></div><div class="fh-feye r"><div class="fh-ball"><i></i></div></div>' +
+        '<div class="fh-cheek l"></div><div class="fh-cheek r"></div><div class="fh-fmouth"></div></div>';
       river.appendChild(frog);
 
       // Boss Battle showdown: the boss crosses too, hopping up its own lane of plain pads on the right, a row
@@ -227,7 +241,7 @@
         ps = Math.max(46, Math.min(W / (N + 0.6), (span / R) * 0.86, 120));
         river.style.setProperty("--bank", `${bank}px`);
         river.style.setProperty("--ps", `${ps}px`);
-        river.style.setProperty("--fs", `${ps * 0.62}px`);
+        river.style.setProperty("--fs", `${ps * 0.74}px`);
         if (rv) {
           river.style.setProperty("--lane", `${lane}px`);
           river.style.setProperty("--bps", `${lane * 0.78}px`);
