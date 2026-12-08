@@ -152,6 +152,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 10000,
+    hardBonusMs: 1000,   // +1 s on HARD (you asked: it was very hard)
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     bossRival: true, // Boss Battle showdown: the boss hops its own lane

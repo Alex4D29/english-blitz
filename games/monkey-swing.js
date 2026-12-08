@@ -111,6 +111,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 10000,
+    hardBonusMs: 2000,   // +2 s on HARD (you asked: it was very hard)
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     bossRival: true, // Boss Battle showdown: the boss climbs its own lane of vines
