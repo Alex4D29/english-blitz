@@ -124,9 +124,9 @@
       injectCss();
       const speed = ctx.speed || 1;
       const { tone, sweep, noise } = ctx.sfx;
-      // HARD was a little easy: from 1.75× the snake speeds up extra (about 1.45× more at 2.5×), and from 2× there are 3 snacks
+      // HARD was a little easy: from 1.75× the snake speeds up extra (about 1.45× more at 2.5×) (3 snacks was too cluttered, so always 2)
       const pace = (0.6 + 0.4 * speed) * (1 + Math.max(0, speed - 1.75) * 0.6);
-      const N = speed >= 2 ? 3 : 2;
+      const N = 2;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true });
       let C = S[0];
 
