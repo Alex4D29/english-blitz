@@ -100,4 +100,5 @@ window.GAME_FILES = [
   "box-sneak",
   "peel-away",
   "sling-smash",
+  "snake-snack",
 ];
