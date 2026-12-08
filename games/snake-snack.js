@@ -61,10 +61,10 @@
   .snk-head.scared .mouth, .snk-head.sad .mouth { left:62%; width:22%; height:22%; border-radius:50%; }
   .snk-head.scared .eye i { left:38%; top:38%; width:24%; animation:none; }
   .snk-head.dizzy .eye i { animation:snk-dizzy .35s linear infinite; }
-  .snk-food { position:absolute; width:var(--fz); height:var(--fz); margin:calc(var(--fz) * -.5) 0 0 calc(var(--fz) * -.5); z-index:2; pointer-events:none; }
-  .snk-food .pl { position:absolute; inset:0; background:#fff; border:5px solid #111; border-radius:50%; box-shadow:0 5px 0 rgba(0,0,0,.35);
-    display:flex; align-items:center; justify-content:center; font-size:calc(var(--fz) * .5); line-height:1; color:#111; white-space:nowrap; animation:snk-in .35s cubic-bezier(.2,1.6,.4,1) both; }
-  .snk-food .pl::before { content:""; position:absolute; inset:5px; border:3px dashed #ffb020; border-radius:50%; }
+  .snk-food { position:absolute; width:var(--fw); height:var(--fh); margin:calc(var(--fh) * -.5) 0 0 calc(var(--fw) * -.5); z-index:2; pointer-events:none; }
+  .snk-food .pl { position:absolute; inset:0; background:#fff; border:5px solid #111; border-radius:999px; box-shadow:0 5px 0 rgba(0,0,0,.35);
+    display:flex; align-items:center; justify-content:center; font-size:calc(var(--fh) * .5); line-height:1; color:#111; white-space:nowrap; animation:snk-in .35s cubic-bezier(.2,1.6,.4,1) both; }
+  .snk-food .pl::before { content:""; position:absolute; inset:5px; border:3px dashed #ffb020; border-radius:999px; }
   .snk-food.right .pl { box-shadow:0 0 0 6px #fff, 0 0 0 12px #00b86b; }
   .snk-food.dim { opacity:.4; }
   .snk-eagle { position:absolute; left:0; top:0; width:var(--ez); height:var(--ez); margin:calc(var(--ez) * -.5) 0 0 calc(var(--ez) * -.5); z-index:7; pointer-events:none; display:none; }
@@ -191,7 +191,7 @@
       for (let i = 30; i >= 0; i--) trail.push({ x: hx - (len * i) / 30, y: hy });
       function clampAll() {
         hx = Math.max(HZ * 0.4, Math.min(W - HZ * 0.4, hx)); hy = Math.max(HZ * 0.4, Math.min(H - HZ * 0.4, hy));
-        foods.forEach((f) => { f.x = Math.max(FZ / 2 + 4, Math.min(W - FZ / 2 - 4, f.x)); f.y = Math.max(FZ / 2 + 4, Math.min(H - FZ / 2 - 4, f.y)); placeFood(f); });
+        foods.forEach((f) => { f.x = Math.max(f.w / 2 + 4, Math.min(W - f.w / 2 - 4, f.x)); f.y = Math.max(f.h / 2 + 4, Math.min(H - f.h / 2 - 4, f.y)); placeFood(f); });
       }
       function drawSnake() {
         // walk the trail back from the head until `len`, trimming the rest
@@ -245,14 +245,17 @@
         foods.forEach((f) => f.el.remove());
         const order = ctx.shuffle(C.row.slice());
         const spots = [];
+        // words: both snacks become the same wide pill, so a long word gets room (and neither stands out)
+        const maxLen = Math.max(...order.map((o) => (o.kind === "pic" ? 1 : o.text.length)));
+        const fw = maxLen > 2 ? Math.min(FZ * 2.6, W * 0.45, FZ * (0.32 * maxLen + 0.45)) : FZ, fh = maxLen > 2 ? FZ * 0.8 : FZ;
         foods = order.map((o) => {
           let best = null, bestScore = -1;
           for (let t = 0; t < 40; t++) {
-            const x = FZ / 2 + 8 + Math.random() * (W - FZ - 16), y = FZ / 2 + 8 + Math.random() * (H - FZ - 16);
+            const x = fw / 2 + 8 + Math.random() * (W - fw - 16), y = fh / 2 + 8 + Math.random() * (H - fh - 16);
             const ahead = { x: hx + Math.cos(ang) * M * 0.15, y: hy + Math.sin(ang) * M * 0.15 };
             let score = Math.min(Math.hypot(x - ahead.x, y - ahead.y) / (M * 0.35), 1.5);
-            spots.forEach((s) => { score = Math.min(score, Math.hypot(x - s.x, y - s.y) / (FZ * 1.8)); });
-            if (bodyNear(x, y, FZ / 2 + BW)) score *= 0.2;
+            spots.forEach((s) => { score = Math.min(score, Math.hypot(x - s.x, y - s.y) / (fw * 0.6 + FZ * 1.2)); });
+            if (bodyNear(x, y, fw / 2 + BW)) score *= 0.2;
             if (score > bestScore) { bestScore = score; best = { x, y }; }
             if (score >= 1) break;
           }
@@ -262,9 +265,16 @@
           el.innerHTML = '<div class="pl"></div>';
           const pl = el.firstChild;
           pl.textContent = o.text;
-          if (o.kind === "word" || o.text.length > 1 && o.kind !== "pic") pl.style.fontSize = `calc(var(--fz) * ${Math.min(0.5, 0.95 / Math.max(1.6, o.text.length * 0.62))})`;
+          el.style.setProperty("--fw", `${fw}px`); el.style.setProperty("--fh", `${fh}px`);
           scene.insertBefore(el, svg);
-          const f = { o, el, x: best.x, y: best.y };
+          if (o.kind !== "pic" && o.text.length > 1) {   // shrink the word until it fits inside the dashed line
+            let size = fh * 0.46;
+            pl.style.fontSize = `${size}px`;
+            const span = document.createElement("span");
+            span.textContent = o.text; pl.textContent = ""; pl.appendChild(span);
+            while (size > 14 && span.offsetWidth > fw - 30) { size -= 2; pl.style.fontSize = `${size}px`; }
+          }
+          const f = { o, el, x: best.x, y: best.y, w: fw, h: fh };
           placeFood(f);
           return f;
         });
@@ -341,7 +351,7 @@
         trail.push({ x: hx, y: hy });
         // eat?
         for (const f of foods) {
-          if (Math.hypot(f.x - hx, f.y - hy) < FZ * 0.5 + HZ * 0.3) { eat(f); return; }
+          if (Math.hypot((f.x - hx) / (f.w / 2 + HZ * 0.3), (f.y - hy) / (f.h / 2 + HZ * 0.3)) < 1) { eat(f); return; }
         }
         if (now > hurtUntil && !ctx.demo && bitTail()) ouch();
       }
