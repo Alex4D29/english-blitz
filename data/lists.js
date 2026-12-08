@@ -15,7 +15,7 @@ window.WORD_LISTS = [
     // another letter's word: no 🚌 bus beside 🚐 van, no 🎁 "present", no 🐂 ox kids call "cow".
     // X has no easy X- words, so its pictures end in X; first-letter games skip it.
     items: letterItems([
-      { text: "A", say: "Ay", tricky: ["E", "O"],      pics: pics("apple 🍎", "ant 🐜", "arrow ➡️", "axe 🪓") },
+      { text: "A", say: "Ay", tricky: ["E", "O"],      pics: pics("apple 🍎", "ant 🐜", "arrow 🏹", "axe 🪓") },
       { text: "B", tricky: ["D", "P", "Q", "V"],       pics: pics("ball ⚽", "bee 🐝", "banana 🍌", "bear 🐻") },
       { text: "C", tricky: ["O", "E"],                 pics: pics("cat 🐱", "cake 🎂", "cow 🐮", "carrot 🥕") },
       { text: "D", tricky: ["B", "P", "Q"],            pics: pics("dog 🐶", "duck 🦆", "door 🚪", "dinosaur 🦕") },
