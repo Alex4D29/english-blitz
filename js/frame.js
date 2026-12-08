@@ -85,7 +85,8 @@
     contentGrid: $("#contentGrid"), contentGoBtn: $("#contentGoBtn"), contentBackBtn: $("#contentBackBtn"),
     askWatch: $("#askWatch"), watchYes: $("#watchYes"), watchNo: $("#watchNo"),
     askRetry: $("#askRetry"), retryBtn: $("#retryBtn"), skipBtn: $("#skipBtn"),
-    askStyle: $("#askStyle"), styleFunBtn: $("#styleFunBtn"), styleChalBtn: $("#styleChalBtn"), styleBtn: $("#styleBtn"),
+    swFun: $("#swFun"), swChal: $("#swChal"), styleSwitch: $("#styleSwitch"), styleHint: $("#styleHint"),
+    logoMain: $("#logoMain"), logoRunner: $("#logoRunner"), titleDeco: $("#titleDeco"),
     funBtn: $("#funBtn"), challengeBtn: $("#challengeBtn"), practiceBtn: $("#practiceBtn"), versusBtn: $("#versusBtn"), adventureBtn: $("#adventureBtn"), coopBtn: $("#coopBtn"),
     bossBtn: $("#bossBtn"),
     settingsBtn: $("#settingsBtn"), loading: $("#loading"),
@@ -174,6 +175,7 @@
     els.askWatch.hidden = true;
     els.askRetry.hidden = true;
     state.screen = name;
+    document.body.classList.toggle("on-title", name === "title"); // (the floating letters behind the title menu)
     if (name !== "play") els[name].scrollTop = 0;
     requestAnimationFrame(updateScrollbar);
     if (name !== "play" && window.Music) Music.play("menu"); // in play, each game starts its own loop (startGame)
@@ -1656,9 +1658,22 @@
     showScreen("content");
   }
 
+  // Two columns (2026-12-08): letters and sounds on the left, reading words on the right, split down the middle.
+  const CONTENT_COLS = [["contentLeft", ["letter", "phonics", "sounds"]], ["contentRight", ["cvc", "hfw", "vocab"]]];
   function renderContent() {
     const lists = window.WORD_LISTS || [];
     els.contentGrid.innerHTML = "";
+    loadStyle();
+    renderStyleSwitch();
+    const cols = {};
+    CONTENT_COLS.forEach(([head, types]) => {
+      const col = document.createElement("div");
+      col.className = `content-col ${head}`;
+      col.innerHTML = '<h2 class="content-head"></h2>';
+      col.querySelector("h2").textContent = T[head];
+      els.contentGrid.appendChild(col);
+      types.forEach((t) => { cols[t] = col; });
+    });
     CONTENT_TYPES.filter((t) => lists.some((l) => l.type === t)).forEach((type) => {
       const info = T.content[type];
       const b = document.createElement("button");
@@ -1673,7 +1688,7 @@
       b.querySelector(".sample").textContent = info.sample;
       b.addEventListener("click", () => toggleType(type, b));
       if (myWordsOn()) { b.classList.add("by-words"); b.disabled = true; } // (MY WORDS decides the types)
-      els.contentGrid.appendChild(b);
+      (cols[type] || els.contentGrid).appendChild(b);
     });
     renderMyWordsBox();
   }
@@ -2003,9 +2018,6 @@
     musicVol.disabled = !musicOn;
     listeningBtn.setAttribute("aria-pressed", String(state.listening));
     listeningBtn.textContent = state.listening ? T.on : T.off;
-    loadStyle();
-    els.styleBtn.textContent = state.style === "challenge" ? `🔥 ${T.styleChallenge}` : `🧸 ${T.styleFun}`;
-    els.styleBtn.setAttribute("aria-pressed", String(state.style !== "challenge"));
     if (window.Players) window.Players.renderManager(els.playersBox, renderCharBtn);
     const io = !window.Items || window.Items.on();
     els.itemsBtn.setAttribute("aria-pressed", String(io)); els.itemsBtn.textContent = io ? T.on : T.off;
@@ -2018,12 +2030,6 @@
     renderSettings();
   });
   musicVol.addEventListener("input", () => { if (window.Music) Music.setVolume(Number(musicVol.value) / 100); });
-  els.styleBtn.addEventListener("click", () => {   // 🧸 FUN ⇄ 🔥 CHALLENGE (the active player's)
-    C.unlock();
-    setStyle(state.style === "challenge" ? "fun" : "challenge");
-    C.sfx.tone(state.style === "fun" ? 660 : 880, 0.08);
-    renderSettings();
-  });
   listeningBtn.addEventListener("click", () => {
     state.listening = !state.listening;
     C.storage.set(LISTENING_KEY, state.listening);
@@ -2052,7 +2058,37 @@
     const mini = els.charBtn.querySelector(".char-mini");
     mini.innerHTML = "";
     mini.appendChild(window.Mascot.el(38));
+    // ...and dashing past the logo, cheering, kicking up dust
+    els.logoRunner.innerHTML = '<span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span>';
+    const run = window.Mascot.el(Math.round(Math.min(110, Math.max(64, innerWidth * 0.09))));
+    window.Mascot.mood(run, "cheer");
+    els.logoRunner.appendChild(run);
   }
+  // ---------- The title screen: ENGLISH DASH! logo and floating letters (2026-12-08 brush-up) ----------
+  (function buildTitle() {
+    const COLS = ["#ff2e88", "#1e6bff", "#1fd65f", "#ff8a00", "#9c4dff", "#00c2d4"];
+    [...T.titleMain].forEach((ch, i) => {
+      const sp = document.createElement("span");
+      sp.className = "lc";
+      sp.textContent = ch;
+      sp.style.setProperty("--i", i);
+      sp.style.setProperty("--c", COLS[i % COLS.length]);
+      els.logoMain.appendChild(sp);
+    });
+    // Big soft letters drifting up behind the menu (capitals and lowercase, a mix of colours)
+    const LET = "AaBbCcDdEeFfGgHhKkMmPpSsTt";
+    for (let i = 0; i < 16; i++) {
+      const sp = document.createElement("span");
+      sp.textContent = LET[Math.floor(Math.random() * LET.length)];
+      sp.style.left = `${(i / 16) * 100 + Math.random() * 4}%`;
+      sp.style.fontSize = `${3 + Math.random() * 4}rem`;
+      sp.style.color = COLS[i % COLS.length];
+      sp.style.animationDuration = `${14 + Math.random() * 12}s`;
+      sp.style.animationDelay = `${-Math.random() * 26}s`;
+      sp.style.setProperty("--r", `${Math.round(Math.random() * 60 - 30)}deg`);
+      els.titleDeco.appendChild(sp);
+    }
+  })();
   // ---------- 🧸 FUN / 🔥 CHALLENGE play style (the teacher's idea; per player, asked on startup and in Settings) ----------
   function funStyle() { return state.style === "fun"; }
   function funRetry(token) {
@@ -2089,31 +2125,31 @@
   }
   function loadStyle() {
     const s = C.storage.get(STYLE_KEY, null);
-    state.style = s === "fun" || s === "challenge" ? s : null;
+    state.style = s === "challenge" ? s : "fun"; // (a new player starts on FUN, recommended for younger players)
   }
   function setStyle(s) {
     state.style = s;
     C.storage.set(STYLE_KEY, s);
   }
-  // HOW DO YOU WANT TO PLAY? 🧸 FUN (recommended for younger players) or 🔥 CHALLENGE; the player's last choice pulses.
-  function askStyle(onDone) {
-    loadStyle();
-    els.styleFunBtn.classList.toggle("hot", state.style !== "challenge");
-    els.styleChalBtn.classList.toggle("hot", state.style === "challenge");
-    els.askStyle.hidden = false;
-    restartAnim(els.askStyle.querySelector(".ask-card"));
-    C.say(T.spoken.askStyle);
-    const pick = (s) => {
-      if (els.askStyle.hidden) return;
-      els.askStyle.hidden = true;
-      setStyle(s);
-      C.sfx.tone(s === "fun" ? 660 : 880, 0.1, "triangle", 0.1);
-      els.styleFunBtn.onclick = els.styleChalBtn.onclick = null;
-      if (onDone) onDone();
-    };
-    els.styleFunBtn.onclick = () => { C.unlock(); pick("fun"); };
-    els.styleChalBtn.onclick = () => { C.unlock(); pick("challenge"); };
+  // 🧸 FUN / 🔥 CHALLENGE: a switch at the top of WHAT TO PLAY? (2026-12-08; it used to be a pop-up on every
+  // startup and a Settings toggle). Saved per player. Tap either side to choose it.
+  function renderStyleSwitch() {
+    const chal = state.style === "challenge";
+    els.styleSwitch.classList.toggle("chal", chal);
+    els.swFun.setAttribute("aria-pressed", String(!chal));
+    els.swChal.setAttribute("aria-pressed", String(chal));
+    els.styleHint.textContent = chal ? T.styleChallengeNote : T.styleFunNote;
   }
+  function pickStyle(s) {
+    C.unlock();
+    if (state.style === s) return;
+    setStyle(s);
+    C.sfx.tone(s === "fun" ? 660 : 880, 0.1, "triangle", 0.1);
+    C.say(s === "fun" ? T.spoken.styleFun : T.spoken.styleChallenge);
+    renderStyleSwitch();
+  }
+  els.swFun.addEventListener("click", () => pickStyle("fun"));
+  els.swChal.addEventListener("click", () => pickStyle("challenge"));
   // 🐢 💡 These are built into a game when it starts, so using one mid-game restarts the same game with it (no
   // penalty; quick: no ROUND banner). Between games they're saved for the next one.
   function replayNow(fx) {
@@ -2140,12 +2176,12 @@
     instant(id) { if (id === "heart" && state.mode && state.mode.lives) { state.lives = Math.min(state.lives + 1, state.mode.lives + 2); renderHud(); } }, // ❤️
   });
   els.playerBtn.addEventListener("click", () => { C.unlock(); window.Players.openPicker({ onDone: playerReady }); });
-  // After WHO'S PLAYING?: their character on the menu, and HOW DO YOU WANT TO PLAY? (every startup and every switch).
+  // After WHO'S PLAYING?: their character on the menu, and their FUN / CHALLENGE choice (the switch on WHAT TO PLAY?).
   // (A brand-new player picks a character the first time they choose a game mode: chooseContent. The teacher moved it
   // there: at startup it was one screen too many.)
   function playerReady() {
     renderCharBtn();
-    askStyle();
+    loadStyle();
   }
   els.charBtn.addEventListener("click", () => { C.unlock(); window.Mascot.openPicker({ onDone: renderCharBtn }); });
   els.resetCharsBtn.addEventListener("click", () => { // Settings: start the characters over (unlocks and the choice)
@@ -2209,7 +2245,7 @@
     playBoss: (adv) => { state.adv = adv; state.bossPick = adv.boss; state.showdownPick = null; askWatch("boss"); }, // (👀 Watch first?, as in PICK A GAME)
     playShowdown: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = adv.showdown; askWatch("boss"); },
     canSpeak: () => C.canSpeak && state.listening,
-    hideAll: () => { ["title", "settings", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = true; }); state.screen = "versus"; updateScrollbar(); },
+    hideAll: () => { document.body.classList.remove("on-title"); ["title", "settings", "content", "words", "practice", "howto", "play", "results"].forEach((n) => { els[n].hidden = true; }); state.screen = "versus"; updateScrollbar(); },
   };
   showScreen("title");
 })();

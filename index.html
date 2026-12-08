@@ -4,16 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffd400">
-<title>English Blitz!</title>
+<title>English Dash!</title>
 <link rel="stylesheet" href="css/frame.css">
 </head>
 <body>
 <div id="burst"></div>
+<!-- Title screen decorations: letters floating up behind the menu (built by frame.js; only while the title shows) -->
+<div id="titleDeco" aria-hidden="true"></div>
 
 <!-- Title -->
 <section id="title" class="screen scroll">
   <button class="player-chip" id="playerBtn" hidden><span class="fig" aria-hidden="true"></span><span class="nm"></span></button>
-  <h1 class="shout logo" data-text="title"></h1>
+  <!-- ENGLISH DASH! logo (frame.js builds the bouncing letters, the speed lines and your character dashing past) -->
+  <div class="logo-wrap">
+    <h1 class="logo" id="logo" data-label="title"><span class="logo-top shout" data-text="titleTop"></span><span class="logo-main" id="logoMain"></span></h1>
+    <div class="logo-runner" id="logoRunner" aria-hidden="true"></div>
+  </div>
   <div class="menu">
     <!-- The four main modes in 2 columns (the teacher's layout): FUN · ENDLESS / BOSS · ADVENTURE; then VERSUS, then the rest -->
     <div class="mode-grid">
@@ -37,9 +43,17 @@
 
 <!-- What to play: letters, phonics, CVC words and/or sight words (shown after a mode button) -->
 <section id="content" class="screen scroll" hidden>
-  <h1 class="shout" data-text="whatToPlay"></h1>
-  <p class="card" data-text="pickContent"></p>
+  <h1 class="shout content-title" data-text="whatToPlay"></h1>
+  <!-- 🧸 FUN / 🔥 CHALLENGE (per player; moved here from the startup pop-up and Settings) -->
+  <div class="style-switch" id="styleSwitch" role="group" data-label="styleSwitch">
+    <span class="sw-knob" aria-hidden="true"></span>
+    <button class="sw-opt fun" id="swFun">🧸 <span data-text="styleFun"></span></button>
+    <button class="sw-opt chal" id="swChal">🔥 <span data-text="styleChallenge"></span></button>
+  </div>
+  <p class="style-hint" id="styleHint"></p>
+  <!-- Two columns: letters and sounds on the left, reading words on the right (built by frame.js) -->
   <div id="contentGrid" role="group"></div>
+  <p class="pick-hint" data-text="pickContent"></p>
   <p class="words-note" id="myWordsNote" hidden></p>
   <div class="buttons">
     <button class="chunky hot" id="contentGoBtn">▶️ <span data-text="play"></span></button>
@@ -80,12 +94,6 @@
 <section id="settings" class="screen scroll" hidden>
   <h1 class="shout" data-text="settings"></h1>
   <div class="card set-card">
-    <div class="set-row">
-      <span class="set-ico" aria-hidden="true">🧸</span>
-      <span class="set-name" data-text="styleLabel"></span>
-      <button class="set-toggle style-toggle" id="styleBtn"></button>
-    </div>
-    <p class="set-note" data-text="styleNote"></p>
     <div class="set-row">
       <span class="set-ico" aria-hidden="true">🎵</span>
       <span class="set-name" data-text="musicLabel"></span>
@@ -164,17 +172,6 @@
 </div>
 
 <!-- 👀 Watch first? Pops up after PLAY / PLAY AGAIN in Fun and Challenge (new games show a tutorial first) -->
-<!-- 🧸 / 🔥 How do you want to play? (on startup, after WHO'S PLAYING?; per player) -->
-<div id="askStyle" class="ask" hidden role="dialog" aria-modal="true" aria-labelledby="styleTitle">
-  <div class="ask-card card">
-    <h2 class="shout" id="styleTitle" data-text="askStyle"></h2>
-    <div class="ask-buttons">
-      <button class="chunky style-fun" id="styleFunBtn"><span class="style-name">🧸 <span data-text="styleFun"></span></span><span class="style-note" data-text="styleFunNote"></span></button>
-      <button class="chunky style-chal" id="styleChalBtn"><span class="style-name">🔥 <span data-text="styleChallenge"></span></span><span class="style-note" data-text="styleChallengeNote"></span></button>
-    </div>
-  </div>
-</div>
-
 <div id="askWatch" class="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle">
   <div class="ask-card card">
     <div class="ask-icon" aria-hidden="true">👀</div>

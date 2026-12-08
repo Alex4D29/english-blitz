@@ -495,3 +495,102 @@ body.demo #stage::before {
 @keyframes glow-ring { to { box-shadow: 0 0 30px 12px rgba(255, 240, 120, 1), inset 0 0 20px rgba(255, 220, 0, .8); } }
 @keyframes glow-spark { 50% { transform: scale(1.4) rotate(20deg); opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { .glow-ring, .glow-ring i { animation: none; } }
+
+/* ---------- 2026-12-08 menu brush-up: the ENGLISH DASH! title screen ---------- */
+#title { overflow-x: hidden; }
+.logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 24px); margin-bottom: 6px; }
+.logo { display: flex; flex-direction: column; align-items: center; transform: rotate(-4deg); line-height: .9; animation: logo-sway 3s ease-in-out infinite; }
+@keyframes logo-sway { 50% { transform: rotate(-1deg) scale(1.03); } }
+.logo-top {
+  font-size: clamp(1.5rem, 6.5vw, 2.9rem); padding: 4px 22px 8px; margin-bottom: -2px; position: relative; z-index: 1;
+  background: #1e6bff; border: 5px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); transform: rotate(-3deg);
+  letter-spacing: 4px;
+}
+.logo-main { position: relative; display: flex; font-size: clamp(4rem, 19vw, 8.5rem); transform: skewX(-10deg); letter-spacing: 2px; }
+.logo-main .lc {
+  display: inline-block; color: var(--c); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 0 9px 0 var(--ink);
+  animation: lc-bounce 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .12s);
+}
+@keyframes lc-bounce { 0%, 55%, 100% { transform: translateY(0); } 25% { transform: translateY(-16%) rotate(-5deg); } 40% { transform: translateY(3%) scaleY(.92); } }
+/* speed lines streaming off the back of DASH */
+.logo-main::before {
+  content: ""; position: absolute; right: 100%; top: 20%; width: min(26vw, 190px); height: 60%; margin-right: 6px;
+  background:
+    linear-gradient(90deg, transparent, var(--paper)) 100% 0 / 70% 16% no-repeat,
+    linear-gradient(90deg, transparent, var(--paper)) 100% 50% / 100% 16% no-repeat,
+    linear-gradient(90deg, transparent, var(--paper)) 100% 100% / 55% 16% no-repeat;
+  filter: drop-shadow(0 4px 0 var(--ink)); animation: streak .5s linear infinite;
+}
+@keyframes streak { 50% { transform: translateX(-8px); opacity: .75; } }
+/* your character dashing along beside the logo, kicking up dust */
+.logo-runner { position: relative; display: flex; align-items: flex-end; transform: rotate(8deg); align-self: flex-end; margin-bottom: 4%; }
+.logo-runner:empty { display: none; }
+.logo-runner .dust {
+  position: absolute; left: -12%; bottom: 2%; width: 30%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--paper); border: 3px solid var(--ink); animation: puff .9s ease-out infinite; opacity: 0;
+}
+.logo-runner .dust.d2 { animation-delay: .3s; bottom: 12%; } .logo-runner .dust.d3 { animation-delay: .6s; }
+@keyframes puff { from { transform: scale(.3); opacity: 1; } to { transform: translateX(-160%) scale(1.1); opacity: 0; } }
+@media (max-width: 600px) { .logo-runner { display: none; } }
+
+/* big soft letters floating up behind the title menu */
+#titleDeco { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; display: none; }
+body.on-title #titleDeco { display: block; }
+#titleDeco span {
+  position: absolute; bottom: -20%; font-family: var(--font); line-height: 1; opacity: .3;
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; animation: float-up linear infinite;
+}
+@keyframes float-up { from { transform: translateY(0) rotate(var(--r)); } to { transform: translateY(-145vh) rotate(calc(var(--r) * -1)); } }
+
+/* glossy mode buttons with wiggling icons */
+.mode-btn { position: relative; overflow: hidden; }
+.mode-btn::after {
+  content: ""; position: absolute; left: 5%; right: 5%; top: 5%; height: 32%; border-radius: 24px 24px 50% 50% / 24px 24px 18px 18px;
+  background: linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+.mode-btn .ico { display: inline-block; animation: ico-wiggle 2.6s ease-in-out infinite; }
+.mode-grid .mode-btn:nth-child(2) .ico { animation-delay: -.6s; } .mode-grid .mode-btn:nth-child(3) .ico { animation-delay: -1.2s; } .mode-grid .mode-btn:nth-child(4) .ico { animation-delay: -1.8s; }
+@keyframes ico-wiggle { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-12deg) scale(1.15); } 86% { transform: rotate(10deg) scale(1.15); } 94% { transform: rotate(-4deg); } }
+
+/* ---------- WHAT TO PLAY?: the FUN / CHALLENGE switch and two columns ---------- */
+#content { gap: clamp(10px, 2dvh, 18px); }
+.content-title { font-size: clamp(2rem, 8vw, 3.6rem); }
+.style-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 520px); padding: 5px;
+  background: var(--paper); border: 5px solid var(--ink); border-radius: 999px; box-shadow: 0 6px 0 var(--ink);
+}
+.sw-knob {
+  position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px;
+  background: #1fd65f; border: 4px solid var(--ink); transition: transform .28s cubic-bezier(.3, 1.5, .5, 1), background .2s;
+}
+.style-switch.chal .sw-knob { transform: translateX(100%); background: #ff4d2e; }
+.sw-opt {
+  position: relative; z-index: 1; background: none; border: 0; border-radius: 999px; padding: 10px 6px;
+  font-size: clamp(1.1rem, 4.8vw, 1.7rem); color: #999; transition: color .2s;
+}
+.sw-opt[aria-pressed="true"] { color: var(--paper); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; }
+.style-hint, .pick-hint { margin: -4px 0 0; max-width: 560px; font-family: system-ui, sans-serif; font-weight: 700; font-size: clamp(.9rem, 3.6vw, 1.1rem); }
+#contentGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(18px, 4vw, 48px); width: min(100%, 920px); position: relative; }
+#contentGrid::before { /* the line down the middle */
+  content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; border-left: 5px dashed var(--ink); transform: translateX(-50%); opacity: .45;
+}
+.content-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.content-head {
+  align-self: center; padding: 5px 16px; border: 4px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink);
+  font-size: clamp(.8rem, 3.2vw, 1.25rem); color: var(--paper); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; white-space: nowrap;
+}
+.content-col.contentLeft .content-head { background: #ff2e88; }
+.content-col.contentRight .content-head { background: #1e6bff; }
+.content-col .content-btn { width: 100%; min-height: min(12dvh, 96px); }
+.content-btn.vocab[aria-pressed="true"] { background: #00b8c4; }
+@media (max-width: 640px) { /* phone width: stack each card */
+  .content-col .content-btn { position: relative; grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 6px; padding: 10px 6px; }
+  .content-col .content-btn .what { align-items: center; }
+  .content-col .content-btn .tick { position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; font-size: 1.1rem; border-width: 4px; }
+  .content-col .content-btn .nm, .content-col .content-btn.long .nm { font-size: clamp(1.2rem, 6.4vw, 2rem); }
+  .content-col .content-btn .lbl { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-main .lc, .logo-main::before, .logo-runner .dust, #titleDeco span, .mode-btn .ico { animation: none; }
+  .sw-knob { transition: none; }
+}

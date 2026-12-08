@@ -15,7 +15,7 @@
   const CHAR_KEY = "wwe.char", UNLOCK_KEY = "wwe.chars", PLAYED_KEY = "wwe.played";
   // id, name, letter (none for Blitz and the bosses), word, colour, and how it's unlocked (none: a starter).
   const CHARS = [
-    { id: "blitz", name: "Blitz", color: "#ff8a1f", line: "I'm Blitz!" },
+    { id: "blitz", name: "Dash", color: "#ff8a1f", line: "I'm Dash!" },   // (renamed from Blitz with the game; the id stays "blitz" so saves keep working)
     { id: "apple", name: "Apple", letter: "A", word: "apple", color: "#e8173c" },
     { id: "ball", name: "Ball", letter: "B", word: "ball", color: "#ff8a00" },
     { id: "cat", name: "Cat", letter: "C", word: "cat", color: "#ffb02e" },

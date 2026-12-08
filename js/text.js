@@ -2,7 +2,13 @@
 // version can be added later. Microgames keep their own TEXT objects.
 // Static markup gets its text from `data-text="key"` (and aria labels from `data-label="key"`).
 window.TEXT = {
-  title: "ENGLISH\nBLITZ!",            // working title — rename freely
+  title: "ENGLISH DASH!",               // (was ENGLISH BLITZ until 2026-12-08; the title screen builds its logo from titleTop / titleMain)
+  titleTop: "ENGLISH",
+  titleMain: "DASH!",
+  // What to play? The FUN / CHALLENGE switch at the top, and the two columns of content
+  styleSwitch: "Play style",
+  contentLeft: "🔤 LETTERS & SOUNDS",
+  contentRight: "📖 READING WORDS",
   fun: "QUICK\nPLAY",                   // (was FUN MODE: renamed when FUN became the easy play style; the code still says fun)
   challenge: "ENDLESS\nMODE",           // (was CHALLENGE MODE; the code still says challenge)
   boss: "BOSS\nBATTLE",
@@ -46,8 +52,8 @@ window.TEXT = {
   pickTutorial: "Pick a game to watch!",
   pickGame: "Tap a game to play it!",
   bossSection: "👑 BOSS BATTLE",       // PICK A GAME: a section with one card per boss (its final battle)
-  whatToPlay: "WHAT TO\nPLAY?",
-  pickContent: "Pick one or more!",
+  whatToPlay: "WHAT TO PLAY?",
+  pickContent: "Tap to pick one or more!",
   // Content picker: one toggle per list type, in this order.
   content: {
     letter: { name: "ABC", sample: "A b C", label: "Letters" },
@@ -190,6 +196,7 @@ window.TEXT = {
     askWatch: "Do you want to watch first?",
     askRetry: "Try again, or skip?",
     askStyle: "How do you want to play? Fun, or challenge?",
+    styleFun: "Fun!", styleChallenge: "Challenge!",   // the FUN / CHALLENGE switch on WHAT TO PLAY?
     cheer: "Hooray!",            // the victory cheer at the end of every run
     stars: { 1: "Good try!", 2: "Great job!", 3: "Amazing!" },
     advRetry: "So close! Try again!",
