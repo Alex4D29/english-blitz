@@ -82,7 +82,7 @@
   const els = {
     title: $("#title"), settings: $("#settings"), play: $("#play"), results: $("#results"),
     practice: $("#practice"), howto: $("#howto"), content: $("#content"),
-    contentGrid: $("#contentGrid"), contentGoBtn: $("#contentGoBtn"), contentBackBtn: $("#contentBackBtn"),
+    groupBar: $("#groupBar"), contentGrid: $("#contentGrid"), contentGoBtn: $("#contentGoBtn"), contentBackBtn: $("#contentBackBtn"),
     askWatch: $("#askWatch"), watchYes: $("#watchYes"), watchNo: $("#watchNo"),
     askRetry: $("#askRetry"), retryBtn: $("#retryBtn"), skipBtn: $("#skipBtn"),
     swFun: $("#swFun"), swChal: $("#swChal"), styleSwitch: $("#styleSwitch"), styleHint: $("#styleHint"),
@@ -1850,6 +1850,37 @@
 
   // ---------- Practice: pick a game, read how to play, then play it on repeat ----------
   // The game grid, for Practice (then the How to play card) or for Tutorials (straight to the demo).
+  // PICK A GAME / TUTORIALS are grouped by what you DO (2026-12-08), A-Z inside each group, with a row of big
+  // emoji buttons at the top that jump to each group. A game missing from here goes in MORE GAMES at the end.
+  const GAME_GROUPS = [
+    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko"] },
+    { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war"] },
+    { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
+    { id: "trace", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
+    { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart"] },
+    { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep"] },
+    { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue"] },
+    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me"] },
+    { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze"] },
+    { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing"] },
+  ];
+  // A section heading (also the target of its jump button)
+  function gridHead(id, ico, name, color) {
+    const head = document.createElement("h2");
+    head.className = "grid-head";
+    head.id = `grp-${id}`;
+    head.style.setProperty("--gc", color);
+    head.textContent = `${ico} ${name}`;
+    els.practiceGrid.appendChild(head);
+    const chip = document.createElement("button");
+    chip.className = "grp-chip";
+    chip.style.setProperty("--gc", color);
+    chip.textContent = ico;
+    chip.setAttribute("aria-label", name);
+    chip.title = name;
+    chip.addEventListener("click", () => { C.unlock(); C.sfx.tone(660, 0.06); head.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    els.groupBar.appendChild(chip);
+  }
   function showPractice(kind = state.picker) {
     clearRound();
     state.phase = "idle";
@@ -1859,7 +1890,21 @@
     els.pickerTitle.textContent = tut ? T.tutorials : T.practice;
     els.pickerNote.textContent = tut ? T.pickTutorial : T.pickGame;
     els.practiceGrid.innerHTML = "";
-    C.MICROGAMES.filter((g) => !state.broken.has(g.id) && allowed(g) && listsFor(g).length && (!tut || g.tutorial)).forEach((game) => {
+    els.groupBar.innerHTML = "";
+    const playable = C.MICROGAMES.filter((g) => !state.broken.has(g.id) && allowed(g) && listsFor(g).length && (!tut || g.tutorial));
+    const byName = (a, b) => nameFor(a).localeCompare(nameFor(b));
+    const placed = new Set();
+    const sections = GAME_GROUPS.map((grp) => {
+      const games = playable.filter((g) => grp.games.includes(g.id)).sort(byName);
+      games.forEach((g) => placed.add(g.id));
+      return { ...grp, name: T.gameGroups[grp.id], games };
+    });
+    sections.push({ id: "more", ico: "🎮", color: "#888", name: T.gameGroups.more, games: playable.filter((g) => !placed.has(g.id)).sort(byName) });
+    sections.filter((sec) => sec.games.length).forEach((sec) => {
+      gridHead(sec.id, sec.ico, sec.name, sec.color);
+      sec.games.forEach((game) => addCard(game));
+    });
+    function addCard(game) {
       const b = document.createElement("button");
       b.className = "game-card";
       const ico = document.createElement("span");
@@ -1871,13 +1916,10 @@
       b.append(ico, name);
       b.addEventListener("click", () => (tut ? watchTutorial(game) : showHowTo(game)));
       els.practiceGrid.appendChild(b);
-    });
+    }
     // PICK A GAME: a Boss Battle section, one card per boss, straight into that boss's final battle.
     if (!tut && window.Boss) {
-      const head = document.createElement("h2");
-      head.className = "grid-head";
-      head.textContent = T.bossSection;
-      els.practiceGrid.appendChild(head);
+      gridHead("boss", "👑", T.bossSection.replace(/^👑\s*/, ""), "#c4161c");
       window.Boss.IDS.forEach((id) => {
         const B = window.Boss.BOSSES[id];
         const b = document.createElement("button");

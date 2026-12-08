@@ -594,3 +594,23 @@ body.on-title #titleDeco { display: block; }
   .logo-main .lc, .logo-main::before, .logo-runner .dust, #titleDeco span, .mode-btn .ico { animation: none; }
   .sw-knob { transition: none; }
 }
+
+/* ---------- PICK A GAME / TUTORIALS, 2026-12-08: groups, jump buttons, 5 across ---------- */
+#practiceGrid { grid-template-columns: repeat(auto-fill, minmax(clamp(104px, 18vw, 150px), 1fr)); gap: 10px; width: min(100%, 860px); }
+#practiceGrid .game-card { min-height: 0; aspect-ratio: 4 / 3; padding: 6px 4px; gap: 4px; font-size: clamp(.75rem, 2.4vw, 1rem); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); }
+#practiceGrid .game-card .ico { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+#practiceGrid .grid-head {
+  justify-self: center; margin: 18px 0 2px; padding: 4px 22px; border: 4px solid var(--ink); border-radius: 999px; box-shadow: 0 5px 0 var(--ink);
+  background: var(--gc, #888); font-size: clamp(1.1rem, 4.5vw, 1.6rem); scroll-margin-top: 96px;
+}
+#practiceGrid .grid-head:first-child { margin-top: 4px; }
+.group-bar {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(100%, 860px);
+  padding: 8px; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
+}
+.group-bar:empty { display: none; }
+.grp-chip {
+  width: clamp(44px, 9vw, 60px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(1.4rem, 4.5vw, 2rem); background: var(--gc); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink);
+}
+.grp-chip:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
