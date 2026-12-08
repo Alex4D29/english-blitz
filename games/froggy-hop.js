@@ -231,7 +231,7 @@
       }
 
       // ---------- Layout ----------
-      let W = 0, H = 0, bank = 40, ps = 70, rowY = [], startY = 0, endY = 0, lane = 0;
+      let W = 0, H = 0, bank = 40, ps = 70, rowY = [], startY = 0, landY = 0, lane = 0;
       const phase = [...Array(R)].map(() => Math.random() * 6.28);
       function layout() {
         lane = rv ? Math.max(56, Math.min(100, river.clientWidth * 0.2)) : 0; // the boss's lane
@@ -249,7 +249,9 @@
           river.style.setProperty("--bbs", `${Math.min(lane * 0.9, ps * 0.8)}px`);
           fly.style.left = `${W / 2}px`;
         }
-        startY = H - bank * 0.55; endY = bank * 0.62;
+        startY = H - bank * 0.55;
+        // Where the frog lands on the far bank: feet on the bank's edge (it used to land lower, in the water), eyes kept inside the river box
+        landY = Math.max(bank - ps * 0.12, ps * 0.42);
         pads.flat().forEach((p) => {
           if (p.item.kind === "word") p.tag.style.fontSize = `${Math.min(ps * 0.36, (ps * 0.84) / (p.item.text.length * 0.6))}px`;
         });
@@ -292,7 +294,7 @@
         ctx.raf(frame);
       }
       // The boss: its pads, and where it is (hopping from row to row on bossJump).
-      const bossY = (r) => (r < 0 ? startY : r >= R ? endY + ps * 0.28 : rowY[r]);
+      const bossY = (r) => (r < 0 ? startY : r >= R ? landY : rowY[r]);
       function placeBoss(now) {
         const x = W + lane / 2;
         bossPads.forEach((d, r) => { d.style.transform = `translate(${x}px, ${rowY[r]}px)`; });
@@ -352,7 +354,7 @@
         if (row === R - 1) {
           // Last row: one more hop onto the far bank, then the tongue gets the fly.
           ctx.later(() => {
-            jump = { from: { ...frogPos }, to: () => ({ x: W / 2, y: endY + ps * 0.28 }), t0: performance.now(), ms: 330, then: catchFly };
+            jump = { from: { ...frogPos }, to: () => ({ x: W / 2, y: landY }), t0: performance.now(), ms: 330, then: catchFly };
             onPad = null;
             sweep(300, 700, 0.15, "square", 0.07);
           }, 160);
