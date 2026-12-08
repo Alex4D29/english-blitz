@@ -116,6 +116,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 26000,       // 5 snacks (the beats between them don't count)
+    hardBonusMs: -2000,    // 2 s LESS on HARD (you found HARD a little easy): 8.4 s
     input: "drag",
     tutorial: true,
 
@@ -123,8 +124,10 @@
       injectCss();
       const speed = ctx.speed || 1;
       const { tone, sweep, noise } = ctx.sfx;
-      const pace = 0.6 + 0.4 * speed;
-      const S = ctx.choiceSteps(NEED, 2, { lowercase: true });
+      // HARD was a little easy: from 1.75× the snake speeds up extra (about 1.45× more at 2.5×), and from 2× there are 3 snacks
+      const pace = (0.6 + 0.4 * speed) * (1 + Math.max(0, speed - 1.75) * 0.6);
+      const N = speed >= 2 ? 3 : 2;
+      const S = ctx.choiceSteps(NEED, N, { lowercase: true });
       let C = S[0];
 
       // ---------- DOM ----------
@@ -238,7 +241,7 @@
         return Math.hypot(hx - x, hy - y) < r;
       }
 
-      // ---------- Snacks: always 2, one right ----------
+      // ---------- Snacks: 2 (3 from 2×), one right ----------
       let foods = [];
       function placeFood(f) { f.el.style.left = `${f.x}px`; f.el.style.top = `${f.y}px`; }
       function deal() {
@@ -501,7 +504,7 @@
       ctx.tutorial(S.map((s) => s.target), async (f) => {
         await f.point(card, 800);
         for (let k = 0; k < NEED && !done; k++) {
-          await f.until(() => step === k && foods.length === 2, 5000);
+          await f.until(() => step === k && foods.length === N, 5000);
           if (k) await f.point(card, 500);
           for (let tries = 0; tries < 6 && step === k && !done; tries++) {
             const food = foods.find((x) => x.o.right);
