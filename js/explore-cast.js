@@ -133,56 +133,56 @@
   // 🎬 their moves (a critter's `anim`)
   const css = document.createElement("style");
   css.textContent = `
-#explore .k-mole,#explore .k-ufo,#explore .k-mole,#explore .k-wing,#explore .k-legs,#explore .k-g1,#explore .k-g2,#explore .k-mal,#explore .k-club,#explore .k-ball,#explore .k-tgt,#explore .k-arr,#explore .k-fireg,#explore .k-beamg{transform-box:fill-box}
-#explore .k-mole{transform:translateY(40px)}
-#explore .cr.k-pop .k-mole{animation:kPop 1.4s ease-in-out}
+:is(#explore,#adventure) .k-mole,:is(#explore,#adventure) .k-ufo,:is(#explore,#adventure) .k-mole,:is(#explore,#adventure) .k-wing,:is(#explore,#adventure) .k-legs,:is(#explore,#adventure) .k-g1,:is(#explore,#adventure) .k-g2,:is(#explore,#adventure) .k-mal,:is(#explore,#adventure) .k-club,:is(#explore,#adventure) .k-ball,:is(#explore,#adventure) .k-tgt,:is(#explore,#adventure) .k-arr,:is(#explore,#adventure) .k-fireg,:is(#explore,#adventure) .k-beamg{transform-box:fill-box}
+:is(#explore,#adventure) .k-mole{transform:translateY(40px)}
+:is(#explore,#adventure) .cr.k-pop .k-mole{animation:kPop 1.4s ease-in-out}
 @keyframes kPop{0%{transform:translateY(40px)}18%,72%{transform:translateY(-4px)}86%,100%{transform:translateY(40px)}}
-#explore .k-arr{transform:translateX(-4px)}
-#explore .cr.k-shoot .k-arr{animation:kArrow 1.6s ease-in}
-#explore .cr.k-shoot .k-tgt{animation:kWobble 1.6s;transform-origin:50% 100%}
+:is(#explore,#adventure) .k-arr{transform:translateX(-4px)}
+:is(#explore,#adventure) .cr.k-shoot .k-arr{animation:kArrow 1.6s ease-in}
+:is(#explore,#adventure) .cr.k-shoot .k-tgt{animation:kWobble 1.6s;transform-origin:50% 100%}
 @keyframes kArrow{0%,18%{transform:translateX(-12px)}50%,88%{transform:translateX(56px)}100%{transform:translateX(56px);opacity:0}}
 @keyframes kWobble{0%,45%{transform:rotate(0)}52%{transform:rotate(-8deg)}62%{transform:rotate(6deg)}74%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
-#explore .cr.k-fire .k-fireg{animation:kFire 1.2s ease-out}
-#explore .k-fireg{opacity:0;transform-origin:0% 50%}
+:is(#explore,#adventure) .cr.k-fire .k-fireg{animation:kFire 1.2s ease-out}
+:is(#explore,#adventure) .k-fireg{opacity:0;transform-origin:0% 50%}
 @keyframes kFire{0%{opacity:0;transform:scale(.2)}20%,70%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.3)}}
-#explore .cr.k-flap .fo-in{animation:kFlap 1.3s ease-in-out}
-#explore .cr.k-flap .k-wing{animation:kWing .18s ease-in-out 7 alternate;transform-origin:30% 50%}
-#explore .cr.k-flap .k-legs{animation:kLegs .18s ease-in-out 7 alternate}
+:is(#explore,#adventure) .cr.k-flap .fo-in{animation:kFlap 1.3s ease-in-out}
+:is(#explore,#adventure) .cr.k-flap .k-wing{animation:kWing .18s ease-in-out 7 alternate;transform-origin:30% 50%}
+:is(#explore,#adventure) .cr.k-flap .k-legs{animation:kLegs .18s ease-in-out 7 alternate}
 @keyframes kFlap{0%{transform:translateY(0)}30%{transform:translateY(-110%) rotate(-10deg)}55%{transform:translateY(-70%) rotate(8deg)}100%{transform:translateY(0)}}
 @keyframes kWing{to{transform:rotate(-40deg)}}@keyframes kLegs{to{transform:translateY(-8%)}}
-#explore .cr.k-beam .k-ufo{animation:kUfo 1.6s ease-in-out}
-#explore .cr.k-beam .k-beamg{animation:kBeam 1.6s ease-in-out}
+:is(#explore,#adventure) .cr.k-beam .k-ufo{animation:kUfo 1.6s ease-in-out}
+:is(#explore,#adventure) .cr.k-beam .k-beamg{animation:kBeam 1.6s ease-in-out}
 @keyframes kUfo{30%,70%{transform:translateY(-14%) rotate(-6deg)}50%{transform:translateY(-14%) rotate(6deg)}}
 @keyframes kBeam{0%,100%{opacity:.6}25%,75%{opacity:1}50%{opacity:.3}}
-#explore .cr.k-save .fo-in{animation:kSave .9s ease-in-out}
+:is(#explore,#adventure) .cr.k-save .fo-in{animation:kSave .9s ease-in-out}
 @keyframes kSave{35%{transform:translate(-40%,-30%) rotate(-55deg)}65%{transform:translate(-40%,-30%) rotate(-55deg)}100%{transform:none}}
-#explore .cr.k-bash .k-g1{animation:kJabL .35s ease-out 3;transform-origin:100% 50%}
-#explore .cr.k-bash .k-g2{animation:kJabR .35s ease-out 3 .17s;transform-origin:0 50%}
+:is(#explore,#adventure) .cr.k-bash .k-g1{animation:kJabL .35s ease-out 3;transform-origin:100% 50%}
+:is(#explore,#adventure) .cr.k-bash .k-g2{animation:kJabR .35s ease-out 3 .17s;transform-origin:0 50%}
 @keyframes kJabL{50%{transform:translate(40%,-10%) scale(1.3)}}@keyframes kJabR{50%{transform:translate(-40%,-10%) scale(1.3)}}
-#explore .cr.k-flex .fo-in{animation:kFlex 1.2s ease-in-out}
-#explore .cr.k-flex .k-mal{animation:kMal 1.2s ease-in;transform-origin:50% 100%}
+:is(#explore,#adventure) .cr.k-flex .fo-in{animation:kFlex 1.2s ease-in-out}
+:is(#explore,#adventure) .cr.k-flex .k-mal{animation:kMal 1.2s ease-in;transform-origin:50% 100%}
 @keyframes kFlex{20%,60%{transform:scale(1.2,1.1)}100%{transform:none}}
 @keyframes kMal{0%{transform:rotate(-40deg)}45%{transform:rotate(-40deg)}60%{transform:rotate(60deg)}100%{transform:rotate(0)}}
-#explore .cr.k-swing .k-club{animation:kClub 1s ease-in-out;transform-origin:20% 0}
-#explore .cr.k-swing .k-ball{animation:kBall 1.4s ease-out}
+:is(#explore,#adventure) .cr.k-swing .k-club{animation:kClub 1s ease-in-out;transform-origin:20% 0}
+:is(#explore,#adventure) .cr.k-swing .k-ball{animation:kBall 1.4s ease-out}
 @keyframes kClub{0%{transform:rotate(0)}35%{transform:rotate(55deg)}55%{transform:rotate(-70deg)}100%{transform:rotate(0)}}
 @keyframes kBall{0%,50%{transform:translate(0,0);opacity:1}85%{transform:translate(70px,-60px);opacity:1}100%{transform:translate(90px,0);opacity:0}}
-#explore .cr.k-hang .fo-in{animation:kHang 1.3s ease-in-out;transform-origin:50% 0}
+:is(#explore,#adventure) .cr.k-hang .fo-in{animation:kHang 1.3s ease-in-out;transform-origin:50% 0}
 @keyframes kHang{25%{transform:translateY(-30%) rotate(-25deg)}60%{transform:translateY(-10%) rotate(20deg)}100%{transform:none}}
-#explore .k-blink{animation:kBlink 1s steps(2) infinite}
+:is(#explore,#adventure) .k-blink{animation:kBlink 1s steps(2) infinite}
 @keyframes kBlink{50%{fill:#7a1a2a}}
-#explore .k-puff{animation:kPuff 1.2s ease-out infinite}
+:is(#explore,#adventure) .k-puff{animation:kPuff 1.2s ease-out infinite}
 @keyframes kPuff{from{transform:translate(0,0) scale(.5);opacity:.9}to{transform:translate(-14px,-24px) scale(1.6);opacity:0}}
 /* 🐔🍌 the chicken and the banana dance, then fuse */
-#explore .cb{display:block;position:relative}
-#explore .cb-a{display:flex;align-items:flex-end;justify-content:center;transition:opacity .25s,transform .25s}
-#explore .cb-a svg{width:44%}
-#explore .cb-f{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;opacity:0;transform:scale(.3);transition:opacity .3s,transform .4s}
-#explore .cb-f svg{width:62%}
-#explore .cb.dance .cb-a svg:first-child{animation:cbDance .35s ease-in-out infinite alternate}
-#explore .cb.dance .cb-a svg:last-child{animation:cbDance .35s ease-in-out infinite alternate-reverse}
-#explore .cb.fused .cb-a{opacity:0;transform:scale(.4)}
-#explore .cb.fused .cb-f{opacity:1;transform:scale(1);animation:cbShine 1s ease-in-out infinite alternate}
+:is(#explore,#adventure) .cb{display:block;position:relative}
+:is(#explore,#adventure) .cb-a{display:flex;align-items:flex-end;justify-content:center;transition:opacity .25s,transform .25s}
+:is(#explore,#adventure) .cb-a svg{width:44%}
+:is(#explore,#adventure) .cb-f{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;opacity:0;transform:scale(.3);transition:opacity .3s,transform .4s}
+:is(#explore,#adventure) .cb-f svg{width:62%}
+:is(#explore,#adventure) .cb.dance .cb-a svg:first-child{animation:cbDance .35s ease-in-out infinite alternate}
+:is(#explore,#adventure) .cb.dance .cb-a svg:last-child{animation:cbDance .35s ease-in-out infinite alternate-reverse}
+:is(#explore,#adventure) .cb.fused .cb-a{opacity:0;transform:scale(.4)}
+:is(#explore,#adventure) .cb.fused .cb-f{opacity:1;transform:scale(1);animation:cbShine 1s ease-in-out infinite alternate}
 @keyframes cbDance{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-12%) rotate(12deg)}}
 @keyframes cbShine{to{filter:drop-shadow(0 0 8px #ffeb3b)}}
 `;

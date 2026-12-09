@@ -255,6 +255,67 @@
   .ad-win .go { position:relative; z-index:2; }
   @keyframes ad-dance { from { transform:translateY(0) rotate(-12deg); } to { transform:translateY(-30%) rotate(12deg); } }
   @media (prefers-reduced-motion: reduce) { .ad-rays, .ad-win .crit, .ad-boss .loot { animation:none !important; } }
+  /* 🎁 Island finds (js/adventure-finds.js): one more thing on the map for every level cleared; tap them */
+  .af { position:absolute; left:0; top:0; z-index:1; width:calc(var(--fz) * var(--fk, 1)); transform:translate(-50%, -100%); border:none; background:none; padding:0; cursor:pointer;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .af .fo-face { display:block; position:relative; }
+  .af .fo-face::after { content:""; position:absolute; left:14%; right:14%; bottom:-4%; height:9%; background:rgba(0,0,0,.2); border-radius:50%; z-index:-1; pointer-events:none; }
+  .af .fo-in { display:block; transform-origin:50% 100%; animation:af-bob 1.2s ease-in-out infinite alternate; animation-delay:var(--fd, 0s); }
+  .af svg { display:block; width:100%; height:auto; overflow:visible; }
+  .af .emo { display:block; text-align:center; font-size:calc(var(--fz) * var(--fk, 1) * .9); line-height:1.1; filter:drop-shadow(0 3px 0 rgba(0,0,0,.25)); }
+  .af .fo-bub { position:absolute; left:50%; bottom:100%; z-index:5; transform:translate(-50%, -4px); white-space:nowrap; background:#fff; color:#222; border:3px solid #333; border-radius:14px;
+    padding:2px 10px; font-family:"Dash A", system-ui, sans-serif; font-weight:800; letter-spacing:.03em; font-size:clamp(14px, 2.4vw, 22px); line-height:1.2; pointer-events:none;
+    animation:af-bubin 1.9s ease-out forwards; }
+  .af .fo-burst { position:absolute; left:50%; top:10%; font-size:min(5vw, 30px); pointer-events:none; animation:af-burst 1.3s ease-out forwards; }
+  .af .new { position:absolute; left:50%; top:-14%; transform:translateX(-50%); z-index:4; padding:1px 8px; background:#ffd400; border:3px solid #111; border-radius:99px; white-space:nowrap;
+    font-size:clamp(.75rem, 2.2vw, 1rem); line-height:1.2; pointer-events:none; animation:af-newtag .7s ease-in-out infinite alternate; }
+  .af.appear .fo-face { animation:af-appear .9s cubic-bezier(.2,1.7,.4,1) both; }
+  .af.hidden { visibility:hidden; }
+  .af .spark { position:absolute; left:50%; top:50%; font-size:min(4.5vw, 26px); pointer-events:none; animation:af-spark .9s ease-out forwards; }
+  .af.af-hop .fo-in { animation:af-hop .8s ease-in-out; }
+  .af.af-spin .fo-in { animation:af-spin .9s ease-in-out; transform-origin:50% 55%; }
+  .af.af-wiggle .fo-in { animation:af-wiggle .9s ease-in-out; }
+  .af.af-swing .fo-in { animation:af-swing 1.4s ease-in-out; transform-origin:50% 0; }
+  .af.af-float .fo-in { animation:af-float 1.8s ease-in-out; }
+  .af.af-dive .fo-in { animation:af-dive 1.3s ease-in-out; }
+  .af.af-pop .fo-in { animation:af-pop .7s cubic-bezier(.2,1.7,.4,1); }
+  .af.af-shake .fo-in { animation:af-shake .7s ease-in-out; }
+  .af.af-launch .fo-in { animation:af-launch 2s ease-in; }
+  .af.af-bounce .fo-in { animation:af-bounce 1.3s ease-out; }
+  .af.af-grow .fo-in { animation:af-grow 1.6s ease-in-out; }
+  .af.af-slide .fo-in { animation:af-slide 1.6s ease-in-out; }
+  .af.af-flip .fo-in { animation:af-flip .8s ease-in-out; transform-origin:50% 55%; }
+  .af.af-wag .fo-in { animation:af-hop .8s ease-in-out; }
+  .af .k-tail, .af .k-jack, .af .k-tongue { transform-box:fill-box; }
+  .af .k-tail { transform-origin:0 100%; animation:af-tail .5s ease-in-out infinite alternate; }
+  .af.af-wag .k-tail { animation-duration:.12s; }
+  .af .k-tongue { transform-origin:50% 0; animation:af-tongue 1.4s steps(1) infinite; }
+  .af .k-jack { transform-origin:50% 100%; transform:translateY(55%) scale(.5); }
+  .af.af-jack .k-jack { animation:af-jack 1.6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes af-bob { to { transform:translateY(-4%); } }
+  @keyframes af-bubin { 0% { opacity:0; transform:translate(-50%, 6px) scale(.6); } 12% { opacity:1; transform:translate(-50%, -4px) scale(1); } 85% { opacity:1; } 100% { opacity:0; } }
+  @keyframes af-burst { 0% { opacity:0; transform:translate(-50%, 0) scale(.4); } 20% { opacity:1; } 100% { opacity:0; transform:translate(calc(-50% + var(--dx)), -160%) scale(1.2); } }
+  @keyframes af-newtag { to { transform:translateX(-50%) scale(1.12) rotate(-4deg); } }
+  @keyframes af-appear { 0% { transform:scale(0) rotate(-30deg); } 100% { transform:scale(1) rotate(0); } }
+  @keyframes af-spark { 0% { opacity:1; transform:translate(-50%, -50%) scale(.3); } 100% { opacity:0; transform:translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.1); } }
+  @keyframes af-hop { 0%, 100% { transform:none; } 25% { transform:translateY(-34%) scale(.95, 1.06); } 50% { transform:translateY(0) scale(1.08, .92); } 72% { transform:translateY(-16%); } }
+  @keyframes af-spin { to { transform:rotate(360deg); } }
+  @keyframes af-wiggle { 20% { transform:rotate(-12deg); } 40% { transform:rotate(12deg); } 60% { transform:rotate(-9deg); } 80% { transform:rotate(7deg); } }
+  @keyframes af-swing { 20% { transform:rotate(22deg); } 45% { transform:rotate(-18deg); } 70% { transform:rotate(10deg); } 88% { transform:rotate(-4deg); } }
+  @keyframes af-float { 40% { transform:translate(10%, -120%) rotate(8deg); } 60% { transform:translate(-8%, -110%) rotate(-8deg); } }
+  @keyframes af-dive { 30% { transform:translate(10%, -70%) rotate(-30deg); } 60% { transform:translate(30%, -20%) rotate(40deg); } 80% { transform:translate(10%, 4%) rotate(10deg); } }
+  @keyframes af-pop { 40% { transform:scale(1.45) rotate(-8deg); } }
+  @keyframes af-shake { 15%, 45%, 75% { transform:translateX(-9%) rotate(-4deg); } 30%, 60%, 90% { transform:translateX(9%) rotate(4deg); } }
+  @keyframes af-launch { 0% { transform:none; } 10% { transform:translateX(-3%); } 15% { transform:translateX(3%); } 45% { transform:translateY(-900%); opacity:1; } 46% { transform:translateY(-900%); opacity:0; }
+    70% { transform:translateY(120%); opacity:0; } 71% { opacity:1; transform:translateY(120%) scale(.2); } 100% { transform:none; } }
+  @keyframes af-bounce { 15% { transform:translateY(-60%); } 30% { transform:translateY(0) scale(1.1, .9); } 45% { transform:translateY(-32%); } 60% { transform:translateY(0) scale(1.05, .95); } 75% { transform:translateY(-12%); } }
+  @keyframes af-grow { 35%, 65% { transform:scale(1.5, 1.7); } }
+  @keyframes af-slide { 0% { transform:none; } 40% { transform:translateX(70%) rotate(6deg); } 50% { transform:translateX(70%) scaleX(-1); } 90% { transform:translateX(0) scaleX(-1); } 100% { transform:none; } }
+  @keyframes af-flip { 50% { transform:translateY(-60%) rotate(180deg); } 100% { transform:rotate(360deg); } }
+  @keyframes af-tail { from { transform:rotate(-12deg); } to { transform:rotate(14deg); } }
+  @keyframes af-tongue { 0% { transform:scaleY(1); } 50% { transform:scaleY(0); } }
+  @keyframes af-jack { 0% { transform:translateY(55%) scale(.5); } 30%, 80% { transform:translateY(-10%) scale(1.15); } 100% { transform:translateY(55%) scale(.5); } }
+  @media (prefers-reduced-motion: reduce) { .af .fo-in, .af .k-tail { animation:none !important; } }
   `;
   let cssDone = false;
   function injectCss() { if (cssDone) return; cssDone = true; const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
@@ -536,6 +597,9 @@
       });
       map.appendChild(n);
     }
+    // 🎁 The island's finds: one for every level cleared (the one just cleared pops in after you hop on).
+    const fresh = hop && hop.island === isl.id && hop.from < LEVELS - 1 ? hop.from : -1;
+    finds(map, i, p, W, H, nz, fresh);
     // You: on the next level (hopping there from the one just passed).
     const me = document.createElement("div");
     me.className = "ad-me";
@@ -586,6 +650,87 @@
       else { story(map, i); return; }
     }
     if (!quiet) C().say(TEXT.say(isl.name));
+  }
+
+  // 🎁 ISLAND FINDS (your idea, 2026-12-09; js/adventure-finds.js): every level cleared adds a themed character or
+  // toy to the island's map. Tap one: it says its word (then a fun line), shows a bubble, bursts an emoji and does
+  // its move. `fresh` is the level just cleared for the first time: its find pops in with sparkles and a NEW! tag.
+  const FIND_SFX = {
+    boing: (s) => s.sweep(220, 700, 0.25, "triangle", 0.1),
+    pop: (s) => { s.tone(900, 0.05, "square", 0.08); s.noise(0.08, "highpass", 2000, 2000, 0.15); },
+    squeak: (s) => { s.sweep(1200, 1800, 0.08, "sine", 0.08); s.sweep(1300, 2000, 0.08, "sine", 0.08, 0.12); },
+    whoosh: (s) => s.noise(0.5, "bandpass", 400, 2400, 0.2),
+    ding: (s) => [784, 1047, 1319].forEach((f, k) => s.tone(f, 0.12, "triangle", 0.08, k * 0.08)),
+    drum: (s) => [0, 0.15, 0.3].forEach((t) => s.tone(110, 0.12, "sine", 0.18, t)),
+    moo: (s) => s.sweep(180, 130, 0.7, "sawtooth", 0.06),
+    roar: (s) => { s.sweep(160, 90, 0.6, "sawtooth", 0.08); s.noise(0.5, "lowpass", 600, 300, 0.15); },
+    hiss: (s) => s.noise(0.6, "highpass", 4000, 4000, 0.12),
+    beep: (s) => [880, 660, 990].forEach((f, k) => s.tone(f, 0.08, "square", 0.05, k * 0.1)),
+    vroom: (s) => s.sweep(90, 260, 0.7, "sawtooth", 0.06),
+    toot: (s) => [0, 0.35].forEach((t) => s.tone(392, 0.3, "square", 0.07, t)),
+    splash: (s) => s.noise(0.6, "lowpass", 2500, 500, 0.22),
+    cluck: (s) => [0, 0.12, 0.24].forEach((t) => s.sweep(600, 900, 0.06, "square", 0.05, t)),
+    woof: (s) => [0, 0.28].forEach((t) => s.sweep(400, 200, 0.12, "sawtooth", 0.08, t)),
+  };
+  function finds(map, i, p, W, H, nz, fresh) {
+    const AF = window.AdventureFinds, list = AF && AF.FINDS[ISLANDS[i].id];
+    if (!list) return;
+    map.style.setProperty("--fz", `${Math.round(nz * 1.15)}px`);
+    for (let j = 0; j < Math.min(list.length, LEVELS - 1); j++) {
+      if (!starsOf(p, i, j)) continue;
+      const d = list[j], [sx, sy] = AF.SPOTS[j];
+      const el = document.createElement("button");
+      el.className = "af cr";
+      el.setAttribute("aria-label", d.words[0]);
+      if (d.k) el.style.setProperty("--fk", d.k);
+      el.style.setProperty("--fd", `${-(j * 0.37) % 1.2}s`);
+      el.style.left = `${(sx / 100) * W}px`; el.style.top = `${(sy / 100) * H}px`;
+      el.innerHTML = `<span class="fo-face"><span class="fo-in">${d.art()}</span></span>`;
+      let n = 0;
+      el.addEventListener("click", (e) => { e.stopPropagation(); C().unlock(); findTap(el, d, n++); });
+      map.appendChild(el);
+      if (j === fresh) {
+        el.classList.add("hidden");
+        setTimeout(() => { if (el.isConnected) findAppear(el, d); }, 1300);
+      }
+    }
+  }
+  function findAppear(el, d) {
+    el.classList.remove("hidden"); el.classList.add("appear");
+    const tag = document.createElement("span"); tag.className = "new shout"; tag.textContent = "NEW!";
+    el.appendChild(tag);
+    ["✨", "⭐", "✨", "🌟", "✨", "⭐"].forEach((e, k) => {
+      const s = document.createElement("span"); s.className = "spark"; s.textContent = e;
+      const a = (k / 6) * Math.PI * 2;
+      s.style.setProperty("--sx", `${Math.cos(a) * 90}%`); s.style.setProperty("--sy", `${Math.sin(a) * 90}%`);
+      el.appendChild(s); setTimeout(() => s.remove(), 1000);
+    });
+    const s = C().sfx;
+    [523, 659, 784, 1047].forEach((f, k) => s.tone(f, 0.14, "triangle", 0.1, k * 0.09));
+    setTimeout(() => { if (el.isConnected) findTap(el, d, 0, true); }, 700);
+    el.addEventListener("click", () => tag.remove(), { once: true });
+  }
+  function findTap(el, d, k, quietSfx) {
+    const line = k % d.words.length;
+    C().say(d.words[line]);
+    el.querySelectorAll(":scope > .fo-bub").forEach((b) => b.remove());
+    const b = document.createElement("span"); b.className = "fo-bub"; b.textContent = (d.bub && d.bub[line]) || `${d.words[line].toUpperCase()}!`;
+    el.appendChild(b); setTimeout(() => b.remove(), 1900);
+    const mp = el.closest(".ad-map");
+    if (mp) { // keep the bubble inside the map (finds near an edge)
+      const e = el.getBoundingClientRect(), m = mp.getBoundingClientRect(), cx = e.left + e.width / 2, half = b.offsetWidth / 2; // (offsetWidth: unscaled by its pop-in)
+      const dx = Math.max(0, cx + half - (m.right - 6)) - Math.max(0, (m.left + 6) - (cx - half));
+      if (dx) b.style.marginLeft = `${-dx}px`;
+    }
+    if (d.burst) for (let q = 0; q < 3; q++) {
+      const s = document.createElement("span"); s.className = "fo-burst"; s.textContent = d.burst;
+      s.style.setProperty("--dx", `${(q - 1) * 60}%`); s.style.animationDelay = `${q * 0.08}s`;
+      el.appendChild(s); setTimeout(() => s.remove(), 1500);
+    }
+    if (!quietSfx) (FIND_SFX[d.sfx] || FIND_SFX.ding)(C().sfx);
+    const mv = d.move || "af-hop";
+    el.classList.remove(mv); void el.offsetWidth; el.classList.add(mv);
+    clearTimeout(el._mvT); el._mvT = setTimeout(() => el.classList.remove(mv), 2100);
   }
 
   // 📖 THE STORY (the teacher's idea): on your first visit the boss drops in, grabs the island's treasure, laughs
