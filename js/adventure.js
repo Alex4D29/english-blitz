@@ -929,12 +929,13 @@
   // Not straight past level 4 the first time, so the item shop still gets to pop up on the map.
   function nextOf(adv) {
     if (!adv) return null;
+    if (adv.explore) return window.Explore.nextOf(adv); // 🏘️ an Explore challenge: its next door
     const p = load(), i = ISLANDS.findIndex((x) => x.id === adv.island), j = adv.level + 1;
     if (i < 0 || j >= LEVELS || !levelOpen(p, i, j)) return null;
     if (adv.level === SHOP_AFTER && !p.shops[adv.island] && window.Items && window.Items.on()) return null;
     return advFor(i, j);
   }
-  function playNext(adv) { const n = nextOf(adv); if (!n) return false; hop = null; play(n); return true; }
+  function playNext(adv) { const n = nextOf(adv); if (!n) return false; if (n.explore) { F().playLevel(n); return true; } hop = null; play(n); return true; }
   // Islands whose boss the active player has beaten (the V–Z characters: js/mascot.js).
   function beaten() { const p = load(); return ISLANDS.filter((_, i) => starsOf(p, i, LEVELS - 1) > 0).map((x) => x.id); }
   window.Adventure = { open, close, record, beaten, nextOf, playNext, victory, ISLANDS };

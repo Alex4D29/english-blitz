@@ -1303,7 +1303,7 @@
       d.addEventListener("click", () => {
         C().storage.set(LOOT_KEY, []); // 🎁 trying a challenge fills the town's secret item spots again
         root.hidden = true;
-        F().playLevel({ explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, group: b.group, games: null, speed: 1 + j * 0.08 });
+        F().playLevel(levelAdv(L, j));
       });
       box.querySelector(".ex-doors").appendChild(d);
     }
@@ -1317,6 +1317,18 @@
     }
     root.appendChild(box);
     if (pending.length) { const list = pending; pending = []; setTimeout(() => window.Mascot.celebrate(list), 500); }
+  }
+
+  // One challenge door's level (the settings frame.js plays it with).
+  function levelAdv(L, j) {
+    const b = BLDS[L];
+    return { explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, group: b.group, games: null, speed: 1 + j * 0.08 };
+  }
+  // ▶ NEXT LEVEL on the results screen: the building's next door, once this one has a star (else null).
+  function nextOf(adv) {
+    const L = adv.bld || adv.letter, j = adv.level + 1;
+    if (!BLDS[L] || j >= LEVELS || !(load()[`${L}-${adv.level}`] > 0)) return null;
+    return levelAdv(L, j);
   }
 
   function open(id) {
@@ -1333,6 +1345,6 @@
     PLACES[pl.id] = pl;
   }
   const H = { eye, eyes, door, star, shine, PROP };
-  window.Explore = { open, record, addPlace, H, HOUSES, PLACES, BLDS,
+  window.Explore = { open, record, nextOf, addPlace, H, HOUSES, PLACES, BLDS,
     _test: { enter, room, doors, overworld, travel, pickPlace: () => { busy = true; busEl(busX(), true); pickPlace(); }, goScreen: (c, r) => { cam = { c, r }; placeTown({ c, r, x: 50, y: 70 }); pan(true); } } }; // (for scripted tests)
 })();

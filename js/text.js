@@ -174,7 +174,7 @@ window.TEXT = {
   funTitle: { 1: "GOOD\nTRY!", 2: "GREAT!", 3: "AMAZING!" },
   // 🗺️ Adventure
   map: "MAP",
-  next: "NEXT",
+  next: "NEXT LEVEL",
   advRetry: "TRY\nAGAIN!",
   adventure: "ADVENTURE",
   adventureDesc: "Explore the islands, beat the bosses!",
