@@ -279,7 +279,7 @@
   const pairs = (id) => W(id).map((w) => [w, EMOJI[w] || "✨"]);
   const HOP = S(`<rect x="22" y="2" width="56" height="18" fill="#fff8e1"/><rect x="22" y="20" width="28" height="18" fill="#fff8e1"/><rect x="50" y="20" width="28" height="18" fill="#fff8e1"/>
     <rect x="22" y="38" width="56" height="18" fill="#fff8e1"/><rect x="22" y="56" width="28" height="18" fill="#fff8e1"/><rect x="50" y="56" width="28" height="18" fill="#fff8e1"/><rect x="22" y="74" width="56" height="20" fill="#fff8e1"/>
-    <g font-family="Arial Black,sans-serif" font-size="13" text-anchor="middle" fill="#e53935" stroke="none"><text x="50" y="89">1</text><text x="36" y="70">2</text><text x="64" y="70">3</text><text x="50" y="52">4</text><text x="36" y="34">5</text><text x="64" y="34">6</text><text x="50" y="16">7</text></g>`);
+    <g font-family="'Dash A',Arial Black,sans-serif" font-size="13" text-anchor="middle" fill="#e53935" stroke="none"><text x="50" y="89">1</text><text x="36" y="70">2</text><text x="64" y="70">3</text><text x="50" y="52">4</text><text x="36" y="34">5</text><text x="64" y="34">6</text><text x="50" y="16">7</text></g>`);
   const EASEL = S(`<path d="M30 98L46 20M70 98L54 20M50 20V98" stroke="#8d6e63" stroke-width="4"/><rect x="18" y="8" width="64" height="52" rx="3" fill="#fff"/>
     <g stroke="none"><circle cx="34" cy="26" r="9" fill="#e53935"/><circle cx="58" cy="22" r="8" fill="#1e88e5"/><circle cx="44" cy="44" r="10" fill="#fdd835"/><circle cx="68" cy="44" r="8" fill="#43a047"/></g>`);
   const TRAMP = S(`<path d="M14 98L22 72M86 98L78 72" stroke="#424242" stroke-width="5"/><ellipse cx="50" cy="72" rx="40" ry="9" fill="#1e88e5"/><ellipse cx="50" cy="72" rx="30" ry="5" fill="#0d47a1" stroke="none"/>

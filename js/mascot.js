@@ -110,7 +110,7 @@
   .ms-body { position:absolute; left:18%; right:18%; top:8%; bottom:16%; background:var(--cc); border:calc(var(--mz) * .035) solid #111; border-radius:46% 46% 40% 40%; z-index:2;
     box-shadow:inset calc(var(--mz) * -.05) calc(var(--mz) * -.04) 0 rgba(0,0,0,.12); }
   /* A letter monster's body: the big letter itself */
-  .ms-glyph { position:absolute; left:0; right:0; top:-2%; height:86%; z-index:2; display:flex; align-items:center; justify-content:center; font-family:"Arial Black", system-ui, sans-serif;
+  .ms-glyph { position:absolute; left:0; right:0; top:-2%; height:86%; z-index:2; display:flex; align-items:center; justify-content:center; font-family:"Dash A", "Arial Black", system-ui, sans-serif;
     font-weight:900; font-size:calc(var(--mz) * .86); line-height:1; color:var(--cc); -webkit-text-stroke:calc(var(--mz) * .035) #111; paint-order:stroke fill;
     text-shadow:0 calc(var(--mz) * .04) 0 rgba(0,0,0,.25); }
   .ms-face { position:absolute; left:0; right:0; top:0; bottom:0; z-index:3; }
@@ -325,10 +325,21 @@
   /* ---- 🏘️ ABC Town pals: the letter is painted (background-clip:text) or dressed; every part touches the letter ---- */
   .ms-pat .ms-glyph { color:transparent; -webkit-background-clip:text !important; background-clip:text !important; text-shadow:none; }
   .ms-d.lw { width:calc(var(--mz) * .025); background:#111; }
-  /* A alligator: bumpy back, a zig-zag of teeth along the crossbar, a wagging tail */
-  .ms-alligator .ms-glyph { background:radial-gradient(circle, #2e7d32 0 34%, transparent 38%) 0 0 / 14% 12%, #4caf50; }
-  .ms-alligator .ms-d.teeth { left:36%; width:28%; top:60%; height:6%; z-index:4; background:#fff; border:calc(var(--mz) * .012) solid #111; clip-path:polygon(0 0,100% 0,100% 30%,88% 100%,75% 30%,62% 100%,50% 30%,38% 100%,25% 30%,12% 100%,0 30%); }
-  .ms-alligator .ms-d.tail { left:74%; top:68%; width:30%; height:14%; background:#4caf50; border:calc(var(--mz) * .025) solid #111; border-radius:20% 99px 99px 20%; transform-origin:0 50%; animation:ms-wag .6s ease-in-out infinite alternate; }
+  /* A alligator (the round single-storey a, from fonts/dash-a-*.woff2, the same shape on every device): the hole
+     in the a is its big open jaws (two rows of zig-zag teeth, a pink tongue) in place of the usual grin; a bumpy
+     tail out of the stem's lower back. The jaw sits just inside the hole's black outline (36-62.5% across,
+     37-70% down). The glyph box is taller so the dotted skin reaches the bottom of the a (same middle: 38%). */
+  .ms-alligator .ms-glyph { top:-14% !important; height:104% !important; background:radial-gradient(circle, #2e7d32 0 34%, transparent 38%) 0 0 / 14% 10%, #4caf50; }
+  .ms-alligator .ms-mouth { display:none; }
+  .ms-alligator .ms-d.jaw { left:36.2%; width:26.2%; top:37.3%; height:32.8%; z-index:4; border-radius:50%; overflow:hidden; transform-origin:50% 50%;
+    background:radial-gradient(ellipse 34% 22% at 50% 84%, #ff6f91 0 96%, transparent 100%), #5a0f1e; }
+  .ms-alligator .ms-d.jaw::before, .ms-alligator .ms-d.jaw::after { content:""; position:absolute; left:0; right:0; height:24%; background:#fff; }
+  .ms-alligator .ms-d.jaw::before { top:0; clip-path:polygon(0 0,100% 0,100% 40%,90% 100%,80% 40%,70% 100%,60% 40%,50% 100%,40% 40%,30% 100%,20% 40%,10% 100%,0 40%); }
+  .ms-alligator .ms-d.jaw::after { bottom:0; height:20%; clip-path:polygon(0 100%,100% 100%,100% 60%,88% 0,76% 60%,64% 0,52% 60%,40% 0,28% 60%,16% 0,4% 60%,0 30%); }
+  .ms-alligator.eat .ms-d.jaw { animation:ms-snap .22s ease-in-out infinite alternate; }
+  @keyframes ms-snap { to { transform:scaleY(.18); } }
+  .ms-alligator .ms-d.tail { left:76%; top:69%; width:30%; height:14%; background:radial-gradient(circle, #2e7d32 0 30%, transparent 34%) 0 0 / 22% 50%, #4caf50; border:calc(var(--mz) * .025) solid #111;
+    border-radius:20% 99px 99px 20% / 50% 99px 99px 50%; transform-origin:0 50%; animation:ms-wag .6s ease-in-out infinite alternate; }
   /* B bee: stripes, buzzing wings, a stinger */
   .ms-bee .ms-glyph { background:repeating-linear-gradient(180deg, #ffd400 0 11%, #111 11% 18%); }
   .ms-bee .ms-d.wing { top:-6%; width:26%; height:30%; background:rgba(220,245,255,.9); border:calc(var(--mz) * .02) solid #111; border-radius:50%; transform-origin:50% 100%; animation:ms-buzz .1s linear infinite alternate; }
@@ -565,13 +576,13 @@
   .ms-pick-card h2 { margin:0; font-size:clamp(1.8rem, 8vw, 2.8rem); line-height:1; white-space:pre-line; }
   .ms-hero { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:calc(var(--hz) + 46px); }
   .ms-hero .nm { font-size:clamp(1.3rem, 6vw, 1.8rem); }
-  .ms-hero .ln { font-size:1rem; opacity:.75; font-family:system-ui, sans-serif; font-weight:700; }
+  .ms-hero .ln { font-size:1rem; opacity:.75; font-family:"Dash A", system-ui, sans-serif; font-weight:700; }
   .ms-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; }
   .ms-tile { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border:4px solid #111; border-radius:14px; background:#fff; box-shadow:0 5px 0 #111;
     font:inherit; font-size:.72rem; line-height:1.05; cursor:pointer; touch-action:manipulation; min-width:0; }
   .ms-tile.on { background:#ffe066; box-shadow:0 0 0 4px #fff, 0 0 0 8px #ff8a00, 0 5px 0 #111; }
   .ms-tile.locked { background:#ddd; cursor:default; }
-  .ms-tile .hint { font-family:system-ui, sans-serif; font-weight:700; font-size:.62rem; opacity:.8; }
+  .ms-tile .hint { font-family:"Dash A", system-ui, sans-serif; font-weight:700; font-size:.62rem; opacity:.8; }
   .ms-go { width:100%; font-size:clamp(1.4rem, 7vw, 2rem) !important; padding:12px 18px !important; background:#4dd36b !important; animation:ms-gopulse 1s ease-in-out infinite; }
   @keyframes ms-gopulse { 50% { scale:1.04; } }
   /* NEW CHARACTER! */
@@ -715,7 +726,7 @@
     zombie: '<div class="ms-d scar"></div><div class="ms-d drool"></div>',
     yarn: '<div class="ms-d ball"><div class="ms-d needle a"></div><div class="ms-d needle b"></div></div>',
     tiger: '<div class="ms-d stripe a"></div><div class="ms-d stripe b"></div><div class="ms-d stripe c"></div><div class="ms-d stripe d"></div>',
-    alligator: '<div class="ms-d teeth"></div>', cactus: '<div class="ms-d bloom">🌸</div>', duck: '<div class="ms-d beak"></div>',
+    alligator: '<div class="ms-d jaw"></div>', cactus: '<div class="ms-d bloom">🌸</div>', duck: '<div class="ms-d beak"></div>',
     elf: '<div class="ms-d trim"></div>', frog: '<div class="ms-d tongue"></div>', hippo: '<div class="ms-d snout"></div>',
     igloo: '<div class="ms-d drip"></div>', jet: '<div class="ms-d win"></div>',
     kangaroo: '<div class="ms-d joey"></div><div class="ms-d pouch"></div>', mouse: '<div class="ms-d whisk"></div><div class="ms-d nose"></div>',

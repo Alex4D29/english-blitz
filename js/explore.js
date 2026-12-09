@@ -298,7 +298,7 @@
 #explore .fo.run .fo-face{scale:var(--f) 1}
 #explore .fo.run .fo-in{animation:foStep .18s ease-in-out infinite alternate}
 #explore .fo-bub{position:absolute;left:50%;bottom:100%;z-index:5;transform:translate(-50%,-4px);white-space:nowrap;background:#fff;color:#222;border:3px solid #333;border-radius:14px;padding:2px 10px;
-  font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.03em;font-size:clamp(14px,2.6vw,24px);line-height:1.2;pointer-events:none;animation:foBub 1.9s ease-out forwards}
+  font-family:"Dash A", system-ui,sans-serif;font-weight:800;letter-spacing:.03em;font-size:clamp(14px,2.6vw,24px);line-height:1.2;pointer-events:none;animation:foBub 1.9s ease-out forwards}
 #explore .fo.hang .fo-bub{bottom:auto;top:calc(var(--len) - 30px)}
 #explore .cr.sh .fo-face{position:relative}
 #explore .cr.sh .fo-face::after{content:"";position:absolute;left:12%;right:12%;bottom:-5%;height:10%;background:rgba(0,0,0,.2);border-radius:50%;z-index:-1;pointer-events:none}
@@ -501,7 +501,7 @@
     xmark: `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="34" rx="46" ry="22" fill="#e6c979"/><g stroke="#d32f2f" stroke-width="10" stroke-linecap="round"><path d="M28 18L72 50M72 18L28 50"/></g></svg>`,
     lamp: `<svg viewBox="0 0 40 100"><g stroke="#333" stroke-width="3"><path d="M20 98V24" stroke="#37474f" stroke-width="5"/><rect x="12" y="94" width="16" height="5" fill="#37474f"/><path d="M8 24H32L28 8H12Z" fill="#fff59d"/><path d="M10 8H30" stroke-width="4"/></g></svg>`,
     crate: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><rect x="8" y="10" width="84" height="76" fill="#c8935a"/><path d="M8 10L92 86M92 10L8 86" stroke="#a0703a" stroke-width="5"/><rect x="8" y="10" width="84" height="76" fill="none"/></g>
-      <circle cx="50" cy="48" r="20" fill="#fff" stroke="#333" stroke-width="3"/><text x="50" y="58" font-size="30" text-anchor="middle" font-weight="900" font-family="Arial Black,sans-serif" fill="#e53935">?</text></svg>`,
+      <circle cx="50" cy="48" r="20" fill="#fff" stroke="#333" stroke-width="3"/><text x="50" y="58" font-size="30" text-anchor="middle" font-weight="900" font-family="'Dash A',Arial Black,sans-serif" fill="#e53935">?</text></svg>`,
     balloon: `<span class="ex-bal">🎈</span>🌳`,
   };
   // [content, x, y, size] per screen (content: an emoji or a PROP name)

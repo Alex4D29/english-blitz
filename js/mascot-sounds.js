@@ -121,7 +121,7 @@
   .ms-s-moon .ms-glyph { background:radial-gradient(circle at 40% 40%, #fbc02d 0 10%, transparent 11%) 0 0 / 30% 28%, radial-gradient(circle at 75% 80%, #fbc02d 0 7%, transparent 8%) 0 0 / 30% 28%, #fff59d; }
   .ms-s-moon .ms-d.cap { left:52%; top:6%; width:40%; height:28%; background:#3949ab; border:${B}; clip-path:polygon(0 100%, 100% 100%, 100% 10%); z-index:4; }
   .ms-s-moon .ms-d.cap::after { content:""; position:absolute; right:-2%; top:0; width:28%; aspect-ratio:1; border-radius:50%; background:#fff; }
-  .ms-s-moon .ms-d.zz { font-family:"Arial Black", sans-serif; font-weight:900; color:#5c6bc0; font-size:calc(var(--mz) * .14); animation:ms-zz 2s ease-out infinite; }
+  .ms-s-moon .ms-d.zz { font-family:"Dash A", "Arial Black", sans-serif; font-weight:900; color:#5c6bc0; font-size:calc(var(--mz) * .14); animation:ms-zz 2s ease-out infinite; }
   .ms-s-moon .ms-d.zz.a { left:90%; top:6%; } .ms-s-moon .ms-d.zz.b { left:96%; top:-6%; animation-delay:-1s; }
   .ms.ms-s-moon .ms-eye.r { right:22%; top:20%; z-index:5; }
   /* ai snail: a swirly shell on the a, eyes on stalks off the i, a slime trail */

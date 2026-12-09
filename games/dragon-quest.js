@@ -88,7 +88,7 @@
   .dq-wipe i { background:#000; animation:dq-cell calc(.45s * var(--t)) steps(3) both; }
 
   .dq-bub { position:absolute; z-index:20; min-width:26px; padding:2px 5px 3px; background:#fff; border:2px solid #111; border-radius:6px; color:#111; text-align:center; font-weight:900;
-    font-family:"Arial Black", Arial, sans-serif; line-height:1; white-space:nowrap; cursor:pointer; box-shadow:2px 2px 0 rgba(0,0,0,.35); transform-origin:50% 100%; }
+    font-family:"Dash A", "Arial Black", Arial, sans-serif; line-height:1; white-space:nowrap; cursor:pointer; box-shadow:2px 2px 0 rgba(0,0,0,.35); transform-origin:50% 100%; }
   .dq-bub::after { content:""; position:absolute; left:var(--tx, 30%); bottom:-6px; width:7px; height:6px; background:#111; clip-path:polygon(0 0, 100% 0, 0 100%); }
   .dq-bub::before { content:""; position:absolute; left:calc(var(--tx, 30%) + 1px); bottom:-3px; width:4px; height:4px; background:#fff; clip-path:polygon(0 0, 100% 0, 0 100%); z-index:1; }
   .dq-bub.pop { animation:dq-bpop calc(.35s * var(--t)) cubic-bezier(.2,1.8,.4,1) both; }
@@ -143,10 +143,10 @@
   .dq-drw.flashy { animation:dq-inv calc(.14s * var(--t)) steps(2) 5; }
   .dq-cloud { position:absolute; opacity:.85; }
 
-  .dq-banner { position:absolute; left:0; right:0; text-align:center; z-index:45; pointer-events:none; font:900 15px/1 "Arial Black", Arial, sans-serif; color:#ffd400;
+  .dq-banner { position:absolute; left:0; right:0; text-align:center; z-index:45; pointer-events:none; font:900 15px/1 "Dash A", "Arial Black", Arial, sans-serif; color:#ffd400;
     -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 2px 0 #111, 0 3px 0 #111; animation:dq-ban calc(.5s * var(--t)) cubic-bezier(.2,1.7,.4,1) both; }
   .dq-banner.bad { color:#ff6b6b; } .dq-banner.sm { font-size:11px; }
-  .dq-num { position:absolute; z-index:35; pointer-events:none; font:900 8px/1 "Arial Black", Arial, sans-serif; color:#fff; -webkit-text-stroke:1.5px #111; paint-order:stroke fill; transform:translate(-50%, 0); }
+  .dq-num { position:absolute; z-index:35; pointer-events:none; font:900 8px/1 "Dash A", "Arial Black", Arial, sans-serif; color:#fff; -webkit-text-stroke:1.5px #111; paint-order:stroke fill; transform:translate(-50%, 0); }
 
   @keyframes dq-blink { 50% { opacity:0; } }
   @keyframes dq-good { 50% { transform:scale(1.07); } }
@@ -280,7 +280,7 @@
     const tmp = document.createElement("canvas");
     tmp.width = tmp.height = 48;
     const t = tmp.getContext("2d", { willReadFrequently: true });
-    t.font = '900 32px "Arial Black", Arial, sans-serif';
+    t.font = '900 32px "Dash A", "Arial Black", Arial, sans-serif';
     t.textAlign = "center"; t.textBaseline = "alphabetic"; t.fillStyle = "#000";
     t.fillText(letter, 24, 36);
     const d = t.getImageData(0, 0, 48, 48).data;

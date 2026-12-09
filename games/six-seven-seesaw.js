@@ -49,7 +49,7 @@
   /* A number character */
   .sv-num { position:absolute; inset:0; transform-origin:50% 100%; animation:sv-bob .6s ease-in-out infinite alternate; }
   .sv-num > * { position:absolute; box-sizing:border-box; }
-  .sv-num .g { left:0; right:0; top:2%; height:86%; display:flex; align-items:center; justify-content:center; font-family:"Arial Black", system-ui, sans-serif; font-weight:900;
+  .sv-num .g { left:0; right:0; top:2%; height:86%; display:flex; align-items:center; justify-content:center; font-family:"Dash A", "Arial Black", system-ui, sans-serif; font-weight:900;
     font-size:calc(var(--nz) * .95); line-height:1; color:var(--c); -webkit-text-stroke:calc(var(--nz) * .035) #111; paint-order:stroke fill; z-index:2; }
   .sv-num .eye { top:-4%; width:24%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:3; }
   .sv-num .eye.l { left:24%; } .sv-num .eye.r { left:52%; width:20%; top:-2%; }
