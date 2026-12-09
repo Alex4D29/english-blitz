@@ -1,4 +1,4 @@
-// Chiptune background music, made in code with Web Audio (no audio files): a hand-written menu theme,
+// Background music: an MP3 from music/ when there is one (see music/README.txt), otherwise chiptune made in code with Web Audio: a hand-written menu theme,
 // and a loop for every game, generated from a style that suits it (sporty, sneaky, spooky, pirate,
 // chill, march, bouncy) plus its own key, tempo and melody worked out from its id. So every game sounds
 // different, and the same game always sounds the same.
@@ -271,8 +271,39 @@
   }
 
   // ---------- Playing ----------
-  let ac = null, out = null, noiseBuf = null;
+  let ac = null, out = null, noiseBuf = null, fileBus = null, src = null;
   let song = null, current = null, wanted = null, step = 0, nextTime = 0;
+
+  // ---------- MP3 files (music/README.txt) ----------
+  // Music.play(id) first looks for music/<id>.mp3 (menu.mp3, balloon-pop.mp3, boss-gorilla.mp3…), then, for a
+  // game, its style's file (music/style-bouncy.mp3…), and only then plays the chiptune. A file loops and goes
+  // through the same volume, mute and voice ducking as the chiptune. A missing file is a 404 once, then remembered.
+  const FILE_GAIN = 1.5;          // an MP3's loudness against the chiptune: raise or lower to match
+  const files = {};               // url → Promise<AudioBuffer | null>
+  function loadFile(url) {
+    if (!files[url]) files[url] = fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((b) => b && new Promise((res) => ac.decodeAudioData(b, res, () => res(null))))
+      .catch(() => null);
+    return files[url];
+  }
+  function styleOf(id) {
+    if (id === "menu" || CUSTOM[id]) return null;
+    const keys = Object.keys(STYLES);
+    return GAME_STYLE[id] || keys[hash(id) % keys.length];
+  }
+  async function findFile(id) {
+    const st = styleOf(id);
+    for (const name of st ? [id, `style-${st}`] : [id]) {
+      const buf = await loadFile(`music/${name}.mp3`);
+      if (buf) return buf;
+    }
+    return null;
+  }
+  function stopFile() {
+    if (src) { try { src.stop(); } catch (e) { /* already stopped */ } src.disconnect(); src = null; }
+  }
+
   function ensure() {
     const a = C.audioCtx && C.audioCtx();
     if (!a) return null;
@@ -281,6 +312,9 @@
       out = ac.createGain();
       out.gain.value = 0;
       out.connect(ac.destination);
+      fileBus = ac.createGain();
+      fileBus.gain.value = FILE_GAIN;
+      fileBus.connect(out);
       noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -326,17 +360,30 @@
   }
   function startWanted() {
     if (!wanted || !ensure()) return;
-    current = wanted;
-    song = wanted === "menu" ? buildMenu() : CUSTOM[wanted] ? CUSTOM[wanted]() : buildGame(wanted);
-    step = 0;
-    nextTime = ac.currentTime + 0.06;
+    const id = wanted;
+    current = id;
+    stopFile();
+    findFile(id).then((buf) => {
+      if (wanted !== id || current !== id || song) return; // moved on while it loaded
+      if (buf) {
+        src = ac.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        src.connect(fileBus);
+        src.start();
+        song = { file: true };
+        return;
+      }
+      song = id === "menu" ? buildMenu() : CUSTOM[id] ? CUSTOM[id]() : buildGame(id);
+      step = 0;
+      nextTime = ac.currentTime + 0.06;
+    });
   }
   function tick() {
-    if (!song && wanted) startWanted();
+    if (!song && wanted && current !== wanted) startWanted();
     if (!ac || !out) return;
     const level = muted || document.hidden || !song ? 0 : MAX_GAIN * volume * (C.isSpeaking && C.isSpeaking() ? DUCK : 1);
     out.gain.setTargetAtTime(level, ac.currentTime, 0.08);
-    if (!song || document.hidden || ac.state !== "running") return;
+    if (!song || song.file || document.hidden || ac.state !== "running") return;
     if (nextTime < ac.currentTime - 0.5) nextTime = ac.currentTime + 0.05; // after a pause, don't rush to catch up
     while (nextTime < ac.currentTime + LOOKAHEAD) {
       playStep(song.events[step], nextTime, song.stepDur, song.wave);
@@ -381,6 +428,7 @@
       wanted = id || null;
       if (wanted === current) return;
       song = null; current = null;
+      stopFile();
       if (wanted) startWanted();
     },
     // The quick "get ready" jingle between rounds (n: the round number, to vary it).

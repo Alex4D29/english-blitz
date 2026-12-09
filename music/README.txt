@@ -1,0 +1,45 @@
+ENGLISH DASH MUSIC
+==================
+
+Drop MP3 files in this folder. The file name decides where it plays.
+If there's no file, the game plays its own chiptune as before, so you can add them one at a time.
+
+The files loop, so make them loop cleanly (no fade-out at the end).
+They follow the Music volume and mute in Settings, and get quieter while the voice speaks.
+If an MP3 sounds too loud or too quiet next to the chiptune, change FILE_GAIN near the top of js/music.js.
+
+
+MAIN TUNES
+----------
+menu.mp3              Title menu, Adventure maps, Versus menus, the Explore map
+dragon-quest.mp3      Dragon Quest battle
+
+explore-abc.mp3       ABC Town
+explore-lake.mp3      3 Letter Lake
+explore-village.mp3   Vocabulary Village
+explore-sands.mp3     Sound Sands
+explore-city.mp3      Sight City
+
+
+STYLES (one file covers every game in that style)
+------
+style-bouncy.mp3      happy and bouncy   (Balloon Pop, Feed Me, Froggy Hop, Dance Off, ...)
+style-sporty.mp3      fast and punchy    (Hoop Shot, Penalty Kick, Monster Boxing, Tug of War, ...)
+style-sneaky.mp3      sneaky, tiptoeing  (Wire Cut, Samurai Slice, Maze Run, Snake Snack, ...)
+style-spooky.mp3      silly-spooky       (Ghost Hunt, Trace Monster, Pumpkin Carver, ...)
+style-pirate.mp3      pirate jig         (Treasure Dig, Monkey Swing, Gem Miner, ...)
+style-chill.mp3       calm and gentle    (Gone Fishing, Snowman, Lake Leap, ...)
+style-march.mp3       marching, busy     (Train Builder, Pizza Chef, Space Blitz, ...)
+
+(Which game uses which style: GAME_STYLE in js/music.js.)
+
+
+BOSS BATTLES (fall back to their style if missing)
+------------
+boss-gorilla.mp3  boss-banana.mp3  boss-robot.mp3  boss-baby.mp3  boss-kitty.mp3
+boss-octopus.mp3  boss-alien.mp3   boss-snowman.mp3  boss-crab.mp3  boss-walrus.mp3
+
+
+ONE GAME ONLY (beats its style file)
+-------------
+Name it the same as the game's file in games/, e.g. balloon-pop.mp3, whack-a-mole.mp3, snake-snack.mp3.
