@@ -76,6 +76,10 @@
   .bb-peye i { position:absolute; left:28%; top:30%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; animation:bb-goggle 1.1s ease-in-out infinite; }
   .bb-pmouth { position:absolute; left:32%; right:32%; top:62%; height:16%; background:#5a0f1e; border:3px solid #111; border-radius:4px 4px 99px 99px; z-index:1; }
   .bb-parm { position:absolute; right:-6%; top:40%; width:30%; height:12%; background:#3d7bff; border:4px solid #111; border-radius:99px; transform-origin:0 50%; transform:rotate(-30deg); }
+  /* Coach Walrus (his stage 3, bossArt) pitches instead: he leans back to wind up and lunges to throw */
+  .bb-pitcher.wal .bx-boss { transform-origin:50% 100%; transition:transform .3s; }
+  .bb-pitcher.wal.windup .bx-boss { transform:rotate(-12deg) translateX(-6%); }
+  .bb-pitcher.wal.throw .bx-boss { transform:rotate(10deg) translateX(6%); transition-duration:.12s; }
   .bb-pitcher.windup .bb-parm { transform:rotate(-150deg); transition:transform .35s; }
   .bb-pitcher.throw .bb-parm { transform:rotate(40deg); transition:transform .12s; }
   .bb-pitcher.laugh { animation:bb-laugh .2s ease-in-out infinite alternate; }
@@ -118,6 +122,7 @@
     input: "tap",
     tutorial: true,
     listening: true,   // the target is only ever heard (left out when listening games are off)
+    bossArt: ["walrus"], // Boss Battle: Coach Walrus's stage 3 (he pitches)
 
     start(ctx) {
       injectCss();
@@ -128,6 +133,7 @@
       const S = ctx.choiceSteps(GOAL + STRIKES, 3, { lowercase: true }); // a new target every pitch
       let pi = 0, C = S[0];
       const SIDES = ["l", "c", "r"];
+      const walrus = !!(window.Boss && window.Boss.fighting(ctx) === "walrus");
 
       const wrap = document.createElement("div");
       wrap.className = "bb";
@@ -161,6 +167,15 @@
       pitcher.setAttribute("aria-label", TEXT.pitcherLabel);
       pitcher.innerHTML = '<div class="bb-pbody"></div><div class="bb-pcap"></div><div class="bb-peye l"><i></i></div><div class="bb-peye r"><i></i></div><div class="bb-pmouth"></div><div class="bb-parm"></div>';
       pitcher.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); replay(); });
+      // Coach Walrus on the mound instead of the blue pitcher.
+      let wb = null;
+      if (walrus) {
+        pitcher.classList.add("wal");
+        pitcher.innerHTML = "";
+        wb = window.Boss.el("walrus", "var(--pz)");
+        pitcher.appendChild(wb);
+      }
+      const walMood = (m) => { if (wb) window.Boss.setMood(wb, m); };
       const ball = document.createElement("div"); ball.className = "bb-ball";
       const bat = document.createElement("div"); bat.className = "bb-bat";
       const fx = document.createElement("div"); fx.className = "bb-fx";
@@ -173,7 +188,7 @@
       let W = 0, H = 0, pz = 80;
       function layout() {
         W = park.clientWidth; H = park.clientHeight;
-        pz = Math.max(60, Math.min(H * 0.22, W * 0.2, 110));
+        pz = Math.max(60, Math.min(H * 0.22, W * 0.2, 110)) * (wb ? 1.3 : 1);   // (Coach Walrus is a big one)
         park.style.setProperty("--pz", `${pz}px`);
         park.style.setProperty("--py", `${H * 0.68}px`); // on the mound, in the middle of the infield
         park.style.setProperty("--bw", `${Math.max(22, Math.min(W * 0.06, 34))}px`);
@@ -216,6 +231,7 @@
         bat.className = "bb-bat";
         pitcher.classList.remove("laugh", "throw");
         pitcher.classList.add("windup");
+        if (wb) { walMood(null); sweep(2200, 2600, 0.3, "square", 0.04); } // PHWEEET: here it comes
         say();
         ctx.later(() => {
           if (done || ctx.ended) return;
@@ -260,6 +276,7 @@
         s.el.classList.add("right");
         word(TEXT.homer, false);
         pitcher.classList.add("sad");
+        walMood("hurt");
         [0, 0.15, 0.3].forEach((d) => noise(0.3, "bandpass", 2000, 1200, 0.15, d)); // the crowd roars
         if (s.opt.kind === "pic") ctx.say(s.opt.spoken);
         ctx.confetti(fx, to.x, H * 0.15, { count: 60 });
@@ -267,6 +284,7 @@
         hits++;
         if (hits >= GOAL) {
           done = true; ctx.win();
+          if (wb) ctx.later(() => walMood("cry"), 700);
           [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0.3 + i * 0.08));
           return;
         }
@@ -279,6 +297,7 @@
         else { sweep(500, 200, 0.25, "triangle", 0.08); ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }); }
         noise(0.05, "lowpass", 600, 200, 0.4); // thwack (the glove)
         pitcher.classList.remove("throw"); pitcher.classList.add("laugh");
+        walMood("laugh");
         pips.querySelector(".ks").children[strikes].classList.add("on");
         strikes++;
         if (strikes >= STRIKES) {
@@ -297,6 +316,7 @@
           if (done) return;
           ctx.pauseTimer(1500);
           pitcher.classList.remove("sad", "laugh");
+          walMood(null);
           ball.style.visibility = "hidden"; ball.getAnimations().forEach((a) => a.cancel());
           C = S[++pi];
           deal();
@@ -312,7 +332,7 @@
       }
       function replay() { if (!done && state !== "hit") ctx.say(C.prompt); }
 
-      ctx.onTimeout(() => { done = true; state = "hit"; park.classList.remove("ready"); wrap.classList.remove("ready"); pitcher.classList.add("laugh"); signs.forEach((s) => { if (s.opt.right) s.el.classList.add("right"); }); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; state = "hit"; park.classList.remove("ready"); wrap.classList.remove("ready"); pitcher.classList.add("laugh"); walMood("laugh"); signs.forEach((s) => { if (s.opt.right) s.el.classList.add("right"); }); ctx.say(C.answer); });
       function onKey(e) {
         const i = { 1: 0, 2: 1, 3: 2, ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2 }[e.key];
         if (i !== undefined) { e.preventDefault(); swing(i); }

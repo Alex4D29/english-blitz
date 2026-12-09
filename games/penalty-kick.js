@@ -31,6 +31,7 @@
     cornerLabel: (t) => `Kick to ${t}`,
     goal: "GOAL!",
     haha: "HA HA!",
+    walHaha: "PHWEEET! HA HA!", // Coach Walrus in goal
     saved: "SAVED!",
     answer: (spoken, word) => (word ? `${spoken} for ${word}` : spoken),
   };
@@ -97,6 +98,11 @@
   .pen-keeper.flop .pen-keye i { animation:pen-dizzy .45s linear infinite; }
   .pen-keeper.flop .pen-kmouth { left:40%; right:40%; height:10%; top:50%; border-radius:50%; }
 
+  /* Coach Walrus (his stage 1, bossArt): he IS the goalkeeper; a save lands in his tummy, and he gloats with it */
+  .pen-wal { position:absolute; left:-12.5%; bottom:0; }
+  .pen-keeper.wal .pen-kball { top:48%; z-index:3; font-size:calc(var(--kz) * .34); }
+  .pen-keeper.wal.holding.gloat .pen-kball { top:48%; }
+
   /* Your player: an orange monster beside the ball. Anchor: feet centre. --pz is its height. */
   .pen-player { position:absolute; left:0; top:0; width:calc(var(--pz) * .8); height:var(--pz); margin:calc(var(--pz) * -1) 0 0 calc(var(--pz) * -.4); z-index:5; pointer-events:none; }
   .pen-pbody { position:absolute; left:10%; right:10%; top:6%; bottom:16%; background:#ff8a1f; border:4px solid #111; border-radius:48% 48% 40% 40%;
@@ -154,6 +160,7 @@
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     listening: true, // the target is only ever spoken: left out when listening games are off (Settings)
+    bossArt: ["walrus"], // Boss Battle: Coach Walrus's stage 1 (he's the goalkeeper)
 
     start(ctx) {
       injectCss();
@@ -162,6 +169,7 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
       const letterName = (it) => it.say || it.text.toUpperCase();
+      const walrus = !!(window.Boss && window.Boss.fighting(ctx) === "walrus");
 
       // ---------- Content: four options, one per corner ----------
       let prompt, answer, opts, answerItem;
@@ -206,6 +214,16 @@
       keeper.className = "pen-keeper";
       keeper.innerHTML = '<div class="pen-kleg l"></div><div class="pen-kleg r"></div><div class="pen-kbody"></div><div class="pen-keye l"><i></i></div><div class="pen-keye r"><i></i></div>' +
         '<div class="pen-kmouth"></div><div class="pen-kball">⚽</div><div class="pen-glove l"></div><div class="pen-glove r"></div>';
+      // Coach Walrus in goal instead of the purple keeper.
+      let wb = null;
+      if (walrus) {
+        keeper.classList.add("wal");
+        keeper.innerHTML = '<div class="pen-kball">⚽</div>';
+        wb = window.Boss.el("walrus", "var(--kz)");
+        wb.classList.add("pen-wal");
+        keeper.prepend(wb);
+      }
+      const walMood = (m) => { if (wb) window.Boss.setMood(wb, m); };
       const player = document.createElement("div");
       player.className = "pen-player";
       player.innerHTML = '<div class="pen-pleg l"></div><div class="pen-pleg r"></div><div class="pen-pbody"></div><div class="pen-peye l"><i></i></div><div class="pen-peye r"><i></i></div><div class="pen-pmouth"></div>';
@@ -308,6 +326,7 @@
       function goal(c) {
         goalEl.classList.add("bulge");
         keeper.classList.add("flop");
+        if (wb) { walMood("hurt"); ctx.later(() => walMood("cry"), 700); }
         player.classList.remove("kick");
         player.classList.add("yay");
         say(TEXT.goal, W / 2, gy + gh * 0.5, false);
@@ -336,7 +355,8 @@
           keeper.classList.add("gloat");
           kx = W / 2; ky = gy + gh;
           keeper.style.transform = `translate(${kx}px, ${ky}px)`; // (it holds the ball up over its head)
-          say(TEXT.haha, W / 2 + kz * 0.6, gy + gh * 0.1, true);
+          say(wb ? TEXT.walHaha : TEXT.haha, W / 2 + kz * 0.6, gy + gh * 0.1, true);
+          if (wb) { walMood("laugh"); sweep(2200, 2600, 0.4, "square", 0.05); } // PHWEEET
           [0, 0.18, 0.36].forEach((t) => { tone(330, 0.1, "square", 0.08, t); tone(262, 0.1, "square", 0.06, t + 0.09); }); // ha-ha-ha
           player.classList.remove("kick");
           player.classList.add("cry");
@@ -389,7 +409,7 @@
       });
       pitch.addEventListener("pointercancel", () => { flick = null; });
 
-      ctx.onTimeout(() => { done = true; corners.forEach((c) => { c.el.disabled = true; }); showRight(); ctx.say(answer); });
+      ctx.onTimeout(() => { done = true; walMood("laugh"); corners.forEach((c) => { c.el.disabled = true; }); showRight(); ctx.say(answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < 4) { e.preventDefault(); kick(corners[i]); }

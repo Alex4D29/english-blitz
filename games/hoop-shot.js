@@ -28,6 +28,9 @@
     hoopLabel: (t) => `Shoot at ${t}`,
     swish: "SWISH!",
     clang: "CLANG!",
+    // Coach Walrus's stage 2 (Boss Battle, bossArt): he jumps to block every shot
+    blocked: "BLOCKED!",
+    oof: "OOF!",
   };
 
   const CSS = `
@@ -136,6 +139,7 @@
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     bossRival: true, // Boss Battle showdown: the boss shoots at its own hoop
+    bossArt: ["walrus"], // Boss Battle: Coach Walrus's stage 2 (he jumps up to block)
 
     start(ctx) {
       injectCss();
@@ -152,6 +156,7 @@
       const S = ctx.choiceSteps(GOAL, N, { lowercase: true });
       let C = S[0];
       const BEAT_MS = 800;
+      const walrus = !!(window.Boss && window.Boss.fighting(ctx) === "walrus");
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
@@ -206,6 +211,17 @@
         bhoop.innerHTML = '<div class="hs-board"></div><div class="hs-rim"></div><div class="hs-net"></div>';
         court.append(bhoop, boss);
       }
+      // Coach Walrus on the court, bottom right: he jumps at every shot. A wrong one he BLOCKS; a right one
+      // he's too late for, and he lands on his bottom (OOF!).
+      let wbox = null, wb = null;
+      if (walrus) {
+        wbox = document.createElement("div");
+        wbox.className = "hs-boss";
+        wb = window.Boss.el("walrus", "var(--bbs)");
+        wbox.appendChild(wb);
+        court.appendChild(wbox);
+      }
+      const walMood = (m) => { if (wb) window.Boss.setMood(wb, m); };
 
       // ---------- Layout ----------
       let W = 0, H = 0, hw = 100, bz = 70, hoopY = 10, homeX = 0, homeY = 0;
@@ -226,6 +242,11 @@
           bhoop.style.setProperty("--hw", `${bhw}px`);
           bhoop.style.transform = `translate(${W * 0.16 - bhw / 2}px, ${H * 0.44}px)`;
           boss.style.transform = `translate(${W - bs * 0.5 - 6}px, ${H - 4}px)`;
+        }
+        if (wbox) {
+          bs = Math.max(70, Math.min(H * 0.34, W * 0.26, 150));
+          court.style.setProperty("--bbs", `${bs}px`);
+          wbox.style.transform = `translate(${W - bs * 0.5 - 6}px, ${H - 4}px)`;   // feet on the floor, bottom right
         }
       }
       const laneX = (i) => (W / N) * (i + 0.5);
@@ -265,6 +286,7 @@
         flying = true;
         const right = h.opt.right;
         sweep(300, 600, 0.12, "sine", 0.1); // whoosh
+        if (wb) walJump(h, right);
         const from = { x: homeX, y: homeY }, t0 = performance.now(), ms = reduceMotion ? 1 : 620;
         const end = 0.42; // ball size at the rim (it's further away)
         function fly(now) {
@@ -308,11 +330,11 @@
       function clang(h) {
         h.el.classList.remove("clang"); void h.el.offsetWidth; h.el.classList.add("clang");
         tone(1400, 0.08, "square", 0.08); tone(980, 0.2, "square", 0.07, 0.04); // CLANG
-        word(rimPoint(h), TEXT.clang, true);
+        if (!wb) word(rimPoint(h), TEXT.clang, true);
         ball.classList.add("dizzy");
         misses++;
         pips.querySelector(".misses").children[misses - 1].classList.add("miss");
-        if (misses >= MISSES) { done = true; ctx.lose(); }
+        if (misses >= MISSES) { done = true; ctx.lose(); walMood("laugh"); }
         // Bounce off sideways and fall to the floor.
         const p = rimPoint(h), side = p.x < W / 2 ? 1 : -1, t0 = performance.now(), ms = reduceMotion ? 1 : 700;
         (function bounce(now) {
@@ -327,6 +349,30 @@
         })(t0);
       }
 
+      // Coach Walrus leaps towards the hoop. Wrong shot: he gets there and swats it (BLOCKED!). Right shot: too
+      // late, he flops down on his bottom (OOF!).
+      function walJump(h, right) {
+        const to = rimPoint(h), dx = (to.x - (W - bs * 0.5 - 6)) * 0.55, up = Math.max(40, H - 4 - to.y - bs * 0.6);
+        walMood(right ? "angry" : null);
+        sweep(500, 1400, 0.3, "triangle", 0.06); // boing
+        wb.animate(reduceMotion ? [{ translate: "0 0" }] : [{ translate: "0 0" }, { translate: `${dx}px ${-up}px`, offset: 0.5 }, { translate: `${dx * 0.4}px ${-up * 0.6}px`, offset: 0.75 }, { translate: "0 0" }],
+          { duration: 1000, easing: "ease-in-out" });
+        ctx.later(() => {
+          if (right) return;
+          word({ x: to.x, y: to.y + hw * 0.5 }, TEXT.blocked, true);
+          sweep(2200, 2600, 0.3, "square", 0.05); // PHWEEET
+          walMood("laugh");
+          ctx.later(() => { if (!done) walMood(null); }, 900);
+        }, reduceMotion ? 1 : 620);
+        if (right) ctx.later(() => {
+          tone(110, 0.15, "square", 0.1); noise(0.15, "lowpass", 600, 120, 0.5); // THUMP
+          wb.animate([{ scale: "1 1" }, { scale: "1.15 .8" }, { scale: "1 1" }], { duration: 350, easing: "ease-out" });
+          word({ x: W - bs * 0.5, y: H - bs * 1.3 }, TEXT.oof, true);
+          walMood("hurt");
+          ctx.later(() => { if (!done) walMood(null); }, 900);
+        }, reduceMotion ? 1 : 1000);
+      }
+
       function newBall() {
         ball.classList.remove("dizzy");
         ball.style.opacity = "";
@@ -339,6 +385,7 @@
       function win() {
         done = true;
         ctx.win();
+        if (wb) ctx.later(() => walMood("cry"), 1000);
         ball.style.opacity = "";
         setBall(homeX, homeY);
         ball.classList.add("yay");
@@ -422,7 +469,7 @@
         rv.onTimeUp(() => bossShot("swish"));
       }
 
-      ctx.onTimeout(() => { done = true; showRight(); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; walMood("laugh"); showRight(); ctx.say(C.answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < N) { e.preventDefault(); shoot(hoops[i]); }
