@@ -35,6 +35,12 @@
     boom: "BOOM!",
     arr: "ARRR!",
     pirateLabel: "Hear it again",
+    // Crabby Boss's stage 1 (Boss Battle, bossArt): he buried the giant ice cream here
+    crabHey: "HEY! STOP!",
+    crabMine: "MY ICE CREAM!",
+    crabHaha: "HA HA HA!",
+    crabSlow: "TOO SLOW!",
+    snap: "SNAP!",
   };
 
   const CSS = `
@@ -153,6 +159,22 @@
   .td.shake { animation:td-shake .07s linear 6; }
   .td-spot.sooty .td-sign { filter:brightness(.35); }
 
+  /* Crabby Boss (his stage 1): he stands where the pirate stands, scuttling side to side, guarding the ice cream he
+     buried. A wrong X: a giant claw comes up out of the hole and SNAPs. */
+  .td-crab { position:absolute; left:0; bottom:0; animation:td-scuttle .5s ease-in-out infinite alternate; }
+  .td-crab.fast { animation-duration:.18s; }
+  .td-claw { position:absolute; left:50%; bottom:26%; width:calc(var(--sp) * .95); height:calc(var(--sp) * .95); transform:translateX(-50%); z-index:5; pointer-events:none; }
+  .td-claw i { position:absolute; background:radial-gradient(circle at 40% 30%, #ff9a7a, #e8452a 70%); border:4px solid #111; }
+  .td-claw i.c { left:38%; top:58%; width:26%; height:60%; border-radius:40% 40% 10% 10%; }
+  .td-claw i.b { left:16%; top:44%; width:62%; height:30%; border-radius:50% 40% 50% 60%; }
+  .td-claw i.a { left:10%; top:6%; width:80%; height:46%; border-radius:60% 60% 30% 70% / 70% 70% 30% 50%; transform-origin:85% 95%; transform:rotate(-34deg); transition:transform .08s ease-in; }
+  .td-claw.rise { animation:td-rise .35s cubic-bezier(.2,1.6,.4,1) both; }
+  .td-claw.open i.a { animation:td-clack .16s ease-in-out infinite alternate; }
+  .td-claw.snap i.a { animation:none; transform:rotate(6deg); }
+  .td-claw.snap { animation:td-shake .07s linear 5; }
+  @keyframes td-scuttle { from { translate:-14px 0; } to { translate:14px 0; } }
+  @keyframes td-clack { from { transform:rotate(-34deg); } to { transform:rotate(-14deg); } }
+
   @keyframes td-pulse { 50% { transform:scale(1.08); } }
   @keyframes td-thud { 50% { transform:translateY(3px) scaleY(.94); } }
   @keyframes td-dig { 0% { transform:translate(-30%, -80%) rotate(-30deg); } 50% { transform:translate(-20%, -40%) rotate(10deg); } 100% { transform:translate(-30%, -80%) rotate(-30deg); } }
@@ -188,6 +210,7 @@
     tutorial: true, // has a ctx.tutorial script
     listening: true, // the target is only ever spoken: left out when listening games are off (Settings)
     bossRival: true, // Boss Battle showdown: the boss digs its own hole
+    bossArt: ["crab"], // Boss Battle: Crabby Boss's stage 1 (he buried the giant ice cream; a wrong X and his claw SNAPs)
 
     start(ctx) {
       injectCss();
@@ -198,6 +221,7 @@
       const n = speed >= 2 ? 4 : 3;
       const TAPS = speed >= 2 ? 13 : speed >= 1.5 ? 12 : 10;  // taps to dig all the way (a couple of seconds)
       const letterName = (it) => it.say || it.text.toUpperCase();
+      const crab = !!(window.Boss && window.Boss.fighting(ctx) === "crab");
 
       // ---------- Content: spots = [{ text, kind: "letter" | "pic" | "word", right }] ----------
       let prompt, answer, spots, answerItem;
@@ -251,6 +275,15 @@
       pirate.innerHTML = '<div class="td-pbody"></div><div class="td-phat"></div><div class="td-peye"><i></i></div><div class="td-ppatch"></div>' +
         '<div class="td-pstache"></div><div class="td-pmouth"></div>';
       pirate.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
+      // Crabby Boss stands in for the pirate (same spot, same tap-to-hear).
+      let cb = null;
+      if (crab) {
+        pirate.innerHTML = "";
+        cb = window.Boss.el("crab", 140);
+        cb.classList.add("td-crab");
+        pirate.appendChild(cb);
+      }
+      const crabMood = (m) => { if (cb) window.Boss.setMood(cb, m); };
       top.append(map);
       const pspot = document.createElement("div");
       pspot.className = "td-pspot";
@@ -358,6 +391,8 @@
         tone(200 + d * 500, 0.05, "square", 0.05);
         shovel(h);
         pirate.classList.remove("dig"); void pirate.offsetWidth; pirate.classList.add("dig"); // it bobs along with the digging
+        // Crabby panics once you're half way down to his ice cream.
+        if (cb && h.s.right && d >= 0.5 && !cb.warned) { cb.warned = true; cb.classList.add("fast"); crabMood("angry"); pirateSays(TEXT.crabHey); sweep(700, 300, 0.2, "square", 0.06); }
         if (!reduceMotion) sand(h, 4);
         if (h.depth >= TAPS) found(h);
       }
@@ -393,8 +428,9 @@
       }
 
       function treasure(h) {
-        pirate.classList.add("yay");
-        pirateSays(TEXT.arr);
+        if (cb) { cb.classList.remove("fast"); crabMood("hurt"); pirateSays(TEXT.crabMine); ctx.later(() => crabMood("cry"), 800); }
+        else pirate.classList.add("yay");
+        if (!cb) pirateSays(TEXT.arr);
         ctx.win();
         const chest = document.createElement("div");
         chest.className = "td-chest rise";
@@ -405,18 +441,18 @@
           chest.classList.add("open");
           [0, 0.07, 0.14, 0.21].forEach((t, i) => tone(784 + i * 196, 0.12, "triangle", 0.1, t)); // ta-da-da-da
           noise(0.4, "highpass", 3000, 6000, 0.15); // shimmer
-          bananas(h, reduceMotion ? 8 : 36);
+          bananas(h, reduceMotion ? 8 : 36, cb ? "🍦" : "🍌");
           sparkles(h);
           ctx.confetti(fx, h.x, h.y - sp * 0.6, { count: 70 });
         }, reduceMotion ? 10 : 380);
         ctx.say(answer);
       }
-      function bananas(h, count) {
+      function bananas(h, count, emoji) {
         const c = centerOf(h.el.querySelector(".td-chest"));
         for (let k = 0; k < count; k++) {
           const b = document.createElement("div");
           b.className = "td-banana";
-          b.textContent = "🍌";
+          b.textContent = emoji;
           fx.appendChild(b);
           const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
           const v = sp * (1.4 + Math.random() * 1.6);
@@ -446,6 +482,7 @@
       }
 
       function bomb(h) {
+        if (cb) { snap(h); return; }
         ctx.lose();
         const b = document.createElement("div");
         b.className = "td-bomb rise";
@@ -474,12 +511,36 @@
         pirate.classList.add("sooty"); // blackened, dizzy, hat blown off
         noise(0.9, "lowpass", 1500, 60, 0.9); sweep(120, 35, 0.7, "sine", 0.6); // BOOM
       }
+      // Crabby's version of a wrong X: his giant claw comes up out of the hole, clacks… and SNAPs; he laughs.
+      function snap(h) {
+        ctx.lose();
+        const c = document.createElement("div");
+        c.className = "td-claw rise open";
+        c.innerHTML = '<i class="c"></i><i class="b"></i><i class="a"></i>';
+        h.el.appendChild(c);
+        for (let k = 0; k < 4; k++) tone(900, 0.03, "square", 0.05, k * 0.16); // clack clack
+        ctx.later(() => {
+          c.classList.remove("open"); c.classList.add("snap");
+          noise(0.15, "highpass", 2500, 4000, 0.5); tone(140, 0.15, "square", 0.12); // SNAP
+          const t = document.createElement("div");
+          t.className = "td-boomtxt";
+          t.textContent = TEXT.snap;
+          const p = centerOf(c);
+          t.style.left = `${Math.max(sp * 1.1, Math.min(W - sp * 1.1, p.x))}px`;
+          t.style.top = `${Math.max(sp * 0.5, p.y - sp * 0.6)}px`;
+          fx.appendChild(t);
+          if (!reduceMotion) wrap.classList.add("shake");
+          cb.classList.remove("fast"); crabMood("laugh"); pirateSays(TEXT.crabHaha);
+          [0, 0.15, 0.3].forEach((d) => tone(330, 0.1, "square", 0.08, d));
+        }, reduceMotion ? 10 : 650);
+        ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 30 : 1050);
+      }
       function showRight() {
         holes.forEach((x) => x.el.classList.add(x.s.right ? "right" : "dim"));
       }
       function replay() { if (!done) ctx.say(prompt); }
 
-      ctx.onTimeout(() => { done = true; pirate.classList.add("sad"); holes.forEach((x) => { x.el.classList.remove("live"); x.el.disabled = true; }); showRight(); ctx.say(answer); });
+      ctx.onTimeout(() => { done = true; if (cb) { cb.classList.remove("fast"); crabMood("laugh"); pirateSays(TEXT.crabSlow); } else pirate.classList.add("sad"); holes.forEach((x) => { x.el.classList.remove("live"); x.el.disabled = true; }); showRight(); ctx.say(answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < holes.length) { e.preventDefault(); dig(holes[i]); }

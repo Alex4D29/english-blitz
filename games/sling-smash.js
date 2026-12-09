@@ -25,6 +25,9 @@
     crash: "CRASH!",
     oops: "OOPS!",
     miss: "MISSED!",
+    // Crabby Boss's stage 2 (Boss Battle, bossArt): knock down his sandcastles
+    crabHaha: "HA HA! SNIP SNAP!",
+    crabNo: "MY CASTLE!",
   };
   const SHOTS = 3;
   const DT = 1 / 120;
@@ -67,6 +70,16 @@
   .sls-word { position:absolute; left:50%; top:22%; transform:translate(-50%, -50%) rotate(-8deg); font-size:2.4rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill;
     text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:sls-word 1.4s ease-out forwards; }
   .sls-word.meh { color:#fff; }
+  /* Crabby Boss (his stage 2): a beach, the towers are sandcastles, and he stands guard on the right */
+  .sls-stage.crab { background:linear-gradient(180deg, #8fdcff 0%, #d4f3ff 72%); }
+  .sls-stage.crab::before { content:""; position:absolute; left:0; right:0; bottom:14%; height:7%; background:#3fb6e8; border-top:4px solid #fff; pointer-events:none; }
+  .sls-stage.crab .sls-ground { background:#f2cf7f; background-image:radial-gradient(circle, #e2b35c 3px, transparent 4px); background-size:22px 22px; }
+  .sls-stage.crab .sls-block { background:linear-gradient(180deg, #f7d58a, #e2ae55); }
+  .sls-stage.crab .sls-block::after { background:rgba(150,95,30,.35); }
+  .sls-crab { position:absolute; left:0; top:0; z-index:4; pointer-events:none; }
+  .sls-cbub { position:absolute; left:50%; bottom:100%; transform:translateX(-50%); padding:3px 10px; background:#fff; border:3px solid #111; border-radius:12px;
+    font-size:1.1rem; white-space:nowrap; animation:sls-cbub .3s cubic-bezier(.2,1.8,.4,1) both; }
+  @keyframes sls-cbub { from { transform:translateX(-50%) scale(.2); } }
   @keyframes sls-glow { from { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; } to { box-shadow:0 0 0 7px #fff, 0 0 0 14px #00b86b; } }
   @keyframes sls-puff { from { transform:scale(.4); opacity:1; } to { transform:scale(1.8); opacity:0; } }
   @keyframes sls-word { from { opacity:1; transform:translate(-50%, -50%) rotate(-8deg) scale(.5); } 20% { transform:translate(-50%, -60%) rotate(-8deg) scale(1.15); }
@@ -88,6 +101,7 @@
     duration: 20000,   // 3 shots, each a pull, a flight and a crash
     input: "drag",
     tutorial: true,
+    bossArt: ["crab"], // Boss Battle: Crabby Boss's stage 2 (the towers are his sandcastles)
 
     start(ctx) {
       injectCss();
@@ -96,6 +110,7 @@
       const C = ctx.choiceRows(1, 3, { lowercase: true });
       const opts = C.rows[0];
       const heights = ctx.shuffle([1, 2, 3]);   // blocks under each sign: towers of different heights
+      const crab = !!(window.Boss && window.Boss.fighting(ctx) === "crab");
 
       // ---------- Build ----------
       const wrap = document.createElement("div");
@@ -151,7 +166,23 @@
         t.appendChild(sign);
         return { el: t, blocks, sign, item, n: heights[i], down: false, x: 0, rect: null };
       });
-      stage.append(ground, svg, fork, ...towers.map((t) => t.el), meBox, svgFront, fx);
+      // Crabby Boss stands guard beside his sandcastles, on the right.
+      let cb = null, cbox = null;
+      if (crab) {
+        stage.classList.add("crab");
+        cbox = document.createElement("div"); cbox.className = "sls-crab";
+        cb = window.Boss.el("crab", "var(--cbz)");
+        cbox.appendChild(cb);
+      }
+      const crabMood = (m) => { if (cb) window.Boss.setMood(cb, m); };
+      function crabSays(text) {
+        if (!cbox) return;
+        cbox.querySelector(".sls-cbub")?.remove();
+        const b = document.createElement("div"); b.className = "sls-cbub"; b.textContent = text;
+        cbox.appendChild(b);
+        ctx.later(() => b.remove(), 1600);
+      }
+      stage.append(ground, svg, fork, ...towers.map((t) => t.el), ...(cbox ? [cbox] : []), meBox, svgFront, fx);
       wrap.append(top, stage);
       ctx.root.appendChild(wrap);
 
@@ -179,9 +210,9 @@
         // the towers
         const bw = Math.max(46, Math.min(W * 0.13, H * 0.17, 100));
         const sw = Math.max(bw * 1.25, Math.min(W * 0.18, bw * 1.6)), sh = bw * 0.8, bh = Math.min(bw * 0.55, (gy - H * 0.3 - sh) / 3);
-        const xs = [0.52, 0.71, 0.9];
+        const xs = crab ? [0.42, 0.57, 0.72] : [0.52, 0.71, 0.9];   // (closer together with Crabby on the right)
         towers.forEach((t, i) => {
-          t.x = W * xs[i] - (i === 2 ? Math.max(0, W * 0.9 + sw / 2 + 6 - W) : 0);
+          t.x = W * xs[i] - (i === 2 ? Math.max(0, W * xs[2] + sw / 2 + 6 - W) : 0);
           t.blocks.forEach((bl, b) => { bl.style.cssText = `left:${t.x - bw / 2}px;top:${gy - (b + 1) * bh}px;width:${bw}px;height:${bh}px;`; });
           const st = gy - t.n * bh - sh;
           if (!t.down) t.sign.style.cssText = `left:${t.x - sw / 2}px;top:${st}px;width:${sw}px;height:${sh}px;` +
@@ -189,6 +220,11 @@
           if (t.item.kind === "pic") t.sign.style.fontSize = `${sh * 0.66}px`;
           t.rect = { l: t.x - sw / 2, r: t.x + sw / 2, t: st, b: gy };
         });
+        if (cbox) {
+          const cbz = Math.max(70, Math.min(W * 0.19, H * 0.36, 170));
+          stage.style.setProperty("--cbz", `${cbz}px`);
+          cbox.style.transform = `translate(${W - cbz - 6}px, ${gy - cbz * 0.9}px)`;   // feet on the sand
+        }
         if (!flying) place(pulling ? pulled(pulling.v) : anchor);
         drawBands();
       }
@@ -336,7 +372,11 @@
             { transform: `translate(${dx}px, ${fall}px) rotate(${rot}deg)` }],
           { duration: reduceMotion ? 1 : 650 + i * 60, easing: "ease-in", fill: "forwards" });
         });
-        if (t.item.right) win(t); else t.sign.classList.add("down");
+        if (t.item.right) win(t);
+        else {
+          t.sign.classList.add("down");
+          if (cb) { crabMood("laugh"); crabSays(TEXT.crabHaha); ctx.later(() => { if (!done) crabMood(null); }, 1200); }
+        }
       }
       function landed(crashed, end) {
         if (done) return;
@@ -365,6 +405,13 @@
         t.sign.classList.add("right");
         word(TEXT.crash, false);
         window.Mascot.mood(me, "cheer");
+        if (cb) {
+          // His own castle-shell crumbles too, and he cries.
+          crabMood("hurt"); crabSays(TEXT.crabNo);
+          const cas = cb.querySelector(".bx-castle"), flag = cb.querySelector(".bx-flag");
+          ctx.later(() => [cas, flag].forEach((x) => x && x.animate([{ transform: "none", opacity: 1 }, { transform: "scale(1.1, .15) translateY(40%)", opacity: 0.2 }], { duration: 600, easing: "ease-in", fill: "forwards" })), 300);
+          ctx.later(() => crabMood("cry"), 800);
+        }
         [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0.15 + i * 0.08));
         ctx.later(() => ctx.confetti(fx, t.x, gy - H * 0.2, { count: 90 }), 250);
         ctx.later(() => ctx.say(C.answer), 300);
@@ -375,6 +422,7 @@
         done = true;
         ctx.lose();
         window.Mascot.mood(me, "sad");
+        if (cb) { crabMood("laugh"); crabSays(TEXT.crabHaha); }
         showRight();
         ctx.say(C.answer);
       }
@@ -387,7 +435,7 @@
       }
       function replay() { if (!done) ctx.say(C.prompt); }
 
-      ctx.onTimeout(() => { done = true; pulling = null; dotsG.textContent = ""; window.Mascot.mood(me, "sad"); showRight(); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; pulling = null; dotsG.textContent = ""; window.Mascot.mood(me, "sad"); if (cb) { crabMood("laugh"); crabSays(TEXT.crabHaha); } showRight(); ctx.say(C.answer); });
       function onKey(e) { if (e.key === " ") { e.preventDefault(); replay(); } }
       document.addEventListener("keydown", onKey);
 

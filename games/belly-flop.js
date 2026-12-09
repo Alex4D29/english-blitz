@@ -19,6 +19,10 @@
     cardLabel: "The card. Tap to hear it again.",
     perfect: "PERFECT 10!",
     smack: "SMACK!",
+    // Crabby Boss's stage 3 (Boss Battle, bossArt): splash him!
+    crabSoaked: "I'M SOAKED!",
+    crabHaha: "HA HA! BELLY FLOP!",
+    crabSlow: "TOO SLOW!",
   };
 
   const CSS = `
@@ -97,6 +101,14 @@
   @keyframes bf-look { from { transform:translate(-25%, -10%); } to { transform:translate(20%, 15%); } }
   @keyframes bf-hop { to { translate:0 -14%; } }
   @keyframes bf-word { from { opacity:1; scale:.5; } 20% { scale:1.15; } 80% { opacity:1; } to { opacity:0; translate:0 -40px; } }
+  /* Crabby Boss (his stage 3): he stands on the poolside on the right instead of the judges; a dive soaks him */
+  .bf.crab .bf-bench { display:none; }
+  .bf-crab { position:absolute; left:0; top:0; z-index:4; pointer-events:none; }
+  .bf-crab .bx-boss.wet { filter:saturate(1.3) brightness(.9); }
+  .bf-cbub { position:absolute; left:50%; bottom:100%; transform:translateX(-50%); padding:3px 10px; background:#fff; border:3px solid #111; border-radius:12px;
+    font-size:1.1rem; white-space:nowrap; z-index:2; animation:bf-cbub .3s cubic-bezier(.2,1.8,.4,1) both; }
+  .bf-wave { position:absolute; font-size:calc(var(--cbz) * .22); line-height:1; pointer-events:none; z-index:6; }
+  @keyframes bf-cbub { from { transform:translateX(-50%) scale(.2); } }
   @media (prefers-reduced-motion: reduce) { .bf-ring, .bf-me.bounce, .bf-board.flex, .bf-word, .bf-jdg, .bf-jeye i { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("bf-css")) return; const s = document.createElement("style"); s.id = "bf-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -111,6 +123,7 @@
     duration: 10000,
     input: "tap",
     tutorial: true,
+    bossArt: ["crab"], // Boss Battle: Crabby Boss's stage 3 (splash him!)
 
     start(ctx) {
       injectCss();
@@ -119,6 +132,7 @@
       const NZ = window.PowerBar.zoneCount(ctx.speed), COLS = window.PowerBar.colors(NZ);
       const C = ctx.choiceRows(1, NZ, { lowercase: true });
       const row = ctx.shuffle(C.rows[0].slice());
+      const crab = !!(window.Boss && window.Boss.fighting(ctx) === "crab");
 
       const wrap = document.createElement("div");
       wrap.className = "bf";
@@ -151,6 +165,22 @@
         return j;
       });
       pool.append(bench, me, fx);
+      // Crabby Boss on the poolside, on the right (the judges stay home).
+      let cb = null, cbox = null;
+      if (crab) {
+        wrap.classList.add("crab");
+        cbox = document.createElement("div"); cbox.className = "bf-crab";
+        cb = window.Boss.el("crab", "var(--cbz)");
+        cbox.appendChild(cb);
+        pool.insertBefore(cbox, me);
+      }
+      const crabMood = (m) => { if (cb) window.Boss.setMood(cb, m); };
+      function crabSays(text) {
+        if (!cbox) return;
+        cbox.querySelector(".bf-cbub")?.remove();
+        const b = document.createElement("div"); b.className = "bf-cbub"; b.textContent = text;
+        cbox.appendChild(b);
+      }
       wrap.append(card, pool);
       ctx.root.appendChild(wrap);
       const board = pool.querySelector(".bf-board");
@@ -166,7 +196,7 @@
         return { el, i, opt, x: 0, y: 0, s: 0 };
       });
 
-      let W = 0, H = 0, mz = 80, wy = 0, tx = 0, by = 0, jumped = false;
+      let W = 0, H = 0, mz = 80, wy = 0, tx = 0, by = 0, jumped = false, cbz = 0;
       function layout() {
         W = pool.clientWidth; H = pool.clientHeight;
         mz = Math.max(56, Math.min(H * 0.24, W * 0.16, 110));
@@ -185,6 +215,11 @@
           lbl.style.fontSize = r.opt.kind === "word" ? `${Math.min(r.s * 0.28, (r.s * 1.1) / ([...r.opt.text].length * 0.62))}px` : "";
         });
         if (!jumped) placeMe(tx + mz * 0.75, by - mz, 0);
+        if (cbox) {
+          cbz = Math.max(70, Math.min(H * 0.42, W * 0.22, 180));
+          pool.style.setProperty("--cbz", `${cbz}px`);
+          cbox.style.transform = `translate(${W - cbz - 8}px, ${wy - cbz * 0.9}px)`;   // feet on the poolside
+        }
       }
       const startAt = () => ({ x: tx + mz * 0.75, y: by - mz });
       function placeMe(x, y, rot) { me.style.transform = `translate(${(x - mz / 2).toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`; }
@@ -226,6 +261,7 @@
         raise(["10", "10", "10"], false);
         [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, "triangle", 0.11, 0.2 + i * 0.08));
         ctx.confetti(fx, W / 2, H * 0.3, { count: 90 });
+        if (cb) soak(r);
         ctx.later(() => { // you pop back up, cheering, in the ring
           if (window.Mascot) window.Mascot.mood(fig, "cheer");
           placeMe(r.x, r.y - mz * 0.7, 0);
@@ -245,6 +281,7 @@
         pool.animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 300 });
         word(TEXT.smack, true, Math.min(r.x, W - 110), Math.min(H - 30, r.y + r.s * 0.45));
         raise(["0", "1", "0"], true);
+        if (cb) { crabMood("laugh"); crabSays(TEXT.crabHaha); [0, 0.15, 0.3].forEach((d) => tone(330, 0.1, "square", 0.08, 0.3 + d)); }
         ctx.later(() => { rings.forEach((x) => x.el.classList.add(x.opt.right ? "right" : "dim")); ctx.say(C.answer); }, 700);
       }
       function splash(x, y, n, big) {
@@ -288,6 +325,24 @@
         noise(flop ? 0.9 : 0.6, "lowpass", 1400, 400, flop ? 0.5 : 0.35);   // SPLOOSH
         if (flop) pool.animate([{ translate: "0 0" }, { translate: "-10px 6px" }, { translate: "10px -6px" }, { translate: "-6px 3px" }, { translate: "0 0" }], { duration: 420 });
       }
+      // Crabby gets soaked: a wave of water flies over from the splash and drenches him; he cries.
+      function soak(r) {
+        const to = { x: W - cbz / 2 - 8, y: wy - cbz * 0.5 };
+        for (let k = 0; k < (reduceMotion ? 1 : 9); k++) {
+          const d = document.createElement("div");
+          d.className = "bf-wave"; d.textContent = "💦";
+          fx.appendChild(d);
+          const ex = to.x + (Math.random() - 0.5) * cbz * 0.7, ey = to.y + (Math.random() - 0.5) * cbz * 0.6;
+          d.animate([{ transform: `translate(${r.x}px, ${r.y}px) scale(.5)` }, { transform: `translate(${(r.x + ex) / 2}px, ${Math.min(r.y, ey) - H * 0.25}px) scale(1.2)`, offset: 0.5 },
+            { transform: `translate(${ex}px, ${ey}px) scale(1)`, opacity: 0.2 }], { duration: 650, delay: 150 + k * 40, easing: "ease-in-out", fill: "both" });
+          ctx.later(() => d.remove(), 1300);
+        }
+        ctx.later(() => {
+          noise(0.5, "lowpass", 1800, 500, 0.4); // SPLOOSH on him
+          cb.classList.add("wet"); crabMood("hurt"); crabSays(TEXT.crabSoaked);
+          ctx.later(() => crabMood("cry"), 700);
+        }, 750);
+      }
       // The judges hold up their cards one after another (happy for a dive, shocked for a flop).
       function raise(scores, low) {
         judgesEls.forEach((j, k) => ctx.later(() => {
@@ -307,7 +362,7 @@
       }
       function replay() { if (!done) ctx.say(C.prompt); }
 
-      ctx.onTimeout(() => { done = true; bar.lock(); me.classList.remove("bounce"); board.classList.remove("flex"); rings.forEach((x) => x.el.classList.add(x.opt.right ? "right" : "dim")); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; if (cb) { crabMood("laugh"); crabSays(TEXT.crabSlow); } bar.lock(); me.classList.remove("bounce"); board.classList.remove("flex"); rings.forEach((x) => x.el.classList.add(x.opt.right ? "right" : "dim")); ctx.say(C.answer); });
       function onKey(e) { if (e.key === " ") { e.preventDefault(); replay(); } }
       document.addEventListener("keydown", onKey);
 
