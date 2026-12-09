@@ -32,6 +32,13 @@
     { id: "frosty", name: "FROSTY PEAKS", icon: "🏔️", boss: "snowman", bg: ["#f0fbff", "#8cc8ee"], deco: ["❄️", "🌲", "🐧", "⛷️", "🧣", "☃️"],
       games: ["snowman", "penguin-slide", "ice-sculptor", "rail-grind", "glove-hunt", "skateboard-dash", "stop-sneeze",
         "flying-kites", "gem-miner", "go-kart", "monster-golf", "archery"] },
+    // 2026-12-09: the two islands that were waiting for bosses (10 in all)
+    { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
+      games: ["treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",
+        "polly-crackers", "cowboy-shoot", "dolphin-dive", "bubblegum-blow", "egg-catcher"] },
+    { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],
+      games: ["penalty-kick", "hoop-shot", "baseball-bash", "monster-golf", "go-kart", "strength-test", "archery",
+        "monster-boxing", "skateboard-dash", "tug-of-war", "dance-off", "rail-grind"] },
   ];
   const LEVELS = 8;                                    // 7 levels + the boss (the last)
   const SPEEDS = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3];     // a little faster along the path
@@ -64,9 +71,11 @@
     sea: { icon: "🐚", name: "magic shell" },
     space: { icon: "🪐", name: "little planet" },
     frosty: { icon: "☀️", name: "sunshine" },
+    sands: { icon: "🍦", name: "giant ice cream" },
+    stadium: { icon: "🏆", name: "golden trophy" },
   };
   // How each boss looks when it's lost (Kitty is never hurt: it purrs; Baby falls asleep).
-  const LOSER = { gorilla: "cry", baby: "calm", kitty: "happy", octopus: "happy", alien: "cry", snowman: "hurt" };
+  const LOSER = { gorilla: "cry", baby: "calm", kitty: "happy", octopus: "happy", alien: "cry", snowman: "hurt", crab: "cry", walrus: "cry" };
 
   const CSS = `
   #adventure { position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; background:transparent;
@@ -320,7 +329,7 @@
   // 🌍 THE WORLD MAP (the teacher's idea): the sea with all the islands on a dotted route, your character on
   // their ship beside the island they're at. Tap an open island: the ship sails there, then the close-up
   // SAILING TO… scene, then that island's map. Locked islands are grey under clouds with a 🔒.
-  const WORLD = [[14, 86], [42, 76], [76, 84], [82, 58], [50, 50], [18, 44], [28, 16], [72, 18]]; // % positions, in route order
+  const WORLD = [[13, 86], [38, 80], [63, 87], [87, 80], [80, 52], [52, 56], [22, 50], [16, 18], [46, 22], [80, 18]]; // % positions, in route order
   function world(opts) {
     const p = load();
     let at = typeof p.at === "number" && islandOpen(p, p.at) ? p.at : 0;
@@ -342,7 +351,7 @@
     sea.className = "aw-sea";
     root.append(top, sea);
     const W = sea.clientWidth, H = sea.clientHeight;
-    const iz = Math.max(70, Math.min(W * 0.2, H * 0.26, 150));
+    const iz = Math.max(64, Math.min(W * 0.17, H * 0.23, 140)); // (10 islands: a little smaller)
     sea.style.setProperty("--iz", `${iz}px`);
     const pt = (k) => ({ x: (WORLD[k][0] / 100) * W, y: (WORLD[k][1] / 100) * H });
     // The sea route between the islands.

@@ -145,6 +145,37 @@
       instruction: ["SNOWBALL\nFIGHT! ⛄", "CATCH\nHIM! 🐧", "FREE THE\nSUN! ☀️"],
       stages: [["snowman"], ["penguin-slide", "rail-grind"], ["ice-sculptor", "glove-hunt"]],
     },
+    // The two added 2026-12-09 (10 in all), for the islands that were waiting: Sunny Sands and Sports Stadium.
+    crab: {
+      id: "crab", icon: "🦀", name: "CRABBY BOSS", color: "#ff6b4a", dark: "#a3301a",
+      intro: "Snip snap! I am Crabby Boss! This beach is MINE!",
+      taunt: "Snip snap! Ha ha ha!",
+      angry: "Snip! Not fair!",
+      battleLine: "You'll never get my ice cream! Snip snap!",
+      defeatLine: "Waaah! My castle! The sea took my castle!",
+      defeatWord: "WASHED AWAY!",
+      hitWord: "CRUMBLE!",
+      // A grumpy hermit crab who lives in a wobbly sandcastle instead of a shell (Claude's idea, 2026-12-09). He
+      // buried the ice cream: dig it up, knock down his castle, then splash him; beaten, the tide comes in, his
+      // castle melts away and he scuttles off sideways, crying.
+      instruction: ["DIG IT\nUP! 🍦", "KNOCK IT\nDOWN! 🏰", "SPLASH\nHIM! 💦"],
+      stages: [["treasure-dig", "fossil-dig"], ["sling-smash", "whack-a-mole"], ["belly-flop", "dolphin-dive"]],
+    },
+    walrus: {
+      id: "walrus", icon: "🦭", name: "COACH WALRUS", color: "#4a90e2", dark: "#1d3f7a",
+      intro: "PHWEEET! I am Coach Walrus! Nobody beats my team!",
+      taunt: "PHWEEET! Ha ha ha!",
+      angry: "Foul! Not fair!",
+      battleLine: "Game on! PHWEEET!",
+      defeatLine: "PHWEEEEET... pfffft! Whoa whoa whoa!",
+      defeatWord: "PFFFFT!",
+      hitWord: "OOF!",
+      // A big bossy walrus coach in a tracksuit, with a whistle, a giant moustache and a clipboard (Claude's idea,
+      // 2026-12-09). He isn't a cheat, just bossy. A different sport each stage; beaten, he blows his whistle so hard
+      // he deflates and whizzes round the stadium like a balloon.
+      instruction: ["SCORE A\nGOAL! ⚽", "SHOOT\nHOOPS! 🏀", "HIT A HOME\nRUN! ⚾"],
+      stages: [["penalty-kick", "archery"], ["hoop-shot", "monster-golf"], ["baseball-bash", "strength-test"]],
+    },
   };
   const IDS = Object.keys(BOSSES);
   // Games the boss plays alongside you in the showdown, drawn into the game itself (each has `bossRival`:
@@ -390,9 +421,80 @@
   @keyframes bx-nose { from { transform:rotate(-4deg); } to { transform:rotate(6deg) scaleX(1.06); } }
   .bx-melt { position:absolute; left:2%; right:2%; bottom:0; height:16%; z-index:0; background:radial-gradient(ellipse at 50% 40%, #e9f7ff, #9fdcff 70%); border:3px solid #111; border-radius:50%; }
 
+  /* Crabby Boss: a grumpy red hermit crab living in a wobbly sandcastle (its shell), googly eyes up on stalks,
+     angry brows, a toothy scowl, huge snappy claws and little legs (2026-12-09). Moods add "cry" (tears). */
+  .bx-crab .bx-castle { position:absolute; left:20%; right:20%; top:6%; height:46%; z-index:0; transform-origin:50% 100%; animation:bx-wobble 1.4s ease-in-out infinite alternate;
+    filter:drop-shadow(var(--bw) 0 0 #111) drop-shadow(calc(var(--bw) * -1) 0 0 #111) drop-shadow(0 calc(var(--bw) * -1) 0 #111); }
+  .bx-crab .bx-castle::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 100%, #8a5a1f 0 13%, transparent 14%) 0 0 / 100% 100%,
+      radial-gradient(circle, #c98d3a 0 7%, transparent 8%) 0 0 / 22% 26%, linear-gradient(#f7d58a, #e2ae55);
+    clip-path:polygon(0 100%, 0 16%, 14% 16%, 14% 0, 30% 0, 30% 16%, 42% 16%, 42% 0, 58% 0, 58% 16%, 70% 16%, 70% 0, 86% 0, 86% 16%, 100% 16%, 100% 100%); }
+  .bx-crab .bx-flag { position:absolute; left:49%; top:-10%; width:2.4%; height:17%; z-index:0; background:#6b4320; border-radius:99px; }
+  .bx-crab .bx-flag::after { content:""; position:absolute; left:100%; top:0; width:420%; height:42%; background:#ff4d6d; clip-path:polygon(0 0, 100% 50%, 0 100%); animation:bx-flap .4s ease-in-out infinite alternate; transform-origin:0 50%; }
+  .bx-crab .bx-stalk { position:absolute; top:22%; width:6.5%; height:26%; z-index:1; background:#e8452a; border:calc(var(--bw) * .8) solid #111; border-radius:99px; }
+  .bx-crab .bx-stalk.l { left:33%; } .bx-crab .bx-stalk.r { left:62%; }
+  .bx-crab .bx-eye { width:21%; height:21%; } .bx-crab .bx-eye.l { left:26%; top:9%; } .bx-crab .bx-eye.r { left:53%; top:7%; width:24%; height:24%; }
+  .bx-crab .bx-brow { width:18%; height:5%; } .bx-crab .bx-brow.l { left:27%; top:5%; transform:rotate(20deg); } .bx-crab .bx-brow.r { left:56%; top:3%; transform:rotate(-20deg); }
+  .bx-crab .bx-body { position:absolute; left:20%; right:20%; top:42%; height:38%; z-index:2; background:radial-gradient(circle at 35% 30%, #ff9a7a, #ff5a3c 55%, #d23a1f);
+    border:var(--bw) solid #111; border-radius:50% 50% 44% 44% / 62% 62% 38% 38%; }
+  .bx-crab .bx-cheek { position:absolute; top:56%; width:10%; height:6%; border-radius:50%; background:#ffb3c7; z-index:3; }
+  .bx-crab .bx-cheek.l { left:26%; } .bx-crab .bx-cheek.r { right:26%; }
+  .bx-crab .bx-mouth { top:57%; width:30%; height:13%; }
+  .bx-crab .bx-claw { position:absolute; top:30%; width:30%; height:32%; z-index:3; }
+  .bx-crab .bx-claw.l { left:-2%; } .bx-crab .bx-claw.r { right:-2%; transform:scaleX(-1); }
+  .bx-crab .bx-claw i { position:absolute; background:radial-gradient(circle at 40% 30%, #ff9a7a, #e8452a 70%); border:var(--bw) solid #111; }
+  .bx-crab .bx-claw i.a { left:0; top:0; width:92%; height:58%; border-radius:60% 60% 30% 70% / 70% 70% 30% 50%; transform-origin:85% 95%; animation:bx-snap .5s ease-in-out infinite alternate; }
+  .bx-crab .bx-claw i.b { left:8%; top:56%; width:72%; height:36%; border-radius:50% 40% 50% 60%; }
+  .bx-crab .bx-claw i.c { left:62%; top:46%; width:46%; height:30%; border-radius:99px; transform:rotate(30deg); }   /* the arm, into the body */
+  .bx-crab.angry .bx-claw i.a { animation-duration:.12s; }
+  .bx-crab .bx-leg { position:absolute; top:62%; width:20%; height:7.5%; z-index:1; background:#e8452a; border:calc(var(--bw) * .8) solid #111; border-radius:99px; }
+  .bx-crab .bx-leg.l { left:8%; transform-origin:100% 50%; } .bx-crab .bx-leg.r { right:8%; transform-origin:0 50%; }   /* (inner ends tucked under the body) */
+  .bx-crab .bx-leg.l.a { transform:rotate(-10deg); } .bx-crab .bx-leg.l.b { top:68%; transform:rotate(-24deg); } .bx-crab .bx-leg.l.c { top:73%; transform:rotate(-40deg); }
+  .bx-crab .bx-leg.r.a { transform:rotate(10deg); } .bx-crab .bx-leg.r.b { top:68%; transform:rotate(24deg); } .bx-crab .bx-leg.r.c { top:73%; transform:rotate(40deg); }
+  .bx-crab .bx-tear { position:absolute; top:28%; width:5%; height:0; background:#5ec8ff; border-radius:0 0 99px 99px; z-index:6; display:none; }
+  .bx-crab .bx-tear.l { left:30%; } .bx-crab .bx-tear.r { left:62%; }
+  .bx-crab.cry .bx-tear { display:block; animation:bx-tear .5s linear infinite; } .bx-crab.cry .bx-tear.r { animation-delay:.25s; }
+  .bx-crab.cry .bx-mouth { animation:bx-wail .3s ease-in-out infinite alternate; border-radius:50%; width:20%; }
+  .bx-crab.cry .bx-mouth::before { display:none; }
+  @keyframes bx-wobble { from { transform:rotate(-2.5deg); } to { transform:rotate(2.5deg); } }
+  @keyframes bx-flap { from { transform:scaleY(1); } to { transform:scaleY(.6) skewY(8deg); } }
+  @keyframes bx-snap { from { transform:rotate(-14deg); } to { transform:rotate(8deg); } }
+
+  /* Coach Walrus: a big bossy walrus in a blue tracksuit and a red cap, a GIANT moustache over two tusks, a
+     whistle on a red cord and a clipboard under his flipper (2026-12-09). Moods add "cry" (tears). */
+  .bx-walrus .bx-body { position:absolute; left:12%; right:12%; top:46%; bottom:0; border:var(--bw) solid #111; border-radius:46% 46% 18% 18%;
+    background:linear-gradient(90deg, #2f6fe0 0 9%, #fff 9% 14%, #2f6fe0 14% 86%, #fff 86% 91%, #2f6fe0 91%); }
+  .bx-walrus .bx-body::after { content:""; position:absolute; left:48.5%; width:3%; top:22%; bottom:0; background:#cfd8e3; }   /* zip */
+  .bx-walrus .bx-arm { position:absolute; top:56%; width:24%; height:13%; z-index:1; background:#8a6a55; border:var(--bw) solid #111; border-radius:99px; }
+  .bx-walrus .bx-arm.l { left:2%; transform:rotate(28deg); }
+  .bx-walrus .bx-arm.r { right:0; transform-origin:0 50%; animation:bx-dance-r .5s ease-in-out infinite alternate; }
+  .bx-walrus .bx-clip { position:absolute; left:2%; top:60%; width:19%; height:27%; z-index:2; background:#a0703a; border:var(--bw) solid #111; border-radius:8%; transform:rotate(-8deg); }
+  .bx-walrus .bx-clip::before { content:""; position:absolute; inset:16% 12% 10%; background:repeating-linear-gradient(#fff 0 22%, #9bb 22% 28%); }
+  .bx-walrus .bx-clip::after { content:""; position:absolute; left:30%; right:30%; top:-6%; height:16%; background:#cfd8e3; border:calc(var(--bw) * .7) solid #111; border-radius:3px; }
+  .bx-walrus .bx-head { position:absolute; left:17%; right:17%; top:7%; height:50%; z-index:2; background:radial-gradient(circle at 35% 30%, #c49c80, #9b7a62 55%, #7d5d48);
+    border:var(--bw) solid #111; border-radius:50% 50% 44% 44%; }
+  .bx-walrus .bx-cap { position:absolute; left:27%; right:27%; top:0; height:15%; z-index:4; background:#e8173c; border:var(--bw) solid #111; border-radius:55% 55% 6% 6%; }
+  .bx-walrus .bx-cap::after { content:""; position:absolute; left:-12%; right:-12%; bottom:calc(var(--bs) * -.03); height:calc(var(--bs) * .05); background:#b30f2c; border:var(--bw) solid #111; border-radius:50%; }
+  .bx-walrus .bx-eye { width:15%; height:15%; z-index:4; } .bx-walrus .bx-eye.l { left:32%; top:19%; } .bx-walrus .bx-eye.r { left:53%; top:18%; width:17%; height:17%; }
+  .bx-walrus .bx-brow { width:15%; height:5%; z-index:5; background:#4a3122; } .bx-walrus .bx-brow.l { left:31%; top:16%; transform:rotate(12deg); } .bx-walrus .bx-brow.r { left:54%; top:14%; transform:rotate(-12deg); }
+  .bx-walrus .bx-nose { position:absolute; left:43%; top:31%; width:14%; height:6%; z-index:6; background:#3a241a; border-radius:50%; }
+  .bx-walrus .bx-stache { position:absolute; left:23%; right:23%; top:34%; height:14%; z-index:5; background:#5a3b28; border:var(--bw) solid #111;
+    border-radius:50% 50% 40% 40% / 75% 75% 25% 25%; animation:bx-stache .6s ease-in-out infinite alternate; transform-origin:50% 0; }
+  .bx-walrus .bx-tusk { position:absolute; top:44%; width:7%; height:21%; z-index:4; background:#fffbe8; border:var(--bw) solid #111; border-radius:30% 30% 50% 50% / 10% 10% 90% 90%; }
+  .bx-walrus .bx-tusk.l { left:36%; transform:rotate(6deg); } .bx-walrus .bx-tusk.r { left:57%; transform:rotate(-6deg); }
+  .bx-walrus .bx-mouth { top:47%; width:13%; height:9%; z-index:3; }
+  .bx-walrus .bx-mouth::before { display:none; }
+  .bx-walrus .bx-cord { position:absolute; left:35%; right:35%; top:55%; height:13%; z-index:3; border:calc(var(--bw) * .9) solid #e8173c; border-top:0; border-radius:0 0 50% 50%; }
+  .bx-walrus .bx-cord::after { content:""; position:absolute; left:34%; bottom:-50%; width:32%; height:62%; background:linear-gradient(#f4f7fa, #a9b6c2); border:var(--bw) solid #111; border-radius:30% 30% 40% 40%; }
+  .bx-walrus .bx-tear { position:absolute; top:30%; width:5%; height:0; background:#5ec8ff; border-radius:0 0 99px 99px; z-index:7; display:none; }
+  .bx-walrus .bx-tear.l { left:36%; } .bx-walrus .bx-tear.r { left:60%; }
+  .bx-walrus.cry .bx-tear { display:block; animation:bx-tear .5s linear infinite; } .bx-walrus.cry .bx-tear.r { animation-delay:.25s; }
+  .bx-walrus.cry .bx-mouth { animation:bx-wail .3s ease-in-out infinite alternate; border-radius:50%; }
+  .bx-walrus.laugh .bx-mouth { height:14%; }
+  @keyframes bx-stache { from { transform:scaleX(1); } to { transform:scaleX(1.08) rotate(2deg); } }
+
   /* Happy (closed, smiling eyes) for the new bosses */
-  .bx-octopus.happy .bx-eye, .bx-alien.happy .bx-eye, .bx-snowman.happy .bx-eye { height:7%; background:none; border-bottom-color:transparent; border-left-color:transparent; border-right-color:transparent; border-radius:50% 50% 0 0; }
-  .bx-octopus.happy .bx-eye i, .bx-alien.happy .bx-eye i, .bx-snowman.happy .bx-eye i { display:none; }
+  .bx-octopus.happy .bx-eye, .bx-alien.happy .bx-eye, .bx-snowman.happy .bx-eye, .bx-crab.happy .bx-eye, .bx-walrus.happy .bx-eye { height:7%; background:none; border-bottom-color:transparent; border-left-color:transparent; border-right-color:transparent; border-radius:50% 50% 0 0; }
+  .bx-octopus.happy .bx-eye i, .bx-alien.happy .bx-eye i, .bx-snowman.happy .bx-eye i, .bx-crab.happy .bx-eye i, .bx-walrus.happy .bx-eye i { display:none; }
   .bx-octopus.happy .bx-in { animation:bx-laugh .25s ease-in-out infinite alternate; }
 
   /* Dead: X eyes */
@@ -493,6 +595,13 @@
     snowman: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-head"></div><div class="bx-scarf"></div><div class="bx-hat"></div>' +
       '<div class="bx-brow l"></div><div class="bx-brow r"></div><div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-nose"></div><div class="bx-mouth"></div>' +
       '<div class="bx-drip l"></div><div class="bx-drip r"></div>',
+    crab: '<div class="bx-flag"></div><div class="bx-castle"></div>' + ["l a", "l b", "l c", "r a", "r b", "r c"].map((c) => `<div class="bx-leg ${c}"></div>`).join("") +
+      '<div class="bx-stalk l"></div><div class="bx-stalk r"></div><div class="bx-body"></div><div class="bx-claw l"><i class="c"></i><i class="b"></i><i class="a"></i></div>' +
+      '<div class="bx-claw r"><i class="c"></i><i class="b"></i><i class="a"></i></div><div class="bx-brow l"></div><div class="bx-brow r"></div>' +
+      '<div class="bx-eye l"><i></i></div><div class="bx-eye r big"><i></i></div><div class="bx-cheek l"></div><div class="bx-cheek r"></div><div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div>',
+    walrus: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-clip"></div><div class="bx-head"></div><div class="bx-cord"></div><div class="bx-cap"></div>' +
+      '<div class="bx-brow l"></div><div class="bx-brow r"></div><div class="bx-eye l"><i></i></div><div class="bx-eye r big"><i></i></div>' +
+      '<div class="bx-tusk l"></div><div class="bx-tusk r"></div><div class="bx-mouth"></div><div class="bx-stache"></div><div class="bx-nose"></div><div class="bx-tear l"></div><div class="bx-tear r"></div>',
   };
   // A boss character, `size` px square (a number), or any CSS length ("1.3em", "var(--mz)").
   function el(id, size) {
@@ -805,6 +914,17 @@
     } else if (boss.id === "snowman") {
       for (let i = 0; i < 8; i++) fly(wrap, "❄️", { x: 0, y: -size * 0.1 }, { x: (Math.random() - 0.5) * size * 1.3, y: (Math.random() - 0.3) * size, fade: true }, 700, env, `${size * 0.13}px`);
       noise(0.25, "highpass", 2000, 5000, 0.3); // crunch
+    } else if (boss.id === "crab") {
+      // A chunk of his sandcastle crumbles off, with a splash.
+      for (let i = 0; i < 8; i++) fly(wrap, i % 2 ? "💦" : "🟫", { x: 0, y: -size * 0.2 }, { x: (Math.random() - 0.5) * size * 1.3, y: (Math.random() - 0.1) * size, fade: true }, 700, env, `${size * 0.11}px`);
+      noise(0.3, "lowpass", 1200, 300, 0.4);
+    } else if (boss.id === "walrus") {
+      // His whistle squeaks and stars fly.
+      sweep(2600, 900, 0.25, "square", 0.06);
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * 6.28;
+        fly(wrap, i % 2 ? "⭐" : "💦", { x: 0, y: -size * 0.1 }, { x: Math.cos(a) * size * 0.7, y: Math.sin(a) * size * 0.7, fade: true }, 650, env, `${size * 0.13}px`);
+      }
     } else {
       for (let i = 0; i < 8; i++) {
         const a = Math.random() * 6.28;
@@ -950,6 +1070,44 @@
           burst();
         }, 1500);
       }, 900);
+    } else if (boss.id === "crab") {
+      // The tide comes in: a wave washes over, his sandcastle melts away, and he scuttles off sideways, crying.
+      // The ice cream is left behind.
+      b.classList.remove("dead");
+      setMood(b, "cry");
+      for (let i = 0; i < 4; i++) env.later(() => sweep(800, 420, 0.35, "triangle", 0.07), i * 500); // waaah
+      const wave = document.createElement("div");
+      wave.style.cssText = `position:absolute; left:${-W}px; bottom:${-H * 0.1}px; width:${W * 1.2}px; height:${H * 0.55}px; z-index:12; border-top:6px solid #fff;
+        background:linear-gradient(#5ec8ff, #1f9ed1); border-radius:40% 40% 0 0 / 30% 30% 0 0; pointer-events:none;`;
+      s.appendChild(wave);
+      env.later(() => {
+        noise(1.4, "lowpass", 900, 200, 0.5); sweep(300, 120, 1.2, "sine", 0.06); // whoosh of the tide
+        wave.animate([{ transform: "translateX(0)" }, { transform: `translateX(${W * 1.1}px)`, offset: 0.55 }, { transform: `translateX(${W * 2.3}px)` }], { duration: 1800, easing: "ease-in-out", fill: "forwards" });
+        const cas = b.querySelector(".bx-castle"), flag = b.querySelector(".bx-flag");
+        env.later(() => [cas, flag].forEach((x) => x.animate([{ transform: "none", opacity: 1 }, { transform: "scale(1.2, .05)", opacity: 0 }], { duration: 700, fill: "forwards" })), 700);
+        env.later(() => {
+          b.animate([{ translate: "0 0" }, { translate: `${size * 0.15}px -4%` }, { translate: `${size * 0.3}px 0` }, { translate: `${W}px 0` }], { duration: 1600, easing: "ease-in", fill: "forwards" });
+          for (let i = 0; i < 8; i++) tone(900 + (i % 2) * 200, 0.04, "square", 0.05, i * 0.1); // scuttle scuttle
+          fly(wrap, "🍦", { x: 0, y: -size * 0.6 }, { x: 0, y: size * 0.1, spin: false }, 600, env, `${size * 0.4}px`);
+          burst();
+        }, 1500);
+      }, 1200);
+    } else if (boss.id === "walrus") {
+      // He blows his whistle SO hard he puffs up, then deflates and whizzes round the stadium like a balloon,
+      // and flops down at the bottom, crying. The trophy comes back.
+      b.classList.remove("dead");
+      setMood(b, "angry");
+      word(s, "PHWEEEEET!", "", { x: "50%", y: "14%" });
+      sweep(2200, 2600, 0.9, "square", 0.07);
+      b.animate([{ scale: "1" }, { scale: "1.35" }], { duration: 900, easing: "ease-out", fill: "forwards" });
+      env.later(() => {
+        setMood(b, "cry");
+        sweep(900, 120, 1.9, "sawtooth", 0.07); // pfffffft
+        const P = [[0, 0], [-0.3, -0.35], [0.35, -0.3], [0.3, 0.2], [-0.35, 0.15], [-0.1, -0.2], [0, 0.32]];
+        b.animate(P.map(([x, y], i) => ({ translate: `${x * W}px ${y * H}px`, rotate: `${i * 180}deg`, scale: `${1.35 - i * 0.12}` })), { duration: 1900, easing: "linear", fill: "forwards" });
+        for (let i = 0; i < 10; i++) env.later(() => fly(s, "💨", { x: 0, y: 0 }, { x: (Math.random() - 0.5) * W * 0.8, y: (Math.random() - 0.5) * H * 0.7, fade: true }, 700, env, `${size * 0.14}px`), i * 170);
+        env.later(() => { tone(90, 0.25, "square", 0.12); fly(s, "🏆", { x: 0, y: -H * 0.6 }, { x: 0, y: -size * 0.15, spin: false }, 700, env, `${size * 0.42}px`); burst(); }, 1950);
+      }, 950);
     } else if (boss.id === "robot" && opts.finished) {
       b.remove();
       [["🔩", -0.3, 0.3], ["⚙️", 0.05, 0.38], ["🔧", 0.32, 0.28], ["⚙️", -0.12, 0.12], ["🔩", 0.22, 0.05]].forEach(([e, x, y]) => {

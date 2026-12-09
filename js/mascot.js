@@ -94,6 +94,8 @@
     { id: "octopus", name: "Octopus Boss", boss: true, unlock: "boss", hint: "Beat Octopus Boss!" },
     { id: "alien", name: "Alien Boss", boss: true, unlock: "boss", hint: "Beat Alien Boss!" },
     { id: "snowmanboss", bossId: "snowman", name: "Snowman Boss", boss: true, unlock: "boss", hint: "Beat Snowman Boss!" },
+    { id: "crab", name: "Crabby Boss", boss: true, unlock: "boss", hint: "Beat Crabby Boss!" },
+    { id: "walrus", name: "Coach Walrus", boss: true, unlock: "boss", hint: "Beat Coach Walrus!" },
   ];
   const byId = (id) => CHARS.find((c) => c.id === id);
 
