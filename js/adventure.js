@@ -33,7 +33,7 @@
       games: ["snowman", "penguin-slide", "ice-sculptor", "rail-grind", "glove-hunt", "skateboard-dash", "stop-sneeze",
         "flying-kites", "gem-miner", "go-kart", "monster-golf", "archery"] },
     // 2026-12-09: the two islands that were waiting for bosses (10 in all)
-    { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
+    { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], art: "img/maps/sands.webp", deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
       games: ["treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",
         "polly-crackers", "cowboy-shoot", "dolphin-dive", "bubblegum-blow", "egg-catcher"] },
     { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],
@@ -91,6 +91,9 @@
   .ad-map { position:relative; flex:1; min-height:0; border:5px solid #111; border-radius:24px; overflow:hidden; box-shadow:0 7px 0 #111;
     background:radial-gradient(ellipse 80% 60% at 50% 55%, var(--b1) 0 60%, var(--b2) 100%); }
   .ad-map::before { content:""; position:absolute; inset:0; background:repeating-radial-gradient(circle at 30% 20%, rgba(255,255,255,.08) 0 18px, transparent 18px 40px); }
+  /* a painted map (\`art\` on the island): it fills the box and replaces the gradient and the emoji decorations */
+  .ad-map.art { background:var(--art) 50% 50% / var(--artz, cover) no-repeat, #3fc1dd; }
+  .ad-map.art::before { display:none; }
   .ad-deco { position:absolute; font-size:clamp(1.6rem, 6vw, 2.6rem); line-height:1; opacity:.9; pointer-events:none; transform:translate(-50%, -50%); }
   .ad-path { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .ad-node { position:absolute; width:var(--nz); height:var(--nz); margin:calc(var(--nz) / -2) 0 0 calc(var(--nz) / -2); border-radius:50%; border:5px solid #111; background:#fff;
@@ -555,7 +558,8 @@
     const nz = Math.max(48, Math.min(W * 0.14, H * 0.1, 76));
     map.style.setProperty("--nz", `${nz}px`);
     map.style.setProperty("--bz", `${nz * 1.7}px`);
-    [[8, 12], [88, 22], [10, 62], [86, 46], [70, 90], [36, 18], [90, 84], [8, 96]].forEach(([dx, dy], k) => {
+    if (isl.art) { map.classList.add("art"); map.style.setProperty("--art", `url("${isl.art}")`); }
+    if (!isl.art) [[8, 12], [88, 22], [10, 62], [86, 46], [70, 90], [36, 18], [90, 84], [8, 96]].forEach(([dx, dy], k) => {
       const d = document.createElement("div"); d.className = "ad-deco"; d.textContent = isl.deco[k % isl.deco.length];
       d.style.left = `${dx}%`; d.style.top = `${dy}%`;
       map.appendChild(d);
