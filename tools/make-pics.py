@@ -77,7 +77,8 @@ def main():
     # match names loosely (yoyo.webp is yo-yo), and if one word has two files, the newest wins
     key = lambda w: "".join(c for c in w.lower() if c.isalnum())
     by_key = {key(w): w for w in words}
-    files = sorted((f for f in SRC.iterdir() if f.is_file()), key=lambda f: f.stat().st_mtime)
+    files = sorted((f for f in SRC.rglob("*") if f.is_file() and "maps" not in f.relative_to(SRC).parts),
+                   key=lambda f: f.stat().st_mtime)   # subfolders too (cvc/ ...), but not the island maps
     for f in files:
         word = by_key.get(key(f.stem))
         if word is None:
