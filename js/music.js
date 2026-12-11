@@ -7,12 +7,19 @@
 // saved in localStorage), and it ducks to a quarter while the voice is speaking.
 //
 // Music.play("menu" | gameId | null), Music.setVolume(0..1), Music.setMuted(bool), Music.volume, Music.muted.
+//
+// During a run (2026-12-11, your call): ONE track plays all the way through, without stopping between games:
+// "island-<id>" on an Adventure island, "boss-<id>" in a boss fight, "streak" in Quick Play / Endless / Versus
+// (frame.js `runTrack`; PICK A GAME practice still plays the game's own loop). The jingle between rounds plays
+// over it with the loop dipped (`JINGLE_DIP`), and Music.setRate(r) speeds the loop up a little at each SPEED UP.
 (function () {
   "use strict";
   const C = window.Core;
   const VOL_KEY = "wwe.music.vol", MUTE_KEY = "wwe.music.muted";
   const MAX_GAIN = 0.16;          // the loudest the music can be (volume 100%), far under the sound effects
   const DUCK = 0.25;              // while the voice speaks
+  const JINGLE_DIP = 0.3;         // the loop's level under the "get ready" jingle between rounds
+  const JINGLE_MS = 1300;
   const LOOKAHEAD = 0.15;         // seconds of notes scheduled ahead
 
   let volume = Number(C.storage.get(VOL_KEY, 0.4));
@@ -63,6 +70,9 @@
     "boss-banana": "pirate", "boss-baby": "spooky", "boss-robot": "march", "boss-gorilla": "sporty", "boss-kitty": "bouncy", "boss-octopus": "pirate", "boss-alien": "spooky", "boss-snowman": "chill", "boss-crab": "bouncy", "boss-walrus": "sporty", "yarn-chase": "sneaky", "tickle-tummy": "bouncy", "fossil-dig": "chill", "robot-repair": "march", "burger-stack": "bouncy", "rocket-fix": "march", "bridge-builder": "chill", "cookie-cutter": "bouncy", "chicken-banana": "bouncy", "six-seven-seesaw": "bouncy", "tug-of-war": "sporty", "lake-leap": "chill", "baseball-bash": "sporty", "chicken-choir": "bouncy", "polly-crackers": "pirate",
     "smelly-socks": "bouncy", "bubblegum-blow": "chill", "conga-line": "bouncy", "doorbell-dash": "march", "belly-flop": "sporty", "dangerous-dentist": "spooky",
     "scratch-sniff": "chill", "shopping-sweep": "sneaky", "spider-swing": "sneaky", "chicken-flap": "bouncy", "dolphin-dive": "chill", "cowboy-shoot": "bouncy", "spaghetti-slurp": "bouncy", "plug-it-in": "march", "flying-kites": "chill", "post-office": "march", "space-blitz": "march", "beam-knight": "march", "sneaky-thief": "sneaky", "lunch-lady": "bouncy", "recycling-robot": "march", "skateboard-dash": "sporty", "ninja-rooftops": "sneaky", "penguin-slide": "chill", "magic-hats": "sneaky", "peekaboo-park": "bouncy", "alien-twins": "spooky", "glove-hunt": "chill", "ice-sculptor": "chill", "gem-miner": "pirate", "cartoon-saw": "sneaky", "laser-rescue": "march", "pumpkin-carver": "spooky", "party-cake": "bouncy", "egg-catcher": "bouncy", "snake-snack": "sneaky",
+    // Run tracks: one loop for a whole streak (see the top). Sunny Sands has a hand-written tune (CUSTOM).
+    streak: "bouncy", "island-jungle": "pirate", "island-ninja": "sneaky", "island-funfair": "march", "island-nursery": "bouncy",
+    "island-cottage": "chill", "island-sea": "pirate", "island-space": "spooky", "island-frosty": "chill", "island-stadium": "sporty",
   };
 
   // ---------- The menu theme (hand-written) ----------
@@ -234,7 +244,7 @@
       "C6 - C6 A5 C6 D6 F6 -", "D6 - C6 A#5 A5 - G5 -", "G5 A5 A#5 - D6 C6 A#5 G5", "F5 - A5 C6 F6 - - ."],
     kick: "x..x..x.x..x..x.", snare: "....x.......x...", hat: "x.xxx.xxx.xxx.x." };
   const CUSTOM = { "dragon-quest": buildQuest, "explore-city": () => buildHand(TUNE_CITY), "explore-abc": () => buildHand(TUNE_ABC), "explore-lake": () => buildHand(TUNE_LAKE), "explore-village": () => buildHand(TUNE_VILLAGE), "explore-vocab": () => buildHand(TUNE_VILLAGE),
-    "explore-sands": () => buildHand(TUNE_SANDS) };
+    "explore-sands": () => buildHand(TUNE_SANDS), "island-sands": () => buildHand(TUNE_SANDS) };
 
   // ---------- Hand-written one-shots: a victory fanfare and a defeat sting ----------
   // lead/bass entries: [step (16th), semitones above the key, length in steps]; drums: [step, "k"|"s"|"c"].
@@ -273,6 +283,8 @@
   // ---------- Playing ----------
   let ac = null, out = null, noiseBuf = null, fileBus = null, src = null;
   let song = null, current = null, wanted = null, step = 0, nextTime = 0;
+  let rate = 1;                   // tempo: 1 normal, up to about 1.15 at top speed (Music.setRate)
+  let dipUntil = 0;               // performance.now() until which the loop is dipped under the jingle
 
   // ---------- MP3 files (music/README.txt) ----------
   // Music.play(id) first looks for music/<id>.mp3 (menu.mp3, balloon-pop.mp3, boss-gorilla.mp3…), then, for a
@@ -404,7 +416,7 @@
         const fade = !!song; // (swapping over from the stand-in chiptune)
         song = null;
         src = ac.createBufferSource();
-        src.buffer = buf; src.loop = true;
+        src.buffer = buf; src.loop = true; src.playbackRate.value = rate;
         const [ls, le] = loopPoints(buf); src.loopStart = ls; src.loopEnd = le;
         src.connect(fileBus);
         if (fade) { fileBus.gain.setValueAtTime(0, ac.currentTime); fileBus.gain.linearRampToValueAtTime(FILE_GAIN, ac.currentTime + 1.2); }
@@ -419,13 +431,15 @@
   function tick() {
     if (!song && wanted && current !== wanted) startWanted();
     if (!ac || !out) return;
-    const level = muted || document.hidden || !song ? 0 : MAX_GAIN * volume * (C.isSpeaking && C.isSpeaking() ? DUCK : 1);
+    const level = muted || document.hidden || !song ? 0
+      : MAX_GAIN * volume * (C.isSpeaking && C.isSpeaking() ? DUCK : 1) * (performance.now() < dipUntil ? JINGLE_DIP : 1);
     out.gain.setTargetAtTime(level, ac.currentTime, 0.08);
     if (!song || song.file || document.hidden || ac.state !== "running") return;
     if (nextTime < ac.currentTime - 0.5) nextTime = ac.currentTime + 0.05; // after a pause, don't rush to catch up
+    const sd = song.stepDur / rate;
     while (nextTime < ac.currentTime + LOOKAHEAD) {
-      playStep(song.events[step], nextTime, song.stepDur, song.wave);
-      nextTime += song.stepDur;
+      playStep(song.events[step], nextTime, sd, song.wave);
+      nextTime += sd;
       step = step + 1 >= song.length ? (song.loopFrom || 0) : step + 1;
     }
   }
@@ -443,6 +457,7 @@
   ];
   function jingle(n = 0) {
     if (!ensure() || ac.state !== "running") return;
+    dipUntil = performance.now() + JINGLE_MS; // the run's loop keeps going underneath, quieter
     const j = JINGLES[n % JINGLES.length], key = 72 + [0, 2, 5][Math.floor(n / JINGLES.length) % 3];
     const sd = 60 / 168 / 4, t0 = ac.currentTime + 0.03;
     const bus = ac.createGain();
@@ -460,9 +475,17 @@
     }
   }
 
+  function setRate(r) {
+    r = Math.max(0.5, Math.min(1.5, Number(r) || 1));
+    if (r === rate) return;
+    rate = r;
+    if (src && ac) src.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.25); // a quick ramp, not a jump
+  }
+
   window.Music = {
     // "menu", a game id, or null (silence). The same song keeps playing without restarting.
     play(id) {
+      if (!id || id === "menu" || /^explore-/.test(id)) setRate(1); // (back to normal speed off the play screen)
       wanted = id || null;
       if (wanted === current) return;
       song = null; current = null;
@@ -474,6 +497,8 @@
     // Dragon Quest: a victory fanfare and a defeat sting (they play over silence: call play(null) first).
     fanfare() { playScore(FANFARE); },
     defeat() { playScore(SADTUNE); },
+    // Tempo for SPEED UP: 1 = normal. An MP3 gets a little higher too, like a record spun faster.
+    setRate,
     setVolume(v) { volume = Math.max(0, Math.min(1, v)); C.storage.set(VOL_KEY, volume); },
     setMuted(m) { muted = !!m; C.storage.set(MUTE_KEY, muted); },
     get volume() { return volume; },

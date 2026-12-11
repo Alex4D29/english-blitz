@@ -586,14 +586,14 @@
     state.forceDemo = null;
 
     let t = 0;
+    // The run's music keeps going between rounds and gets a little faster with each SPEED UP (js/music.js).
+    if (window.Music && !speedUp) Music.setRate(musicRate(speed));
     if (speedUp) {
-      later(() => { shout(els.banner, T.speedUp, "speed"); C.sfx.speedUp(); }, t);
+      later(() => { shout(els.banner, T.speedUp, "speed"); C.sfx.speedUp(); if (window.Music) Music.setRate(musicRate(speed)); }, t);
       t += SPEEDUP_MS;
     }
     if (!isPractice() && !quick) { // round numbers mean nothing when replaying one game
-      // Between rounds the game's loop stops and a quick "get ready" jingle plays with the ROUND banner
-      // (the next game's loop starts with the round, in startGame).
-      if (window.Music) Music.play(null);
+      // A quick "get ready" jingle plays with the ROUND banner, over the run's loop (which dips for it).
       // Boss Battle: SHOWDOWN n / STAGE n instead of the round number.
       const b = state.boss, BT = window.Boss && window.Boss.TEXT;
       // Endless mode: ONE POINT! / TWO POINTS! after a win, TRY AGAIN! after a miss (GET READY! first).
@@ -630,6 +630,19 @@
       if (demo) runDemo(game, list); else startGame(game, list, choice.timeLeft ? { timeLeft: choice.timeLeft } : {});
     }, t);
   }
+
+  // ---------- Music for a run ----------
+  // One track plays through a whole streak, so the music doesn't change every few seconds: the boss's in a
+  // boss fight, the island's on an Adventure island, else the streak tune. PICK A GAME practice is one game
+  // over and over, so it keeps that game's own loop.
+  function runTrack(game) {
+    if (isPractice()) return game.id;
+    if (isBoss()) return `boss-${state.boss.id}`; // (the whole boss run, warm-up levels too: its cut-scenes play it as well)
+    if (state.adv && !state.adv.explore && state.adv.island) return `island-${state.adv.island}`;
+    return "streak";
+  }
+  // 1× plays at normal tempo, 2.5× (HARD) about 15% faster.
+  const musicRate = (speed) => (isPractice() ? 1 : Math.min(1.15, 1 + Math.max(0, speed - 1) * 0.1));
 
   // ---------- Boss Battle cut-scenes (js/boss.js) ----------
   // What to show before the next round, from what just happened (state.boss.last, set in report).
@@ -1198,7 +1211,7 @@
     state.reported = false;
     state.gameActive = true;
     state.phase = demo ? "demo" : "playing";
-    if (window.Music) Music.play(game.id); // its own chiptune loop (js/music.js)
+    if (window.Music) Music.play(runTrack(game)); // one track for the whole run (js/music.js)
     // The clock starts after the start lock, so the lock doesn't eat into the time limit.
     state.current = { game, list, timeLimit, t0: performance.now() + START_LOCK_MS, onTimeout: [], onEnd: [], demo };
 

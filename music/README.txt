@@ -16,6 +16,17 @@ They follow the Music volume and mute in Settings, and get quieter while the voi
 If an MP3 sounds too loud or too quiet next to the chiptune, change FILE_GAIN near the top of js/music.js.
 
 
+RUN TUNES (2026-12-11: ONE track plays through a whole run, without stopping between games)
+---------
+streak.mp3            Quick Play, Endless and Versus
+island-sands.mp3      Adventure: Sunny Sands (also island-jungle, island-ninja, island-funfair,
+                      island-nursery, island-cottage, island-sea, island-space, island-frosty,
+                      island-stadium)
+                      A boss fight plays boss-<name>.mp3 (below) all the way through.
+It gets a little faster (and a little higher) at every SPEED UP, so energetic tunes work best.
+The game files and style files below are now only used in PICK A GAME (one game, over and over).
+
+
 MAIN TUNES
 ----------
 menu.mp3              Title menu, Adventure maps, Versus menus, the Explore map

@@ -436,14 +436,14 @@
     const ins = typeof pick.game.instruction === "function" ? pick.game.instruction(pick.list) : pick.game.instruction;
     const ban = el("div", "vs-banner", `<div class="ico">${pick.game.icon || "🎮"}</div><div class="w"><span class="sub">${TEXT.round(match.round)}</span>\n${(ins && ins.en) || ""}</div>`);
     root.appendChild(ban);
-    if (window.Music) { Music.play(null); Music.jingle(match.round - 1); }
+    if (window.Music) Music.jingle(match.round - 1); // (over the match's loop, which keeps going)
     later(() => { ban.remove(); startRound(pick.game, pick.list); }, 1700);
   }
 
   function startRound(game, list) {
     const token = ++match.token;
     const alive = () => match && token === match.token;
-    if (window.Music) Music.play(game.id);
+    if (window.Music) Music.play("streak"); // one track for the whole match
     match.result = null; // (a fresh round: also for the shared games, which return early)
     if (match.coop) { // 🤝 Team Up: take turns on the shared games; split the answers on Train Builder and the gap games; else both finish
       if (game.id === "chicken-banana") { fusion(game, list, alive); return; } // (one shared stage, a dancer each)
