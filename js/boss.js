@@ -28,8 +28,8 @@
   // Battle stages: each a list of games to choose from (the first one that can use the content in play).
   const BOSSES = {
     banana: {
-      id: "banana", icon: "🍌", name: "BANANA BOSS", color: "#ffd000", dark: "#a87b00",
-      intro: "I am Banana Boss! You can't slice me!",
+      id: "banana", icon: "🍌", name: "BANANA NINJA", color: "#ffd000", dark: "#a87b00",
+      intro: "Hi-yah! I am Banana Ninja! You can't slice me!",
       taunt: "Ha ha ha! Too slow!",
       angry: "Grr! Lucky shot!",
       battleLine: "Slice me if you can!",
@@ -41,12 +41,12 @@
       stages: [["samurai-slice", "shuriken-toss"], ["shuriken-toss", "whack-a-mole", "samurai-slice"], ["shield-breaker", "whack-a-mole"]],
     },
     baby: {
-      id: "baby", icon: "👶", name: "BABY BOSS", color: "#ff9ccf", dark: "#b0457e",
-      intro: "Waaah! I am Baby Boss! I want my milk!",
-      taunt: "Waaah ha ha!",
+      id: "baby", icon: "👶", name: "BUSINESS BABY", color: "#ff9ccf", dark: "#b0457e",
+      intro: "Waaah! I am Business Baby! I want my milk... NOW!",
+      taunt: "Waaah ha ha! Chop chop!",
       angry: "Waaah! Not fair!",
-      battleLine: "Find my milk! Waaah!",
-      defeatLine: "Yawn... night night.",
+      battleLine: "Find my milk! Chop chop!",
+      defeatLine: "Yawn... meeting over... night night.",
       defeatWord: "SHHH... ZZZ",
       hitWord: "GULP!",
       // Hungry → hungrier → sleepy (the teacher's story): ghosts have stolen its milk (Ghost Hunt), then it
@@ -56,9 +56,9 @@
       stages: [["ghost-hunt", "window-wiper"], ["feed-me", "egg-shuffle"], ["bongo-bash"]],
     },
     robot: {
-      id: "robot", icon: "🤖", name: "ROBOT BOSS", color: "#7fd3ff", dark: "#2d6f99",
-      intro: "Beep boop! I am Robot Boss! Dance battle!",
-      taunt: "Beep beep! Ha ha ha!",
+      id: "robot", icon: "🤖", name: "DISCO ROBOT", color: "#7fd3ff", dark: "#2d6f99",
+      intro: "Beep boop! I am Disco Robot! Dance battle!",
+      taunt: "Boogie boogie! Ha ha ha!",
       angry: "Error! Error!",
       battleLine: "Dance battle! Beep boop!",
       defeatLine: "Beep... boop... you win!",
@@ -70,8 +70,8 @@
       stages: [["dance-off"], ["monster-boxing", "dance-off"], ["wire-cut", "dance-off"]],
     },
     gorilla: {
-      id: "gorilla", icon: "🦍", name: "GORILLA BOSS", color: "#c9a27a", dark: "#5a3b22",
-      intro: "Ooh ooh! I am Gorilla Boss! Strongest in the jungle!",
+      id: "gorilla", icon: "🦍", name: "GORILLA WRESTLER", color: "#c9a27a", dark: "#5a3b22",
+      intro: "Ooh ooh! I am Gorilla Wrestler! Champion of the jungle!",
       taunt: "Ooh ooh! Ha ha ha!",
       angry: "Grrr! Not fair!",
       battleLine: "Strength contest! Ooh ooh!",
@@ -85,9 +85,9 @@
       stages: [["strength-test"], ["monkey-swing"], ["tug-of-war"]],
     },
     kitty: {
-      id: "kitty", icon: "🐱", name: "KITTY BOSS", color: "#ffa94d", dark: "#b35a12",
-      intro: "Meow! I am Kitty Boss! Feed me! Play with me! Now!",
-      taunt: "Meow ha ha! Silly human!",
+      id: "kitty", icon: "🐱", name: "PRINCESS KITTY", color: "#ffa94d", dark: "#b35a12",
+      intro: "Meow! I am Princess Kitty! Feed me! Play with me! Now!",
+      taunt: "Meow ha ha! Silly servant!",
       angry: "Hiss! Not fair!",
       battleLine: "Meow! Catch me some fish!",
       defeatLine: "Hee hee hee! Stop! Hic! Hic! Bleh!",
@@ -101,9 +101,9 @@
     },
     // The three added 2026-12-05 (to make 8). Their games draw them in (bossArt: ["octopus"] / ["alien"] / ["snowman"]).
     octopus: {
-      id: "octopus", icon: "🐙", name: "OCTOPUS BOSS", color: "#c77dff", dark: "#5a1f85",
-      intro: "Blub blub! I am Octopus Boss! Eight arms, eight times the trouble!",
-      taunt: "Blub blub! Ha ha ha!",
+      id: "octopus", icon: "🐙", name: "PIRATE OCTOPUS", color: "#c77dff", dark: "#5a1f85",
+      intro: "Arrr! I am Pirate Octopus! The treasure is MINE!",
+      taunt: "Arrr! Blub blub! Ha ha ha!",
       angry: "Blub! Not fair!",
       battleLine: "Catch me if you can! Blub blub!",
       defeatLine: "Hee hee hee! Stop! Ahh... ahh... SPLOOSH!",
@@ -115,8 +115,8 @@
       stages: [["dolphin-dive", "treasure-dig"], ["window-wiper", "ghost-hunt"], ["tickle-tummy"]],
     },
     alien: {
-      id: "alien", icon: "👽", name: "ALIEN BOSS", color: "#8de04a", dark: "#2a5e12",
-      intro: "Zorp zorp! I am Alien Boss! I am taking your toys to my planet!",
+      id: "alien", icon: "👽", name: "ASTRONAUT ALIEN", color: "#8de04a", dark: "#2a5e12",
+      intro: "Zorp zorp! I am Astronaut Alien! I am taking your toys to my planet!",
       taunt: "Zorp! Ha ha ha!",
       angry: "Zorp! Not fair!",
       battleLine: "You can't catch me! Zorp!",
@@ -130,11 +130,11 @@
       stages: [["rocket-fix", "robot-repair"], ["alien-twins", "spot-imposter"], ["space-blitz", "beam-knight"]],
     },
     snowman: {
-      id: "snowman", icon: "⛄", name: "SNOWMAN BOSS", color: "#9fdcff", dark: "#2d6f99",
-      intro: "Brrr! I am Snowman Boss! I stole the sunshine! Winter forever!",
+      id: "snowman", icon: "⛄", name: "SNOWMAN WIZARD", color: "#9fdcff", dark: "#2d6f99",
+      intro: "Brrr! I am Snowman Wizard! I froze the sunshine! Winter forever!",
       taunt: "Brrr ha ha ha!",
       angry: "Grrr! You're making me melt!",
-      battleLine: "Snow way you can beat me!",
+      battleLine: "Snow way you can beat my magic!",
       defeatLine: "Oh no... the sunshine... I'm melting!",
       defeatWord: "MELTY!",
       hitWord: "DRIP!",
@@ -147,8 +147,8 @@
     },
     // The two added 2026-12-09 (10 in all), for the islands that were waiting: Sunny Sands and Sports Stadium.
     crab: {
-      id: "crab", icon: "🦀", name: "CRABBY BOSS", color: "#ff6b4a", dark: "#a3301a",
-      intro: "Snip snap! I am Crabby Boss! This beach is MINE!",
+      id: "crab", icon: "🦀", name: "CRAB KING", color: "#ff6b4a", dark: "#a3301a",
+      intro: "Snip snap! I am Crab King! This beach is MINE!",
       taunt: "Snip snap! Ha ha ha!",
       angry: "Snip! Not fair!",
       battleLine: "You'll never get my ice cream! Snip snap!",
@@ -492,6 +492,79 @@
   .bx-walrus.laugh .bx-mouth { height:14%; }
   @keyframes bx-stache { from { transform:scaleX(1); } to { transform:scaleX(1.08) rotate(2deg); } }
 
+  /* ---------- Costumes (2026-12-11, your idea: every boss is two nouns, like Coach Walrus) ----------
+     Every part touches the body it belongs to. Games that move parts by class still find them (.bx-hat, .bx-castle). */
+  /* Banana Ninja: a red ninja mask across the eyes, its two tails flapping out behind (no crown any more) */
+  .bx-banana .bx-mask { position:absolute; left:20%; top:28%; width:68%; height:17%; z-index:2; background:#e8173c; border:var(--bw) solid #111; border-radius:40% 50% 40% 50%; transform:rotate(-6deg); }
+  .bx-banana .bx-mask::before, .bx-banana .bx-mask::after { content:""; position:absolute; left:94%; top:4%; width:34%; height:44%; z-index:-1; background:#e8173c; border:var(--bw) solid #111;
+    border-radius:0 99px 99px 0; transform-origin:0 50%; animation:bx-tails .35s ease-in-out infinite alternate; }
+  .bx-banana .bx-mask::after { top:46%; width:28%; animation-delay:-.17s; --t:30deg; }
+  @keyframes bx-tails { from { transform:rotate(calc(var(--t, 8deg) - 10deg)); } to { transform:rotate(calc(var(--t, 8deg) + 18deg)); } }
+  /* Business Baby: a navy suit, a white shirt and a red tie (no bib), and a briefcase */
+  .bx-baby .bx-body { background:#2b3a67; }
+  .bx-baby .bx-body::after { left:30%; width:40%; top:-4%; height:62%; background:#fff; border:0; border-radius:0; clip-path:polygon(0 0, 100% 0, 50% 100%); }
+  .bx-baby .bx-tie { position:absolute; left:43%; width:14%; top:14%; height:66%; z-index:1; background:#e8173c; border:calc(var(--bw) * .7) solid #111; border-radius:20% 20% 50% 50% / 10% 10% 30% 30%; }
+  .bx-baby .bx-case { position:absolute; left:70%; top:80%; width:22%; height:17%; z-index:3; background:linear-gradient(#a0703a 0 45%, #8a5a2b 45% 55%, #a0703a 55%); border:var(--bw) solid #111; border-radius:12%; }
+  .bx-baby .bx-case::before { content:""; position:absolute; left:30%; right:30%; top:-38%; height:38%; border:var(--bw) solid #111; border-bottom:0; border-radius:8px 8px 0 0; }
+  .bx-baby .bx-case::after { content:""; position:absolute; left:44%; top:38%; width:12%; height:24%; background:#ffd000; border-radius:2px; }
+  /* Disco Robot: a mirror-ball head (and antenna ball), glinting, and a sparkly purple sequin body */
+  .bx-robot .bx-head { background:radial-gradient(circle at 26% 22%, #fff 0 5%, transparent 6%),
+      repeating-linear-gradient(0deg, rgba(50,50,80,.5) 0 2.5%, transparent 2.5% 14%), repeating-linear-gradient(90deg, rgba(50,50,80,.5) 0 2.5%, transparent 2.5% 14%),
+      linear-gradient(135deg, #f7f9ff, #bfc8da 35%, #ffd6f2 55%, #bfe8ff 75%, #eef2f7); }
+  .bx-robot .bx-head::after { background:radial-gradient(circle at 35% 30%, #fff 0 14%, transparent 16%), repeating-linear-gradient(0deg, #777 0 10%, transparent 10% 30%), repeating-linear-gradient(90deg, #777 0 10%, transparent 10% 30%), #d9e0ea; animation:bx-spin 2s linear infinite; }
+  .bx-robot .bx-body { background:radial-gradient(circle, #ffd6ff 0 16%, transparent 22%) 0 0 / 16% 22%, linear-gradient(90deg, #a24ad9, #7a2fb5); }
+  .bx-robot .bx-arm { background:#a24ad9; }
+  .bx-robot .bx-glint { position:absolute; z-index:3; width:12%; height:12%; background:#fff; clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    animation:bx-glint .8s ease-in-out infinite alternate; }
+  .bx-robot .bx-glint.a { left:10%; top:8%; } .bx-robot .bx-glint.b { left:77%; top:44%; width:9%; height:9%; animation-delay:-.4s; }
+  @keyframes bx-glint { from { transform:scale(.3) rotate(0); opacity:.4; } to { transform:scale(1.1) rotate(45deg); opacity:1; } }
+  /* Gorilla Wrestler: a red wrestling mask (white trim round the face, a white stripe, gold flashes) and a red singlet with straps */
+  .bx-gorilla .bx-head { background:#e8173c; overflow:hidden; }
+  .bx-gorilla .bx-head::before { content:""; position:absolute; left:42%; width:16%; top:-2%; height:40%; background:#fff; clip-path:polygon(0 0, 100% 0, 80% 100%, 50% 70%, 20% 100%); }
+  .bx-gorilla .bx-head::after { content:""; position:absolute; inset:20% -4% 0; background:radial-gradient(ellipse at 6% 60%, #ffd000 0 14%, transparent 15%), radial-gradient(ellipse at 94% 60%, #ffd000 0 14%, transparent 15%); }
+  .bx-gorilla .bx-face { box-shadow:0 0 0 calc(var(--bs) * .018) #fff, 0 0 0 calc(var(--bs) * .018 + var(--bw)) #111; }
+  .bx-gorilla .bx-suit { position:absolute; left:22%; right:22%; top:42%; bottom:0; z-index:1; filter:drop-shadow(var(--bw) 0 0 #111) drop-shadow(calc(var(--bw) * -1) 0 0 #111) drop-shadow(0 calc(var(--bw) * -1) 0 #111); }
+  .bx-gorilla .bx-suit::before { content:""; position:absolute; inset:0; background:#e8173c;
+    clip-path:polygon(0 100%, 2% 38%, 16% 30%, 20% 0, 32% 0, 32% 30%, 68% 30%, 68% 0, 80% 0, 84% 30%, 98% 38%, 100% 100%); }
+  /* Princess Kitty: a gold tiara with a pink jewel between her ears, and a pink royal cape with a spotty white trim */
+  .bx-kitty .bx-tiara { position:absolute; left:34%; right:34%; top:3%; height:11%; z-index:3; filter:drop-shadow(var(--bw) 0 0 #111) drop-shadow(calc(var(--bw) * -1) 0 0 #111) drop-shadow(0 calc(var(--bw) * -1) 0 #111); }
+  .bx-kitty .bx-tiara::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 62%, #ff4fa3 0 13%, transparent 15%), linear-gradient(#ffe066, #e6b800);
+    clip-path:polygon(0 100%, 4% 30%, 25% 62%, 50% 0, 75% 62%, 96% 30%, 100% 100%); }
+  .bx-kitty .bx-cape { position:absolute; left:12%; right:12%; top:52%; bottom:0; z-index:0; background:linear-gradient(transparent 82%, #fff 82%), #ff7ac0;
+    border:var(--bw) solid #111; border-radius:30% 30% 12% 12%; }
+  .bx-kitty .bx-cape::after { content:""; position:absolute; left:0; right:0; bottom:2%; height:14%; background:radial-gradient(circle, #111 0 18%, transparent 22%) 0 0 / 14% 100%; }
+  /* Pirate Octopus: a black pirate hat with a skull and gold trim, an eye patch, and a hook on one arm */
+  .bx-octopus .bx-cap { left:20%; right:20%; top:0; height:19%; background:none; border:0; border-radius:0; box-shadow:none; transform:rotate(-6deg); filter:drop-shadow(var(--bw) 0 0 #111) drop-shadow(calc(var(--bw) * -1) 0 0 #111) drop-shadow(0 calc(var(--bw) * -1) 0 #111); }
+  .bx-octopus .bx-cap::before { content:""; position:absolute; inset:0; background:linear-gradient(#222 0 80%, #ffd000 80%);
+    clip-path:polygon(0 100%, 8% 34%, 30% 48%, 50% 0, 70% 48%, 92% 34%, 100% 100%); }
+  .bx-octopus .bx-cap::after { content:""; position:absolute; left:43%; top:38%; width:14%; height:30%; border-radius:50% 50% 40% 40%;
+    background:radial-gradient(circle at 32% 45%, #222 0 16%, transparent 18%), radial-gradient(circle at 68% 45%, #222 0 16%, transparent 18%), #fff; }
+  .bx-octopus .bx-patch { position:absolute; left:53%; top:25%; width:20%; height:20%; z-index:5; background:#1b1b22; border:var(--bw) solid #111; border-radius:40% 40% 50% 50%; }
+  .bx-octopus .bx-patch::before { content:""; position:absolute; left:-120%; right:-60%; top:-30%; height:16%; background:#1b1b22; transform:rotate(-24deg); transform-origin:60% 50%; z-index:-1; }
+  .bx-octopus .bx-tent:nth-child(8)::after { content:""; position:absolute; left:6%; bottom:-22%; width:80%; height:26%; border:calc(var(--bs) * .02) solid #c9d1d9; border-top:0; border-left-color:transparent;
+    border-radius:0 0 60% 60%; filter:drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111); }
+  .bx-octopus .bx-tent:nth-child(8)::before { content:""; position:absolute; left:4%; right:4%; bottom:-6%; height:10%; background:#8a5a2b; border:calc(var(--bw) * .7) solid #111; border-radius:4px; }
+  /* Astronaut Alien: a round glass space helmet over the head (antennae inside), with a grey collar ring */
+  .bx-alien .bx-helmet { position:absolute; left:0; right:0; top:-8%; height:82%; z-index:8; pointer-events:none; border:var(--bw) solid #111; border-radius:50%;
+    background:radial-gradient(ellipse at 28% 20%, rgba(255,255,255,.85) 0 7%, transparent 8%), radial-gradient(ellipse at 76% 30%, rgba(255,255,255,.5) 0 3%, transparent 4%), rgba(190,235,255,.18);
+    box-shadow:inset 0 0 0 calc(var(--bs) * .012) rgba(255,255,255,.55); }
+  .bx-alien .bx-ant { top:4%; height:15%; }   /* (shorter, so the bobbles stay inside the helmet) */
+  .bx-alien .bx-helmet::after { content:""; position:absolute; left:27%; right:27%; bottom:-6%; height:10%; background:linear-gradient(#e2e9ef, #8a98a6); border:var(--bw) solid #111; border-radius:99px; }
+  /* Snowman Wizard: a tall purple starry wizard hat (still .bx-hat, so the games knock it off) and a magic wand in his twig hand */
+  .bx-snowman .bx-hat { left:30%; right:30%; top:-4%; height:24%; background:none; border:0; border-radius:0; transform:rotate(8deg); transform-origin:50% 100%; filter:drop-shadow(var(--bw) 0 0 #111) drop-shadow(calc(var(--bw) * -1) 0 0 #111) drop-shadow(0 calc(var(--bw) * -1) 0 #111); }
+  .bx-snowman .bx-hat::before { content:""; position:absolute; left:8%; right:8%; top:0; bottom:10%; clip-path:polygon(56% 0, 100% 100%, 0 100%);
+    background:radial-gradient(circle at 38% 70%, #ffe14d 0 5%, transparent 6%), radial-gradient(circle at 64% 48%, #ffe14d 0 4%, transparent 5%), radial-gradient(circle at 56% 84%, #fff 0 3%, transparent 4%), linear-gradient(90deg, #7a3fd1, #5a2aa8); }
+  .bx-snowman .bx-hat::after { left:-22%; right:-22%; bottom:0; height:calc(var(--bs) * .045); background:#5a2aa8; border:0; }
+  .bx-snowman .bx-wand { position:absolute; left:84%; bottom:40%; width:calc(var(--bs) * .028); height:calc(var(--bs) * .2); background:linear-gradient(#fff 0 18%, #222 18%); border:calc(var(--bw) * .6) solid #111; border-radius:99px; transform:rotate(14deg); transform-origin:50% 100%; }
+  .bx-snowman .bx-wand::after { content:""; position:absolute; left:50%; top:calc(var(--bs) * -.06); width:calc(var(--bs) * .1); height:calc(var(--bs) * .1); margin-left:calc(var(--bs) * -.05); background:#ffe14d;
+    clip-path:polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); animation:bx-glint .6s ease-in-out infinite alternate; }
+  /* Crab King: a gold crown on his head between the eye stalks, and a royal purple flag on his castle */
+  .bx-crab .bx-crown { position:absolute; left:40%; width:21%; top:30%; height:14%; z-index:3; filter:drop-shadow(var(--bw) 0 0 #111) drop-shadow(calc(var(--bw) * -1) 0 0 #111) drop-shadow(0 calc(var(--bw) * -1) 0 #111); }
+  .bx-crab .bx-crown::before { content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 66%, #2f6fe0 0 12%, transparent 14%), radial-gradient(circle at 20% 72%, #ff4d6d 0 9%, transparent 11%), radial-gradient(circle at 80% 72%, #ff4d6d 0 9%, transparent 11%), linear-gradient(#ffe066, #e6b800);
+    clip-path:polygon(0 100%, 0 20%, 22% 52%, 50% 0, 78% 52%, 100% 20%, 100% 100%); }
+  .bx-crab .bx-flag::after { background:#8a3db0; }
+
   /* Happy (closed, smiling eyes) for the new bosses */
   .bx-octopus.happy .bx-eye, .bx-alien.happy .bx-eye, .bx-snowman.happy .bx-eye, .bx-crab.happy .bx-eye, .bx-walrus.happy .bx-eye { height:7%; background:none; border-bottom-color:transparent; border-left-color:transparent; border-right-color:transparent; border-radius:50% 50% 0 0; }
   .bx-octopus.happy .bx-eye i, .bx-alien.happy .bx-eye i, .bx-snowman.happy .bx-eye i, .bx-crab.happy .bx-eye i, .bx-walrus.happy .bx-eye i { display:none; }
@@ -575,28 +648,28 @@
   }
 
   const PARTS = {
-    banana: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-crown">👑</div>' +
+    banana: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-mask"></div>' +
       '<div class="bx-brow l"></div><div class="bx-brow r"></div><div class="bx-eye l"><i></i></div><div class="bx-eye r big"><i></i></div><div class="bx-mouth"></div>',
-    baby: '<div class="bx-body"></div><div class="bx-ear l"></div><div class="bx-ear r"></div><div class="bx-head"></div>' +
+    baby: '<div class="bx-body"><i class="bx-tie"></i></div><div class="bx-case"></div><div class="bx-ear l"></div><div class="bx-ear r"></div><div class="bx-head"></div>' +
       '<div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-cheek l"></div><div class="bx-cheek r"></div>' +
       '<div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div>',
-    robot: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-head"></div>' +
+    robot: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-head"></div><div class="bx-glint a"></div><div class="bx-glint b"></div>' +
       '<div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-mouth"></div>',
-    gorilla: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-belt">🍌</div><div class="bx-head"></div>' +
+    gorilla: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-suit"></div><div class="bx-belt">🍌</div><div class="bx-head"></div>' +
       '<div class="bx-face"></div><div class="bx-brow uni"></div><div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div>' +
       '<div class="bx-nose"></div><div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div><div class="bx-mud"></div>',
-    kitty: '<div class="bx-tail"></div><div class="bx-body"></div><div class="bx-paw l"></div><div class="bx-paw r"></div><div class="bx-ear l"><i></i></div><div class="bx-ear r"><i></i></div>' +
+    kitty: '<div class="bx-cape"></div><div class="bx-tail"></div><div class="bx-body"></div><div class="bx-paw l"></div><div class="bx-paw r"></div><div class="bx-ear l"><i></i></div><div class="bx-ear r"><i></i></div>' +
       '<div class="bx-head"></div><div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-nose"></div><div class="bx-mouth"></div>' +
-      '<div class="bx-whisk l"></div><div class="bx-whisk r"></div><div class="bx-collar"><span>💎</span></div>',
+      '<div class="bx-whisk l"></div><div class="bx-whisk r"></div><div class="bx-collar"><span>💎</span></div><div class="bx-tiara"></div>',
     octopus: '<div class="bx-tent"></div>'.repeat(8) + '<div class="bx-head"></div><div class="bx-cap"></div>' +
-      '<div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-cheek l"></div><div class="bx-cheek r"></div><div class="bx-mouth"></div>',
+      '<div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-patch"></div><div class="bx-cheek l"></div><div class="bx-cheek r"></div><div class="bx-mouth"></div>',
     alien: '<div class="bx-ant l"></div><div class="bx-ant r"></div><div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-gun"></div><div class="bx-head"></div>' +
-      '<div class="bx-eye l"><i></i></div><div class="bx-eye mid big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div>',
-    snowman: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-head"></div><div class="bx-scarf"></div><div class="bx-hat"></div>' +
+      '<div class="bx-eye l"><i></i></div><div class="bx-eye mid big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div><div class="bx-helmet"></div>',
+    snowman: '<div class="bx-arm l"></div><div class="bx-arm r"><i class="bx-wand"></i></div><div class="bx-body"></div><div class="bx-head"></div><div class="bx-scarf"></div><div class="bx-hat"></div>' +
       '<div class="bx-brow l"></div><div class="bx-brow r"></div><div class="bx-eye l big"><i></i></div><div class="bx-eye r"><i></i></div><div class="bx-nose"></div><div class="bx-mouth"></div>' +
       '<div class="bx-drip l"></div><div class="bx-drip r"></div>',
     crab: '<div class="bx-flag"></div><div class="bx-castle"></div>' + ["l a", "l b", "l c", "r a", "r b", "r c"].map((c) => `<div class="bx-leg ${c}"></div>`).join("") +
-      '<div class="bx-stalk l"></div><div class="bx-stalk r"></div><div class="bx-body"></div><div class="bx-claw l"><i class="c"></i><i class="b"></i><i class="a"></i></div>' +
+      '<div class="bx-stalk l"></div><div class="bx-stalk r"></div><div class="bx-body"></div><div class="bx-crown"></div><div class="bx-claw l"><i class="c"></i><i class="b"></i><i class="a"></i></div>' +
       '<div class="bx-claw r"><i class="c"></i><i class="b"></i><i class="a"></i></div><div class="bx-brow l"></div><div class="bx-brow r"></div>' +
       '<div class="bx-eye l"><i></i></div><div class="bx-eye r big"><i></i></div><div class="bx-cheek l"></div><div class="bx-cheek r"></div><div class="bx-mouth"></div><div class="bx-tear l"></div><div class="bx-tear r"></div>',
     walrus: '<div class="bx-arm l"></div><div class="bx-arm r"></div><div class="bx-body"></div><div class="bx-clip"></div><div class="bx-head"></div><div class="bx-cord"></div><div class="bx-cap"></div>' +
@@ -1054,7 +1127,7 @@
         }, 500);
       }, 1500);
     } else if (boss.id === "snowman") {
-      // The sunshine comes back and he melts into a puddle, with his hat and carrot on top.
+      // The sunshine comes back and he melts into a puddle, with his wand and carrot on top.
       b.classList.remove("dead");
       setMood(b, "hurt");
       b.classList.add("melt");
@@ -1065,7 +1138,7 @@
         b.querySelector(".bx-in").animate([{ transform: "scale(1)" }, { transform: "scale(1.15, .1)", opacity: 0.6 }], { duration: 1600, easing: "ease-in", fill: "forwards" });
         env.later(() => {
           const p = document.createElement("div"); p.className = "bx-melt"; wrap.appendChild(p);
-          fly(wrap, "🎩", { x: -size * 0.15, y: size * 0.1 }, { x: -size * 0.15, y: size * 0.36, spin: false }, 400, env, `${size * 0.22}px`);
+          fly(wrap, "🪄", { x: -size * 0.15, y: size * 0.1 }, { x: -size * 0.15, y: size * 0.36, spin: false }, 400, env, `${size * 0.22}px`);
           fly(wrap, "🥕", { x: size * 0.15, y: size * 0.1 }, { x: size * 0.15, y: size * 0.4, spin: false }, 400, env, `${size * 0.2}px`);
           burst();
         }, 1500);

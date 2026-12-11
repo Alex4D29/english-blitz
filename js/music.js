@@ -300,6 +300,22 @@
     }
     return null;
   }
+  // Loop only the part with sound in it: a track that fades out or ends with a second of quiet (and the little
+  // silence MP3 encoders add at the start) would otherwise leave a gap every time it goes round. Worked out once.
+  const QUIET = 0.03, TAIL = 0.08; // below this level counts as silence; keep this much of the ring-out (s)
+  function loopPoints(buf) {
+    if (!buf._loop) {
+      const sr = buf.sampleRate, n = buf.length, chans = [];
+      for (let c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
+      const loud = (i) => chans.some((d) => Math.abs(d[i]) > QUIET);
+      let a = 0, z = n - 1;
+      while (a < n && !loud(a)) a++;
+      while (z > a && !loud(z)) z--;
+      const start = Math.max(0, a / sr - 0.005), end = Math.min(n / sr, z / sr + TAIL);
+      buf._loop = end - start > 2 ? [start, end] : [0, n / sr]; // (a nearly silent file: leave it alone)
+    }
+    return buf._loop;
+  }
   function stopFile() {
     if (src) { try { src.stop(); } catch (e) { /* already stopped */ } src.disconnect(); src = null; }
   }
@@ -368,6 +384,7 @@
       if (buf) {
         src = ac.createBufferSource();
         src.buffer = buf; src.loop = true;
+        const [ls, le] = loopPoints(buf); src.loopStart = ls; src.loopEnd = le;
         src.connect(fileBus);
         src.start();
         song = { file: true };
