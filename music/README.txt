@@ -5,6 +5,13 @@ Drop MP3 files in this folder. The file name decides where it plays.
 If there's no file, the game plays its own chiptune as before, so you can add them one at a time.
 
 The files loop, so make them loop cleanly (no fade-out at the end).
+(A second or two of quiet at the very end is fine: the game skips it when it loops.)
+
+KEEP THEM SMALL: export at 96 kbps (or 128 at most). The iPad has to download each file before it can
+play it, and on mobile data a 2 MB file takes about 10 seconds. 96 kbps is about 0.7 MB a minute.
+In Audacity: File > Export > Export as MP3, Bit Rate Mode "Constant", Quality "96 kbps".
+menu.mp3 starts downloading as soon as the game opens. Any other file that's still downloading after
+about a second gets the old chiptune as a stand-in, and the MP3 fades in when it arrives.
 They follow the Music volume and mute in Settings, and get quieter while the voice speaks.
 If an MP3 sounds too loud or too quiet next to the chiptune, change FILE_GAIN near the top of js/music.js.
 

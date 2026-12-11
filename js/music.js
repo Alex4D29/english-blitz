@@ -280,13 +280,21 @@
   // through the same volume, mute and voice ducking as the chiptune. A missing file is a 404 once, then remembered.
   const FILE_GAIN = 1.5;          // an MP3's loudness against the chiptune: raise or lower to match
   const files = {};               // url → Promise<AudioBuffer | null>
+  const bytes = {};               // url → Promise<ArrayBuffer | null> (downloading doesn't need the audio to be unlocked)
+  function fetchBytes(url) {
+    if (!bytes[url]) bytes[url] = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    return bytes[url];
+  }
   function loadFile(url) {
-    if (!files[url]) files[url] = fetch(url)
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
+    if (!files[url]) files[url] = fetchBytes(url)
       .then((b) => b && new Promise((res) => ac.decodeAudioData(b, res, () => res(null))))
       .catch(() => null);
     return files[url];
   }
+  // The menu tune starts downloading as soon as the page opens, while the title screen waits for the first tap
+  // (on slow mobile data a 2 MB file took about 10 s when it only started at the first tap).
+  fetchBytes("music/menu.mp3");
+  const BRIDGE_MS = 1200;         // a file still downloading after this long: play the chiptune until it arrives
   function styleOf(id) {
     if (id === "menu" || CUSTOM[id]) return null;
     const keys = Object.keys(STYLES);
@@ -379,20 +387,33 @@
     const id = wanted;
     current = id;
     stopFile();
+    const chiptune = (bridge) => {
+      song = id === "menu" ? buildMenu() : CUSTOM[id] ? CUSTOM[id]() : buildGame(id);
+      song.bridge = bridge;
+      step = 0;
+      nextTime = ac.currentTime + 0.06;
+    };
+    let settled = false;
+    // Slow download: the chiptune fills the silence, and the file fades in over it once it's here.
+    setTimeout(() => { if (!settled && wanted === id && current === id && !song) chiptune(true); }, BRIDGE_MS);
     findFile(id).then((buf) => {
-      if (wanted !== id || current !== id || song) return; // moved on while it loaded
+      settled = true;
+      if (wanted !== id || current !== id) return; // moved on while it loaded
+      if (song && !(buf && song.bridge)) return;
       if (buf) {
+        const fade = !!song; // (swapping over from the stand-in chiptune)
+        song = null;
         src = ac.createBufferSource();
         src.buffer = buf; src.loop = true;
         const [ls, le] = loopPoints(buf); src.loopStart = ls; src.loopEnd = le;
         src.connect(fileBus);
+        if (fade) { fileBus.gain.setValueAtTime(0, ac.currentTime); fileBus.gain.linearRampToValueAtTime(FILE_GAIN, ac.currentTime + 1.2); }
+        else fileBus.gain.setValueAtTime(FILE_GAIN, ac.currentTime);
         src.start();
         song = { file: true };
         return;
       }
-      song = id === "menu" ? buildMenu() : CUSTOM[id] ? CUSTOM[id]() : buildGame(id);
-      step = 0;
-      nextTime = ac.currentTime + 0.06;
+      chiptune(false);
     });
   }
   function tick() {
@@ -457,5 +478,7 @@
     setMuted(m) { muted = !!m; C.storage.set(MUTE_KEY, muted); },
     get volume() { return volume; },
     get muted() { return muted; },
+    // What's playing: "file", "bridge" (the chiptune while a file downloads), "chiptune" or null (for testing).
+    get playing() { return song ? (song.file ? "file" : song.bridge ? "bridge" : "chiptune") : null; },
   };
 })();
