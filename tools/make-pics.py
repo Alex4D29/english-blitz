@@ -74,11 +74,13 @@ def main():
     words = list_words()
     OUT.mkdir(parents=True, exist_ok=True)
     done, skipped = [], []
-    for f in sorted(SRC.iterdir()):
-        if not f.is_file():
-            continue
-        word = f.stem.strip().lower()
-        if word not in words:
+    # match names loosely (yoyo.webp is yo-yo), and if one word has two files, the newest wins
+    key = lambda w: "".join(c for c in w.lower() if c.isalnum())
+    by_key = {key(w): w for w in words}
+    files = sorted((f for f in SRC.iterdir() if f.is_file()), key=lambda f: f.stat().st_mtime)
+    for f in files:
+        word = by_key.get(key(f.stem))
+        if word is None:
             skipped.append(f.name)
             continue
         try:
@@ -96,6 +98,7 @@ def main():
     (ROOT / "data" / "pics.js").write_text(
         "// Words that have a picture in img/pics/<word>.webp. Made by tools/make-pics.py: don't edit.\n"
         f"window.PIC_WORDS = {json.dumps(have)};\n", encoding="utf-8")
+    done = sorted(set(done))
     print(f"made {len(done)}: {', '.join(done)}")
     print(f"{len(have)} pictures in the game")
     if skipped:
