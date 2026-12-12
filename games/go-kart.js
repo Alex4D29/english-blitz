@@ -24,7 +24,7 @@
     bomb: "BOMB!", boom: "BOOM!", zap: "ZAP!", blue: "BLUE ROCKET!", oops: "OH NO!", win: "WINNER!",
     places: ["1ST!", "2ND!", "3RD!"],
   };
-  const GOAL = 3, MISSES = 3;
+  const GOAL = 5, MISSES = 3; // (2026-12-12: 5 to win, a star game with its own music: rocket, banana, rocket, banana, ⭐)
 
   const CSS = `
   .gk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
@@ -194,7 +194,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 18000,   // the clock only really runs while the track is at full speed (it crawls while you choose)
+    duration: 28000,   // (5 to win) the clock only really runs while the track is at full speed (it crawls while you choose)
     input: "tap",
     tutorial: true,
     tutorialSteps: 1, // (one answer is enough: each one is a long animation)
@@ -204,7 +204,7 @@
       const speed = ctx.speed || 1, pace = 0.75 + 0.25 * speed;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
-      const S = ctx.choiceSteps(5, 3, { lowercase: true });   // at most 5 sets: 3 right or 3 wrong ends it
+      const S = ctx.choiceSteps(GOAL + MISSES - 1, 3, { lowercase: true });   // 5 right or 3 wrong ends it
       let si = 0, st = S[0];
 
       // ---------- DOM ----------
@@ -219,7 +219,7 @@
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const pips = document.createElement("div");
       pips.className = "gk-pips";
-      pips.innerHTML = '<div class="gk-row g"><span class="gk-pip">🚀</span><span class="gk-pip">🍌</span><span class="gk-pip">⭐</span></div>' +
+      pips.innerHTML = '<div class="gk-row g">' + ["🚀", "🍌", "🚀", "🍌", "⭐"].map((e) => `<span class="gk-pip">${e}</span>`).join("") + "</div>" +
         '<div class="gk-row b"><span class="gk-pip">💣</span><span class="gk-pip">⚡</span><span class="gk-pip">🔵</span></div>';
       top.append(card, pips);
       const view = document.createElement("div");
@@ -275,7 +275,7 @@
       let hits = 0, misses = 0, done = false, chosen = null, boxes = [], ban = null, fin = null, smallUntil = 0, place = 0, finalWon = false;
       const V = () => W * 0.5;
       const setRanks = () => {
-        const s = hits - misses;
+        const s = (hits * 3) / GOAL - misses; // (the field spreads out over the race the same as it did with 3 to win)
         RIV.forEach((r) => { r.off = (r.base - 0.22 * s) * W; });
       };
 
@@ -431,7 +431,7 @@
         hits++; setPip(hits - 1);
         if (chosen.o.kind === "pic") ctx.say(chosen.o.spoken);
         setRanks(); mood("cheer");
-        if (hits === 1) rocket(); else if (hits === 2) banana(); else star();
+        if (hits >= GOAL) star(); else if (hits % 2) rocket(); else banana();
       }
       function rocket() {
         itemPop("🚀"); word(TEXT.rocket, false, P.sx, P.sy - u * 1.6);
@@ -495,7 +495,7 @@
 
       // ---------- The bad items ----------
       function onWrong() {
-        misses++; setPip(3 + misses - 1);
+        misses++; setPip(GOAL + misses - 1);
         setRanks(); mood("sad");
         ctx.say(st.answer);
         boxes.forEach((o) => { if (o.o.right && o !== chosen) { /* (the right box already vanished) */ } });

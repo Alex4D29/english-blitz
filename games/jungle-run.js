@@ -5,25 +5,29 @@
 // second, and the same junction again (signs reshuffled). After 3 right turns the path runs out at a CLIFF: the
 // explorer runs straight off, hangs in the air, looks down, looks at you, waves… and drops (whistle, tiny puff far
 // below). Only then is the win reported (the clock stops at the last turn).
+// 2026-12-12 (your ideas): 5 turns to win (a star game with its own music), and nothing is shown until you reach
+// the junction: then a big wooden sign on the hedge shows that junction's target (a NEW one each time,
+// ctx.choiceSteps) and the voice says it; tap the big sign to hear it again. Turning a corner, the explorer is
+// seen from the side.
 (function () {
   const TEXT = {
     name: { en: "Jungle Run" },
     icon: "🏃",
     howTo: { en: {
       steps: [
-        ["👀", "Look at the card."],
-        ["↔️", "At the end of the path, swipe or tap the way with the matching sign."],
-        ["🏁", "Turn the right way 3 times!"],
+        ["🪧", "At the end of the path, look at the big sign."],
+        ["↔️", "Swipe or tap the way that matches it."],
+        ["🏁", "Turn the right way 5 times!"],
       ],
-      tips: ["The wrong way has a BOMB! Only one try.", "Tap the card to hear it again."],
+      tips: ["The wrong way has a BOMB! Only one try.", "Tap the big sign to hear it again."],
     } },
     instruction: { en: "RUN AND\nTURN!" },
-    cardLabel: "The card. Tap to hear it again.",
+    cardLabel: "The big sign. Tap to hear it again.",
     turn: ["THIS WAY!", "ZOOM!", "WHEEE!"],
     boom: "BOOM!",
     uhoh: "UH-OH…",
   };
-  const STEPS = 3, ZN = 1.2, START = 15, STOP = 3.3, CLIFF_STOP = 2.4, TURN_AT = 0.55, BOMB_STOP = 1.75;
+  const STEPS = 5, ZN = 1.2, START = 15, STOP = 3.3, CLIFF_STOP = 2.4, TURN_AT = 0.55, BOMB_STOP = 1.75;
 
   const CSS = `
   .jr { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
@@ -75,6 +79,29 @@
   .jr-sign.pop { animation:jr-pop .3s ease-out; }
   .jr-sign.right .jr-plate { box-shadow:0 0 0 4px #fff, 0 0 0 9px #00b86b; }
   .jr-sign.no { filter:grayscale(1); opacity:.6; }
+  /* The big wooden sign at the junction, on the hedge: that junction's target */
+  .jr-big { position:absolute; left:50%; z-index:5; display:flex; flex-direction:column; align-items:center; transform:translateX(-50%); pointer-events:auto; touch-action:none; cursor:pointer; }
+  .jr-big .jr-bplate { padding:6px 22px; background:#c98a4a; border:6px solid #5a3410; border-radius:14px; box-shadow:0 6px 0 #5a3410, inset 0 0 0 4px #e0a868;
+    font-weight:900; color:#2a1606; line-height:1.05; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+  .jr-big .spk { font-size:.4em; }
+  .jr-big .jr-legs { display:flex; justify-content:space-between; width:50%; }
+  .jr-big .jr-legs i { width:14px; height:26px; background:#7a4b22; border:3px solid #111; border-top:none; }
+  .jr-big.pop { animation:jr-bpop .35s ease-out; }
+  @keyframes jr-bpop { from { scale:.3; } 70% { scale:1.15; } to { scale:1; } }
+  /* Turning a corner: the explorer from the side (drawn facing right; .l flips it) */
+  .jr-run.side.l .jr-in { transform:scaleX(-1); }
+  .jr-run.side .jr-body { left:20%; right:20%; }
+  .jr-run.side .jr-pack { left:-2%; right:auto; width:34%; top:34%; height:42%; }
+  .jr-run.side .jr-face { display:block; left:44%; right:-4%; top:24%; height:44%; }
+  .jr-run.side .jr-eye.l, .jr-run.side .jr-arm.l { display:none; }
+  .jr-run.side .jr-eye.r { left:28%; right:auto; top:0; width:50%; }
+  .jr-run.side .jr-eye i { transform:translateX(35%); }
+  .jr-run.side .jr-mouth { left:58%; right:4%; top:64%; height:20%; }
+  .jr-run.side .jr-arm.r { right:auto; left:40%; transform-origin:50% 10%; z-index:1; }
+  .jr-run.side .jr-leg { left:38%; right:auto; transform-origin:50% 0; animation:jr-stride .2s ease-in-out infinite alternate; }
+  .jr-run.side .jr-leg.r { animation-direction:alternate-reverse; }
+  .jr-run.side .jr-hat { left:6%; right:-10%; }
+  @keyframes jr-stride { from { rotate:-32deg; } to { rotate:32deg; } }
   .jr-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
   .jr-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#7ee07e; -webkit-text-stroke:2px #111; paint-order:stroke fill;
     text-shadow:0 4px 0 #111; white-space:nowrap; animation:jr-word 1.1s ease-out forwards; }
@@ -97,7 +124,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 15000,   // thinking time only: the clock holds still while the explorer runs (runMs)
+    duration: 25000,   // 5 junctions (15 s for 3 before); thinking time only: the clock holds still while the explorer runs (runMs)
     input: "tap",
     tutorial: true,
 
@@ -105,23 +132,26 @@
       injectCss();
       const speed = ctx.speed || 1, pace = 0.6 + 0.4 * speed;
       const { tone, sweep, noise } = ctx.sfx;
-      const C = ctx.choiceRows(STEPS + 4, 2, { lowercase: true });
+      const S = ctx.choiceSteps(STEPS, 2, { lowercase: true });   // a NEW target at each junction (one try each)
+      let st = S[0];
 
       const wrap = document.createElement("div");
       wrap.className = "jr";
       const top = document.createElement("div");
       top.className = "jr-top";
-      const card = document.createElement("button");
-      card.className = "jr-card";
+      // The big sign (it only shows at a junction)
+      const card = document.createElement("div");
+      card.className = "jr-big";
+      card.setAttribute("role", "button");
       card.setAttribute("aria-label", TEXT.cardLabel);
-      card.innerHTML = '<span class="ct"></span>';
-      card.firstChild.textContent = C.listen ? C.target.text : C.cardText;
-      if (ctx.canSpeak) card.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
-      card.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); ctx.say(C.prompt); });
+      card.innerHTML = '<div class="jr-bplate"><span class="ct"></span></div><div class="jr-legs"><i></i><i></i></div>';
+      if (ctx.canSpeak) card.firstChild.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
+      card.style.display = "none";
+      card.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); ctx.say(st.prompt); });
       const pips = document.createElement("div");
       pips.className = "jr-pips";
       pips.innerHTML = '<span class="jr-pip"></span>'.repeat(STEPS);
-      top.append(card, pips);
+      top.append(pips);
       const stage = document.createElement("div");
       stage.className = "jr-stage";
       const cv = document.createElement("canvas");
@@ -143,7 +173,7 @@
       });
       const fx = document.createElement("div");
       fx.className = "jr-fx";
-      stage.append(cv, clip, ...signs, fx);
+      stage.append(cv, clip, card, ...signs, fx);
       wrap.append(top, stage);
       ctx.root.appendChild(wrap);
       const g = cv.getContext("2d");
@@ -163,6 +193,8 @@
           s.style[i ? "right" : "left"] = "3%"; s.style[i ? "left" : "right"] = "auto";
           s.style.top = `${H * 0.3}px`;
         });
+        card.style.fontSize = `${Math.max(30, Math.min(W * 0.11, H * 0.13, 64))}px`;
+        card.style.bottom = `${H - (hy + (H - hy) * (ZN / STOP)) + 4}px`;   // stands where the path meets the cross path
         fitSigns();
       }
       const Y = (z) => hy + (H - hy) * (ZN / z);
@@ -171,7 +203,9 @@
       // ---------- The world ----------
       let phase = "wait", zEnd = START, s = 0, step = 0, opts = null, cliff = false, bomb = false, chosen = -1, runX = 0, runY = 0, runS = 1, fall = 0;
       function deal() {
-        const row = C.rows[step];
+        st = S[Math.min(step, S.length - 1)];
+        const row = st.row;
+        card.querySelector(".ct").textContent = st.listen ? st.target.text : st.cardText;
         opts = ctx.shuffle([row.find((o) => o.right), row.find((o) => !o.right)]);
         signs.forEach((sg, i) => {
           sg.querySelector(".tx").textContent = opts[i].text;
@@ -185,9 +219,12 @@
           const tx = sg.querySelector(".tx");
           tx.style.fontSize = opts[i].kind === "word" ? `${Math.min(1, 5 / Math.max(3, [...opts[i].text].length))}em` : "1em";
         });
+        const ct = card.querySelector(".ct"), n = [...ct.textContent].length;
+        ct.style.fontSize = n > 3 ? `${Math.max(0.5, 3.4 / n)}em` : "1em";
       }
       function showSigns(on) {
-        signs.forEach((sg) => { sg.style.display = on ? "" : "none"; if (on) { sg.classList.remove("pop"); void sg.offsetWidth; sg.classList.add("pop"); } });
+        [card, ...signs].forEach((sg) => { sg.style.display = on ? "" : "none"; if (on) { sg.classList.remove("pop"); void sg.offsetWidth; sg.classList.add("pop"); } });
+        if (on) ctx.say(st.prompt);
       }
 
       function draw() {
@@ -282,6 +319,8 @@
         showSigns(false);
         if (right) word(TEXT.turn[(step - 1) % TEXT.turn.length], false, side ? W * 0.7 : W * 0.3, H * 0.25);
         target.x = W / 2 + dir * W * 0.42;   // along the cross path
+        run.classList.remove("stop");
+        run.classList.add("side", side ? "r" : "l");   // seen from the side going round the corner
         ctx.later(() => {
           sweep(300, 900, 0.25, "sawtooth", 0.05);   // whoosh round the corner
           cv.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-dir * 50}%) scaleX(.6)`, opacity: 0 }], { duration: 220, fill: "forwards" });
@@ -290,11 +329,13 @@
             if (right && !last) deal();
             cv.animate([{ transform: `translateX(${dir * 50}%) scaleX(.6)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, fill: "forwards" });
             runX = W / 2 - dir * W * 0.3; phase = "run";
+            ctx.later(() => run.classList.remove("side", "l", "r"), 420);   // then from behind again, down the new path
           }, 230);
         }, 380);
       }
       function boom() {
         phase = "gag";
+        run.classList.remove("side", "l", "r");
         run.classList.add("stop");
         tone(1200, 0.08, "square", 0.04); tone(1200, 0.08, "square", 0.04, 0.25);   // tick... tick...
         ctx.later(() => {
@@ -309,7 +350,7 @@
           run.classList.add("burnt", "front", "sad", "dizzy");
           target.y = H * 0.94 - rz * 1.6;
           ctx.later(() => { target.y = null; }, 250);
-          ctx.later(() => { done = true; ctx.lose(); ctx.say(C.answer); }, 1100);
+          ctx.later(() => { done = true; ctx.lose(); ctx.say(st.answer); }, 1100);
         }, 550);
       }
       function stars(x, y) {
@@ -327,6 +368,7 @@
       // ---------- The cliff gag ----------
       function cliffGag() {
         phase = "gag";
+        run.classList.remove("side", "l", "r");
         const edge = Y(zEnd);
         // keep running… straight off the edge
         target.y = edge - rz * 0.9; target.s = 0.8;
@@ -351,7 +393,7 @@
                   fx.appendChild(p);
                   p.animate([{ transform: "translate(-50%,0) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-30%) scale(1)", opacity: 1 }, { transform: "translate(-50%,-60%) scale(1.3)", opacity: 0 }], { duration: 900, fill: "forwards" });
                   noise(0.15, "lowpass", 300, 100, 0.25);   // tiny thud far below
-                  ctx.later(() => { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.3, { count: 90 }); ctx.say(C.answer); }, 500);
+                  ctx.later(() => { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.3, { count: 90 }); }, 500);
                 }, 1100);
               }, 1100);
             }, 900);
@@ -371,7 +413,7 @@
       stage.addEventListener("pointerup", () => { sx = null; });
       function onKey(e) {
         if (e.key === "ArrowLeft") { e.preventDefault(); choose(0); } else if (e.key === "ArrowRight") { e.preventDefault(); choose(1); }
-        else if (e.key === " ") { e.preventDefault(); ctx.say(C.prompt); }
+        else if (e.key === " ") { e.preventDefault(); if (phase === "choose") ctx.say(st.prompt); }
       }
       document.addEventListener("keydown", onKey);
 
@@ -417,7 +459,7 @@
         done = true; phase = "end";
         run.classList.add("stop", "sad");
         if (opts) signs.forEach((sg, i) => { if (opts[i].right) sg.classList.add("right"); });
-        ctx.say(C.answer);
+        ctx.say(st.answer);
       });
 
       layout();
@@ -425,17 +467,15 @@
       const ro = new ResizeObserver(layout);
       ro.observe(stage);
       deal();
-      ctx.say(C.prompt);
-      const rev = ctx.reveal(card);
-      ctx.later(() => { if (phase === "wait") { phase = "run"; ctx.pauseTimer(runMs(START - STOP)); } }, (rev || 0) + 200);
+      ctx.later(() => { if (phase === "wait") { phase = "run"; ctx.pauseTimer(runMs(START - STOP)); } }, 400);
       ctx.raf(frame);
 
       // Tutorial: at each junction, tap the sign on the right side.
-      ctx.tutorial(C.target, async (f) => {
-        await f.point(card, 800);
+      ctx.tutorial(S.map((x) => x.target), async (f) => {
         while (!done && step < STEPS) {
           const ok = await f.until(() => phase === "choose" || done, 9000);
           if (!ok || done) break;
+          await f.point(card, 800);
           const side = opts.findIndex((o) => o.right);
           await f.tap(signs[side]);
           await f.until(() => phase !== "choose" || done, 3000);

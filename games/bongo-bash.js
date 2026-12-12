@@ -5,7 +5,7 @@
 // target is in the ring, hit the bongo (tap anywhere on the stage, or Space). Like Mouse Trap, except the
 // notes keep moving. Right: BONGO!, the note bursts into a ⭐, the gorilla bashes the drums, a pip. Wrong
 // note in the ring: a sour BOING, it turns red, a ✕ pip. Nothing in the ring: just a dull thud (no penalty).
-// Hit 5 to win: the gorilla pounds its chest, confetti. 3 wrong ones lose (the gorilla is confused, the
+// Hit 7 to win (Rock-a-Bye: 5): the gorilla pounds its chest, confetti. 3 wrong ones lose (the gorilla is confused, the
 // right notes glow). A right note that slides past comes round again later.
 (function () {
   const TEXT = {
@@ -15,7 +15,7 @@
       steps: [
         list.type === "hfw" ? ["👂", "Listen to the word, like \"the\"."] : ["👀", "Look at the card at the top."],
         ["➡️", "Notes slide across to the gorilla's bongos."],
-        ["🪘", "When a note with the same one is in the ring, tap to hit the bongo! Hit 5 to win."],
+        ["🪘", "When a note with the same one is in the ring, tap to hit the bongo! Hit 7 to win."],
       ],
       tips: [
         "Tap anywhere on the stage to hit the bongo (or press Space).",
@@ -32,7 +32,7 @@
     yawn: ["YAWN…", "SHHH…", "ZZZ…"],   // Rock-a-Bye (Baby Boss)
     waah: "WAAAH!",
   };
-  const NEED = 5, MISSES = 3;   // 5 to win (3 felt like waiting around for a gorilla)
+  const MISSES = 3;   // to win: 7 (2026-12-12: a star game with its own music; 3 felt like waiting around for a gorilla, 5 was fine); Rock-a-Bye: 5
   const NOTE_COLORS = ["#ff4d6d", "#4d9dff", "#4dd36b", "#ffd400", "#b04dff", "#ff8a1f"];
 
   const CSS = `
@@ -171,7 +171,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 16000, // 5 hits
+    duration: 22000, // 7 hits (16 s for 5 before)
     input: "tap",
     tutorial: true,
     bossArt: true,         // Boss Battle: Baby Boss's finale, Rock-a-Bye (rock the cradle to put it to sleep)
@@ -184,6 +184,7 @@
       // drift across the sky at a slow, dreamy pace whatever the speed. Each right one rocks the cradle and the
       // baby yawns and gets sleepier; a wrong one and it wriggles and cries; 5 and it's fast asleep.
       const babyMode = !!(window.Boss && window.Boss.fighting(ctx) === "baby");
+      const NEED = babyMode ? 5 : 7;
       const pace = babyMode ? 0.85 : 0.6 + 0.4 * speed;  // 1 at 1×, 1.6 at 2.5×
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;

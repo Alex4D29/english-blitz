@@ -3,7 +3,7 @@
 // orange monster stands in the middle of a disco floor, with four arrow pads round it (▲ up, ◀ left,
 // ▶ right, ▼ down), each with an option. Tap the right pad and the monster strikes that pose (arms up,
 // lean left, lean right, squat), the floor flashes and the next move's options come up (a row of
-// ctx.choiceRows, so phonics gets a different picture each move). 3 moves win (4 from 1.5×): a spin,
+// ctx.choiceRows, so phonics gets a different picture each move). 7 moves win (Disco Robot's battle: 3, 4 from 1.5×): a spin,
 // disco lights, confetti. A wrong pad: a record scratch, the monster trips over (dizzy) and the right
 // pad glows. In Robot Boss's battle (ctx.boss), the robot dances in the corner: it gets zapped by each of
 // your moves and laughs if you trip. Arrow keys or 1–4 pick a pad, Space replays.
@@ -15,7 +15,7 @@
       steps: [
         list.type === "hfw" ? ["👂", "Listen to the word, like \"the\"."] : ["👀", "Look at the card at the top."],
         ["🕺", "Tap the dance pad with the same one!"],
-        ["🔁", "Then the card changes: dance to the new one. Get 3 moves right to win!"],
+        ["🔁", "Then the card changes: dance to the new one. Get 7 moves right to win!"],
       ],
       tips: [
         "Tap the card to hear it again.",
@@ -141,7 +141,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 14000, // (10 s, then 12 s, were too hard at MEDIUM and HARD speeds; the beats between moves don't count either)
+    duration: 28000, // 7 moves (2026-12-12; 14 s for 3–4 moves before)
+    bossDuration: 14000, // Disco Robot's battle: 3–4 moves (10 s, then 12 s, were too hard at MEDIUM and HARD speeds; the beats between moves don't count either)
     input: "tap",
     tutorial: true,
     bossArt: true, // Boss Battle: draws the boss itself when it's fought (ctx.boss, Boss.fighting)
@@ -150,13 +151,14 @@
       injectCss();
       const speed = ctx.speed || 1;
       const { tone, sweep, noise } = ctx.sfx;
-      const R = speed >= 1.5 ? 4 : 3;
+      const robotBattle = ctx.boss && ctx.boss.phase === "battle" && ctx.boss.id === "robot" && window.Boss;
+      // 2026-12-12: 7 moves win (a star game with its own music: time to enjoy it); Disco Robot's battle keeps 3 (4 from 1.5×).
+      const R = robotBattle ? (speed >= 1.5 ? 4 : 3) : 7;
       // A rhythm game: every move has a NEW target ("A"… tap a… "B"… tap b…), with a beat in between where
       // the clock stops while the next one is shown and said (the teacher's idea).
       const S = ctx.choiceSteps(R, 4, { lowercase: true });
       let C = S[0];                              // the current move
       const BEAT_MS = 800;
-      const robotBattle = ctx.boss && ctx.boss.phase === "battle" && ctx.boss.id === "robot" && window.Boss;
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");

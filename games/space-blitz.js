@@ -208,7 +208,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 18000,   // the clock only really runs while the next wave flies in (it waits while you choose)
+    bossDuration: 18000, // Astronaut Alien's battle: still 3 to win
+    duration: 28000,   // (5 to win) the clock only really runs while the next wave flies in (it waits while you choose)
     input: "tap",
     tutorial: true,
     bossArt: ["alien"], // Boss Battle: Alien Boss's finale (one big UFO with the answers on it)
@@ -219,7 +220,10 @@
       const speed = ctx.speed || 1, pace = 0.75 + 0.25 * speed;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
-      const S = ctx.choiceSteps(5, 3, { lowercase: true });   // at most 5 waves: 3 right or 3 wrong ends it
+      // (2026-12-12: 5 to win, a star game with its own music: lasers, shield, lasers, shield, rocket. Astronaut
+      // Alien's battle keeps 3.)
+      const alien = !!(window.Boss && window.Boss.fighting(ctx) === "alien"), goal = alien ? GOAL : 5;
+      const S = ctx.choiceSteps(goal + 2, 3, { lowercase: true });   // goal right or 3 wrong ends it
       let si = 0, st = S[0];
 
       // ---------- DOM ----------
@@ -234,7 +238,7 @@
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const pips = document.createElement("div");
       pips.className = "sbz-pips";
-      pips.innerHTML = '<div class="sbz-row g"><span class="sbz-pip">🔫</span><span class="sbz-pip">🛡️</span><span class="sbz-pip">🚀</span></div>' +
+      pips.innerHTML = '<div class="sbz-row g">' + (alien ? ["🔫", "🛡️", "🚀"] : ["🔫", "🛡️", "🔫", "🛡️", "🚀"]).map((e) => `<span class="sbz-pip">${e}</span>`).join("") + "</div>" +
         '<div class="sbz-row b"><span class="sbz-pip">⚡</span><span class="sbz-pip">💥</span><span class="sbz-pip">🎯</span></div>';
       top.append(card, pips);
       const view = document.createElement("div");
@@ -250,7 +254,6 @@
 
       // ---------- Layout ----------
       let W = 0, H = 0, u = 80, sw = 140, sh = 76, ew = 120, eh = 66, uw = 300, uh = 216;
-      const alien = !!(window.Boss && window.Boss.fighting(ctx) === "alien");
       const ufoRestX = () => W - uw * 0.5 - W * 0.02;
       const LANES = [0.2, 0.5, 0.8];
       const laneY = (l) => H * LANES[l];
@@ -539,7 +542,7 @@
         if (chosen.o.kind === "pic") ctx.say(chosen.o.spoken);
         mood("cheer");
         if (alien) { if (hits === 1) bossLasers(); else if (hits === 2) bossRam(); else bossRocket(); return; }
-        if (hits === 1) lasers(); else if (hits === 2) shieldBurst(); else rocketFinale();
+        if (hits >= goal) rocketFinale(); else if (hits % 2) lasers(); else shieldBurst();
       }
       function lasers() {
         itemPop("🔫"); word(TEXT.pew, false, P.sx + u * 0.6, P.sy - u * 1.1);
@@ -632,7 +635,7 @@
 
       // ---------- Wrong answers ----------
       function onWrong() {
-        misses++; setPip(3 + misses - 1);
+        misses++; setPip(goal + misses - 1);
         mood("sad");
         ctx.say(st.answer);
         if (alien) { bossMood("laugh", misses >= 3 ? 0 : 1800); word(TEXT.haha, true, U.x, U.y - uh * 0.55); }
@@ -960,7 +963,7 @@
 
       // Tutorial: each time the ships fly in, point at the card, then tap the right one.
       ctx.tutorial(S.map((s) => s.target), async (f) => {
-        for (let n = 0; n < GOAL && !finalWon; n++) {
+        for (let n = 0; n < goal && !finalWon; n++) {
           await f.until(() => phase === "choose" && si === n && EN.length > 0, 9000);
           await f.point(card, n ? 450 : 800);
           await f.tap(() => (EN.find((q) => q.o && q.o.right && !q.dead) || EN[0] || { el: card }).el);

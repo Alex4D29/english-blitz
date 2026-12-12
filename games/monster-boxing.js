@@ -4,7 +4,7 @@
 // (a row from ctx.choiceRows: ABC letters, phonics pictures (a different picture each punch), CVC
 // pictures, HFW words). Tap a pad: the glove on that side punches it. Right: POW!, the face squishes and
 // it sees stars, a hit pip, and the pads change. Wrong: it blocks with its gloves or dodges to the side
-// ("NOPE!"), a miss pip, and the same choice comes back reshuffled. 3 hits: K.O.!, it falls over,
+// ("NOPE!"), a miss pip, and the same choice comes back reshuffled. 5 hits (3 against a boss): K.O.!, it falls over,
 // confetti. 3 misses: YOU get knocked out (red flash, shake, stars spin over your view) while it flexes
 // and gloats. Faster speeds: it bobs and weaves faster and wider.
 (function () {
@@ -19,7 +19,7 @@
           ["🔔", "Listen! Tap the bell to hear it."],
           ["🎯", `Find the pad on the monster with ${what}.`],
           ["🥊", "Tap it to punch! POW!"],
-          ["🔁", "Ding! Then listen for the next one and punch that. Three punches and it's a knockout!"],
+          ["🔁", "Ding! Then listen for the next one and punch that. Five punches and it's a knockout!"],
         ],
         tips: [
           "A wrong pad: the monster blocks or dodges. Three misses and YOU get knocked out!",
@@ -157,7 +157,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 12000,
+    duration: 20000, // 5 punches (12 s for 3 before)
+    bossDuration: 12000, // boxing a boss: still 3
     input: "tap",
     tutorial: true,
     bossArt: true, // Boss Battle: draws the boss itself when it's fought (ctx.boss, Boss.fighting) // has a ctx.tutorial script
@@ -169,7 +170,7 @@
       const speed = ctx.speed || 1;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
-      const GOAL = 3, MISSES = 3, N = 3;
+      const GOAL = bossId ? 3 : 5, MISSES = 3, N = 3; // (2026-12-12: 5 punches, a star game with its own music; a boss still takes 3)
       // One row of three options per punch. A listening game: the card text is never shown.
       // Each punch brings a NEW target ("A"… punch a… "B"… punch b…): a combo. Between punches the clock stops
       // for a beat while the bell dings and the voice says the next one (the teacher's idea). A miss keeps it.
@@ -436,7 +437,7 @@
       // Tutorial: point at the bell (listen!), then punch the right pad three times (they change each time).
       ctx.tutorial(S.map((s) => s.target), async (f) => {
         await f.point(bell, 1000);
-        for (let n = 0; n < 6 && step < GOAL && !done; n++) { // until three punches land
+        for (let n = 0; n < GOAL + 3 && step < GOAL && !done; n++) { // until three punches land
           await f.until(() => !busy || done, 4000);
           if (done) break;
           await f.tap(() => pads.find((p) => p.opt.right).el);
