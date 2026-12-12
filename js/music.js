@@ -492,6 +492,8 @@
       stopFile();
       if (wanted) startWanted();
     },
+    // Promise<bool>: is there anything special to play for this id (a hand-written tune or music/<id>.mp3)?
+    has(id) { return CUSTOM[id] ? Promise.resolve(true) : fetchBytes(`music/${id}.mp3`).then((b) => !!b); },
     // The quick "get ready" jingle between rounds (n: the round number, to vary it).
     jingle,
     // Dragon Quest: a victory fanfare and a defeat sting (they play over silence: call play(null) first).

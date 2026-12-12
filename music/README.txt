@@ -27,6 +27,14 @@ It gets a little faster (and a little higher) at every SPEED UP, so energetic tu
 The game files and style files below are now only used in PICK A GAME (one game, over and over).
 
 
+STAR GAMES (2026-12-12: these interrupt the run's tune with their own, for that one game)
+----------
+go-kart.mp3  space-blitz.mp3  jungle-run.mp3  dance-off.mp3  monster-boxing.mp3  bongo-bash.mp3
+(dragon-quest.mp3 too.) No file yet = the run's tune just keeps playing. Short loops (30-60 s) are fine.
+In a boss run the boss's tune keeps playing, except:
+lullaby.mp3           Business Baby's Rock-a-Bye finale (Bongo Bash in the nursery). It doesn't speed up.
+
+
 MAIN TUNES
 ----------
 menu.mp3              Title menu, Adventure maps, Versus menus, the Explore map

@@ -642,6 +642,26 @@
     return "streak";
   }
   // 1× plays at normal tempo, 2.5× (HARD) about 15% faster.
+  // ⭐ Star games (2026-12-12, your call): in Quick Play / Endless / Versus and on Adventure islands, these play
+  // their OWN track for that one game (music/<id>.mp3, or Dragon Quest's hand-written theme), then the run's
+  // track comes back. A star game with no file yet just keeps the run's track going. Boss runs keep the boss's
+  // track, except Business Baby's Rock-a-Bye finale (Bongo Bash), which plays music/lullaby.mp3.
+  const STAR_GAMES = new Set(["dragon-quest", "go-kart", "space-blitz", "jungle-run", "dance-off", "monster-boxing", "bongo-bash"]);
+  function starTrack(game) {
+    if (isPractice()) return null;
+    if (isBoss()) return state.boss.id === "baby" && state.boss.phase === "battle" && game.id === "bongo-bash" ? "lullaby" : null;
+    return STAR_GAMES.has(game.id) ? game.id : null;
+  }
+  function playRunMusic(game) {
+    const run = runTrack(game), star = starTrack(game);
+    Music.play(run);
+    if (!star) return;
+    Music.has(star).then((ok) => { // (a quick check; the file is remembered after the first time)
+      if (!ok || !state.current || state.current.game !== game) return;
+      Music.play(star);
+      if (star === "lullaby") Music.setRate(1); // a lullaby doesn't speed up
+    });
+  }
   const musicRate = (speed) => (isPractice() ? 1 : Math.min(1.15, 1 + Math.max(0, speed - 1) * 0.1));
 
   // ---------- Boss Battle cut-scenes (js/boss.js) ----------
@@ -1211,7 +1231,7 @@
     state.reported = false;
     state.gameActive = true;
     state.phase = demo ? "demo" : "playing";
-    if (window.Music) Music.play(runTrack(game)); // one track for the whole run (js/music.js)
+    if (window.Music) playRunMusic(game); // one track for the whole run (js/music.js), or a star game's own
     // The clock starts after the start lock, so the lock doesn't eat into the time limit.
     state.current = { game, list, timeLimit, t0: performance.now() + START_LOCK_MS, onTimeout: [], onEnd: [], demo };
 
