@@ -14,7 +14,9 @@
   const H = X.H;
 
   // Real words the CVC list has no picture for, but which make a good one in the machine (only here).
-  const EXTRA = { ran: "🏃", pet: "🐕", sip: "🧃", fin: "🦈", hop: "🐇", pop: "🎈", pup: "🐶", cub: "🐻" };
+  const EXTRA = { ran: "🏃", pet: "🐕", sip: "🧃", fin: "🦈", hop: "🐇", pop: "🎈", pup: "🐶", cub: "🐻", cop: "👮", cog: "⚙️", wed: "💒" };
+  // Real words the dials can make that aren't in the CVC list (so they get ✨ and are said, not sneezed at; you spotted "rap").
+  const MORE = ["rap", "cam", "pip", "sin", "hob", "hub", "mob", "pub", "pug", "put", "tot", "tut"];
   const cvc = () => ((window.WORD_LISTS || []).find((l) => l.id === "cvc") || { items: [] }).items;
   let PIC = null, REAL = null;
   function words() {
@@ -22,6 +24,7 @@
     PIC = new Map(); REAL = new Set();
     cvc().forEach((it) => { REAL.add(it.text); if (it.emoji) PIC.set(it.text, it.emoji); });
     Object.entries(EXTRA).forEach(([w, e]) => { REAL.add(w); if (!PIC.has(w)) PIC.set(w, e); });
+    MORE.forEach((w) => REAL.add(w));
   }
 
   // One machine per screen: [first letters, middle vowels, last letters], the word it starts on, its colour.
@@ -60,9 +63,8 @@
     let busy = false;
     const box = document.createElement("div"); box.className = "dm";
     box.innerHTML = `<div class="dm-in" style="--mc:${m.color}">
-      <div class="dm-top"><div class="dm-bulb"></div><span class="dm-eye"><i></i></span><span class="dm-eye r"><i></i></span></div>
       <div class="dm-row">
-        <div class="dm-body"><div class="dm-dials">${m.dials.map((d, k) => `
+        <div class="dm-body"><div class="dm-top"><div class="dm-bulb"></div><span class="dm-eye"><i></i></span><span class="dm-eye r"><i></i></span></div><div class="dm-dials">${m.dials.map((d, k) => `
           <div class="dm-dial${d.length > 1 ? "" : " lock"}${k === 1 ? " mid" : ""}" data-k="${k}">
             <button class="dm-up" aria-label="spin">▲</button><button class="dm-win"><span></span></button><button class="dm-dn" aria-label="spin">▼</button>
           </div>`).join("")}</div>
@@ -174,16 +176,16 @@
 #explore .dm button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #explore .dm-in{position:relative;width:min(94vw,1100px);background:#fff8e1;border:6px solid #333;border-radius:32px;padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*2.4);box-shadow:0 10px 0 rgba(0,0,0,.25);animation:dmIn .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes dmIn{from{transform:scale(.3)}}
-#explore .dm-top{position:relative;height:calc(var(--u)*9.5);display:flex;justify-content:center;gap:calc(var(--u)*6);margin-left:calc(var(--u)*-24)}
-#explore .dm-eye{position:relative;top:calc(var(--u)*1.5);width:calc(var(--u)*9);height:calc(var(--u)*9);background:#fff;border:5px solid #333;border-radius:50%;z-index:2}
-#explore .dm-eye.r{width:calc(var(--u)*10.5);height:calc(var(--u)*10.5);top:calc(var(--u)*.6)}
+#explore .dm-top{position:absolute;left:0;right:0;bottom:100%;height:calc(var(--u)*9);display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--u)*6);margin-bottom:calc(var(--u)*-2.2);pointer-events:none;z-index:2}
+#explore .dm-eye{position:relative;width:calc(var(--u)*9);height:calc(var(--u)*9);background:#fff;border:5px solid #333;border-radius:50%;z-index:2}
+#explore .dm-eye.r{width:calc(var(--u)*10.5);height:calc(var(--u)*10.5)}
 #explore .dm-eye i{position:absolute;left:30%;top:34%;width:44%;height:44%;background:#222;border-radius:50%;animation:dmLook 3.2s ease-in-out infinite}
 #explore .dm-eye.r i{animation-delay:-.4s}
 @keyframes dmLook{0%,100%{transform:translate(0,0)}30%{transform:translate(25%,10%)}60%{transform:translate(-20%,20%)}}
-#explore .dm-bulb{position:absolute;left:50%;top:calc(var(--u)*-3);width:calc(var(--u)*4);height:calc(var(--u)*4);border:4px solid #333;border-radius:50%;background:#ffeb3b;transform:translateX(-50%)}
+#explore .dm-bulb{position:absolute;left:50%;top:calc(var(--u)*-1);width:calc(var(--u)*4);height:calc(var(--u)*4);border:4px solid #333;border-radius:50%;background:#ffeb3b;transform:translateX(-50%)}
 #explore .dm-in.chug .dm-bulb{animation:dmBlink .18s steps(2) infinite}
 @keyframes dmBlink{50%{background:#ff5252}}
-#explore .dm-row{display:flex;align-items:center;gap:calc(var(--u)*2)}
+#explore .dm-row{display:flex;align-items:center;gap:calc(var(--u)*2);margin-top:calc(var(--u)*7.5)}
 #explore .dm-body{position:relative;flex:0 0 auto;background:var(--mc);border:6px solid #333;border-radius:28px;padding:calc(var(--u)*1.6) calc(var(--u)*2.4) calc(var(--u)*5)}
 #explore .dm-in.chug .dm-body{animation:dmChug .16s linear infinite}
 @keyframes dmChug{25%{transform:translate(-3px,2px) rotate(-1deg)}75%{transform:translate(3px,-2px) rotate(1deg)}}
