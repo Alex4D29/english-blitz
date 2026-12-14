@@ -1,5 +1,5 @@
 // 🚰 Pipe puzzle in ABC Town (2026-12-14, your idea: "connect the power source to the target by rotating pipes",
-// with a choice of targets, so the letter is the puzzle). On the F–J screen. Tap it and it opens big: a googly-eyed
+// with a choice of targets, so the letter is the puzzle). One on every ABC Town screen (PUZZLES), for its capitals. Tap it and it opens big: a googly-eyed
 // water tank at the top holds a big capital (F); three flower pots at the bottom hold look-alike lowercase letters
 // (f, t, k), and a 3×3 grid of pipes (straight and corner pieces only) lies between them. Tap a piece to turn it a
 // quarter. Water flows live as far as the pipes connect. Into the right pot: a googly-eyed flower grows ("Big F,
@@ -14,19 +14,27 @@
   const KEY = "wwe.explore.pipes";
   const H = X.H;
   const Q = () => window.ExploreQuests;
-  const MID = "pipes-fj";
-
-  // The capital and its three pots (the right one first; shuffled on screen). No i with l.
-  const LETTERS = [["F", "f", "t", "k"], ["G", "g", "q", "y"], ["H", "h", "n", "b"], ["I", "i", "j", "t"], ["J", "j", "i", "g"]];
-  const SPOT = { s: 1, x: 84, y: 77 };
+  // One puzzle on every ABC Town screen, with that screen's capitals. Each: the capital and its three pots (the
+  // right one first; shuffled on screen), look-alike lowercase letters. Never i with l (they look the same).
+  const PUZZLES = [
+    { id: "pipes-ae", s: 0, x: 15, y: 77, letters: [["A", "a", "o", "e"], ["B", "b", "d", "p"], ["C", "c", "e", "o"], ["D", "d", "b", "q"], ["E", "e", "c", "a"]] },
+    { id: "pipes-fj", s: 1, x: 84, y: 77, letters: [["F", "f", "t", "k"], ["G", "g", "q", "y"], ["H", "h", "n", "b"], ["I", "i", "j", "t"], ["J", "j", "i", "g"]] },
+    { id: "pipes-kn", s: 2, x: 58, y: 38, letters: [["K", "k", "h", "x"], ["L", "l", "t", "f"], ["M", "m", "n", "w"], ["N", "n", "m", "h"]] },
+    { id: "pipes-or", s: 3, x: 85, y: 82, letters: [["O", "o", "a", "c"], ["P", "p", "q", "b"], ["Q", "q", "p", "g"], ["R", "r", "n", "v"]] },
+    { id: "pipes-sv", s: 4, x: 90, y: 58, letters: [["S", "s", "z", "c"], ["T", "t", "f", "j"], ["U", "u", "n", "v"], ["V", "v", "w", "y"]] },
+    { id: "pipes-wz", s: 5, x: 88, y: 62, letters: [["W", "w", "m", "v"], ["X", "x", "k", "y"], ["Y", "y", "v", "g"], ["Z", "z", "s", "x"]] },
+  ];
   const N = 1, E = 2, S = 4, W = 8;
   const rot = (m, r) => { for (let k = 0; k < ((r % 4) + 4) % 4; k++) m = ((m << 1) | (m >> 3)) & 15; return m; };
   const BASE = { I: N | S, L: N | E };
   const opp = (d) => rot(d, 2);
   const step = { [N]: [-1, 0], [E]: [0, 1], [S]: [1, 0], [W]: [0, -1] };
 
-  const load = () => { const v = C().storage.get(KEY, []); return Array.isArray(v) ? v : []; };
-  const keep = (L) => { const f = load(); if (f.includes(L)) return false; f.push(L); C().storage.set(KEY, f); return true; };
+  // saved: { "pipes-fj": ["F", "G"] } (the first save, F–J only, was a plain list)
+  const all = () => { const v = C().storage.get(KEY, {}); return Array.isArray(v) ? { "pipes-fj": v } : v && typeof v === "object" ? v : {}; };
+  let PZ = PUZZLES[1], LETTERS = PZ.letters, MID = PZ.id;
+  const load = () => all()[PZ.id] || [];
+  const keep = (L) => { const v = all(), f = v[PZ.id] || []; if (f.includes(L)) return false; f.push(L); v[PZ.id] = f; C().storage.set(KEY, v); return true; };
   const rnd = (n) => Math.floor(Math.random() * n);
 
   // ---------- Making a puzzle ----------
@@ -103,9 +111,10 @@
     <path d="M8 72H32L29 98H11Z" fill="#d84315"/></g></svg>`;
 
   // ---------- The big puzzle ----------
-  function open() {
+  function open(pz) {
     const root = document.getElementById("explore");
     if (!root || root.querySelector(".pzl")) return;
+    PZ = pz || PUZZLES[1]; LETTERS = PZ.letters; MID = PZ.id;
     let li = Math.max(0, LETTERS.findIndex(([L]) => !load().includes(L)));
     let grid = null, pots = [], busy = false, lastPot = null, won = false;
     const box = document.createElement("div"); box.className = "pzl";
@@ -195,7 +204,7 @@
     C().say(`Turn the pipes! Help the water find little ${LETTERS[li][1]}!`);
   }
 
-  X.PLACES.abc.critters.push({ ...SPOT, k: 1.6, art: mini(), still: true, cls: `dm-mini dm-${MID}`, tap: () => open() });
+  PUZZLES.forEach((pz) => X.PLACES.abc.critters.push({ s: pz.s, x: pz.x, y: pz.y, k: 1.6, art: mini(), still: true, cls: `dm-mini dm-${pz.id}`, tap: () => open(pz) }));
 
   const css = document.createElement("style");
   const U = "min(.9vw,1.15vh)";
@@ -240,5 +249,5 @@
 #explore .pp-got.on b{color:#333}
 `;
   document.head.appendChild(css);
-  window.PipePuzzle = { LETTERS, open, make, flow, reach };
+  window.PipePuzzle = { PUZZLES, open, make, flow, reach };
 })();

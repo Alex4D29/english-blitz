@@ -6,7 +6,8 @@
 //  · A letter that makes a different real word: the picture turns into that one for a moment (b + at = 🦇 bat!),
 //    then the letter hops back out and the picture comes back ("cat").
 //  · A letter that makes a made-up word: a puff of smoke, "Silly!", and it hops back out.
-// Every picture word starts with its letter's SHORT sound (egg, not ear), like the PHONICS list. ◀ ▶ go through the
+// One easel on every ABC Town screen, with that screen's letters. Every picture word starts with its letter's
+// own sound (egg, not ear), like the PHONICS list. ◀ ▶ go through the
 // signs; the shelf shows the pictures, as shadows until made (saved per player: wwe.explore.signs).
 // Quests can ask for its words like the machines (window.ExploreQuests: wanted / made, machine id = the easel's id).
 (function () {
@@ -21,10 +22,31 @@
   // signs: [word, picture, { other letter: picture of the real word it makes ("" = a real word with no picture: ✨) }]
   // Every letter + ending was checked for rude words.
   const EASELS = [
-    { id: "signs-ae", place: "abc", s: 0, x: 88, y: 78, letters: "abcde", signs: [
+    { id: "signs-ae", place: "abc", s: 0, x: 88, y: 78, letters: "abcde", icon: ["🐱", "at"], signs: [
       ["cat", "🐱", { b: "🦇", e: "😋" }], ["dog", "🐶", { c: "⚙️", b: "" }], ["bee", "🐝", {}], ["egg", "🥚", {}],
       ["ant", "🐜", {}], ["cake", "🎂", { b: "" }], ["elephant", "🐘", {}], ["bell", "🔔", { c: "" }],
       ["apple", "🍎", {}], ["door", "🚪", {}],
+    ] },
+    { id: "signs-fj", place: "abc", s: 1, x: 64, y: 60, letters: "fghij", icon: ["🎩", "at"], signs: [
+      ["hat", "🎩", { f: "" }], ["fish", "🐟", {}], ["goat", "🐐", {}], ["jam", "🍓", { h: "🍖" }], ["insect", "🐛", {}],
+      ["fox", "🦊", {}], ["hen", "🐔", {}], ["jet", "✈️", { g: "" }], ["gift", "🎁", {}], ["iguana", "🦎", {}],
+    ] },
+    { id: "signs-kn", place: "abc", s: 2, x: 88, y: 64, letters: "klmn", icon: ["🗺️", "ap"], signs: [
+      ["map", "🗺️", { l: "", n: "😴" }], ["kite", "🪁", { m: "" }], ["lion", "🦁", {}], ["nut", "🥜", {}], ["moon", "🌙", { n: "🕛", l: "" }],
+      ["kid", "🧒", { l: "", m: "" }], ["leg", "🦵", { k: "" }], ["nest", "🪺", { l: "" }], ["key", "🔑", {}], ["nose", "👃", { l: "" }],
+    ] },
+    { id: "signs-or", place: "abc", s: 3, x: 42, y: 54, letters: "opqr", icon: ["🐷", "ig"], signs: [
+      ["pig", "🐷", { r: "" }], ["rat", "🐀", { o: "🌾", p: "" }], ["octopus", "🐙", {}], ["queen", "👑", {}], ["pen", "🖊️", {}],
+      ["robot", "🤖", {}], ["ox", "🐂", {}], ["pear", "🍐", { r: "" }], ["quack", "🦆", {}], ["rocket", "🚀", {}],
+    ] },
+    { id: "signs-sv", place: "abc", s: 4, x: 8, y: 58, letters: "stuv", icon: ["☀️", "un"], signs: [
+      ["sun", "☀️", {}], ["van", "🚐", { t: "" }], ["tent", "⛺", { s: "", v: "" }], ["up", "⬆️", {}], ["sock", "🧦", {}],
+      ["ten", "🔟", {}], ["vase", "🏺", {}], ["six", "6️⃣", {}], ["umbrella", "☂️", {}], ["snake", "🐍", {}],
+    ] },
+    // (no x words: no picture word starts with x (fox, box, six end with it), so x is only a letter to try here)
+    { id: "signs-wz", place: "abc", s: 5, x: 44, y: 54, letters: "wxyz", icon: ["🕸️", "eb"], signs: [
+      ["web", "🕸️", {}], ["yarn", "🧶", { w: "" }], ["zebra", "🦓", {}], ["worm", "🪱", {}], ["yawn", "🥱", {}],
+      ["zip", "🤐", {}], ["watch", "⌚", {}], ["yellow", "💛", {}], ["zero", "0️⃣", {}], ["watermelon", "🍉", {}],
     ] },
   ];
 
@@ -33,12 +55,12 @@
   function keep(e, w) { const v = load(), f = new Set(v[e.id] || []); if (f.has(w)) return false; f.add(w); v[e.id] = [...f]; C().storage.set(KEY, v); return true; }
 
   // The easel standing in town (what you tap)
-  const mini = () => `<svg viewBox="0 -6 100 106" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  const mini = (e) => `<svg viewBox="0 -6 100 106" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
     <path d="M30 40L14 98M70 40L86 98M50 30V96" stroke="#8d6e63" stroke-width="6"/>
     <rect x="12" y="10" width="76" height="62" rx="6" fill="#fff" stroke-width="4"/>${H.eyes(36, 6, 8, 64, 5, 9)}
-    <text x="50" y="44" font-size="26" text-anchor="middle" stroke="none">🐱</text>
+    <text x="50" y="44" font-size="26" text-anchor="middle" stroke="none">${e.icon[0]}</text>
     <rect x="22" y="50" width="16" height="17" rx="3" fill="#fff9c4" stroke="#e53935" stroke-dasharray="4 3"/>
-    <text x="58" y="65" font-size="16" font-weight="900" text-anchor="middle" stroke="none" fill="#333" font-family="'Dash A',Arial Black,sans-serif">at</text>
+    <text x="58" y="65" font-size="16" font-weight="900" text-anchor="middle" stroke="none" fill="#333" font-family="'Dash A',Arial Black,sans-serif">${e.icon[1]}</text>
     <ellipse cx="80" cy="84" rx="13" ry="8" fill="#ffe0b2"/><circle cx="74" cy="82" r="2.5" fill="#e53935" stroke="none"/><circle cx="81" cy="80" r="2.5" fill="#1e88e5" stroke="none"/><circle cx="87" cy="84" r="2.5" fill="#43a047" stroke="none"/>
   </g></svg>`;
 
@@ -192,7 +214,7 @@
     C().say(`Which letter is missing? ${sign()[0]}!`);
   }
 
-  EASELS.forEach((e) => X.PLACES[e.place].critters.push({ s: e.s, x: e.x, y: e.y, k: 1.6, art: mini(), still: true, cls: `dm-mini dm-${e.id}`, tap: () => open(e) }));
+  EASELS.forEach((e) => X.PLACES[e.place].critters.push({ s: e.s, x: e.x, y: e.y, k: 1.6, art: mini(e), still: true, cls: `dm-mini dm-${e.id}`, tap: () => open(e) }));
 
   // (the eyes, shelf, ✕, NEW! and the party reuse the dial machine's CSS: js/explore-dials.js)
   const css = document.createElement("style");
