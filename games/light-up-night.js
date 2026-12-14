@@ -110,6 +110,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 15000,   // 4 lights (the beats between them don't count)
+    hardBonusMs: 4000, // +4 s on HARD (you found it too fast): 10 s
     input: "tap",
     tutorial: true,
     listening: true,   // the target is only ever heard (left out when listening games are off)
@@ -230,6 +231,7 @@
         if (o.opt.kind === "pic") ctx.say(o.opt.spoken); else ctx.say(st.answer);
         hitPips[hits].classList.add("on");
         hits++;
+        if (hits < GOAL) ctx.pauseTimer(1150 + BEAT_MS);   // the clock stops the moment it's right, until the next target has been said
         wins.forEach((w) => { if (w !== o && !w.lit && !w.broke) { w.b.classList.remove("opt"); w.b.querySelector(".lun-opt").textContent = ""; } });
         if (hits >= GOAL) {
           done = true; ctx.win();
@@ -238,7 +240,6 @@
         }
         ctx.later(() => {
           if (done) return;
-          ctx.pauseTimer(BEAT_MS);
           si++;
           ctx.later(() => { deal(); busy = false; }, 350);
         }, 800);
