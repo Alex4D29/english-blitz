@@ -58,6 +58,7 @@ window.GAME_FILES = [
   "bubblegum-blow",
   "conga-line",
   "doorbell-dash",
+  "light-up-night",
   "belly-flop",
   "dangerous-dentist",
   "scratch-sniff",
