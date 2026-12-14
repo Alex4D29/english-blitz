@@ -95,6 +95,8 @@
     function shelf() {
       const f = found(m);
       $$(".dm-slot").forEach((b) => b.classList.toggle("got", f.has(b.dataset.w)));
+      const want = window.ExploreQuests ? window.ExploreQuests.wanted(m.id) : [];
+      $$(".dm-slot").forEach((b) => { const q = want.find((x) => x.word === b.dataset.w); b.classList.toggle("want", !!q); if (q) b.dataset.flag = q.flag; });
       $(".dm-count").textContent = `${pics.filter((w) => f.has(w)).length} / ${pics.length}`;
     }
     function pull() {
@@ -110,6 +112,7 @@
         const o = $(".dm-out");
         if (PIC.has(w)) {
           const isNew = keep(m, w);
+          if (window.ExploreQuests && window.ExploreQuests.made(m.id, w, $(".dm-out"))) shelf(); // someone in town wanted this (js/explore-quests.js)
           out.innerHTML = `<span class="dm-big">${PIC.get(w)}</span><span class="dm-word">${red(w)}</span>${isNew ? `<span class="dm-new">NEW!</span>` : ""}`;
           o.className = "dm-out pop";
           C().say(w);
@@ -163,11 +166,13 @@
     box.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === box) close(); });
     shelf();
     root.appendChild(box);
+    const asked = window.ExploreQuests ? window.ExploreQuests.wanted(m.id)[0] : null;
+    if (asked) C().say(`Make a ${asked.word} for the ${asked.folk}! Spin the letters, then pull the lever!`); else
     C().say(m.id === "ou" ? "The O U word machine! Spin the letters, then pull the lever!" : `The ${m.id} word machine! Spin the letters, then pull the lever!`);
   }
 
   // Into the lake, one per screen
-  MACHINES.forEach((m) => X.PLACES.lake.critters.push({ s: m.s, x: m.x, y: m.y, k: 1.6, art: mini(m), still: true, cls: "dm-mini", tap: () => open(m) }));
+  MACHINES.forEach((m) => X.PLACES.lake.critters.push({ s: m.s, x: m.x, y: m.y, k: 1.6, art: mini(m), still: true, cls: `dm-mini dm-${m.id}`, tap: () => open(m) }));
 
   const css = document.createElement("style");
   const U = "min(.9vw,1.25vh)";

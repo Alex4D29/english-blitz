@@ -597,6 +597,8 @@
     placeTown(pos); me.style.zIndex = zOf(pos.r, pos.y);
     cam = { c: pos.c, r: pos.r };
     pan(true);
+    townPut = (el, s, x, y, z) => put(el, at(s, x, y), z);
+    hooks.town.forEach((f) => f(P, world, hookApi()));
     hud();
     busy = false;
     if (opts.arrive === "map") { // 🛣️ walking in along the main road from the map
@@ -915,6 +917,7 @@
     el.addEventListener("click", (e) => {
       e.stopPropagation();
       if (id === "thief") return thiefRuns(el);
+      if (hooks.folkTap.some((f) => f(P, id, el, hookApi()))) return; // (a quest, js/explore-quests.js)
       const n = k++;
       C().say(f.lines[n % f.lines.length]);
       bubble(el, f.bub[n % f.bub.length]);
@@ -994,6 +997,7 @@
     const s = window.Items ? window.Items.slots() : [];
     h.innerHTML = `<span class="ex-bag">${[0, 1, 2].map((k) => `<i class="${s[k] ? "" : "e"}">${s[k] ? window.Items.ITEMS[s[k]].icon : ""}</i>`).join("")}</span>` +
       `<span class="ex-stars">🌟<b>${starsHere()}/${P.stars.length}</b></span>`;
+    hooks.hud.forEach((f) => f(P, h, hookApi()));
     root.appendChild(h);
   }
   // Something flies from `from` up into the HUD
@@ -1345,6 +1349,11 @@
     PLACES[pl.id] = pl;
   }
   const H = { eye, eyes, door, star, shine, PROP };
-  window.Explore = { open, record, nextOf, addPlace, H, HOUSES, PLACES, BLDS,
+  // 🧩 Hooks for add-ons (js/explore-quests.js): folkTap(P, id, el, api) → true if it handled the tap;
+  // town(P, world, api) after a place is built; hud(P, hudEl, api) when the HUD is redrawn.
+  const hooks = { folkTap: [], town: [], hud: [] };
+  let townPut = null;
+  const hookApi = () => ({ ...critterApi(), act, flyTo, hud, root, place: (el, s, x, y, z) => townPut && townPut(el, s, x, y, z), zOf });
+  window.Explore = { open, record, nextOf, addPlace, H, HOUSES, PLACES, BLDS, hooks,
     _test: { enter, room, doors, overworld, travel, pickPlace: () => { busy = true; busEl(busX(), true); pickPlace(); }, goScreen: (c, r) => { cam = { c, r }; placeTown({ c, r, x: 50, y: 70 }); pan(true); } } }; // (for scripted tests)
 })();
