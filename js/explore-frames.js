@@ -267,11 +267,11 @@
 #explore .pf-frame.won{background:#fffde7}
 #explore .pf-frame.slide{animation:dmPop .35s ease-out}
 #explore .pf .pf-pic{border:0;background:none;padding:0;font-size:calc(var(--u)*17);line-height:1}
-#explore .pf-pic span{display:inline-block;filter:grayscale(1) brightness(1.15) contrast(.6);opacity:.55;transition:filter .9s,opacity .9s}
-#explore .pf-pic.col span{filter:none;opacity:1}
+#explore .pf-pic > span{display:inline-block;filter:grayscale(1) brightness(1.15) contrast(.6);opacity:.55;transition:filter .9s,opacity .9s}
+#explore .pf-pic.col > span{filter:none;opacity:1}
 #explore .pf-pic .pic-img{width:1.1em;height:1.1em}
-#explore .pf-pic.yay span{animation:pfJump .7s cubic-bezier(.3,1.6,.5,1)}
-#explore .pf-pic.wig span{animation:pfWig .5s}
+#explore .pf-pic.yay > span{animation:pfJump .7s cubic-bezier(.3,1.6,.5,1)}
+#explore .pf-pic.wig > span{animation:pfWig .5s}
 @keyframes pfJump{40%{transform:translateY(-22%) scale(1.25)}}
 @keyframes pfWig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 #explore .pf-slots,#explore .pf-tray{display:flex;justify-content:center;gap:calc(var(--u)*1.6);--s:min(calc(var(--u)*10),calc(var(--u)*66/var(--n)))}
