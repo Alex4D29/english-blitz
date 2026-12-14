@@ -60,6 +60,7 @@
         <div class="bm-body"><div class="dm-top"><div class="dm-bulb"></div><span class="dm-eye"><i></i></span><span class="dm-eye r"><i></i></span></div>
           <div class="bm-slots"><button class="bm-slot st" data-k="st" aria-label="start"></button><button class="bm-slot en" data-k="en" aria-label="end"></button></div>
           <span class="bm-mouth"></span></div>
+        <button class="bm-go" aria-label="go"><span>GO!</span></button>
         <div class="bm-out"><div class="bm-plate"></div></div>
       </div>
       <div class="bm-tray"><div class="bm-grp">${m.starts.map((t) => blk(t, "st")).join("")}</div><div class="bm-grp">${m.ends.map((t) => blk(t, "en")).join("")}</div></div>
@@ -90,17 +91,26 @@
       slot[k] = t; draw(k, true);
       C().sfx.tone(k === "st" ? 240 : 320, 0.08, "square", 0.06);
       C().sfx.tone(110, 0.1, "sine", 0.25, 0.06); // (clunk)
-      if (slot.st && slot.en) readT = setTimeout(read, 600);
+      ready();
     }
     function takeOut(k) {
       if (busy || !slot[k]) return;
       clearTimeout(readT); clearOut();
-      slot[k] = null; draw(k);
+      slot[k] = null; draw(k); ready();
       C().sfx.sweep(500, 300, 0.12, "triangle", 0.05);
     }
-    // Both slots full: the machine reads the word
+    // The GO button glows once both slots are full
+    const ready = () => $(".bm-go").classList.toggle("ready", !!(slot.st && slot.en));
+    // GO! pressed: with both slots full the machine reads the word; with one empty, that slot shakes
     function read() {
-      if (!slot.st || !slot.en || busy) return;
+      if (busy) return;
+      const go = $(".bm-go"); go.classList.remove("press"); void go.offsetWidth; go.classList.add("press");
+      if (!slot.st || !slot.en) {
+        ["st", "en"].filter((k) => !slot[k]).forEach((k) => { slots[k].classList.remove("no"); void slots[k].offsetWidth; slots[k].classList.add("no"); });
+        C().sfx.tone(180, 0.15, "square", 0.05);
+        C().say(!slot.st && !slot.en ? "Put in a brown block and a blue block!" : !slot.st ? "Put in a brown block!" : "Put in a blue block!");
+        return;
+      }
       busy = true;
       inn.classList.remove("chug"); void inn.offsetWidth; inn.classList.add("chug");
       [0, 1, 2, 3].forEach((j) => C().sfx.tone(120 + (j % 2) * 40, 0.12, "square", 0.05, j * 0.16));
@@ -173,6 +183,7 @@
       document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     }));
     Object.entries(slots).forEach(([k, el]) => el.addEventListener("click", () => takeOut(k)));
+    $(".bm-go").addEventListener("click", read);
     $(".dm-x").addEventListener("click", () => { clearTimeout(readT); box.remove(); });
     $$(".dm-slot").forEach((s) => s.addEventListener("click", () => {
       if (busy) return;
@@ -180,7 +191,7 @@
       if (!s.classList.contains("got")) { C().say("What can it be?"); s.classList.remove("no"); void s.offsetWidth; s.classList.add("no"); return; }
       const st = m.starts.find((t) => w.startsWith(t) && m.ends.includes(w.slice(t.length)));
       clearTimeout(readT); clearOut();
-      slot.st = st; slot.en = w.slice(st.length); draw("st", true); draw("en", true);
+      slot.st = st; slot.en = w.slice(st.length); draw("st", true); draw("en", true); ready();
       out.innerHTML = `<span class="dm-big">${picOf(m, w)}</span><span class="dm-word">${red(w)}</span>`;
       $(".bm-out").className = "bm-out pop"; inn.classList.add("happy");
       C().say(w);
@@ -189,7 +200,7 @@
     draw("st"); draw("en"); shelf();
     root.appendChild(box);
     const asked = Q() ? Q().wanted(m.id)[0] : null;
-    C().say(asked ? `Make a ${asked.word} for the ${asked.folk}! Put the blocks in!` : "The block machine! Put a brown block and a blue block in!");
+    C().say(asked ? `Make a ${asked.word} for the ${asked.folk}! Put the blocks in!` : "The block machine! Put a brown block and a blue block in, then press GO!");
   }
 
   MACHINES.forEach((m) => X.PLACES.sands.critters.push({ s: m.s, x: m.x, y: m.y, k: 1.6, art: mini(m), still: true, cls: `dm-mini dm-${m.id}`, tap: () => open(m) }));
@@ -225,6 +236,13 @@
 #explore .bm .vw{color:#c62828}
 #explore .bm-mouth{position:absolute;left:50%;bottom:calc(var(--u)*1.6);width:calc(var(--u)*7);height:calc(var(--u)*2.4);transform:translateX(-50%);border:4px solid #333;border-top:0;border-radius:0 0 40px 40px;transition:height .2s,background .2s}
 #explore .bm-in.happy .bm-mouth{height:calc(var(--u)*3.8);background:#7a1a2a}
+#explore .bm .bm-go{flex:0 0 auto;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;border:6px solid #333;background:radial-gradient(circle at 35% 30%,#ff8a80,#d50000 65%);box-shadow:0 8px 0 #7f0000;padding:0;transition:transform .1s,box-shadow .1s}
+#explore .bm-go span{font-family:'Dash A',Arial Black,sans-serif;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;-webkit-text-stroke:1px #333}
+#explore .bm-go:not(.ready){filter:saturate(.35) brightness(1.1)}
+#explore .bm-go.ready{animation:bmGo .8s ease-in-out infinite alternate}
+@keyframes bmGo{to{transform:scale(1.1);box-shadow:0 8px 0 #7f0000,0 0 0 10px rgba(255,235,59,.7)}}
+#explore .bm .bm-go.press{animation:bmPress .25s}
+@keyframes bmPress{40%{transform:translateY(7px);box-shadow:0 1px 0 #7f0000}}
 #explore .bm-out{flex:1;min-width:0;height:calc(var(--u)*30);display:flex;align-items:center;justify-content:center;background:#fff;border:5px dashed #bbb;border-radius:24px;position:relative}
 #explore .bm-plate{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1)}
 #explore .bm-out.pop .dm-big{animation:dmPop .5s cubic-bezier(.3,1.7,.5,1)}
