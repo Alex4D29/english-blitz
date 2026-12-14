@@ -49,7 +49,7 @@
     const box = document.createElement("div"); box.className = "wz";
     box.innerHTML = `<div class="wz-in">
       <div class="wz-row">
-        <button class="wz-man" aria-label="Magic E wizard">${WIZ()}</button>
+        <div class="wz-left"><button class="wz-man" aria-label="Magic E wizard">${WIZ()}</button><button class="wz-go" aria-label="magic"><span>🪄 MAGIC!</span></button></div>
         <div class="wz-card">
           <button class="wz-pic"></button>
           <div class="wz-line"><button class="wz-arr" data-d="-1" aria-label="back">◀</button><div class="wz-word"></div><button class="wz-arr" data-d="1" aria-label="next">▶</button></div>
@@ -65,6 +65,7 @@
       const [w, p0, p1] = WORDS[i], v = vowelAt(w);
       word.innerHTML = [...w].map((c, k) => `<span class="wz-l${k === v ? " v" : ""}">${c}</span>`).join("") + `<button class="wz-l e" aria-label="magic e">e</button>`;
       word.classList.toggle("on", magic);
+      $(".wz-go").classList.toggle("done", magic);
       pic.innerHTML = `<span>${magic ? p1 : p0}</span>`;
       word.querySelector(".e").addEventListener("click", (ev) => { ev.stopPropagation(); unmagic(); });
     }
@@ -140,6 +141,7 @@
     }
 
     man.addEventListener("click", cast);
+    $(".wz-go").addEventListener("click", () => { const g = $(".wz-go"); g.classList.remove("press"); void g.offsetWidth; g.classList.add("press"); cast(); });
     $$(".wz-arr").forEach((a) => a.addEventListener("click", () => go(+a.dataset.d)));
     word.addEventListener("click", () => { if (!busy) C().say(cur()); });
     pic.addEventListener("click", () => { if (busy) return; C().say(cur()); pic.classList.remove("hop"); void pic.offsetWidth; pic.classList.add("hop"); });
@@ -167,7 +169,14 @@
 #explore .wz .wz-man,#explore .wz .wz-pic,#explore .wz .wz-l.e{border:0;background:none;padding:0}
 #explore .wz-in{position:relative;width:min(94vw,1100px);background:linear-gradient(#ede7f6,#fff8e1);border:6px solid #333;border-radius:32px;padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*2.4);box-shadow:0 10px 0 rgba(0,0,0,.25);animation:dmIn .35s cubic-bezier(.3,1.5,.5,1)}
 #explore .wz-row{display:flex;align-items:center;gap:calc(var(--u)*3)}
-#explore .wz-man{flex:0 0 auto;width:calc(var(--u)*36);animation:wzBob 1.6s ease-in-out infinite alternate}
+#explore .wz-left{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5)}
+#explore .wz .wz-go{min-width:calc(var(--u)*24);height:calc(var(--u)*9);padding:0 calc(var(--u)*2.5);border:5px solid #333;border-radius:999px;background:linear-gradient(#b388ff,#651fff);box-shadow:0 6px 0 #311b92;animation:wzGo .9s ease-in-out infinite alternate}
+#explore .wz-go span{font-family:'Dash A',Arial Black,sans-serif;font-weight:900;font-size:calc(var(--u)*3.8);color:#fff;-webkit-text-stroke:1px #333;white-space:nowrap}
+@keyframes wzGo{to{transform:scale(1.08);box-shadow:0 6px 0 #311b92,0 0 0 8px rgba(255,235,59,.7)}}
+#explore .wz .wz-go.done{animation:none;filter:saturate(.4) brightness(1.1)}
+#explore .wz .wz-go.press{animation:bmPress2 .25s}
+@keyframes bmPress2{40%{transform:translateY(6px);box-shadow:0 1px 0 #311b92}}
+#explore .wz-man{flex:0 0 auto;width:calc(var(--u)*31);animation:wzBob 1.6s ease-in-out infinite alternate}
 #explore .wz-man svg{width:100%;display:block}
 @keyframes wzBob{to{transform:translateY(-3%)}}
 #explore .wz-arm{transform-box:view-box;transform-origin:62px 58px;transition:transform .2s}
