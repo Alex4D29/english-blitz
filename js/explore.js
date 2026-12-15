@@ -144,9 +144,9 @@
       <ellipse cx="50" cy="80" rx="22" ry="16" fill="#9e9e9e"/>${eyes(38, 44, 8, 62, 44, 9)}<g fill="#222" stroke="none"><ellipse cx="42" cy="74" rx="3" ry="2"/><ellipse cx="58" cy="74" rx="3" ry="2"/></g>${door(50, 97, 14, 18)}` },
   };
   // 🏠 Every building in every place, by id: ABC Town's are its letters ("A"), 3 Letter Lake's "lake-a"…, Vocabulary
-  // Village's "vv-numbers"… (js/explore-places.js adds those). kind: "letter" | "vowel" | "words".
+  // Village's "vv-numbers"…, Phonics Farm's "farm-a"… (added by js/explore-places.js etc.). kind: "letter" | "vowel" | "words" | "sound" | "phonics".
   const BLDS = {};
-  Object.keys(HOUSES).forEach((L) => { BLDS[L] = { ...HOUSES[L], id: L, kind: "letter", letter: L, place: "abc" }; });
+  Object.keys(HOUSES).forEach((L) => { BLDS[L] = { ...HOUSES[L], id: L, kind: "letter", letter: L, place: "abc", only: "letter" }; }); // (ABC Town challenges: letters only; Phonics Farm's are phonics, js/explore-farm.js)
   const svg = (id) => `<svg viewBox="0 -4 100 104" aria-hidden="true"><g stroke="#333" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${BLDS[id].art(`exh${id.replace(/\W/g, "")}`)}</g></svg>`;
 
   // ---------- 🗺️ The places: ABC Town (3×2 screens), 3 Letter Lake and Vocabulary Village (2×2, js/explore-places.js) ----------
@@ -245,6 +245,9 @@
 #explore .ex-thing .em{font-size:calc(min(15vw,17vh) * var(--k,1));line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
 #explore .ex-thing .wd{background:#fff;border:3px solid #333;border-radius:12px;padding:0 calc(10px * var(--k,1));font-size:max(12px,calc(clamp(18px,3.4vw,30px) * var(--k,1)));font-weight:900;white-space:nowrap}
 #explore .ex-thing .wd b{color:#e53935}
+#explore .ex-blk .em{display:flex;gap:4%;align-items:flex-end;font-size:calc(min(11vw,13vh) * var(--k,1))}
+#explore .ex-blk .em b,#explore .ex-blk .em i{font-style:normal;font-weight:900;background:#fff8e1;border:4px solid #333;border-radius:14px;padding:0 .14em;line-height:1.15;color:#1e88e5;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+#explore .ex-blk .em i{font-size:.7em;color:#e53935}
 #explore .ex-thing.hop .em{animation:exHop .5s}
 /* 🌀 challenge doors */
 #explore .ex-room{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
@@ -362,10 +365,12 @@
 #explore .ex-pick{position:absolute;inset:0;z-index:980;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 #explore .ex-pick-in{position:relative;background:#fff8e1;border:6px solid #333;border-radius:28px;padding:16px 20px 22px;max-width:94vw;box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #explore .ex-pick-t{text-align:center;font-weight:900;font-size:clamp(26px,5vw,46px);color:#ffc107;-webkit-text-stroke:2px #333;margin-bottom:10px}
-#explore .ex-pick-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-#explore .ex-pick-c{width:min(21vw,230px);border:5px solid #333;border-radius:22px;background:#c5e1a5;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:clamp(14px,2.2vw,22px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#explore .ex-pick-row{display:grid;grid-template-columns:repeat(3,auto);gap:12px 14px;justify-content:center} /* (6 places: 3 × 2) */
+#explore .ex-pick-c{width:min(21vw,230px);border:5px solid #333;border-radius:22px;background:#c5e1a5;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:clamp(13px,2vw,21px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
 #explore .ex-pick-c.here{filter:grayscale(.7);opacity:.7}
 #explore .ex-pick-c small{font-size:.75em}
+#explore .ex-pick-c .mini{height:min(9vw,13vh)}
+#explore .ex-pick-c .mini svg{height:100%;width:auto}
 #explore .ex-pick-x{position:absolute;top:-22px;right:-22px;width:52px;height:52px;border-radius:50%;border:4px solid #333;background:#fff;font-size:24px;font-weight:900}
 #explore .mini{display:flex;align-items:flex-end;justify-content:center}
 #explore .mini svg{width:33%;height:auto;overflow:visible;margin:0 -2%}
@@ -640,6 +645,7 @@
   const hiWord = (w) => {
     const u = String(w).toUpperCase().replace(/[<>&]/g, "");
     if (P && P.hi === "sound") return chunkHtml(w, soundOf(w), true);
+    if (P && P.hi === "first" && /^[a-z]/i.test(u)) { const k = /^(FOX|BOX|SIX)$/.test(u) ? 2 : 0; return `${u.slice(0, k)}<b class="vw">${u[k]}</b>${u.slice(k + 1)}`; } // 🚜 Phonics Farm: the first letter (X words: the x)
     return P && P.hi === "vowel" && /^[a-z][aeiou][a-z]$/.test(w) ? `${u[0]}<b class="vw">${u[1]}</b>${u[2]}` : u;
   };
   // 🏜️ SOUNDS words: a word's special sound ("sheep" → "sh", from the sounds list), and the word as markup with
@@ -1181,18 +1187,17 @@
     ex.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 100 }, () => leave(L)); });
     root.appendChild(ex);
     root.insertAdjacentHTML("beforeend", `<span class="ex-mat">⬇️</span>`);
-    // The letter's pictures, spread around the floor. Tap: walk over, it hops and says its word.
-    const pics = ((it && it.pics) || []).slice(0, 4);
-    pics.forEach((p, i) => {
-      const [x, y] = ROOM_SPOTS[i];
-      const t = document.createElement("button"); t.className = "ex-thing"; t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = y * 2;
-      const k = p.word.toLowerCase().indexOf(L.toLowerCase());
-      const w = k < 0 ? p.word : `${p.word.slice(0, k)}<b>${p.word[k]}</b>${p.word.slice(k + 1)}`;
-      t.innerHTML = `<span class="em">${p.emoji}</span><span class="wd">${w}</span>`;
-      t.setAttribute("aria-label", p.word);
+    // 🔤 Alphabet blocks on the floor (2026-12-15: the pictures moved to Phonics Farm, so ABC Town is about letter
+    // names and order): the letter that comes BEFORE on the left, the one AFTER on the right (A has no before, Z no after).
+    const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", n = AZ.indexOf(L), nm = (x) => { const q = letterItem(x); return (q && q.say) || x; };
+    [[AZ[n - 1], 17, "BEFORE", (x) => `${nm(x)}! ${nm(x)} comes before ${name}!`], [AZ[n + 1], 83, "AFTER", (x) => `${nm(x)}! ${nm(x)} comes after ${name}!`]].forEach(([g, x, tag, line]) => {
+      if (!g) return;
+      const y = 76, t = document.createElement("button"); t.className = "ex-thing ex-blk"; t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = y * 2;
+      t.innerHTML = `<span class="em"><b>${g}</b><i>${g.toLowerCase()}</i></span><span class="wd">${tag === "BEFORE" ? "◀ " : ""}${tag}${tag === "AFTER" ? " ▶" : ""}</span>`;
+      t.setAttribute("aria-label", `${g}, ${tag.toLowerCase()}`);
       t.addEventListener("click", (e) => {
         e.stopPropagation();
-        C().say(p.word); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop");
+        C().say(line(g)); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop");
         go({ x: x + (x < 50 ? 11 : -11), y: y - 2 });
       });
       root.appendChild(t);
@@ -1232,6 +1237,10 @@
     if (b.kind === "vowel") {
       wallLet(b.vowel, 13, `${b.vowel === "a" ? "Ay" : b.vowel}! In the middle, like ${b.word}!`, `_${b.vowel}_`);
       wallLet(`${b.word[0]}<b style="color:#e53935">${b.word[1]}</b>${b.word[2]}`, 87, b.word, b.word.toUpperCase(), "wd");
+    } else if (b.kind === "phonics") { // 🚜 the letter (tap: "B for bear!") and the building's word, its first letter red
+      const k = b.letter === "X" ? b.word.indexOf("x") : 0;
+      wallLet(`${b.letter}${b.letter.toLowerCase()}`, 13, b.say, "SOUND", "snd");
+      wallLet(`${b.word.slice(0, k)}<b style="color:#e53935">${b.word[k]}</b>${b.word.slice(k + 1)}`, 87, b.say, b.word.toUpperCase(), "wd");
     } else if (b.kind === "sound") { // 🏜️ the special sound itself (sh, ee, a_e) and the house's word, its sound in red
       wallLet(b.sound.replace("_", "‿"), 13, b.say, b.sound.includes("_") ? "MAGIC E" : b.sound.toUpperCase(), "snd");
       wallLet(chunkHtml(b.word, b.sound).replace(/class="vw"/g, 'style="color:#e53935"'), 87, b.word, b.word.toUpperCase(), "wd");
@@ -1246,17 +1255,18 @@
     root.appendChild(ex);
     root.insertAdjacentHTML("beforeend", `<span class="ex-mat">⬇️</span>`);
     // Lake rooms show 6 random CVC words; village rooms show EVERY word of their group (in order), shrunk to fit.
-    const all = b.kind === "words" || b.kind === "sound", list = all ? roomWords(b) : C().shuffle(roomWords(b)).slice(0, 6);
+    const all = b.kind === "words" || b.kind === "sound" || b.kind === "phonics", list = all ? roomWords(b) : C().shuffle(roomWords(b)).slice(0, 6);
     const lay = roomSpots(list.length);
     list.forEach((p, i) => {
       const [x, y] = lay.spots[i];
       const t = document.createElement("button"); t.className = "ex-thing" + (p.emoji ? "" : " nopic"); t.style.left = `${x}%`; t.style.top = `${y}%`; t.style.zIndex = Math.round(y * 2); t.style.setProperty("--k", lay.k);
-      const w = b.kind === "vowel" ? `${p.word[0]}<b>${p.word[1]}</b>${p.word.slice(2)}` : b.kind === "sound" ? chunkHtml(p.word, b.sound).replace(/ class="vw"/g, "") : p.word;
+      const fk = b.kind === "phonics" ? Math.max(0, p.word.toLowerCase().indexOf(b.letter.toLowerCase())) : 0;
+      const w = b.kind === "vowel" ? `${p.word[0]}<b>${p.word[1]}</b>${p.word.slice(2)}` : b.kind === "phonics" ? `${p.word.slice(0, fk)}<b>${p.word[fk]}</b>${p.word.slice(fk + 1)}` : b.kind === "sound" ? chunkHtml(p.word, b.sound).replace(/ class="vw"/g, "") : p.word;
       t.innerHTML = `${p.emoji ? `<span class="em">${p.emoji}</span>` : ""}<span class="wd">${w}</span>`;
       t.setAttribute("aria-label", p.word);
       t.addEventListener("click", (e) => {
         e.stopPropagation();
-        C().say(p.word); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop");
+        C().say(b.kind === "phonics" ? `${(letterItem(b.letter) || {}).say || b.letter} for ${p.word}!` : p.word); t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop");
         go({ x: x + (x < 50 ? 11 : -11), y: y - 2 });
       });
       root.appendChild(t);
@@ -1276,6 +1286,10 @@
     if (b.kind === "vowel") {
       const cvc = lists.find((l) => l.id === "cvc");
       return ((cvc && cvc.items) || []).filter((it) => it.emoji && it.text[1] === b.vowel).map((it) => ({ word: it.text, emoji: it.emoji }));
+    }
+    if (b.kind === "phonics") { // 🚜 every picture of that letter (the phonics pictures)
+      const it = letterItem(b.letter);
+      return ((it && it.pics) || []).map((p) => ({ word: p.word, emoji: p.emoji }));
     }
     if (b.kind === "sound") { // 🏜️ every word with that special sound (3 to 6 of them)
       const snd = lists.find((l) => l.id === "sounds");
@@ -1298,7 +1312,7 @@
     const b = BLDS[L], big = b.kind === "letter" ? `${L}${L.toLowerCase()}` : signOf(b);
     frame(`${b.kind === "letter" ? big : b.name} CHALLENGE`, "#2e7d32").addEventListener("click", () => room(L, { x: 50, y: 48 }));
     const box = document.createElement("div"); box.className = "ex-room";
-    box.innerHTML = `<div class="ex-big${b.kind === "words" ? " sm" : ""}" style="color:${b.color}">${big}</div><div class="ex-doors"></div>`;
+    box.innerHTML = `<div class="ex-big${b.kind === "words" || b.kind === "phonics" ? " sm" : ""}" style="color:${b.color}">${big}</div><div class="ex-doors"></div>`;
     const p = load();
     for (let j = 0; j < LEVELS; j++) {
       const s = p[`${L}-${j}`] || 0, open = j === 0 || (p[`${L}-${j - 1}`] || 0) > 0;
@@ -1326,7 +1340,7 @@
   // One challenge door's level (the settings frame.js plays it with).
   function levelAdv(L, j) {
     const b = BLDS[L];
-    return { explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, group: b.group, games: null, speed: 1 + j * 0.08 };
+    return { explore: true, island: `town-${L}`, level: j, bld: L, letter: b.letter, vowel: b.vowel, words: b.words, sound: b.sound, group: b.group, only: b.only, games: null, speed: 1 + j * 0.08 };
   }
   // ▶ NEXT LEVEL on the results screen: the building's next door, once this one has a star (else null).
   function nextOf(adv) {

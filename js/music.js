@@ -243,7 +243,12 @@
     lead: ["A5 - C6 A5 - F5 G5 A5", "A5 - C6 D6 - C6 A5 -", "D6 - D6 C6 A#5 - A5 G5", "A5 - - F5 G5 - A5 -",
       "C6 - C6 A5 C6 D6 F6 -", "D6 - C6 A#5 A5 - G5 -", "G5 A5 A#5 - D6 C6 A#5 G5", "F5 - A5 C6 F6 - - ."],
     kick: "x..x..x.x..x..x.", snare: "....x.......x...", hat: "x.xxx.xxx.xxx.x." };
-  const CUSTOM = { "dragon-quest": buildQuest, "explore-city": () => buildHand(TUNE_CITY), "explore-abc": () => buildHand(TUNE_ABC), "explore-lake": () => buildHand(TUNE_LAKE), "explore-village": () => buildHand(TUNE_VILLAGE), "explore-vocab": () => buildHand(TUNE_VILLAGE),
+  // 🚜 Phonics Farm: a plucky barn-dance hoedown in G (G–C–D, a boom-chick bass)
+  const TUNE_FARM = { bpm: 132, wave: "square", bassPat: "x.f.x.f.x.f.x.f.", arp: null, bass: [43, 43, 48, 43, 43, 50, 48, 43],
+    lead: ["D5 G5 G5 A5 B5 - G5 -", "B5 D6 D6 B5 A5 - G5 -", "C6 - E6 C6 B5 - G5 -", "A5 B5 A5 G5 E5 - D5 .",
+      "D5 G5 G5 A5 B5 - D6 -", "E6 - D6 B5 A5 - F#5 -", "E5 G5 C6 - B5 A5 G5 E5", "D5 - F#5 A5 G5 - - ."],
+    kick: "x...x...x...x...", snare: "..x...x...x...x.", hat: "x.xxx.xxx.xxx.xx" };
+  const CUSTOM = { "dragon-quest": buildQuest, "explore-farm": () => buildHand(TUNE_FARM), "explore-city": () => buildHand(TUNE_CITY), "explore-abc": () => buildHand(TUNE_ABC), "explore-lake": () => buildHand(TUNE_LAKE), "explore-village": () => buildHand(TUNE_VILLAGE), "explore-vocab": () => buildHand(TUNE_VILLAGE),
     "explore-sands": () => buildHand(TUNE_SANDS), "island-sands": () => buildHand(TUNE_SANDS) };
 
   // ---------- Hand-written one-shots: a victory fanfare and a defeat sting ----------

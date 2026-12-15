@@ -254,7 +254,7 @@
     if (listParam) return lists.filter((l) => l.id === listParam);
     if (exploreAdv()) { // 🏘️ Explore: every type, about one letter / the lists with the building's vowel or words in them
       const all = CONTENT_TYPES.filter((t) => (t !== "sounds" || state.adv.sound) && (t !== "vocab" || state.adv.group)).map((t) => lists.find((l) => l.type === t)).filter(Boolean); // (SOUNDS only in Sound Sands, VOCAB only in its Vocabulary Village buildings)
-      if (state.adv.letter) return all;
+      if (state.adv.letter) return all.filter((l) => !state.adv.only || l.type === state.adv.only); // (ABC Town: letters only; Phonics Farm: phonics only)
       const n = (l) => l.items.filter((it) => exploreHit(state.adv, l.type, it.text)).length;
       const two = all.filter((l) => n(l) >= 2);
       return two.length ? two : all.filter((l) => n(l) >= 1);

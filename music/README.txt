@@ -45,6 +45,7 @@ explore-lake.mp3      3 Letter Lake
 explore-village.mp3   Vocabulary Village
 explore-sands.mp3     Sound Sands
 explore-city.mp3      Sight City
+explore-farm.mp3      Phonics Farm
 
 
 STYLES (one file covers every game in that style)

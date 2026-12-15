@@ -1,4 +1,4 @@
-// 🎨 Letter signs in ABC Town (2026-12-14, your idea): a googly-eyed painter's easel on a town screen shows a
+// 🎨 Letter signs (2026-12-14, your idea; moved from ABC Town to 🚜 Phonics Farm 2026-12-15, since they're about first sounds): a googly-eyed painter's easel on a town screen shows a
 // picture with its word underneath, first letter missing (🐱 _at). The tray has only that screen's letters
 // (a b c d e on the A–E screen). Drag one into the empty box, or tap it.
 //  · The right letter: it goes red, the picture jumps, sparkles, the word is said, and it's collected; the next
@@ -6,14 +6,14 @@
 //  · A letter that makes a different real word: the picture turns into that one for a moment (b + at = 🦇 bat!),
 //    then the letter hops back out and the picture comes back ("cat").
 //  · A letter that makes a made-up word: a puff of smoke, "Silly!", and it hops back out.
-// One easel on every ABC Town screen, with that screen's letters. Every picture word starts with its letter's
+// One easel on every Phonics Farm screen (the same letter screens as ABC Town), with that screen's letters. Every picture word starts with its letter's
 // own sound (egg, not ear), like the PHONICS list. ◀ ▶ go through the
 // signs; the shelf shows the pictures, as shadows until made (saved per player: wwe.explore.signs).
 // Quests can ask for its words like the machines (window.ExploreQuests: wanted / made, machine id = the easel's id).
 (function () {
   "use strict";
   const X = window.Explore;
-  if (!X || !X.PLACES.abc) return;
+  if (!X || !X.PLACES.farm) return;
   const C = () => window.Core;
   const KEY = "wwe.explore.signs";
   const H = X.H;
@@ -22,29 +22,29 @@
   // signs: [word, picture, { other letter: picture of the real word it makes ("" = a real word with no picture: ✨) }]
   // Every letter + ending was checked for rude words.
   const EASELS = [
-    { id: "signs-ae", place: "abc", s: 0, x: 88, y: 78, letters: "abcde", icon: ["🐱", "at"], signs: [
+    { id: "signs-ae", place: "farm", s: 0, x: 88, y: 78, letters: "abcde", icon: ["🐱", "at"], signs: [
       ["cat", "🐱", { b: "🦇", e: "😋" }], ["dog", "🐶", { c: "⚙️", b: "" }], ["bee", "🐝", {}], ["egg", "🥚", {}],
       ["ant", "🐜", {}], ["cake", "🎂", { b: "" }], ["elephant", "🐘", {}], ["bell", "🔔", { c: "" }],
       ["apple", "🍎", {}], ["door", "🚪", {}],
     ] },
-    { id: "signs-fj", place: "abc", s: 1, x: 64, y: 60, letters: "fghij", icon: ["🎩", "at"], signs: [
+    { id: "signs-fj", place: "farm", s: 1, x: 64, y: 60, letters: "fghij", icon: ["🎩", "at"], signs: [
       ["hat", "🎩", { f: "" }], ["fish", "🐟", {}], ["goat", "🐐", {}], ["jam", "🍓", { h: "🍖" }], ["insect", "🐛", {}],
       ["fox", "🦊", {}], ["hen", "🐔", {}], ["jet", "✈️", { g: "" }], ["gift", "🎁", {}], ["iguana", "🦎", {}],
     ] },
-    { id: "signs-kn", place: "abc", s: 2, x: 88, y: 64, letters: "klmn", icon: ["🗺️", "ap"], signs: [
+    { id: "signs-kn", place: "farm", s: 2, x: 88, y: 64, letters: "klmn", icon: ["🗺️", "ap"], signs: [
       ["map", "🗺️", { l: "", n: "😴" }], ["kite", "🪁", { m: "" }], ["lion", "🦁", {}], ["nut", "🥜", {}], ["moon", "🌙", { n: "🕛", l: "" }],
       ["kid", "🧒", { l: "", m: "" }], ["leg", "🦵", { k: "" }], ["nest", "🪺", { l: "" }], ["key", "🔑", {}], ["nose", "👃", { l: "" }],
     ] },
-    { id: "signs-or", place: "abc", s: 3, x: 42, y: 54, letters: "opqr", icon: ["🐷", "ig"], signs: [
+    { id: "signs-or", place: "farm", s: 3, x: 42, y: 54, letters: "opqr", icon: ["🐷", "ig"], signs: [
       ["pig", "🐷", { r: "" }], ["rat", "🐀", { o: "🌾", p: "" }], ["octopus", "🐙", {}], ["queen", "👑", {}], ["pen", "🖊️", {}],
       ["robot", "🤖", {}], ["ox", "🐂", {}], ["pear", "🍐", { r: "" }], ["quack", "🦆", {}], ["rocket", "🚀", {}],
     ] },
-    { id: "signs-sv", place: "abc", s: 4, x: 8, y: 58, letters: "stuv", icon: ["☀️", "un"], signs: [
+    { id: "signs-sv", place: "farm", s: 4, x: 8, y: 58, letters: "stuv", icon: ["☀️", "un"], signs: [
       ["sun", "☀️", {}], ["van", "🚐", { t: "" }], ["tent", "⛺", { s: "", v: "" }], ["up", "⬆️", {}], ["sock", "🧦", {}],
       ["ten", "🔟", {}], ["vase", "🏺", {}], ["six", "6️⃣", {}], ["umbrella", "☂️", {}], ["snake", "🐍", {}],
     ] },
     // (no x words: no picture word starts with x (fox, box, six end with it), so x is only a letter to try here)
-    { id: "signs-wz", place: "abc", s: 5, x: 44, y: 54, letters: "wxyz", icon: ["🕸️", "eb"], signs: [
+    { id: "signs-wz", place: "farm", s: 5, x: 44, y: 54, letters: "wxyz", icon: ["🕸️", "eb"], signs: [
       ["web", "🕸️", {}], ["yarn", "🧶", { w: "" }], ["zebra", "🦓", {}], ["worm", "🪱", {}], ["yawn", "🥱", {}],
       ["zip", "🤐", {}], ["watch", "⌚", {}], ["yellow", "💛", {}], ["zero", "0️⃣", {}], ["watermelon", "🍉", {}],
     ] },
