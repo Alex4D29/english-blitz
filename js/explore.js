@@ -1367,7 +1367,8 @@
   // town(P, world, api) after a place is built; hud(P, hudEl, api) when the HUD is redrawn.
   const hooks = { folkTap: [], town: [], hud: [] };
   let townPut = null;
-  const hookApi = () => ({ ...critterApi(), act, flyTo, hud, root, place: (el, s, x, y, z) => townPut && townPut(el, s, x, y, z), zOf });
+  const hookApi = () => ({ ...critterApi(), act, flyTo, hud, root, place: (el, s, x, y, z) => townPut && townPut(el, s, x, y, z), zOf,
+    me: () => me, goTo, housePos, houseHalf, cam: () => ({ ...cam }), busy: () => busy }); // (goTo etc.: 👶 Big & Little, js/explore-babies.js)
   window.Explore = { open, record, nextOf, addPlace, H, HOUSES, PLACES, BLDS, hooks,
     _test: { enter, room, doors, overworld, travel, pickPlace: () => { busy = true; busEl(busX(), true); pickPlace(); }, goScreen: (c, r) => { cam = { c, r }; placeTown({ c, r, x: 50, y: 70 }); pan(true); } } }; // (for scripted tests)
 })();
