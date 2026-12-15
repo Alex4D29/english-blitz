@@ -79,6 +79,7 @@
       ["zebra", "Z", "#ffffff", ["Z for zebra! Stripes!", "Zoom zoom zebra! Zzz…"]],
     ].map(([id, letter, color, jokes, line, name, word]) => ({ id, name: name || id[0].toUpperCase() + id.slice(1), letter, word: word || id, color, jokes, line, unlock: "town", lower: true,
       hint: `Beat the ${letter} house in ABC Town!` })),   // (pals show the LOWERCASE letter; ids igloo/ladybug/snowman are kept for saved unlocks but they are now an ice cream, a lighthouse and a seahorse)
+    ...((window.FARM_PALS || {}).chars || []),   // 🚜 Phonics Farm pals (js/mascot-farm.js): lowercase letters dressed as farm words, won by beating their building
     ...((window.SOUND_PALS || {}).chars || []),   // 🏜️ Sound Sands pals (js/mascot-sounds.js): two-letter bodies, won by beating their house
     ...((window.WORD_PALS || {}).chars || []).filter((c) => c.unlock !== "superstar"),   // 🏙️🏡 Sight City + Vocabulary Village pals (js/mascot-words.js)
     { id: "superstar", name: "Super Star", color: "#ffd400", unlock: "superstar", line: "I'm Super Star! Shine on!", hint: "Find 6 Super Stars in ABC Town!" },
@@ -615,7 +616,7 @@
     if (cssDone) return;
     cssDone = true;
     const s = document.createElement("style");
-    s.textContent = CSS + ((window.SOUND_PALS || {}).css || "") + ((window.WORD_PALS || {}).css || "");
+    s.textContent = CSS + ((window.FARM_PALS || {}).css || "") + ((window.SOUND_PALS || {}).css || "") + ((window.WORD_PALS || {}).css || "");
     document.head.appendChild(s);
   }
 
@@ -626,7 +627,7 @@
   // Every letter character is open from the start (the teacher: kids look for their own name's letter);
   // only the bosses still need unlocking.
   // (except the ABC Town pals: they're won by beating their house)
-  const freeLetter = (c) => !!c.letter && c.unlock !== "town";
+  const freeLetter = (c) => !!c.letter && c.unlock !== "town" && c.unlock !== "farm"; // (ABC Town and Phonics Farm pals are won)
   const isUnlocked = (id) => { const c = byId(id); return !!c && (!c.unlock || freeLetter(c) || unlockedSet().has(id) ||
     (!!c.bossId && (load("wwe.boss.beaten", []) || []).includes(c.bossId))); };   // (Snowman Boss beaten before its id changed)
   const chosen = () => load(CHAR_KEY, null);                       // null: never picked (the first run)
@@ -740,7 +741,7 @@
   };
   // Pals whose letter is painted with a pattern (background-clip:text)
   const XH = new Set("acemnorsuvwxz"), WIDE = new Set("mw");
-  const PAT = new Set(["alligator", "bee", "cactus", "frog", "igloo", "ladybug", "noodles", "quilt", "unicorn", "wizard", "box", "zebra"]);
+  const PAT = new Set(["alligator", "bee", "cactus", "frog", "igloo", "ladybug", "noodles", "quilt", "unicorn", "wizard", "box", "zebra", ...((window.FARM_PALS || {}).pat || [])]);
   const OVER = { // drawn over the face
     elephant: '<div class="ms-d trunk"></div>', guitar: '<div class="ms-d hole"></div>', jellybaby: '<div class="ms-d shine"></div>',
     monkey: '<div class="ms-d patch"></div>', ninja: '<div class="ms-d band"></div><div class="ms-d tails"></div>',
@@ -761,6 +762,7 @@
     rainbowninja: '<div class="ms-d mask"></div><div class="ms-d band"></div><div class="ms-d tails"></div><div class="ms-d cheek l"></div><div class="ms-d cheek r"></div>',
     coffee: '<div class="ms-d top"></div><div class="ms-d lids"></div>', sheephero: '<div class="ms-d badge">⚡</div>', superstar: '<div class="ms-d shades"><i></i></div>',
   };
+  Object.assign(DECO, (window.FARM_PALS || {}).deco || {}); Object.assign(OVER, (window.FARM_PALS || {}).over || {}); // 🚜 farm pals' outfits
   // `size`: px (a number) or any CSS length. `id`: a character (the chosen one if left out).
   function el(size, id) {
     injectCss();
