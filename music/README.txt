@@ -2,6 +2,11 @@ ENGLISH DASH MUSIC
 ==================
 
 Drop MP3 files in this folder. The file name decides where it plays.
+
+FOLDERS (2026-12-15): island-... go in adventure/, boss-... in boss/, explore-... in explore/, a game's own
+tune (dance-off.mp3, go-kart.mp3 ...) in games/. menu.mp3, streak.mp3, lullaby.mp3 and style-... stay here.
+Files whose name starts with original- are your full-quality copies: they stay on your computer and are
+not uploaded (.gitignore).
 If there's no file, the game plays its own chiptune as before, so you can add them one at a time.
 
 The files loop, so make them loop cleanly (no fade-out at the end).

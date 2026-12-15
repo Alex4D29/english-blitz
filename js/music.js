@@ -311,6 +311,14 @@
   // The menu tune starts downloading as soon as the page opens, while the title screen waits for the first tap
   // (on slow mobile data a 2 MB file took about 10 s when it only started at the first tap).
   fetchBytes("music/menu.mp3");
+  // Where a tune lives (2026-12-15, you sorted them into folders): island-… in adventure/, boss-… in boss/,
+  // explore-… in explore/, one game's own tune in games/; menu, streak, lullaby and style-… stay in music/.
+  const ROOT_FILES = new Set(["menu", "streak", "lullaby"]);
+  function urlOf(name) {
+    const dir = name.startsWith("island-") ? "adventure/" : name.startsWith("boss-") ? "boss/" : name.startsWith("explore-") ? "explore/"
+      : ROOT_FILES.has(name) || name.startsWith("style-") ? "" : "games/";
+    return `music/${dir}${name}.mp3`;
+  }
   const BRIDGE_MS = 1200;         // a file still downloading after this long: play the chiptune until it arrives
   function styleOf(id) {
     if (id === "menu" || CUSTOM[id]) return null;
@@ -320,7 +328,7 @@
   async function findFile(id) {
     const st = styleOf(id);
     for (const name of st ? [id, `style-${st}`] : [id]) {
-      const buf = await loadFile(`music/${name}.mp3`);
+      const buf = await loadFile(urlOf(name));
       if (buf) return buf;
     }
     return null;
@@ -498,7 +506,7 @@
       if (wanted) startWanted();
     },
     // Promise<bool>: is there anything special to play for this id (a hand-written tune or music/<id>.mp3)?
-    has(id) { return CUSTOM[id] ? Promise.resolve(true) : fetchBytes(`music/${id}.mp3`).then((b) => !!b); },
+    has(id) { return CUSTOM[id] ? Promise.resolve(true) : fetchBytes(urlOf(id)).then((b) => !!b); },
     // The quick "get ready" jingle between rounds (n: the round number, to vary it).
     jingle,
     // Dragon Quest: a victory fanfare and a defeat sting (they play over silence: call play(null) first).

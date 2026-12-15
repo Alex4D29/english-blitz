@@ -1,0 +1,101 @@
+English Dash - island map prompts (paste one whole block into the image generator)
+Save each result as img/maps/<id>.webp, like sands.webp.
+
+==================== jungle.webp ====================
+A top-down map of a small cartoon jungle island for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded island filling most of the image, surrounded by turquoise sea with simple white wave marks. A thin strip of sand at the shore, then thick bright green jungle around the edges: big round tree canopies seen from above, giant leaves, ferns, colourful flowers, banana bunches, a little waterfall and a small river pool near one corner.
+
+Layout: the middle of the island is an open, flat grassy clearing with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== ninja.webp ====================
+A top-down map of a small cartoon island with a Japanese-style castle for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded island filling most of the image, surrounded by turquoise sea with simple white wave marks. Pink cherry blossom trees, bamboo clumps, a small red torii gate, stone lanterns, a little koi pond and a curved red bridge placed near the island's coast and corners. A small castle with curved roofs seen from above sits at the very top edge of the island.
+
+Layout: the middle of the island is an open, flat grassy area with a few fallen pink petals and very little else on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== funfair.webp ====================
+A top-down map of a small cartoon funfair island run by robots for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours with lots of purple, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded island filling most of the image, surrounded by turquoise sea with simple white wave marks. A big Ferris wheel, a striped circus tent, a carousel, balloon stands, popcorn carts and a few big metal cogs and bolts, all seen from above and placed near the island's coast and corners. String lights along the shore.
+
+Layout: the middle of the island is open, flat purple-and-grey tiled ground with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no robots, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== nursery.webp ====================
+A top-down map of a small cartoon island that looks like a giant toy nursery for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours with warm orange and peach tones, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded island filling most of the image, surrounded by turquoise sea with simple white wave marks. The island is a soft carpet edged with giant toys seen from above: stacked building blocks, a teddy bear sitting at the edge, a toy train on a little circle of track, jigsaw pieces, a yo-yo, a spinning top, a baby bottle and balloons, all placed near the island's coast and corners.
+
+Layout: the middle of the island is open, flat soft carpet with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no buttons, no markers.
+
+No characters, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== cottage.webp ====================
+A top-down map of a small cartoon countryside island with a cosy cottage for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded island filling most of the image, surrounded by turquoise sea with simple white wave marks. A little cottage with a red roof seen from above at the very top edge of the island, a vegetable patch, sunflowers, a small hen house, a wooden fence, a duck pond, a washing line and balls of yarn in a basket, all placed near the island's coast and corners.
+
+Layout: the middle of the island is an open, flat green meadow with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== sea.webp ====================
+A top-down map of a small cartoon coral reef lagoon for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours with lots of blues, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded shallow lagoon filling most of the image, ringed by a thin sandy reef and surrounded by deep blue sea with simple white wave marks. Colourful corals, seaweed, giant clam shells, a sunken treasure chest, an anchor and a small shipwreck seen from above, all placed near the lagoon's edges and corners.
+
+Layout: the middle of the lagoon is open, flat, light turquoise shallow water over smooth sand with very little in it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no fish, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== space.webp ====================
+A top-down map of a small cartoon space station on a floating moon rock for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded grey-purple moon rock filling most of the image, floating in dark purple-blue space with simple twinkly stars, a ringed planet and a crescent moon in the background. Small craters, glowing crystals, satellite dishes, a landing pad, round domes and a parked rocket seen from above, all placed near the rock's edges and corners.
+
+Layout: the middle of the moon rock is open, flat, smooth ground with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no aliens, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== frosty.webp ====================
+A top-down map of a small cartoon snowy mountain island for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours with icy blues and white, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded snowy island filling most of the image, surrounded by cold blue sea with small floating ice chunks and simple white wave marks. Snowy pine trees, snow-capped mountain peaks along the top edge, a frozen pond, an igloo, a small ski lift and a snowman made of three snowballs, all placed near the island's coast and corners.
+
+Layout: the middle of the island is open, flat, smooth snow with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers.
+
+No characters, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
+
+==================== stadium.webp ====================
+A top-down map of a small cartoon sports island for a children's video game, seen from directly above like a treasure map or a game level-select screen.
+
+Style: flat 2D cartoon illustration, bold dark outlines, bright cheerful saturated colours, simple shapes, soft cel shading, like a modern kids' mobile game. Friendly and silly, not realistic.
+
+Scene: one big rounded island filling most of the image, surrounded by turquoise sea with simple white wave marks. Colourful stadium stands curving around the top edge, a small basketball court, a football goal, a baseball diamond, a running track curve, floodlights, a winners' podium and scattered sports balls, all placed near the island's coast and corners.
+
+Layout: the middle of the island is open, flat, striped green grass with very little on it, because a winding path and level buttons will be drawn on top. No paths, no roads, no tracks, no buttons, no markers, no pitch lines.
+
+No characters, no animals, no people, no text, no letters, no numbers, no logos, no watermark. Aspect ratio 16:9.
