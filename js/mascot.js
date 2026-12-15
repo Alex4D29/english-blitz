@@ -85,6 +85,7 @@
     { id: "rainbowninja", name: "Rainbow Unicorn Ninja", color: "#2a2a40", unlock: "superstar", line: "Rainbow Unicorn Ninja! Hi-yah! Sparkle!", hint: "Find 4 Super Stars in 3 Letter Lake!" },
     { id: "coffee", name: "Sleepy Coffee", color: "#f3e3cc", unlock: "superstar", line: "I'm Sleepy Coffee... yaaawn... zzz...", hint: "Find 4 Super Stars in Sight City!" },
     { id: "sheephero", name: "Sheep Hero", color: "#fafafa", unlock: "superstar", line: "Baa-baa-BAM! Sheep Hero is here!", hint: "Find 6 Super Stars in Sound Sands!" },
+    { id: "babydragon", name: "Baby Dragon", color: "#8bc34a", unlock: "superstar", line: "Rawr! I'm Baby Dragon! Puff puff!", hint: "Find 6 Super Stars in Phonics Farm!" },
     ...((window.WORD_PALS || {}).chars || []).filter((c) => c.unlock === "superstar"),   // 🍗🍌 Chickanana: Vocabulary Village's Super Star prize
     { id: "banana", name: "Banana Ninja", boss: true, unlock: "boss", hint: "Beat Banana Ninja!" },
     { id: "baby", name: "Business Baby", boss: true, unlock: "boss", hint: "Beat Business Baby!" },
@@ -535,6 +536,20 @@
   .ms-sheephero .ms-arm { top:58%; }
   .ms.ms-sheephero .ms-eye.l { left:27%; top:26%; width:23%; } .ms.ms-sheephero .ms-eye.r { right:28%; top:28%; width:19%; }
   .ms.ms-sheephero .ms-mouth { left:38%; right:38%; top:52%; height:12%; }
+  /* 🐉 Baby Dragon (Phonics Farm's Super Star prize): a chubby green baby dragon, flapping little wings, puffing smoke */
+  .ms-babydragon .ms-body { display:none; }
+  .ms-babydragon .ms-d.drg { left:0; right:0; top:0; bottom:6%; z-index:1; }
+  .ms-babydragon .ms-d.drg svg, .ms-babydragon .ms-d.wing svg { width:100%; height:100%; overflow:visible; display:block; }
+  .ms-babydragon .ms-d.wing { top:46%; width:30%; height:28%; z-index:0; animation:ms-flapw .35s ease-in-out infinite alternate; }
+  .ms-babydragon .ms-d.wing.l { left:-3%; transform-origin:100% 60%; } .ms-babydragon .ms-d.wing.r { right:-3%; transform-origin:0 60%; animation-name:ms-flapw2; }
+  .ms-babydragon .ms-d.puff { left:58%; top:30%; font-size:calc(var(--mz) * .16); z-index:5; animation:ms-puff 2.4s ease-out infinite; }
+  .ms-babydragon .ms-leg, .ms-babydragon .ms-arm { background:#689f38; }
+  .ms-babydragon .ms-arm { top:60%; }
+  .ms.ms-babydragon .ms-eye.l { left:27%; top:20%; width:23%; } .ms.ms-babydragon .ms-eye.r { right:28%; top:21%; width:20%; }
+  .ms.ms-babydragon .ms-mouth { left:39%; right:39%; top:50%; height:10%; }
+  @keyframes ms-flapw { from { transform:rotate(14deg); } to { transform:rotate(-16deg); } }
+  @keyframes ms-flapw2 { from { transform:rotate(-14deg); } to { transform:rotate(16deg); } }
+  @keyframes ms-puff { 0%,55% { opacity:0; transform:translate(0,0) scale(.4); } 65% { opacity:1; } 100% { opacity:0; transform:translate(60%,-50%) scale(1.2); } }
   @keyframes ms-cape { from { transform:skewX(-6deg) scaleY(.96); } to { transform:skewX(8deg) scaleY(1.04); } }
   @keyframes ms-earl { from { transform:rotate(-18deg); } to { transform:rotate(-34deg); } }
 
@@ -711,6 +726,15 @@
         '<g fill="none" stroke="#ddd" stroke-width="2.5"><path d="M20 70q5-6 10 0M68 76q5-6 10 0M74 40q5-6 10 0M14 44q5-6 10 0"/></g></svg></div>' +
         '<div class="ms-d ear l"></div><div class="ms-d ear r"></div><div class="ms-d face"></div><div class="ms-d mask"></div>';
     })(),
+    babydragon: '<div class="ms-d wing l"><svg viewBox="0 0 100 100"><path d="M96 60Q60 0 4 10Q20 30 14 46Q30 44 34 60Q48 54 56 72Z" fill="#ffb74d" stroke="#111" stroke-width="5" stroke-linejoin="round"/><path d="M90 58L24 22M86 62L40 50" stroke="#ef8f2c" stroke-width="3"/></svg></div>' +
+      '<div class="ms-d wing r"><svg viewBox="0 0 100 100"><path d="M4 60Q40 0 96 10Q80 30 86 46Q70 44 66 60Q52 54 44 72Z" fill="#ffb74d" stroke="#111" stroke-width="5" stroke-linejoin="round"/><path d="M10 58L76 22M14 62L60 50" stroke="#ef8f2c" stroke-width="3"/></svg></div>' +
+      '<div class="ms-d drg"><svg viewBox="0 0 100 100"><g stroke="#111" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">' +
+      '<path d="M70 86Q94 90 96 70Q97 62 92 60" fill="none" stroke="#111" stroke-width="12"/><path d="M70 86Q94 90 96 70Q97 62 92 60" fill="none" stroke="#7cb342" stroke-width="6"/><path d="M92 50L100 62L86 64Z" fill="#ff7043"/>' +
+      '<ellipse cx="50" cy="76" rx="29" ry="22" fill="#7cb342"/><ellipse cx="50" cy="80" rx="16" ry="15" fill="#fff59d"/><path d="M38 74H62M36 82H64M40 90H60" stroke="#e0c84a" stroke-width="2"/>' +
+      '<path d="M36 10L30 -2L44 6ZM64 10L70 -2L56 6Z" fill="#fff8e1"/><path d="M44 8L50 -4L56 8Z" fill="#ff7043"/>' +
+      '<circle cx="50" cy="36" r="30" fill="#8bc34a"/><ellipse cx="50" cy="52" rx="17" ry="10" fill="#aed581"/><ellipse cx="44" cy="50" rx="2.2" ry="3" fill="#33691e" stroke="none"/><ellipse cx="56" cy="50" rx="2.2" ry="3" fill="#33691e" stroke="none"/>' +
+      '<circle cx="27" cy="46" r="5" fill="#f48fb1" stroke="none"/><circle cx="73" cy="46" r="5" fill="#f48fb1" stroke="none"/><ellipse cx="38" cy="18" rx="6" ry="3" fill="#c5e1a5" stroke="none" transform="rotate(-25 38 18)"/>' +
+      '</g></svg></div><div class="ms-d puff">💨</div>',
     superstar: '<div class="ms-d rays"></div><div class="ms-d star"><svg viewBox="0 0 100 96"><polygon points="50,3 63,35 97,37 70,59 79,93 50,74 21,93 30,59 3,37 37,35" fill="#ffd400" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>' +
       '<polygon points="50,14 59,38 82,40" fill="#fff59d" opacity=".8"/></svg></div><div class="ms-d tw" style="left:-6%;top:6%">✨</div><div class="ms-d tw" style="right:-8%;top:56%;animation-delay:-.3s">✨</div>',
   };

@@ -327,6 +327,7 @@
     ],
     folks: TF ? [{ id: "farmer", s: 0, x: 30, y: 30 }, { id: "cowboy", s: 3, x: 62, y: 58 }, { id: "chicken", s: 4, x: 36, y: 58, z: 0.7 }] : [],
     critters: CRITTERS,
+    starChar: "babydragon", // 🐉 all 6 Super Stars: Baby Dragon (js/mascot.js; your idea)
     exit: { s: 0 }, bus: { s: 0, x: 61, y: 62 },
     map: { x: 50, y: 92, show: ["farm-c", "farm-p", "farm-h"] },
   }, FARM);
