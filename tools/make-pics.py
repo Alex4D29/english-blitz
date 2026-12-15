@@ -104,7 +104,12 @@ def main():
     print(f"{len(have)} pictures in the game")
     if skipped:
         print("skipped (not a word in the lists, or not an image):", ", ".join(skipped))
-
+    # pictures are swapped in by emoji (js/pics.js): two picture words sharing an emoji show the same picture
+    clash = subprocess.run(["node", str(ROOT / "tools" / "pic-clashes.js"), str(ROOT / "data" / "lists.js"), str(ROOT / "data" / "pics.js")],
+                           capture_output=True, text=True, check=True).stdout.strip()
+    if clash:
+        print("SAME EMOJI! Give one of each pair its own emoji in data/lists.js:")
+        print(clash)
 
 if __name__ == "__main__":
     main()
