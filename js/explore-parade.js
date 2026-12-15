@@ -152,7 +152,7 @@
     }
     function right(p, g) {
       const L = gapL;
-      g.replaceWith(Object.assign(pal(L), { className: "ap-pal ap-in" }));
+      g.replaceWith(Object.assign(pal(L), { className: "ap-pal ap-pop" }));
       p.remove();
       $$(".ap-pick").forEach((x) => x.classList.add("gone"));
       C().sfx.tone(523, 0.1, "triangle", 0.1); C().sfx.tone(784, 0.16, "triangle", 0.1, 0.1);
@@ -224,7 +224,7 @@
 @keyframes apStep{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6%) rotate(3deg)}}
 #explore .ap-pal.hop,#explore .ap-pal.call{animation:apHop .45s ease-out}
 @keyframes apHop{40%{transform:translateY(-28%) scale(1.12)}}
-#explore .ap-pal.ap-in{animation:apPop .5s cubic-bezier(.3,1.7,.5,1)}
+#explore .ap-pal.ap-pop{animation:apPop .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes apPop{from{transform:scale(.4)}}
 #explore .ap-gap{flex:0 0 auto;box-sizing:border-box;border:5px dashed #fff;border-radius:22px;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;animation:apGap 1s ease-in-out infinite alternate}
 #explore .ap-gap b{font-family:"Dash A",Arial Black,sans-serif;font-size:calc(var(--u)*8);color:#fff;-webkit-text-stroke:2px #333}
