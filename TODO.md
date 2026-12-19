@@ -1,0 +1,22 @@
+# English Dash: to-do list (from your notes, 2026-12-19)
+
+Tick items off as we go. Rough order: quick fixes first, big features last.
+
+## Quick fixes
+- [x] **Bubblegum Blow pictures missing.** Found the cause: the game styles every `span` inside a gum ball with a white background, and that covers the new picture. One-line fix (`.gum-ball > span`). Check other games for the same problem.
+- [x] **Alphabet Parade gap word.** It says "hmm" for the missing letter (`js/explore-parade.js:78`). Change it to "who?"
+- [x] **Adventure map music.** The world map plays `music/adventure/adventure-world.mp3` (menu music until that file exists), and an island's own track starts when you arrive on its map, carrying on into its levels.
+
+## Explore
+- [ ] **Slower walking.** Tap close by = slow walk, tap far away = today's speed (you chose this over double tap).
+- [ ] **ABC Town: houses shaped like capital letters** (keep the phonics themes), so the place feels different from Phonics Farm. A little letter asks "Where is BIG D?"
+- [ ] **ABC Town: every house has a missing little letter.** Some cry and run around (Big & Little already does this), some hide. Build this together with the letter houses.
+- [ ] **Backpack.** Things you find go in it. People want things ("I'm hungry!"), and you give them something from it. Any right kind of thing works (apple or banana). A wrong thing makes them sad. A right thing = a funny reaction (the thin man eats it and gets fat). Try it in one place first.
+
+## Adventure
+- [ ] **New overworld map** (`Pictures/English Dash pictures/maps/adventureoverworldmap.webp`) goes in the game.
+- [ ] **Tap the map to move.** Tap anywhere on the sea and the ship sails there, going around islands, not over them. It only docks when you tap an island.
+- [ ] **Prompts for island logos** (one per island, same style).
+
+## Games
+- [ ] **Cowboy Shoot becomes a saloon shootout.** Targets pop out of windows, slide past, get carried across the sky by an eagle, and so on.

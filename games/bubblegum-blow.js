@@ -48,7 +48,7 @@
   .gum-ball { width:var(--kz); height:var(--kz); padding:0; border:4px solid #111; border-radius:50%; font:inherit; color:#111; cursor:pointer; touch-action:manipulation;
     background:radial-gradient(circle at 30% 28%, rgba(255,255,255,.85) 0 10%, transparent 11%), var(--c); box-shadow:0 5px 0 #111; display:flex; align-items:center; justify-content:center;
     animation:gum-in .3s cubic-bezier(.2,1.6,.4,1) both; }
-  .gum-ball span { padding:1px 5px; background:#fff; border:3px solid #111; border-radius:9px; font-size:calc(var(--kz) * .36); line-height:1.1; white-space:nowrap; }
+  .gum-ball > span { padding:1px 5px; background:#fff; border:3px solid #111; border-radius:9px; font-size:calc(var(--kz) * .36); line-height:1.1; white-space:nowrap; }
   .gum-ball:active { transform:translateY(3px); box-shadow:0 2px 0 #111; }
   .gum-ball.right { box-shadow:0 0 0 5px #fff, 0 0 0 10px #00b86b; } .gum-ball.dim { opacity:.35; } .gum-ball.bad { filter:grayscale(.8); }
   .gum-fx { position:absolute; inset:0; pointer-events:none; z-index:9; overflow:visible; }

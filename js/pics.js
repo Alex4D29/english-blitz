@@ -36,7 +36,8 @@
 
   const css = document.createElement("style");
   css.textContent = `
-    .pic-img { display:inline-block; position:relative; background:var(--pic) center / contain no-repeat;
+    .pic-img { display:inline-block; position:relative; background:var(--pic) center / contain no-repeat !important;
+      padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
       text-shadow:none !important; -webkit-text-stroke:0 !important; }
     .pic-img > .pic-glyph { opacity:0; }`;
   document.head.appendChild(css);

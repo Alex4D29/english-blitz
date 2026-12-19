@@ -376,7 +376,7 @@
     if (!root) { root = document.createElement("div"); root.id = "adventure"; document.body.appendChild(root); }
     root.hidden = false;
     F().hideAll();
-    if (window.Music) Music.play("menu");
+    // (No music here: the world map plays its own tune, an island map that island's: world() / render().)
     const p = load();
     // Show the island just played, else the furthest one that's open.
     // A boss just beaten: the world map, and the ship sets off to the next island by itself.
@@ -394,7 +394,23 @@
   // their ship beside the island they're at. Tap an open island: the ship sails there, then the close-up
   // SAILING TO… scene, then that island's map. Locked islands are grey under clouds with a 🔒.
   const WORLD = [[13, 86], [38, 80], [63, 87], [87, 80], [80, 52], [52, 56], [22, 50], [16, 18], [46, 22], [80, 18]]; // % positions, in route order
+  // 🎵 Music (2026-12-19, you asked): the world map (and the sailing scene) plays music/adventure/adventure-world.mp3
+  // (the menu tune until that file exists); an island's own track starts when you arrive on its map, and the
+  // same track carries on into its levels (frame.js runTrack plays island-<id> too, so it doesn't restart).
+  let onWorld = false;
+  function worldMusic() {
+    onWorld = true;
+    if (!window.Music) return;
+    Music.has("adventure-world").then((ok) => { if (onWorld) Music.play(ok ? "adventure-world" : "menu"); });
+  }
+  function islandMusic(isl) {
+    onWorld = false;
+    if (!window.Music) return;
+    Music.play(`island-${isl.id}`);
+    Music.setRate(1); // (back to normal speed after a sped-up level)
+  }
   function world(opts) {
+    worldMusic();
     const p = load();
     let at = typeof p.at === "number" && islandOpen(p, p.at) ? p.at : 0;
     if (typeof p.at !== "number") { while (at + 1 < ISLANDS.length && islandOpen(p, at + 1)) at++; }
@@ -522,6 +538,7 @@
   }
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function close() {
+    onWorld = false;
     if (root) { root.hidden = true; root.innerHTML = ""; }
     F().goTitle();
   }
@@ -529,6 +546,7 @@
   function render() {
     const p = load(), i = shown, isl = ISLANDS[i];
     const B = window.Boss.BOSSES[isl.boss];
+    islandMusic(isl);
     root.innerHTML = "";
     F().setTheme(i + 1);
     // Top bar: ✕, ◀ island ▶, total stars.

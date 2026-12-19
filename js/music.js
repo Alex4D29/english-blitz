@@ -311,11 +311,11 @@
   // The menu tune starts downloading as soon as the page opens, while the title screen waits for the first tap
   // (on slow mobile data a 2 MB file took about 10 s when it only started at the first tap).
   fetchBytes("music/menu.mp3");
-  // Where a tune lives (2026-12-15, you sorted them into folders): island-… in adventure/, boss-… in boss/,
+  // Where a tune lives (2026-12-15, you sorted them into folders): island-… and adventure-… (the world map) in adventure/, boss-… in boss/,
   // explore-… in explore/, one game's own tune in games/; menu, streak, lullaby and style-… stay in music/.
   const ROOT_FILES = new Set(["menu", "streak", "lullaby"]);
   function urlOf(name) {
-    const dir = name.startsWith("island-") ? "adventure/" : name.startsWith("boss-") ? "boss/" : name.startsWith("explore-") ? "explore/"
+    const dir = name.startsWith("island-") || name.startsWith("adventure-") ? "adventure/" : name.startsWith("boss-") ? "boss/" : name.startsWith("explore-") ? "explore/"
       : ROOT_FILES.has(name) || name.startsWith("style-") ? "" : "games/";
     return `music/${dir}${name}.mp3`;
   }

@@ -75,7 +75,7 @@
       const k = run.indexOf(gapL);
       return k > 0 ? `What comes after ${sayOf(run[k - 1])}?` : `What comes before ${sayOf(run[k + 1])}?`;
     };
-    const chant = (withGap) => run.map((L) => (L === gapL && !withGap ? "hmm" : sayOf(L))).join(", ");
+    const chant = (withGap) => run.map((L) => (L === gapL && !withGap ? "who?" : sayOf(L))).join(", ");
 
     // A new parade marches in
     function deal(L) {
