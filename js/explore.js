@@ -420,7 +420,10 @@
   // 🚶 Walk `me` from `from` to `to` ({x, y} plus c/r in the town; place(p) sets left/top), facing the way you go.
   function walk(from, to, place, then, minMs = 0) {
     const dx = ((to.c || 0) - (from.c || 0)) * 100 + to.x - from.x, dy = ((to.r || 0) - (from.r || 0)) * 100 + to.y - from.y;
-    const ms = Math.max(200, minMs, Math.hypot(dx, dy) * 26);
+    // Speed by distance (2026-12-19, you found walking too fast): the first 20% of a screen is a slow stroll
+    // (50 ms per %), the rest at the old pace (26), so a short tap is about half speed and a far walk never drags.
+    const d = Math.hypot(dx, dy);
+    const ms = Math.max(200, minMs, d * 26 + Math.min(d, 20) * 24);
     if (Math.abs(dx) > 1) me.classList.toggle("flip", dx < 0);
     me.classList.add("walk");
     me.style.transitionDuration = `${ms}ms`;

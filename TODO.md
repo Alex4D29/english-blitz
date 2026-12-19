@@ -8,7 +8,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [x] **Adventure map music.** The world map plays `music/adventure/adventure-world.mp3` (menu music until that file exists), and an island's own track starts when you arrive on its map, carrying on into its levels.
 
 ## Explore
-- [ ] **Slower walking.** Tap close by = slow walk, tap far away = today's speed (you chose this over double tap).
+- [x] **Slower walking.** Tap close by = slow walk, tap far away = today's speed (you chose this over double tap).
 - [ ] **ABC Town: houses shaped like capital letters** (keep the phonics themes), so the place feels different from Phonics Farm. A little letter asks "Where is BIG D?"
 - [ ] **ABC Town: every house has a missing little letter.** Some cry and run around (Big & Little already does this), some hide. Build this together with the letter houses.
 - [ ] **Backpack.** Things you find go in it. People want things ("I'm hungry!"), and you give them something from it. Any right kind of thing works (apple or banana). A wrong thing makes them sad. A right thing = a funny reaction (the thin man eats it and gets fat). Try it in one place first.
