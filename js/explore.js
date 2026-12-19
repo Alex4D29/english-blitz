@@ -20,128 +20,191 @@
   const star = (cx, cy, ro, ri, n) => [...Array(n * 2)].map((_, i) => { const a = (Math.PI * i) / n - Math.PI / 2, r = i % 2 ? ri : ro; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
   const shine = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".35" stroke="none"/>`;
 
+  // ✂️ CARVED HOUSES (2026-12-19, you chose this over letter-shaped houses): every house is still its picture, with
+  // its BIG capital carved into the front (a dark cut edge top-left, the inside showing through: apple flesh, egg
+  // yolk…), so ABC Town is about capitals and "Where is BIG D?" points at a big D. Capitals are drawn in a box
+  // 80 tall (x0–x1 wide), holes as extra sub-paths (even-odd); Q and R add a second shape.
+  const GLYPH = {
+    A: [["M24 0H36L60 80H46L41.5 62H18.5L14 80H0Z M30 20L36.5 46H23.5Z"], 0, 60],
+    B: [["M0 0H34C52 0 56 30 42 37C60 42 58 80 36 80H0Z M14 12V32H30C38 32 38 12 30 12Z M14 46V68H32C42 68 42 46 32 46Z"], 0, 54],
+    C: [["M56 14C48 2 38 0 32 0C12 0 0 18 0 40C0 62 12 80 32 80C40 80 50 76 56 66L44 58C40 64 36 66 32 66C22 66 14 56 14 40C14 24 22 14 32 14C36 14 40 16 44 22Z"], 0, 56],
+    D: [["M0 0H26C46 0 58 18 58 40C58 62 46 80 26 80H0Z M14 14V66H24C36 66 44 56 44 40C44 24 36 14 24 14Z"], 0, 58],
+    E: [["M0 0H52V14H14V33H46V47H14V66H52V80H0Z"], 0, 52],
+    F: [["M0 0H52V14H14V33H44V47H14V80H0Z"], 0, 52],
+    G: [["M56 14C48 2 38 0 32 0C12 0 0 18 0 40C0 62 12 80 32 80C44 80 52 74 58 66V38H32V50H44V60C40 64 36 66 32 66C22 66 14 56 14 40C14 24 22 14 32 14C36 14 40 16 44 22Z"], 0, 58],
+    H: [["M0 0H14V33H44V0H58V80H44V47H14V80H0Z"], 0, 58],
+    I: [["M14 0H46V13H37V67H46V80H14V67H23V13H14Z"], 14, 46],
+    J: [["M24 0H56V13H48V56C48 72 40 80 26 80C12 80 4 72 2 58L15 55C16 62 20 67 26 67C32 67 34 62 34 56V13H24Z"], 2, 56],
+    K: [["M0 0H14V34L42 0H58L30 36L60 80H43L21 47L14 55V80H0Z"], 0, 60],
+    L: [["M0 0H14V66H52V80H0Z"], 0, 52],
+    M: [["M0 80V0H15L30 40L45 0H60V80H47V30L34 64H26L13 30V80Z"], 0, 60],
+    N: [["M0 80V0H14L44 54V0H58V80H44L14 26V80Z"], 0, 58],
+    O: [["M30 0C48 0 60 18 60 40C60 62 48 80 30 80C12 80 0 62 0 40C0 18 12 0 30 0Z M30 14C20 14 14 25 14 40C14 55 20 66 30 66C40 66 46 55 46 40C46 25 40 14 30 14Z"], 0, 60],
+    P: [["M0 0H32C48 0 56 10 56 24C56 38 48 48 32 48H14V80H0Z M14 13V35H30C38 35 42 30 42 24C42 18 38 13 30 13Z"], 0, 56],
+    Q: [["M30 0C48 0 60 18 60 40C60 62 48 80 30 80C12 80 0 62 0 40C0 18 12 0 30 0Z M30 14C20 14 14 25 14 40C14 55 20 66 30 66C40 66 46 55 46 40C46 25 40 14 30 14Z", "M36 60L48 54L62 78L50 84Z"], 0, 62],
+    R: [["M0 0H32C48 0 56 10 56 24C56 38 48 48 32 48H14V80H0Z M14 13V35H30C38 35 42 30 42 24C42 18 38 13 30 13Z", "M27 44H42L60 80H44Z"], 0, 60],
+    S: [["M54 16C48 5 40 0 30 0C14 0 4 9 4 22C4 36 16 41 28 45C38 48 44 51 44 58C44 64 38 67 30 67C22 67 16 63 13 55L0 61C5 74 16 80 30 80C47 80 58 71 58 57C58 42 46 37 33 33C24 30 18 28 18 22C18 16 23 13 30 13C36 13 40 16 43 22Z"], 0, 58],
+    T: [["M0 0H60V14H37V80H23V14H0Z"], 0, 60],
+    U: [["M0 0H14V50C14 60 20 66 30 66C40 66 46 60 46 50V0H60V50C60 68 48 80 30 80C12 80 0 68 0 50Z"], 0, 60],
+    V: [["M0 0H15L30 58L45 0H60L38 80H22Z"], 0, 60],
+    W: [["M0 0H13L20 52L28 16H38L46 52L53 0H66L54 80H41L33 42L25 80H12Z"], 0, 66],
+    X: [["M0 0H16L30 27L44 0H60L38 40L60 80H44L30 53L16 80H0L22 40Z"], 0, 60],
+    Y: [["M0 0H16L30 30L44 0H60L37 44V80H23V44Z"], 0, 60],
+    Z: [["M2 0H58V12L18 66H58V80H0V68L40 14H2Z"], 0, 58],
+  };
+  // Carve capital L, centred on cx with its top at `top`, scale s (s = 0.5: 40 units tall).
+  const carve = (L, cx, top, s, inside, edge) => {
+    const [paths, x0, x1] = GLYPH[L], dx = 2.2 / s, dy = 2.8 / s;
+    return `<g transform="translate(${(cx - ((x0 + x1) / 2) * s).toFixed(2)} ${top}) scale(${s})" stroke="none">` +
+      paths.map((d) => `<path d="${d}" fill="${edge}" fill-rule="evenodd"/>`).join("") +
+      paths.map((d) => `<path d="${d}" fill="${inside}" fill-rule="evenodd" transform="translate(${dx.toFixed(2)} ${dy.toFixed(2)})"/>`).join("") + `</g>`;
+  };
+
   const HOUSES = {
     A: { name: "APPLE HOUSE", color: "#e53935", art: () => `
-      <path d="M50 92Q50 60 50 26" fill="none"/>
-      <path d="M50 26C30 12 6 22 8 50C10 80 30 98 50 92C70 98 90 80 92 50C94 22 70 12 50 26Z" fill="#e53935"/>${shine(26, 42, 5, 11)}
+      <path d="M50 26C30 12 6 22 8 50C10 80 30 98 50 92C70 98 90 80 92 50C94 22 70 12 50 26Z" fill="#e53935"/>${shine(18, 42, 4, 10)}
       <path d="M50 26Q48 14 54 5" fill="none" stroke="#5d4037" stroke-width="5"/><path d="M54 14Q68 1 80 9Q67 21 54 14Z" fill="#43a047"/>
-      ${eyes(34, 48, 9, 64, 46, 11)}${door(50, 95, 20, 28)}` },
+      ${carve("A", 50, 26, 0.7, "#fff3c4", "#7f1010")}
+      <g fill="#e0c070" stroke="none" opacity=".7"><ellipse cx="51" cy="40" rx="1" ry="2"/><ellipse cx="38" cy="70" rx="1" ry="2"/><ellipse cx="63" cy="68" rx="1" ry="2"/></g>
+      ${eyes(22, 50, 8, 78, 50, 9)}${door(50, 92, 12, 17)}` },
     B: { name: "BALL HOUSE", color: "#1e88e5", art: (id) => `
       <defs><clipPath id="${id}"><circle cx="50" cy="56" r="41"/></clipPath></defs>
       <circle cx="50" cy="56" r="41" fill="#e53935"/><g clip-path="url(#${id})" stroke="none"><path d="M50 15Q86 56 50 97Q14 56 50 15Z" fill="#ffeb3b"/><path d="M50 15Q66 56 50 97Q34 56 50 15Z" fill="#1e88e5"/><circle cx="50" cy="15" r="10" fill="#fff"/></g>
-      <circle cx="50" cy="56" r="41" fill="none"/>${shine(30, 36, 6, 10)}
-      ${eyes(30, 50, 9, 70, 50, 10)}${door(50, 97, 18, 26)}` },
+      <circle cx="50" cy="56" r="41" fill="none"/>${shine(24, 34, 5, 9)}
+      ${carve("B", 50, 28, 0.62, "#fafafa", "#0d47a1")}
+      ${eyes(22, 50, 8, 80, 50, 8)}${door(50, 97, 13, 15)}` },
     C: { name: "CAT HOUSE", color: "#fb8c00", art: () => `
       <polygon points="12,46 16,6 44,30" fill="#ffb74d"/><polygon points="88,46 84,6 56,30" fill="#ffb74d"/><polygon points="19,36 20,16 34,30" fill="#f48fb1" stroke="none"/><polygon points="81,36 80,16 66,30" fill="#f48fb1" stroke="none"/>
-      <ellipse cx="50" cy="61" rx="42" ry="35" fill="#ffb74d"/><path d="M44 30V40M50 28V40M56 30V40" stroke="#e65100" stroke-width="3"/>
-      ${eyes(34, 52, 9, 66, 52, 10)}<polygon points="45,62 55,62 50,68" fill="#f06292"/>
-      <path d="M8 62L28 66M8 72L28 70M92 62L72 66M92 72L72 70" stroke-width="2"/>${door(50, 97, 18, 24)}` },
+      <ellipse cx="50" cy="61" rx="42" ry="35" fill="#ffb74d"/>
+      ${carve("C", 50, 36, 0.55, "#fffaf0", "#8a3500")}
+      ${eyes(23, 52, 8, 77, 52, 9)}<polygon points="47,30 53,30 50,34" fill="#f06292"/>
+      <path d="M6 66L22 68M6 74L22 72M94 66L78 68M94 74L78 72" stroke-width="2"/>${door(50, 97, 12, 14)}` },
     D: { name: "DOG HOUSE", color: "#8d6e63", art: () => `
-      <ellipse cx="50" cy="58" rx="36" ry="38" fill="#bcaaa4"/><ellipse cx="62" cy="40" rx="13" ry="11" fill="#8d6e63" stroke="none"/>
       <ellipse cx="14" cy="50" rx="10" ry="26" fill="#6d4c41" transform="rotate(18 14 50)"/><ellipse cx="86" cy="50" rx="10" ry="26" fill="#6d4c41" transform="rotate(-18 86 50)"/>
-      ${eyes(38, 40, 9, 62, 40, 10)}<ellipse cx="50" cy="60" rx="15" ry="9" fill="#efebe9"/><ellipse cx="50" cy="56" rx="6" ry="4" fill="#222"/>
-      <path d="M42 64Q50 70 58 64" fill="none"/>${door(50, 97, 18, 24)}` },
+      <ellipse cx="50" cy="58" rx="36" ry="38" fill="#a1887f"/><ellipse cx="66" cy="30" rx="11" ry="9" fill="#8d6e63" stroke="none"/>
+      ${carve("D", 50, 37, 0.55, "#fffaf0", "#3e2723")}
+      ${eyes(37, 28, 7, 64, 28, 8)}<ellipse cx="50" cy="35" rx="4" ry="2.6" fill="#222"/>${door(50, 96, 13, 14)}` },
     E: { name: "EGG HOUSE", color: "#fdd835", art: () => `
-      <ellipse cx="50" cy="56" rx="35" ry="42" fill="#fff8e1"/>${shine(32, 36, 5, 10)}
-      <polyline points="17,40 26,33 34,42 42,33 50,42 58,33 66,42 74,33 83,40" fill="none"/>
-      <g fill="#bcaaa4" stroke="none"><circle cx="30" cy="70" r="2.5"/><circle cx="70" cy="74" r="3"/><circle cx="64" cy="26" r="2"/><circle cx="26" cy="54" r="2"/></g>
-      ${eyes(38, 56, 8, 62, 56, 9)}${door(50, 97, 18, 24)}` },
+      <ellipse cx="50" cy="56" rx="35" ry="42" fill="#fff8e1"/>${shine(30, 40, 4, 9)}
+      <polyline points="35,21 40,16 45,22 50,16 55,22 60,16 65,21" fill="none" stroke-width="2"/>
+      <g fill="#bcaaa4" stroke="none"><circle cx="24" cy="66" r="2.5"/><circle cx="76" cy="72" r="3"/><circle cx="24" cy="50" r="2"/></g>
+      ${carve("E", 50, 38, 0.55, "#ffca28", "#c77700")}
+      ${eyes(29, 30, 7, 71, 30, 8)}${door(50, 97, 12, 14)}` },
     F: { name: "FISH HOUSE", color: "#29b6f6", art: () => `
       <path d="M38 96V84M62 96V84" stroke-width="4"/><polygon points="78,58 98,34 98,82" fill="#0288d1"/><path d="M30 34L48 16L62 34Z" fill="#0288d1"/>
-      <ellipse cx="46" cy="60" rx="40" ry="28" fill="#29b6f6"/>${shine(30, 44, 8, 4)}
-      <path d="M58 50Q64 56 58 62M66 48Q72 56 66 64M50 52Q56 56 50 60" fill="none" stroke-width="2"/>
-      ${eyes(20, 52, 9, 36, 48, 7)}<path d="M8 64Q14 68 18 64" fill="none"/>${door(46, 90, 16, 22)}` },
+      <ellipse cx="46" cy="60" rx="40" ry="28" fill="#29b6f6"/>${shine(22, 42, 6, 3)}
+      ${carve("F", 58, 41, 0.45, "#e1f5fe", "#01579b")}
+      ${eyes(20, 52, 9, 36, 48, 7)}<path d="M8 64Q12 67 15 65" fill="none"/>${door(26, 84, 12, 18)}` },
     G: { name: "GOAT HOUSE", color: "#9e9e9e", art: () => `
       <path d="M36 28Q22 2 8 20" fill="none" stroke="#757575" stroke-width="7"/><path d="M64 28Q78 2 92 20" fill="none" stroke="#757575" stroke-width="7"/>
       <ellipse cx="16" cy="42" rx="14" ry="6" fill="#e0e0e0" transform="rotate(20 16 42)"/><ellipse cx="84" cy="42" rx="14" ry="6" fill="#e0e0e0" transform="rotate(-20 84 42)"/>
       <path d="M22 40Q22 18 50 18Q78 18 78 40L72 88Q50 100 28 88Z" fill="#f5f5f5"/>
-      ${eyes(38, 44, 8, 62, 44, 9)}<g fill="#222" stroke="none"><ellipse cx="45" cy="64" rx="2.5" ry="1.6"/><ellipse cx="55" cy="64" rx="2.5" ry="1.6"/></g>
-      <path d="M28 88Q22 96 30 99M72 88Q78 96 70 99" fill="none" stroke-width="2"/>${door(50, 97, 16, 24)}` },
+      ${carve("G", 50, 45, 0.5, "#bcaaa4", "#4e342e")}
+      ${eyes(38, 33, 7, 62, 33, 8)}<path d="M28 88Q22 96 30 99M72 88Q78 96 70 99" fill="none" stroke-width="2"/>${door(50, 97, 12, 13)}` },
     H: { name: "HAT HOUSE", color: "#5e35b1", art: () => `
-      <rect x="24" y="8" width="52" height="82" rx="5" fill="#5e35b1"/><rect x="24" y="62" width="52" height="11" fill="#e53935"/>
-      <ellipse cx="50" cy="8" rx="26" ry="5" fill="#7e57c2"/>${shine(32, 34, 3, 16)}<ellipse cx="50" cy="91" rx="46" ry="8" fill="#4527a0"/>
-      <text x="76" y="62" font-size="16" stroke="none">🌼</text>${eyes(40, 36, 8, 60, 36, 9)}${door(50, 97, 16, 26)}` },
+      <rect x="24" y="8" width="52" height="82" rx="5" fill="#5e35b1"/><rect x="24" y="60" width="52" height="13" fill="#e53935"/>
+      <ellipse cx="50" cy="8" rx="26" ry="5" fill="#7e57c2"/>${shine(30, 30, 2.5, 12)}<ellipse cx="50" cy="91" rx="46" ry="8" fill="#4527a0"/>
+      ${carve("H", 50, 17, 0.5, "#d1c4e9", "#1a0d5c")}
+      <text x="76" y="62" font-size="16" stroke="none">🌼</text>${eyes(37, 66, 6.5, 63, 66, 7)}${door(50, 97, 12, 18)}` },
     I: { name: "INSECT HOUSE", color: "#7cb342", art: () => `
-      <path d="M68 34L62 10M80 34L88 12" fill="none" stroke-width="3"/><circle cx="62" cy="10" r="4" fill="#e53935"/><circle cx="88" cy="12" r="4" fill="#e53935"/>
+      <path d="M62 30L58 8M80 30L90 10" fill="none" stroke-width="3"/><circle cx="58" cy="8" r="4" fill="#e53935"/><circle cx="90" cy="10" r="4" fill="#e53935"/>
       <path d="M12 96V90M30 97V90M48 97V90" stroke-width="3"/>
       <circle cx="13" cy="82" r="11" fill="#8bc34a"/><circle cx="30" cy="78" r="14" fill="#9ccc65"/><circle cx="50" cy="76" r="17" fill="#8bc34a"/>
-      <circle cx="74" cy="56" r="24" fill="#9ccc65"/>${shine(66, 42, 6, 4)}${eyes(66, 52, 7, 82, 52, 8)}<path d="M68 66Q76 72 84 66" fill="none"/>
-      ${door(50, 96, 14, 20)}` },
+      <circle cx="70" cy="52" r="28" fill="#9ccc65"/>${shine(52, 44, 3, 6)}
+      ${carve("I", 70, 36, 0.5, "#f1f8e9", "#33691e")}
+      ${eyes(54, 34, 7, 86, 34, 7)}${door(50, 96, 14, 20)}` },
     J: { name: "JUICE HOUSE", color: "#fb8c00", art: () => `
       <path d="M62 22V4H78" fill="none" stroke="#e91e63" stroke-width="5"/>
       <rect x="22" y="22" width="56" height="75" rx="4" fill="#ff9800"/><polygon points="22,22 50,12 78,22" fill="#ffb74d"/>
-      <circle cx="50" cy="58" r="11" fill="#ffca28"/><path d="M50 47Q56 40 62 44Q56 50 50 47Z" fill="#43a047"/>
-      ${eyes(38, 36, 8, 62, 36, 9)}${door(50, 97, 16, 22)}` },
+      ${carve("J", 50, 41, 0.55, "#fff3e0", "#9a2c00")}
+      ${eyes(35, 31, 6, 65, 31, 7)}${door(50, 97, 12, 13)}` },
     K: { name: "KITE HOUSE", color: "#e91e63", art: () => `
       <path d="M50 88Q70 92 66 98" fill="none" stroke-width="2"/><polygon points="62,92 70,96 64,100" fill="#ffeb3b" stroke-width="1.5"/>
       <polygon points="50,4 88,44 50,90 12,44" fill="#e91e63"/><polygon points="50,4 88,44 50,44" fill="#ffeb3b"/><polygon points="12,44 50,44 50,90" fill="#ffeb3b"/>
-      <path d="M50 4V90M12 44H88" stroke-width="2"/>${eyes(36, 34, 7, 64, 34, 8)}${door(50, 86, 14, 22)}` },
+      ${carve("K", 50, 30, 0.4, "#fff", "#5c0a2e")}
+      ${eyes(40, 20, 5, 60, 20, 5.5)}${door(50, 80, 12, 16)}` },
     L: { name: "LION HOUSE", color: "#ef6c00", art: () => `
       <polygon points="${star(50, 54, 47, 37, 16)}" fill="#ef6c00"/><circle cx="30" cy="30" r="7" fill="#ffca28"/><circle cx="70" cy="30" r="7" fill="#ffca28"/>
-      <circle cx="50" cy="56" r="31" fill="#ffca28"/>${eyes(39, 48, 8, 61, 48, 9)}<polygon points="45,58 55,58 50,64" fill="#6d4c41"/>
-      <path d="M50 64Q44 70 40 66M50 64Q56 70 60 66" fill="none" stroke-width="2"/>${door(50, 97, 16, 22)}` },
-    M: { name: "MOON HOUSE", color: "#fbc02d", art: (id) => `
-      <defs><mask id="${id}"><rect width="100" height="100" fill="#fff"/><circle cx="68" cy="38" r="36" fill="#000"/></mask><clipPath id="${id}c"><circle cx="50" cy="52" r="45"/></clipPath></defs>
-      <circle cx="50" cy="52" r="45" fill="#ffeb3b" mask="url(#${id})"/><circle cx="68" cy="38" r="36" fill="none" clip-path="url(#${id}c)"/>
-      <g fill="#fff59d" stroke-width="1.5"><polygon points="${star(84, 82, 7, 3, 5)}"/><polygon points="${star(90, 10, 5, 2, 5)}"/></g>
-      ${eyes(18, 54, 8, 28, 72, 8)}${door(44, 97, 16, 22)}` },
+      <circle cx="50" cy="56" r="31" fill="#ffca28"/>
+      ${carve("L", 51, 47, 0.45, "#fff8e1", "#8d4b00")}
+      ${eyes(39, 38, 7, 62, 38, 8)}<polygon points="47,44 53,44 50,47" fill="#6d4c41"/>${door(50, 97, 12, 14)}` },
+    M: { name: "MOON HOUSE", color: "#fbc02d", art: () => `
+      <circle cx="50" cy="54" r="42" fill="#fff59d"/>${shine(30, 30, 5, 8)}
+      <g fill="#fff176" stroke="#e6c94a" stroke-width="1.5"><circle cx="22" cy="62" r="5"/><circle cx="78" cy="66" r="6"/><circle cx="66" cy="20" r="3.5"/></g>
+      <g fill="#fff59d" stroke-width="1.5"><polygon points="${star(90, 88, 6, 2.5, 5)}"/><polygon points="${star(91, 10, 5, 2, 5)}"/></g>
+      ${carve("M", 50, 40, 0.5, "#ffb300", "#7a5200")}
+      ${eyes(33, 30, 7, 67, 30, 8)}${door(50, 97, 12, 14)}` },
     N: { name: "NEST HOUSE", color: "#795548", art: () => `
-      <polygon points="74,38 90,42 74,46" fill="#ffa000"/><circle cx="54" cy="42" r="24" fill="#42a5f5"/><path d="M34 46Q24 40 30 30" fill="#1e88e5"/>
-      ${eyes(48, 36, 7, 64, 36, 8)}
-      <path d="M4 60Q50 122 96 60Z" fill="#8d6e63"/><path d="M10 66Q50 92 90 66M16 74Q50 100 84 74M8 62L26 72M92 62L74 72" fill="none" stroke="#5d4037" stroke-width="2"/>
-      ${door(50, 92, 16, 20)}` },
+      <polygon points="70,30 86,34 70,38" fill="#ffa000"/><circle cx="54" cy="34" r="20" fill="#42a5f5"/><path d="M36 38Q26 32 32 22" fill="#1e88e5"/>
+      ${eyes(48, 30, 6, 62, 30, 7)}
+      <path d="M2 50Q50 130 98 50Z" fill="#8d6e63"/><path d="M6 54L22 62M94 54L78 62M10 52H90" fill="none" stroke="#5d4037" stroke-width="2"/>
+      ${carve("N", 42, 53, 0.38, "#efdcc0", "#3e2210")}
+      ${door(68, 82, 11, 14)}` },
     O: { name: "OCTOPUS HOUSE", color: "#ab47bc", art: () => `
       <g fill="none" stroke="#8e24aa" stroke-width="9"><path d="M20 58Q8 80 18 92Q24 96 26 90"/><path d="M34 62Q28 84 36 96"/><path d="M66 62Q72 84 64 96"/><path d="M80 58Q92 80 82 92Q76 96 74 90"/></g>
-      <path d="M12 66C10 10 90 10 88 66Q50 74 12 66Z" fill="#ab47bc"/>${shine(30, 30, 6, 10)}<g fill="#ce93d8" stroke="none"><circle cx="70" cy="28" r="4"/><circle cx="78" cy="40" r="3"/><circle cx="24" cy="52" r="3"/></g>
-      ${eyes(38, 44, 9, 62, 44, 10)}${door(50, 97, 16, 32)}` },
+      <path d="M12 66C10 10 90 10 88 66Q50 74 12 66Z" fill="#ab47bc"/>${shine(28, 30, 5, 8)}<circle cx="70" cy="26" r="3" fill="#ce93d8" stroke="none"/>
+      ${carve("O", 50, 33, 0.4, "#f3e5f5", "#3d0a4f")}
+      ${eyes(25, 46, 7, 75, 46, 8)}${door(50, 97, 14, 28)}` },
     P: { name: "PIG HOUSE", color: "#f06292", art: () => `
       <polygon points="16,34 20,6 40,24" fill="#f06292"/><polygon points="84,34 80,6 60,24" fill="#f06292"/>
-      <ellipse cx="50" cy="58" rx="42" ry="38" fill="#f8bbd0"/>${eyes(32, 44, 8, 68, 44, 9)}
-      <ellipse cx="50" cy="62" rx="15" ry="10" fill="#f48fb1"/><g fill="#ad1457" stroke="none"><ellipse cx="45" cy="62" rx="2.5" ry="3.5"/><ellipse cx="55" cy="62" rx="2.5" ry="3.5"/></g>
-      <circle cx="22" cy="66" r="5" fill="#f48fb1" stroke="none"/><circle cx="78" cy="66" r="5" fill="#f48fb1" stroke="none"/>${door(50, 97, 16, 22)}` },
+      <ellipse cx="50" cy="58" rx="42" ry="38" fill="#f8bbd0"/>
+      <ellipse cx="50" cy="34" rx="10" ry="7" fill="#f48fb1"/><g fill="#ad1457" stroke="none"><ellipse cx="46.5" cy="34" rx="2" ry="3"/><ellipse cx="53.5" cy="34" rx="2" ry="3"/></g>
+      ${carve("P", 50, 46, 0.5, "#fff", "#880e4f")}
+      ${eyes(28, 42, 8, 72, 42, 9)}<circle cx="20" cy="64" r="5" fill="#f48fb1" stroke="none"/><circle cx="80" cy="64" r="5" fill="#f48fb1" stroke="none"/>${door(50, 97, 12, 12)}` },
     Q: { name: "QUEEN HOUSE", color: "#fbc02d", art: () => `
-      <polygon points="8,94 8,26 29,52 50,10 71,52 92,26 92,94" fill="#ffca28"/>${shine(18, 60, 3, 14)}
+      <polygon points="8,94 8,26 29,52 50,10 71,52 92,26 92,94" fill="#ffca28"/>
       <g stroke-width="2"><circle cx="8" cy="24" r="5" fill="#e53935"/><circle cx="50" cy="9" r="6" fill="#1e88e5"/><circle cx="92" cy="24" r="5" fill="#43a047"/></g>
       <rect x="8" y="78" width="84" height="16" fill="#f9a825"/><g stroke-width="1.5"><circle cx="22" cy="86" r="4" fill="#e91e63"/><circle cx="78" cy="86" r="4" fill="#00acc1"/></g>
-      ${eyes(36, 60, 8, 64, 60, 9)}${door(50, 97, 16, 24)}` },
+      ${carve("Q", 50, 40, 0.45, "#fff8e1", "#7a5800")}
+      ${eyes(20, 58, 6.5, 80, 58, 7)}${door(50, 97, 12, 15)}` },
     R: { name: "RABBIT HOUSE", color: "#ec407a", art: () => `
       <ellipse cx="34" cy="26" rx="10" ry="24" fill="#fafafa" transform="rotate(-10 34 26)"/><ellipse cx="66" cy="26" rx="10" ry="24" fill="#fafafa" transform="rotate(14 66 26)"/>
       <ellipse cx="34" cy="28" rx="4" ry="16" fill="#f8bbd0" stroke="none" transform="rotate(-10 34 26)"/><ellipse cx="66" cy="28" rx="4" ry="16" fill="#f8bbd0" stroke="none" transform="rotate(14 66 26)"/>
-      <ellipse cx="50" cy="66" rx="38" ry="31" fill="#fafafa"/>${eyes(37, 58, 8, 63, 58, 9)}<ellipse cx="50" cy="69" rx="4" ry="3" fill="#f06292"/>
-      <path d="M14 70L32 72M86 70L68 72" stroke-width="2"/>${door(50, 97, 16, 20)}` },
+      <ellipse cx="50" cy="66" rx="38" ry="31" fill="#fafafa"/>
+      ${carve("R", 50, 55, 0.42, "#f8bbd0", "#880e4f")}
+      ${eyes(36, 46, 7, 64, 46, 8)}<ellipse cx="50" cy="51" rx="3.5" ry="2.5" fill="#f06292"/>
+      <path d="M14 70L30 72M86 70L70 72" stroke-width="2"/>${door(50, 97, 12, 11)}` },
     S: { name: "SUN HOUSE", color: "#ffa000", art: () => `
-      <polygon points="${star(50, 52, 48, 36, 14)}" fill="#ffa000"/><circle cx="50" cy="52" r="33" fill="#ffeb3b"/>${shine(36, 36, 6, 4)}
-      ${eyes(39, 46, 8, 61, 46, 9)}<circle cx="30" cy="60" r="4" fill="#ff8a65" stroke="none"/><circle cx="70" cy="60" r="4" fill="#ff8a65" stroke="none"/>${door(50, 97, 16, 22)}` },
+      <polygon points="${star(50, 52, 48, 36, 14)}" fill="#ffa000"/><circle cx="50" cy="52" r="33" fill="#ffeb3b"/>${shine(40, 26, 5, 3)}
+      ${carve("S", 50, 42, 0.45, "#ffb300", "#a33a00")}
+      ${eyes(32, 35, 7, 68, 35, 8)}<circle cx="27" cy="58" r="4" fill="#ff8a65" stroke="none"/><circle cx="73" cy="58" r="4" fill="#ff8a65" stroke="none"/>${door(50, 97, 12, 14)}` },
     T: { name: "TIGER HOUSE", color: "#f57c00", art: () => `
       <circle cx="22" cy="26" r="10" fill="#ff9800"/><circle cx="78" cy="26" r="10" fill="#ff9800"/><circle cx="22" cy="26" r="4" fill="#fff" stroke="none"/><circle cx="78" cy="26" r="4" fill="#fff" stroke="none"/>
-      <ellipse cx="50" cy="60" rx="40" ry="36" fill="#ff9800"/><g fill="none" stroke-width="4"><path d="M44 26L46 36M56 26L54 36M50 24V38M12 54L24 58M12 66L24 66M88 54L76 58M88 66L76 66"/></g>
-      ${eyes(36, 50, 8, 64, 50, 9)}<polygon points="45,62 55,62 50,67" fill="#3e2723"/>${door(50, 97, 16, 22)}` },
+      <ellipse cx="50" cy="60" rx="40" ry="36" fill="#ff9800"/><g fill="none" stroke-width="4"><path d="M44 26L46 32M56 26L54 32M50 25V33M12 54L24 58M12 66L24 66M88 54L76 58M88 66L76 66"/></g>
+      ${carve("T", 50, 48, 0.45, "#fff3e0", "#6d2c00")}
+      ${eyes(34, 40, 7, 66, 40, 8)}<polygon points="46,41 54,41 50,45" fill="#3e2723"/>${door(50, 97, 12, 12)}` },
     U: { name: "UMBRELLA HOUSE", color: "#1e88e5", art: () => `
       <rect x="22" y="48" width="56" height="49" fill="#fff3e0"/><path d="M50 4V10" stroke-width="4"/>
       <path d="M4 50Q50 -4 96 50Q85 42 73 50Q62 42 50 50Q38 42 27 50Q15 42 4 50Z" fill="#1e88e5"/><path d="M50 10Q38 30 27 50M50 10Q62 30 73 50" fill="none" stroke-width="2"/>
       <path d="M50 10Q42 30 50 50" fill="#ffeb3b" stroke-width="2"/>
-      <rect x="28" y="60" width="12" height="12" fill="#81d4fa"/><rect x="60" y="60" width="12" height="12" fill="#81d4fa"/>
-      ${eyes(30, 34, 6, 70, 34, 7)}${door(50, 97, 16, 26)}<path d="M84 50V86Q84 94 92 92" fill="none" stroke="#6d4c41" stroke-width="4"/>` },
+      ${carve("U", 50, 53, 0.42, "#ffcc80", "#7a4300")}
+      ${eyes(30, 34, 6, 70, 34, 7)}${door(50, 97, 12, 12)}<path d="M84 50V86Q84 94 92 92" fill="none" stroke="#6d4c41" stroke-width="4"/>` },
     V: { name: "VAN HOUSE", color: "#43a047", art: () => `
       <path d="M4 84V38Q4 30 12 30H64Q70 30 76 38L94 58V84Z" fill="#43a047"/><path d="M66 36L86 58H66Z" fill="#b3e5fc"/>
-      <rect x="12" y="38" width="22" height="16" rx="3" fill="#b3e5fc"/>${eyes(70, 50, 4.5, 79, 52, 5)}
+      ${eyes(70, 50, 4.5, 79, 52, 5)}
       <rect x="4" y="66" width="90" height="6" fill="#ffeb3b" stroke="none"/><circle cx="92" cy="72" r="3" fill="#fff59d"/>
+      ${carve("V", 22, 35, 0.38, "#e8f5e9", "#0f3d12")}
       ${door(48, 84, 18, 40, "#2e7d32")}<circle cx="24" cy="86" r="10" fill="#424242"/><circle cx="74" cy="86" r="10" fill="#424242"/><circle cx="24" cy="86" r="4" fill="#bdbdbd"/><circle cx="74" cy="86" r="4" fill="#bdbdbd"/>` },
     W: { name: "WATERMELON HOUSE", color: "#43a047", art: () => `
       <path d="M2 96A48 70 0 0 1 98 96Z" fill="#43a047"/><path d="M7 96A43 65 0 0 1 93 96Z" fill="#fff" stroke="none"/><path d="M11 96A39 61 0 0 1 89 96Z" fill="#ef5350" stroke="none"/>
-      <g fill="#222" stroke="none"><ellipse cx="26" cy="74" rx="2" ry="3.5"/><ellipse cx="74" cy="74" rx="2" ry="3.5"/><ellipse cx="50" cy="44" rx="2" ry="3.5"/><ellipse cx="40" cy="86" rx="2" ry="3.5"/><ellipse cx="62" cy="86" rx="2" ry="3.5"/></g>
-      ${eyes(38, 58, 8, 62, 58, 9)}${door(50, 97, 16, 22, "#2e7d32")}` },
+      <g fill="#222" stroke="none"><ellipse cx="26" cy="74" rx="2" ry="3.5"/><ellipse cx="74" cy="74" rx="2" ry="3.5"/><ellipse cx="20" cy="88" rx="2" ry="3.5"/><ellipse cx="80" cy="88" rx="2" ry="3.5"/></g>
+      ${carve("W", 50, 51, 0.42, "#ffe5e5", "#7a0000")}
+      ${eyes(38, 42, 6, 62, 42, 6.5)}${door(50, 97, 12, 12, "#2e7d32")}` },
     X: { name: "FOX HOUSE", color: "#ff7043", art: () => `
       <polygon points="12,44 14,4 40,28" fill="#ff7043"/><polygon points="88,44 86,4 60,28" fill="#ff7043"/><polygon points="14,4 17,18 24,14" fill="#3e2723"/><polygon points="86,4 83,18 76,14" fill="#3e2723"/>
-      <path d="M8 34Q10 70 50 97Q90 70 92 34Q50 18 8 34Z" fill="#ff7043"/><path d="M12 50Q24 80 50 97Q34 60 12 50ZM88 50Q76 80 50 97Q66 60 88 50Z" fill="#fff3e0"/>
-      ${eyes(34, 46, 8, 66, 46, 9)}<ellipse cx="50" cy="66" rx="5" ry="4" fill="#222"/>${door(50, 96, 14, 20)}` },
+      <path d="M8 34Q10 70 50 97Q90 70 92 34Q50 18 8 34Z" fill="#ff7043"/><path d="M12 50Q20 76 40 90Q28 64 12 50ZM88 50Q80 76 60 90Q72 64 88 50Z" fill="#fff3e0"/>
+      ${carve("X", 50, 46, 0.4, "#fff3e0", "#7a2400")}
+      ${eyes(30, 43, 7, 70, 43, 8)}<ellipse cx="50" cy="39" rx="4" ry="3" fill="#222"/>${door(50, 96, 12, 14)}` },
     Y: { name: "YO-YO HOUSE", color: "#e53935", art: () => `
-      <path d="M50 14Q42 6 50 0" fill="none" stroke-width="2"/><circle cx="50" cy="56" r="42" fill="#e53935"/><circle cx="50" cy="56" r="27" fill="#ef9a9a"/><circle cx="50" cy="56" r="5" fill="#fff"/>
-      ${shine(26, 36, 5, 9)}${eyes(36, 48, 8, 64, 48, 9)}${door(50, 97, 16, 22)}` },
+      <path d="M50 14Q42 6 50 0" fill="none" stroke-width="2"/><circle cx="50" cy="56" r="42" fill="#e53935"/><circle cx="50" cy="56" r="27" fill="#ef9a9a"/>
+      ${shine(22, 32, 4, 7)}
+      ${carve("Y", 50, 36, 0.5, "#fff", "#7f0000")}
+      ${eyes(21, 48, 7, 79, 48, 8)}${door(50, 97, 12, 14)}` },
     Z: { name: "ZEBRA HOUSE", color: "#424242", art: () => `
       <polygon points="38,14 42,2 46,12 50,0 54,12 58,2 62,14" fill="#222"/><ellipse cx="26" cy="22" rx="6" ry="12" fill="#fff" transform="rotate(-25 26 22)"/><ellipse cx="74" cy="22" rx="6" ry="12" fill="#fff" transform="rotate(25 74 22)"/>
-      <ellipse cx="50" cy="52" rx="32" ry="42" fill="#fff"/><g fill="#222" stroke="none"><path d="M18 40Q30 44 34 36L28 30Q20 34 18 40Z"/><path d="M82 40Q70 44 66 36L72 30Q80 34 82 40Z"/><path d="M40 16Q50 24 60 16L58 24Q50 28 42 24Z"/><path d="M20 58Q28 62 32 56L30 50Q22 52 20 58Z"/><path d="M80 58Q72 62 68 56L70 50Q78 52 80 58Z"/></g>
-      <ellipse cx="50" cy="80" rx="22" ry="16" fill="#9e9e9e"/>${eyes(38, 44, 8, 62, 44, 9)}<g fill="#222" stroke="none"><ellipse cx="42" cy="74" rx="3" ry="2"/><ellipse cx="58" cy="74" rx="3" ry="2"/></g>${door(50, 97, 14, 18)}` },
+      <ellipse cx="50" cy="52" rx="32" ry="42" fill="#fff"/><g fill="#222" stroke="none"><path d="M18 40Q30 44 34 36L28 30Q20 34 18 40Z"/><path d="M82 40Q70 44 66 36L72 30Q80 34 82 40Z"/><path d="M40 16Q50 24 60 16L58 24Q50 28 42 24Z"/><path d="M20 58Q28 62 32 56L30 50Q22 52 20 58Z"/><path d="M80 58Q72 62 68 56L70 50Q78 52 80 58Z"/><path d="M22 74Q30 78 34 72L32 66Q24 68 22 74Z"/><path d="M78 74Q70 78 66 72L68 66Q76 68 78 74Z"/></g>
+      ${carve("Z", 50, 43, 0.45, "#9e9e9e", "#111")}
+      ${eyes(36, 33, 7, 64, 33, 8)}${door(50, 97, 12, 14)}` },
   };
   // 🏠 Every building in every place, by id: ABC Town's are its letters ("A"), 3 Letter Lake's "lake-a"…, Vocabulary
   // Village's "vv-numbers"…, Phonics Farm's "farm-a"… (added by js/explore-places.js etc.). kind: "letter" | "vowel" | "words" | "sound" | "phonics".
