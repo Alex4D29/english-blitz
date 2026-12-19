@@ -457,8 +457,10 @@
     const paceMs = game.duration || 5000;
     const seed = Math.floor(Math.random() * 1e9);
     match.result = null;
-    match.sides = match.sideEls.map((S, i) => {
+    match.sides = []; // (filled as each copy is made, so ctx.say can check the sides before it while the game starts)
+    match.sideEls.forEach((S, i) => {
       const side = { i, S, state: "playing", t0: performance.now() + START_LOCK, pauseFrom: 0, pauseTo: 0, paused: 0, frozenAt: 0, onTimeout: [], onEnd: [], cleanup: null, timers: [], rafs: [] };
+      match.sides.push(side);
       const sideAlive = () => alive() && side.state === "playing";
       const elapsed = (now) => {
         let p = side.paused;
@@ -502,6 +504,8 @@
         choiceRows: (R, N, o = {}) => C().choiceRows(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o }),
         choiceSteps: (R, N, o = {}) => C().choiceSteps(ctx.items, C().gameType(list.type), R, N, { canSpeak: F().canSpeak(), ...o, sameTarget: true }),
         gapSteps: (R, N, o = {}) => C().gapSteps(ctx.items, C().gameType(list.type), R, N, { slow: true, ...o }),
+        matchPairs: (N) => C().matchPairs(ctx.items, C().gameType(list.type), N),
+        sortSets: (n) => C().sortSets(ctx.items, C().gameType(list.type), n),
         phonics: { pics: C().startPics, set: (t, a, b) => C().phonicsSet(ctx.items, t, a, b) },
       };
       // Same seed for both halves: the same target and board.
@@ -510,7 +514,6 @@
       try { side.cleanup = game.start(ctx) || null; } catch (err) { console.error(`versus ${game.id} start:`, err); side.state = "broken"; }
       finally { Math.random = rnd; }
       setTimeout(() => { if (alive()) S.game.classList.remove("locked"); }, START_LOCK);
-      return side;
     });
     if (match.sides.some((s) => s.state === "broken")) { later(nextRound, 300); return; }
     // The clocks (one per side: rhythm games pause their own between targets).
