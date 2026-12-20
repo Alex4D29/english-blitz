@@ -112,11 +112,11 @@
         const o = $(".dm-out");
         if (PIC.has(w)) {
           const isNew = keep(m, w);
-          if (window.ExploreQuests && window.ExploreQuests.made(m.id, w, $(".dm-out"))) shelf(); // someone in town wanted this (js/explore-quests.js)
           out.innerHTML = `<span class="dm-big">${PIC.get(w)}</span><span class="dm-word">${red(w)}</span>${isNew ? `<span class="dm-new">NEW!</span>` : ""}`;
           o.className = "dm-out pop";
           C().say(w);
           C().sfx.happy();
+          if (window.Backpack && window.Backpack.put(w, PIC.get(w), o)) shelf(); // into your 🎒 (js/explore-quests.js)
           if (isNew) {
             shelf();
             const slot = $(`.dm-slot[data-w="${w}"]`); if (slot) { slot.classList.remove("just"); void slot.offsetWidth; slot.classList.add("just"); }
