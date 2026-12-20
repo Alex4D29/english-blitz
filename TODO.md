@@ -9,8 +9,8 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Explore
 - [x] **Slower walking.** Tap close by = slow walk, tap far away = today's speed (you chose this over double tap).
-- [x] **ABC Town: carved houses.** You chose carving over letter-shaped houses: each house is still its picture with its BIG capital carved in (all 26 pushed). Still to do with the babies: a little letter asks "Where is BIG D?"
-- [ ] **ABC Town: every house has a missing little letter.** Some cry and run around (Big & Little already does this), some hide. Build this together with the letter houses.
+- [x] **ABC Town: carved houses.** You chose carving over letter-shaped houses: each house is still its picture with its BIG capital carved in (all 26 pushed). (The babies now ask "BIG D?" too: done with the next item.)
+- [x] **ABC Town: every house has a missing little letter.** One baby per screen cries on the road; the rest hide behind other houses, peeking out and giggling. Tap: PEEKABOO!, then it asks "BIG D?" and follows you home. Cleared the city lamps, the W–Z samurai and drum out of the way.
 - [ ] **Backpack.** Things you find go in it. People want things ("I'm hungry!"), and you give them something from it. Any right kind of thing works (apple or banana). A wrong thing makes them sad. A right thing = a funny reaction (the thin man eats it and gets fat). Try it in one place first.
 
 ## Adventure

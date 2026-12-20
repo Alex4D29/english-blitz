@@ -7,7 +7,10 @@
 //      - another house: that capital peeks out, "Not my baby!", and the baby cries again. After 2 wrong
 //        houses, the right one glows. No losing.
 //  · Tap the baby again to put it down. Leaving ABC Town sends it back to where it was.
-// When a baby's home, the next lost one on that screen toddles in. HUD: 👶 n/26. All 26: ALL HOME!
+// Every other lost baby on a screen HIDES (2026-12-20, your idea: every house has its missing little letter):
+// behind another house on its screen, peeking out now and then with a giggle. Tap it: PEEKABOO!, and it toddles
+// after you like a crying one. When a baby's home and nobody's left to cry on the road, one of the hiders comes
+// out crying. HUD: 👶 n/26. All 26: ALL HOME!
 // Saved per player: wwe.explore.babies = ["a", "b", …].
 (function () {
   "use strict";
@@ -26,6 +29,7 @@
   let wrong = 0;        // wrong houses tried with this baby
   let follow = null;    // MutationObserver keeping the baby beside you
   let lost = {};        // screen index → its wandering baby element
+  let hiding = {};      // letter → its hiding baby element (behind another house on its screen)
 
   // ---------- Drawing ----------
   const EYES = `<span class="bb-eyes"><span class="bb-eye"><i></i></span><span class="bb-eye r"><i></i></span><span class="bb-tear"></span><span class="bb-tear r"></span></span>`;
@@ -39,13 +43,18 @@
   // ---------- Lost babies wandering the road ----------
   const screenLetters = (i) => P.screens[i].blds.filter((L) => X.BLDS[L] && X.BLDS[L].kind === "letter");
   function nextFor(i) {
-    const left = screenLetters(i).filter((L) => !isHome(L.toLowerCase()) && !(carry && carry.L === L));
+    const left = screenLetters(i).filter((L) => !isHome(L.toLowerCase()) && !(carry && carry.L === L) && !hiding[L]);
     return left.length ? left[Math.floor(Math.random() * left.length)] : null;
   }
   function spawn(i, walkIn, want) {
     if (!world || !world.isConnected || P.id !== "abc" || lost[i]) return;
-    const L = want || nextFor(i);
-    if (!L) return;
+    let L = want || nextFor(i);
+    if (!L) { // (nobody free: a hider comes out to cry on the road)
+      const h = screenLetters(i).filter((x) => hiding[x] && !hiding[x].dataset.found);
+      if (!h.length) return;
+      L = h[Math.floor(Math.random() * h.length)];
+      hiding[L].remove(); delete hiding[L];
+    }
     const el = document.createElement("button");
     el.className = "fo bb bb-lost patrol"; el.dataset.l = L;
     el.setAttribute("aria-label", `little ${L.toLowerCase()}`);
@@ -69,8 +78,71 @@
     [620, 560, 500].forEach((f, j) => C().sfx.tone(f, 0.16, "sine", quiet ? 0.04 : 0.07, j * 0.17));
   }
 
+  // ---------- Hiding babies (behind another house on their screen, peeking out) ----------
+  function hideAll(i) {
+    const s = P.screens[i], hw = api.houseHalf();
+    const who = screenLetters(i).filter((L) => !isHome(L.toLowerCase()) && !(carry && carry.L === L) && !hiding[L] && !(lost[i] && lost[i].dataset.l === L));
+    const used = new Set(Object.values(hiding).map((el) => el.dataset.spot));
+    // every other house on the screen has two sides to hide behind
+    const spots = s.blds.filter((H) => X.BLDS[H]).flatMap((H) => [[H, -1], [H, 1]]).filter(([H, d]) => !used.has(H + d)).sort(() => Math.random() - 0.5);
+    who.forEach((L) => {
+      const k = spots.findIndex(([H]) => H !== L);
+      if (k < 0) return;
+      const [H, side] = spots.splice(k, 1)[0];
+      hideOne(i, L, H, side, hw);
+    });
+  }
+  function hideOne(i, L, H, side, hw) {
+    const hp = api.housePos(H);
+    const el = document.createElement("button");
+    el.className = "fo bb bb-hider"; el.dataset.l = L; el.dataset.spot = H + side;
+    el.setAttribute("aria-label", `little ${L.toLowerCase()}, hiding`);
+    el.style.setProperty("--dir", side);
+    el.innerHTML = `<span class="fo-face"><span class="fo-in">${babyHtml(L)}</span></span>`;
+    api.place(el, i, hp.x + side * hw * 0.62, hp.y - 9, api.zOf(hp.r, hp.y) - 3); // (behind the house at window height, clear of the pals by the door)
+    el.querySelector(".fo-face").style.animationDelay = `${-Math.random() * 4}s`;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (carry && carry.el === el) return putDown(); // (found and with you: tap again to put it down)
+      found(el, i, hp, side);
+    });
+    hiding[L] = el;
+    // a little giggle now and then, so you know someone's there
+    const giggle = () => {
+      if (!el.isConnected || el.dataset.found) return;
+      if (onScreen(i) && !api.busy()) {
+        api.bubble(el, "hee hee!");
+        [1047, 1175, 1047].forEach((f, j) => C().sfx.tone(f, 0.07, "sine", 0.035, j * 0.09));
+      }
+      api.later(giggle, 7000 + Math.random() * 6000);
+    };
+    api.later(giggle, 3000 + Math.random() * 6000);
+  }
+  // Found you! It jumps out from behind the house, PEEKABOO!, then toddles after you.
+  function found(el, i, hp, side) {
+    if (el.dataset.found) return;
+    el.dataset.found = "1";
+    const L = el.dataset.l;
+    el.classList.add("bb-found");
+    el.style.zIndex = api.zOf(hp.r, 99);
+    el.style.transition = "left .45s cubic-bezier(.3,1.5,.5,1), top .45s";
+    el.style.left = api.worldLeft({ ...hp, x: hp.x + side * api.houseHalf() * 1.35 });
+    el.style.top = api.worldTop({ ...hp, y: hp.y + 4 });
+    api.bubble(el, "PEEKABOO!");
+    C().say("Peekaboo!");
+    [523, 784, 1047].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.08, j * 0.08));
+    api.burst(el, "✨", 2);
+    api.later(() => {
+      if (!el.isConnected) return;
+      delete hiding[L];
+      el.classList.remove("bb-hider", "bb-found");
+      el.style.transition = "";
+      pickUp(el, i, true);
+    }, 900);
+  }
+
   // ---------- Carrying ----------
-  function pickUp(el, i) {
+  function pickUp(el, i, hid) {
     const L = el.dataset.l;
     if (carry && carry.el === el) return putDown();
     if (carry) putDown(true);
@@ -78,11 +150,11 @@
     const left = getComputedStyle(el).left;
     el.classList.remove("patrol", "bb-lost"); el.style.animation = "none"; el.style.left = left;
     el.classList.add("bb-carry");
-    delete lost[i];
+    if (!hid) delete lost[i];
     carry = { L, el, from: i };
     wrong = 0;
     C().say(`Little ${L.toLowerCase()}! Where is big ${L}?`);
-    api.bubble(el, `${L}?`);
+    api.bubble(el, `BIG ${L}?`);
     api.act(el, 700);
     [660, 880].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.08, j * 0.08));
     stickTo(el);
@@ -96,7 +168,9 @@
     el.remove();
     world.querySelectorAll(".bb-glow").forEach((h) => h.classList.remove("bb-glow"));
     if (!silent) { C().sfx.tone(300, 0.1, "triangle", 0.06); }
-    spawn(from, false); // (it goes back to wandering its own screen)
+    const L = el.dataset.l;
+    if (!lost[from]) spawn(from, false, L); // (it goes back to wandering its own screen,
+    else hideAll(from);                     //  or to hiding, if someone's already crying on the road)
     api.hud();
   }
   // Keep the baby beside you: copy your position, a beat later, so it toddles after you.
@@ -206,13 +280,14 @@
 
   // ---------- Hooks ----------
   X.hooks.town.push((p, w, a) => {
-    api = a; P = p; world = w; lost = {};
+    api = a; P = p; world = w; lost = {}; hiding = {};
     if (follow) { follow.disconnect(); follow = null; }
     if (P.id !== "abc") { carry = null; return; }
     load().forEach((l) => { if (X.BLDS[l.toUpperCase()]) sitter(l.toUpperCase()); });
     const was = carry; carry = null;
     if (was) spawn(was.from, false, was.L);
     P.screens.forEach((_, i) => spawn(i, false));
+    P.screens.forEach((_, i) => hideAll(i));
     w.addEventListener("click", houseTap, true);
     if (was) { // (back out of a room with a baby: it's still with you)
       const el = lost[was.from] && lost[was.from].dataset.l === was.L ? lost[was.from] : null;
@@ -252,7 +327,7 @@
   background:radial-gradient(circle at 50% 50%,#c2185b 0 18%,transparent 19%),conic-gradient(from 45deg,#ec407a 0 25%,transparent 0 50%,#ec407a 0 75%,transparent 0);border-radius:30%}
 #explore .bb.bb-lost .fo-in{animation:bbSob .5s ease-in-out infinite alternate}
 @keyframes bbSob{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-3%)}}
-#explore .bb.patrol .fo-face{animation:none}
+#explore .bb.bb.patrol .fo-face{animation:none} /* (doubled .bb: beats explore.js's foTurn, which flipped b into d) */
 #explore .bb-carry{transition-property:left,top,opacity,scale;transition-timing-function:linear;transition-delay:.12s;translate:55% 0;pointer-events:auto}
 #explore .bb-carry.walk .fo-in{animation:bbToddle .25s ease-in-out infinite alternate}
 @keyframes bbToddle{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(-8%)}}
@@ -265,6 +340,10 @@
 #explore .bb-mum{pointer-events:none;animation:bbOut .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bbOut{from{scale:.2;opacity:0}}
 #explore .bb-mum.bb-bye{transition:scale .5s,opacity .5s;scale:.2;opacity:0}
+#explore .bb-hider .fo-face{animation:bbHide 4s ease-in-out infinite}
+@keyframes bbHide{0%,35%,100%{transform:translateX(0)}48%,80%{transform:translateX(calc(var(--dir) * 60%)) rotate(calc(var(--dir) * 8deg))}}
+#explore .bb-found .fo-face{animation:none}
+#explore .bb-found .fo-in{animation:bbJoy .3s ease-in-out infinite alternate}
 #explore .bb-home .fo-in{animation:foBob 1.6s ease-in-out infinite alternate}
 #explore .bb-peek{position:absolute;left:50%;bottom:4%;width:42%;transform:translateX(-50%);z-index:3;pointer-events:none;animation:bbPeek 1.8s ease-in-out forwards}
 #explore .bb-peek .bb-body{width:100%}

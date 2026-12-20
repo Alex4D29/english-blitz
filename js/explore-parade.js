@@ -23,7 +23,7 @@
     { s: 2, x: 8, y: 52, letters: "KLMN" },
     { s: 3, x: 91, y: 50, letters: "OPQR" },
     { s: 4, x: 7, y: 52, letters: "STUV" },
-    { s: 5, x: 12, y: 50, letters: "WXYZ" },
+    { s: 5, x: 5, y: 52, letters: "WXYZ" }, // (by the pine, clear of the babies hiding behind W)
   ];
 
   const load = () => { const v = C().storage.get(KEY, []); return Array.isArray(v) ? v : []; };
