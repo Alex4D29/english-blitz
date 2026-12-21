@@ -79,6 +79,7 @@
   .alt-al.zapped .alt-frizz { opacity:1; }
   .alt-al.zapped .alt-body { filter:brightness(.7); }
   .alt-sign { left:50%; top:62%; transform:translate(-50%, -50%); padding:1px 7px; background:#fff; border:3px solid #111; border-radius:9px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:3; }
+  .alt-sign .pic-img { width:1.7em; height:1.7em; } /* (pictures bigger: they were tiny on the signs) */
   .alt-al.grab .alt-sign { box-shadow:0 0 0 4px #fff, 0 0 0 8px #ffd400; }
   .alt-al.hint .alt-sign { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
   .alt-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }

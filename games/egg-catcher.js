@@ -57,6 +57,7 @@
   .egc-egg { position:absolute; left:0; top:0; width:var(--ez); height:calc(var(--ez) * 1.2); z-index:4; pointer-events:none; }
   .egc-shell { position:absolute; inset:0; background:radial-gradient(circle at 35% 30%, #fff 0 25%, #fff6e6 60%, #f0dcc0); border:4px solid #111; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; }
   .egc-sign { position:absolute; left:50%; top:56%; transform:translate(-50%, -50%); padding:0 5px; background:#fff; border:3px solid #111; border-radius:8px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; }
+  .egc-sign .pic-img { width:1.8em; height:1.8em; } /* (pictures bigger: they were tiny on the signs) */
   .egc-egg.right .egc-sign { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
   .egc-goo { position:absolute; width:calc(var(--ez) * 1.4); height:calc(var(--ez) * .5); margin-left:calc(var(--ez) * -.7); z-index:2; pointer-events:none;
     background:radial-gradient(circle at 50% 50%, #ffc400 0 22%, transparent 23%), radial-gradient(ellipse 50% 40% at 50% 55%, #fffbe8 0 96%, transparent 100%); }

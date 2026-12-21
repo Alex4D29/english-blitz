@@ -64,6 +64,7 @@
     background-image:repeating-linear-gradient(0deg, transparent 0 14%, rgba(0,0,0,.18) 14% 17%), radial-gradient(circle at 50% 40%, #ffe08a 0 30%, #ff6a3d 70%); box-shadow:0 0 22px 6px rgba(255,160,60,.55); }
   .nin-cap { left:28%; right:28%; height:12%; background:#ffd400; border:3px solid #111; border-radius:3px; } .nin-cap.t { top:2%; } .nin-cap.b { bottom:2%; }
   .nin-sign { left:50%; top:50%; transform:translate(-50%, -50%); padding:1px 6px; background:#fff; border:3px solid #111; border-radius:9px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:2; }
+  .nin-sign .pic-img { width:1.7em; height:1.7em; } /* (pictures bigger: they were tiny on the lanterns) */
   .nin-lan.right .nin-sign { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
   .nin-lan.gone { opacity:0; transform-origin:50% 50%; transition:opacity .25s; }
   .nin-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }

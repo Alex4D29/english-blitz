@@ -96,6 +96,7 @@
     font-size:calc(var(--ms) * .4); line-height:1; white-space:nowrap; box-shadow:0 4px 0 rgba(0,0,0,.3); }
   .mt-sign::after { content:""; position:absolute; left:50%; top:100%; width:4px; height:calc(var(--ms) * .12); margin-left:-2px; background:#111; }
   .mt-sign.pic { font-size:calc(var(--ms) * .4); }
+  .mt-sign.pic { height:auto; padding:3px 6px; } .mt-sign.pic .pic-img { width:1.75em; height:1.75em; } /* (pictures bigger: they were tiny on the signs) */
   .mt-m.caught.right .mt-eye::after { width:24%; height:24%; left:38%; top:38%; animation:none; }
   .mt-m.caught.right .mt-mouth { border-radius:50%; width:26%; left:52%; }
   /* Crying in the cage: googly eyes stay round, pupils droop to the bottom; a small sad frown (no open mouth) */
