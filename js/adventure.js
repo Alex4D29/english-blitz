@@ -117,6 +117,14 @@
   .aw-sea { position:relative; flex:1; min-height:0; border:5px solid #111; border-radius:24px; overflow:hidden; box-shadow:0 7px 0 #111;
     background:radial-gradient(circle at 20% 30%, rgba(255,255,255,.18) 0 8%, transparent 9%) 0 0 / 120px 90px,
       radial-gradient(circle at 70% 60%, rgba(255,255,255,.12) 0 6%, transparent 7%) 0 0 / 90px 70px, linear-gradient(#5cc4ff, #1e7fd6); }
+  .aw-sea.art { background:#2b90c7 center / contain no-repeat; }
+  .aw-sea.art .aw-isle .land, .aw-sea.art .aw-isle .ic { display:none; }
+  .aw-sea.art .aw-isle .lbl { top:88%; }
+  .aw-sea.art .aw-isle .st { top:auto; bottom:18%; font-size:calc(var(--iz) * .15); }
+  .aw-sea.art .aw-isle.locked::before { content:""; position:absolute; inset:-6% -22%; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(236,242,248,.95) 55%, rgba(236,242,248,.7) 75%, transparent); }
+  .aw-sea.art .aw-isle.locked .lock { top:46%; font-size:calc(var(--iz) * .28); }
+  .aw-sea.art .aw-isle.beaten .crown { right:-4%; top:-8%; }
   .aw-fish { font-size:clamp(1.2rem, 4vw, 1.8rem); opacity:.7; animation:aw-swim 2.4s ease-in-out infinite alternate; }
   .aw-isle { position:absolute; width:var(--iz); height:var(--iz); margin:calc(var(--iz) / -2) 0 0 calc(var(--iz) / -2); border:0; padding:0; background:none; font:inherit;
     cursor:pointer; touch-action:manipulation; z-index:2; }
@@ -393,7 +401,12 @@
   // 🌍 THE WORLD MAP (the teacher's idea): the sea with all the islands on a dotted route, your character on
   // their ship beside the island they're at. Tap an open island: the ship sails there, then the close-up
   // SAILING TO… scene, then that island's map. Locked islands are grey under clouds with a 🔒.
-  const WORLD = [[13, 86], [38, 80], [63, 87], [87, 80], [80, 52], [52, 56], [22, 50], [16, 18], [46, 22], [80, 18]]; // % positions, in route order
+  const WORLD = [[13, 86], [38, 80], [63, 87], [87, 80], [80, 52], [52, 56], [22, 50], [16, 18], [46, 22], [80, 18]]; // % positions, in route order (no picture)
+  // 🖼️ The painted world map (2026-12-21, your picture, img/maps/world.webp, 1344×756): every island is drawn in it,
+  // so the buttons sit on top of the drawings. Where each island's middle is, in % of the picture.
+  const WORLD_ART = { src: "img/maps/world.webp", w: 1344, h: 756, at: {
+    jungle: [13, 59], ninja: [85, 19], funfair: [31, 37], nursery: [50, 61], cottage: [68, 38],
+    sea: [86, 60], space: [14, 19], frosty: [50, 17], sands: [70, 81], stadium: [30, 83] } };
   // 🎵 Music (2026-12-19, you asked): the world map (and the sailing scene) plays music/adventure/adventure-world.mp3
   // (the menu tune until that file exists); an island's own track starts when you arrive on its map, and the
   // same track carries on into its levels (frame.js runTrack plays island-<id> too, so it doesn't restart).
@@ -431,9 +444,17 @@
     sea.className = "aw-sea";
     root.append(top, sea);
     const W = sea.clientWidth, H = sea.clientHeight;
-    const iz = Math.max(64, Math.min(W * 0.17, H * 0.23, 140)); // (10 islands: a little smaller)
+    const art = ISLANDS.every((isl) => WORLD_ART.at[isl.id]);
+    // The picture fits whole (contain), centred, with its own sea colour around it, so no island is ever cut off.
+    const fs = Math.min(W / WORLD_ART.w, H / WORLD_ART.h), ox = (W - WORLD_ART.w * fs) / 2, oy = (H - WORLD_ART.h * fs) / 2;
+    const iz = art ? Math.max(56, WORLD_ART.w * fs * 0.15) : Math.max(64, Math.min(W * 0.17, H * 0.23, 140)); // (10 islands: a little smaller)
     sea.style.setProperty("--iz", `${iz}px`);
-    const pt = (k) => ({ x: (WORLD[k][0] / 100) * W, y: (WORLD[k][1] / 100) * H });
+    if (art) { sea.classList.add("art"); sea.style.backgroundImage = `url(${WORLD_ART.src})`; }
+    const pt = (k) => {
+      if (!art) return { x: (WORLD[k][0] / 100) * W, y: (WORLD[k][1] / 100) * H };
+      const [px, py] = WORLD_ART.at[ISLANDS[k].id];
+      return { x: ox + (px / 100) * WORLD_ART.w * fs, y: oy + (py / 100) * WORLD_ART.h * fs };
+    };
     // The sea route between the islands.
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "ad-path");
@@ -441,7 +462,7 @@
     for (let k = 1; k < ISLANDS.length; k++) { const a = pt(k - 1), b = pt(k); d += ` Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + (k % 2 ? 50 : -50)} ${b.x} ${b.y}`; }
     svg.innerHTML = ""; // (no route line: the islands are open in any order)
     sea.appendChild(svg);
-    ["🐟", "🐳", "⛵", "🐙", "🦈"].forEach((e, k) => {
+    if (!art) ["🐟", "🐳", "⛵", "🐙", "🦈"].forEach((e, k) => {
       const f = document.createElement("div"); f.className = "ad-deco aw-fish"; f.textContent = e;
       f.style.left = `${[55, 90, 8, 48, 92][k]}%`; f.style.top = `${[88, 46, 38, 12, 90][k]}%`;
       f.style.animationDelay = `${-k * 0.7}s`;
@@ -476,7 +497,7 @@
     ship.querySelector(".me").appendChild(captain("var(--mez)"));
     ship.insertBefore(crew(3).row, ship.querySelector(".me"));
     sea.appendChild(ship);
-    const dock = (k) => { const c = pt(k); return { x: c.x - iz * 0.75, y: c.y + iz * 0.3 }; };
+    const dock = (k) => { const c = pt(k); return { x: c.x - iz * (art ? 0.85 : 0.75), y: c.y + iz * (art ? -0.25 : 0.3) }; }; // (painted map: beside the island, clear of its name)
     const place = (q) => { ship.style.transform = `translate(${q.x}px, ${q.y}px)`; };
     place(dock(at));
     let busy = false;

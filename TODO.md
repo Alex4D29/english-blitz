@@ -17,7 +17,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
   - [x] Every place (2026-12-21): B + P letter monsters in ABC Town, a BIG giant + a LITTLE fairy in Sight City, a muddy pig + a scarecrow who wants clothes in Phonics Farm.
 
 ## Adventure
-- [ ] **New overworld map** (`Pictures/English Dash pictures/maps/adventureoverworldmap.webp`) goes in the game.
+- [x] **New overworld map** (`Pictures/English Dash pictures/maps/adventureoverworldmap.webp`) goes in the game.
 - [ ] **Tap the map to move.** Tap anywhere on the sea and the ship sails there, going around islands, not over them. It only docks when you tap an island.
 - [ ] **Prompts for island logos** (one per island, same style).
 
