@@ -39,7 +39,11 @@
     .pic-img { display:inline-block; position:relative; background:var(--pic) center / contain no-repeat !important;
       padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
       text-shadow:none !important; -webkit-text-stroke:0 !important; }
-    .pic-img > .pic-glyph { opacity:0; }`;
+    .pic-img > .pic-glyph { opacity:0; }
+    /* In the games, pictures are drawn 30% bigger than the emoji they replace (2026-12-21, you asked: big pictures are
+       easier to see). The emoji was sized like a letter, but a picture needs more room to read at a glance. Signs and
+       buttons that fit round their picture grow with it. A game can set its own size: .xx .pic-img { width:…; height:… }. */
+    :where(#game, #versus) .pic-img { width:1.3em; height:1.3em; vertical-align:middle; } /* (:where keeps it weak, so a game's own size wins) */`;
   document.head.appendChild(css);
   // Load them all up front, so a picture never pops in after the emoji.
   urlFor.forEach((u) => { new Image().src = u; });

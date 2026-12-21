@@ -131,6 +131,7 @@
   .fi-tag { position:absolute; left:23%; right:27%; top:12%; bottom:12%; display:flex; align-items:center; justify-content:center;
     background:#fff; border:3px solid #111; border-radius:999px; line-height:1; color:#111; font-weight:900; white-space:nowrap; overflow:visible; }
   .fi-fish.left .fi-tag { left:27%; right:23%; }
+  .fi-tag .pic-img { width:1.05em; height:1.05em; } /* (the tag is a fixed size and already fits its picture: not the 30% bigger the other games use) */
   .fi-alert { position:absolute; left:50%; top:-58%; font-size:calc(var(--fh) * .5); line-height:1; transform:translateX(-50%) scale(0);
     transition:transform .15s cubic-bezier(.2,1.8,.4,1); display:flex; align-items:center; gap:4px; white-space:nowrap; pointer-events:none; }
   .fi-tap { font-size:.42em; font-weight:900; color:#111; background:#fff; border:3px solid #111; border-radius:999px;
