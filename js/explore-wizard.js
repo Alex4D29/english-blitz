@@ -113,6 +113,7 @@
           C().sfx.tone(1568, 0.25, "sine", 0.08);
           const w = cur(), isNew = keep(w);
           if (Q()) Q().made(MID, w, $(".wz-card"));
+          if (window.Backpack) window.Backpack.put(w, magic ? WORDS[i][2] : WORDS[i][1], $(".wz-card")); // into your 🎒 (js/explore-quests.js)
           if (isNew) {
             shelf();
             const s = $(`.dm-slot[data-w="${w}"]`); if (s) { s.classList.remove("just"); void s.offsetWidth; s.classList.add("just"); }

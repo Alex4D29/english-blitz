@@ -118,6 +118,7 @@
           draw(l, "right"); bump(pic, "yay");
           const isNew = keep(e, w);
           if (Q()) Q().made(e.id, w, card);
+          if (window.Backpack) window.Backpack.put(w, p, card); // into your 🎒 (js/explore-quests.js)
           C().say(w); C().sfx.happy();
           const sp = document.createElement("div"); sp.className = "ls-spark";
           sp.innerHTML = [...Array(8).keys()].map((k) => `<i style="--a:${k * 45}deg">✨</i>`).join(""); card.appendChild(sp); setTimeout(() => sp.remove(), 1200);

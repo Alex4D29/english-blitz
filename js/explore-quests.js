@@ -47,6 +47,48 @@
       <path d="M32 76H68L63 97H37Z" fill="#d1663d"/><rect x="29" y="72" width="42" height="8" rx="3" fill="#e57d4f"/>`),
     lines: ["I'm so thirsty!"], bub: ["THIRSTY!"], burst: "💧" };
 
+  // ---------- Kinds of things (any of the right kind works, from any place's machines) ----------
+  const KINDS = {
+    food: ["ham", "cob", "pot", "can", "fish", "chip", "egg", "cake", "apple", "pizza", "jam", "nut", "pear", "watermelon"],
+    drink: ["cup", "mug", "sip", "milk"],
+    hat: ["hat", "cap"],
+    ride: ["car", "bus", "boat", "bike", "taxi", "ship", "train", "plane", "truck", "rocket", "jet", "van"],
+    pet: ["dog", "cat", "pup", "pig", "hen", "cow", "fish", "frog", "duck", "bird", "horse", "cub", "rat", "ram", "chick", "goat", "hog"],
+  };
+
+  // 🐦 the seagull (Sound Sands): white, grey wings, a big yellow beak; a lump goes down its neck at each gulp
+  TF.FOLK.seagull = { art: () => S(`<path d="M44 80V95M56 80V95" stroke="#ff9800" stroke-width="4"/><path d="M37 96H51M49 96H63" stroke="#ff9800" stroke-width="4"/>
+      <path d="M72 62L92 54L86 72Z" fill="#b0bec5"/><ellipse class="bp-gbelly" cx="52" cy="64" rx="25" ry="19" fill="#fff"/>
+      <path class="bp-wing" d="M34 56Q16 62 28 78Q44 76 48 62Z" fill="#b0bec5"/>
+      <path d="M44 50Q42 40 46 34" fill="none" stroke="#fff" stroke-width="12"/><path d="M38 52Q36 40 40 32M52 50Q50 40 54 34" fill="none" stroke-width="2.5"/>
+      <circle cx="48" cy="28" r="15" fill="#fff"/>
+      ${eye(43, 24, 6)}${eye(55, 23, 7)}<path d="M58 30L84 34L58 40Z" fill="#ffc107"/><circle cx="78" cy="35" r="2.5" fill="#e53935" stroke="none"/>`),
+    lines: ["Mine! Mine!"], bub: ["MINE!"], burst: "🪶" };
+  // 🛹 the kid who wants a ride (Sound Sands): a red helmet, a striped top; each ride zooms off and comes back
+  TF.FOLK.rider = { art: () => S(`<rect x="37" y="76" width="10" height="20" rx="4" fill="#1565c0"/><rect x="53" y="76" width="10" height="20" rx="4" fill="#1565c0"/>
+      <ellipse cx="42" cy="97" rx="8" ry="3.5" fill="#e53935"/><ellipse cx="58" cy="97" rx="8" ry="3.5" fill="#e53935"/>
+      <path d="M32 54L22 44M68 54L78 44" stroke="#ffcc99" stroke-width="6"/>
+      <rect x="32" y="48" width="36" height="32" rx="10" fill="#fff"/><path d="M32 58H68M32 68H68" stroke="#43a047" stroke-width="5"/><rect x="32" y="48" width="36" height="32" rx="10" fill="none"/>
+      <circle cx="50" cy="32" r="16" fill="#ffcc99"/><path d="M33 30Q33 12 50 12Q67 12 67 30Z" fill="#e53935"/><path d="M33 30H72" stroke-width="3"/><circle cx="50" cy="16" r="2" fill="#fff" stroke="none"/>
+      ${eye(44, 34, 5.5)}${eye(56, 33, 6.5)}<path d="M44 42Q50 47 56 42" fill="none"/>`),
+    lines: ["I want to go for a ride!"], bub: ["VROOM?"], burst: "💨" };
+  // 🐶 the lonely kid (Vocabulary Village): pigtails, a sad little face until pets come along beside her
+  TF.FOLK.petkid = { art: () => S(`<rect x="38" y="78" width="10" height="18" rx="4" fill="#ffcc99"/><rect x="52" y="78" width="10" height="18" rx="4" fill="#ffcc99"/>
+      <ellipse cx="43" cy="97" rx="8" ry="3.5" fill="#6a1b9a"/><ellipse cx="57" cy="97" rx="8" ry="3.5" fill="#6a1b9a"/>
+      <path d="M50 46L28 82H72Z" fill="#ab47bc"/><path d="M34 56L24 70M66 56L76 70" stroke="#ffcc99" stroke-width="6"/>
+      <circle cx="24" cy="26" r="8" fill="#6d4c41"/><circle cx="76" cy="26" r="8" fill="#6d4c41"/>
+      <circle cx="50" cy="30" r="17" fill="#ffcc99"/><path d="M33 28Q34 10 50 11Q66 10 67 28Q58 18 50 22Q42 18 33 28Z" fill="#6d4c41"/>
+      ${eye(43, 30, 6)}${eye(57, 29, 5)}<path class="bp-sad" d="M44 42Q50 38 56 42" fill="none"/><path class="bp-glad" d="M42 39Q50 48 58 39Z" fill="#7a1a2a"/>`),
+    lines: ["I'm lonely!"], bub: ["LONELY!"], burst: "💔" };
+  // 👶 the crying baby (Vocabulary Village): a big head, one curl, a huge crying mouth, tears; a drink and it falls asleep
+  TF.FOLK.baby = { art: () => S(`<ellipse cx="50" cy="82" rx="24" ry="15" fill="#fff"/><path d="M28 80Q50 92 72 80" fill="none" stroke="#90caf9" stroke-width="3"/>
+      <path d="M30 70L20 62M70 70L80 62" stroke="#ffcc99" stroke-width="7"/><ellipse cx="50" cy="66" rx="20" ry="14" fill="#81d4fa"/>
+      <circle cx="50" cy="36" r="24" fill="#ffcc99"/><path d="M48 12Q42 2 52 4Q58 6 52 12" fill="none" stroke="#6d4c41" stroke-width="3"/>
+      <g class="bp-cry"><path d="M36 30L44 34L36 37M64 30L56 34L64 37" fill="none" stroke-width="3"/><ellipse cx="50" cy="48" rx="10" ry="8" fill="#7a1a2a"/>
+        <path class="bp-tear" d="M38 38Q34 54 36 66" fill="none" stroke="#4fc3f7" stroke-width="4"/><path class="bp-tear" d="M62 38Q66 54 64 66" fill="none" stroke="#4fc3f7" stroke-width="4"/></g>
+      <g class="bp-zz" style="display:none"><path d="M36 34Q40 38 44 34M56 34Q60 38 64 34" fill="none" stroke-width="3"/><path d="M45 47Q50 51 55 47" fill="none"/><circle cx="38" cy="42" r="3.5" fill="#ff8a80" stroke="none"/><circle cx="62" cy="42" r="3.5" fill="#ff8a80" stroke="none"/></g>`),
+    lines: ["Waaah!"], bub: ["WAAAH!"], burst: "💧" };
+
   // ---------- Who wants what ----------
   // place, folk (TownFolk id), at (where they stand), takes: words that are the right kind, pics: the thought cloud,
   // max: how many they'll take before they're done (a visit), keep: done for good (the pirate), lines.
@@ -61,7 +103,7 @@
       chest: { s: 3, x: 74, y: 33 },
     },
     {
-      id: "thin-food", place: "lake", folk: "thinman", at: { s: 1, x: 60, y: 40, z: 1.35 }, takes: ["ham", "cob", "pot", "can"], pics: ["🍖", "🌽", "🍲", "🥫"], max: 3,
+      id: "thin-food", place: "lake", folk: "thinman", at: { s: 1, x: 60, y: 40, z: 1.35 }, takes: KINDS.food, pics: ["🍖", "🌽", "🍲", "🍎", "🍕"], max: 3,
       ask: "I'm so hungry! Can I have something to eat?",
       wait: "I'm still hungry! Something to eat, please!",
       no: "No! I can't eat that!",
@@ -70,7 +112,7 @@
       after: ["I'm full! Thank you!", "Burp! Too much food!"],
     },
     {
-      id: "cold-hat", place: "lake", folk: "coldman", at: { s: 0, x: 67, y: 34, z: 1.35 }, takes: ["hat", "cap"], pics: ["🎩", "🧢"], max: 3,
+      id: "cold-hat", place: "lake", folk: "coldman", at: { s: 0, x: 67, y: 34, z: 1.35 }, takes: KINDS.hat, pics: ["🎩", "🧢"], max: 3,
       ask: "Brrr! My head is so cold! Can I have a hat?",
       wait: "Brrr! My head is still cold! A hat, please!",
       no: "No! I want a hat!",
@@ -79,7 +121,7 @@
       after: ["My head is so warm! Thank you!", "Look at all my hats!"],
     },
     {
-      id: "flower-drink", place: "lake", folk: "flower", at: { s: 2, x: 85, y: 57, z: 1.4 }, takes: ["cup", "mug", "sip"], pics: ["🥤", "☕", "🧃"], max: 3,
+      id: "flower-drink", place: "lake", folk: "flower", at: { s: 2, x: 85, y: 57, z: 1.4 }, takes: KINDS.drink, pics: ["🥤", "☕", "🧃", "🥛"], max: 3,
       ask: "I'm so thirsty! Can I have a drink?",
       wait: "I'm still thirsty! A drink, please!",
       no: "No! I want a drink!",
@@ -87,8 +129,44 @@
       bub: ["SLURP!", "SLURP!", "TA-DA!"],
       after: ["Thank you for my drink!", "I'm a happy flower!"],
     },
+    {
+      id: "gull-food", place: "sands", folk: "seagull", at: { s: 1, x: 33, y: 40, z: 1.3 }, takes: KINDS.food, pics: ["🐟", "🍟", "🍕"], max: 3,
+      ask: "Squawk! I'm hungry! Give me food! Mine! Mine!",
+      wait: "Squawk! Food! Mine! Mine!",
+      no: "Squawk! That's not food!",
+      yum: ["Gulp! Mine!", "Gulp! Mine! Mine!", "Gulp! Wheee! Look at me fly!"],
+      bub: ["GULP!", "MINE!", "WHEEE!"],
+      after: ["Squawk! I'm full!", "Mine! Mine! Thank you!"],
+    },
+    {
+      id: "ride-kid", place: "sands", folk: "rider", at: { s: 0, x: 34, y: 30, z: 1.3 }, takes: KINDS.ride, pics: ["🚢", "🚗", "🚀", "🚌"], max: 3,
+      ask: "I want to go for a ride! Can I have a car, or a boat, or a rocket?",
+      wait: "I want to go for a ride!",
+      no: "I can't ride that!",
+      yum: ["Wheee! Vroom vroom!", "Zoom! Here I go!", "Whoosh! That was fun!"],
+      bub: ["WHEEE!", "ZOOM!", "WHOOSH!"],
+      after: ["That was so fun! Thank you!", "Vroom vroom!"],
+    },
+    {
+      id: "pet-kid", place: "vocab", folk: "petkid", at: { s: 0, x: 50, y: 32, z: 1.3 }, takes: KINDS.pet, pics: ["🐶", "🐱", "🐸", "🐴"], max: 3,
+      ask: "I'm so lonely! Can I have a pet?",
+      wait: "I'm still lonely! A pet, please!",
+      no: "That's not a pet!",
+      yum: ["A pet! Hello, friend!", "Another pet! Yay!", "Three pets! I'm not lonely now!"],
+      bub: ["HELLO!", "YAY!", "HOORAY!"],
+      after: ["I love my pets! Thank you!", "Look at my pets!"],
+    },
+    {
+      id: "baby-drink", place: "vocab", folk: "baby", at: { s: 2, x: 50, y: 34, z: 1.6 }, takes: KINDS.drink, pics: ["🥛", "🥤", "🧃"], max: 1,
+      ask: "Waaah! Waaah! The baby is thirsty! Give the baby a drink!",
+      wait: "Waaah! A drink, please!",
+      no: "Waaah! Waaah! That's not a drink!",
+      yum: ["Glug glug glug... burp! Zzz... zzz..."],
+      bub: ["BURP!"],
+      after: ["Shh! The baby is sleeping!", "Zzz... zzz..."],
+    },
   ];
-  const BLANKS = 3; // empty sticker spaces after the real ones: more friends to help one day
+  const BLANKS = 1; // empty sticker spaces after the real ones: more friends to help one day
 
   const load = () => { const v = C().storage.get(KEY, {}); return v && typeof v === "object" ? v : {}; };
   const state = (q) => load()[q.id];
@@ -170,11 +248,12 @@
   // How each helper looks after `n` right things
   function look(el, q, n) {
     el.dataset.st = n;
-    if (q.folk === "coldman") {
-      let hats = el.querySelector(".bp-hats");
-      if (!hats) { hats = document.createElement("span"); hats.className = "bp-hats"; el.querySelector(".fo-face").appendChild(hats); }
-      hats.innerHTML = (el._hats || []).map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
-    }
+    const got = el._got || [];
+    const box = (cls) => { let b = el.querySelector(`.${cls}`); if (!b) { b = document.createElement("span"); b.className = cls; el.querySelector(".fo-face").appendChild(b); } return b; };
+    if (q.folk === "coldman") box("bp-hats").innerHTML = got.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
+    if (q.folk === "petkid") box("bp-pets").innerHTML = got.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
+    if (q.folk === "rider") box("bp-ride").innerHTML = got.length ? `<i>${got[got.length - 1]}</i>` : "";
+    if (q.folk === "baby") { const z = n >= 1; el.querySelector(".bp-cry").style.display = z ? "none" : ""; el.querySelector(".bp-zz").style.display = z ? "" : "none"; box("bp-zzz").textContent = z ? "💤" : ""; }
   }
   const CHEST = (open) => `<svg viewBox="0 -24 100 114" aria-hidden="true" style="overflow:visible"><g stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     ${open ? `<g stroke="none"><circle cx="34" cy="40" r="8" fill="#ffd23f"/><circle cx="50" cy="35" r="9" fill="#ffc400"/><circle cx="66" cy="40" r="8" fill="#ffd23f"/><path d="M44 30l6-12 6 12z" fill="#e91e63"/></g>
@@ -213,7 +292,7 @@
     QUESTS.filter((q) => q.place === P.id).forEach((q) => {
       const el = world.querySelector(`.fo-${q.folk}`);
       if (!el) return;
-      if (!q.keep) { stage[q.id] = 0; el._hats = []; }
+      if (!q.keep) { stage[q.id] = 0; el._got = []; }
       el.classList.add("bp-folk");
       look(el, q, q.keep ? 0 : stage[q.id]);
       think(el, q);
@@ -269,12 +348,17 @@
       if (!right) return nope(q, el, w, pic);
       if (q.keep) return pirate(q, el);
       const n = (stage[q.id] = (stage[q.id] || 0) + 1);
-      if (q.folk === "coldman") el._hats.push(pic);
+      (el._got = el._got || []).push(pic);
       look(el, q, n);
       el.classList.remove("bp-yum"); void el.offsetWidth; el.classList.add("bp-yum");
       C().say(`${UP(w) === "SIP" ? "Juice" : w}! ${q.yum[n - 1]}`);
       a.bubble(el, q.bub[n - 1]);
-      if (q.folk === "thinman") { a.burst(el, n >= q.max ? "💨" : "😋", 3); [300, 240].forEach((f, j) => C().sfx.tone(f, 0.08, "square", 0.06, j * 0.14)); }
+      const last = n >= q.max;
+      if (q.folk === "thinman") { a.burst(el, last ? "💨" : "😋", 3); [300, 240].forEach((f, j) => C().sfx.tone(f, 0.08, "square", 0.06, j * 0.14)); }
+      else if (q.folk === "seagull") { a.burst(el, last ? "🪶" : "😋", 3); C().sfx.sweep(500, 200, 0.2, "square", 0.05); if (last) { el.classList.remove("bp-fly"); void el.offsetWidth; el.classList.add("bp-fly"); [600, 800, 1000, 800, 1200].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.06, 0.3 + j * 0.2)); } }
+      else if (q.folk === "rider") { el.classList.remove("bp-zoom"); void el.offsetWidth; el.classList.add("bp-zoom"); C().sfx.sweep(150, 900, 0.9, "sawtooth", 0.05); a.burst(el, "💨", 3); }
+      else if (q.folk === "petkid") { a.burst(el, "💕", 3); [660, 880, 990].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.08, j * 0.1)); }
+      else if (q.folk === "baby") { a.burst(el, "💤", 3); [523, 392, 330, 262].forEach((f, j) => C().sfx.tone(f, 0.3, "sine", 0.07, 0.8 + j * 0.35)); }
       else if (q.folk === "coldman") { a.burst(el, n >= q.max ? "🔥" : "✨", 3); C().sfx.sweep(300, 900, 0.25, "triangle", 0.06); }
       else { a.burst(el, n >= q.max ? "🌸" : "💧", n >= q.max ? 5 : 3); C().sfx.sweep(700, 250, 0.3, "sine", 0.08); }
       if (n >= q.max) {
@@ -439,6 +523,39 @@
 #explore .fo-flower[data-st="3"] .bp-sad{display:none}
 #explore .fo-flower[data-st="3"] .bp-head{transform-box:fill-box;transform-origin:50% 50%;animation:bpSway 1.2s ease-in-out infinite alternate}
 @keyframes bpSway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+/* 🐦 the seagull gulps; full, it takes off for a loop */
+#explore .fo-seagull .bp-gbelly{transform-box:fill-box;transform-origin:50% 50%;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+#explore .fo-seagull[data-st="1"] .bp-gbelly{transform:scale(1.12)}
+#explore .fo-seagull[data-st="2"] .bp-gbelly{transform:scale(1.25)}
+#explore .fo-seagull[data-st="3"] .bp-gbelly{transform:scale(1.35)}
+#explore .fo-seagull .bp-wing{transform-box:fill-box;transform-origin:90% 20%}
+#explore .fo-seagull.bp-fly .bp-wing{animation:bpFlap .15s ease-in-out 16 alternate}
+@keyframes bpFlap{to{transform:rotate(-40deg)}}
+#explore .fo-seagull.bp-fly .fo-face{animation:bpLoop 2.6s ease-in-out}
+@keyframes bpLoop{20%{translate:0 -50%}40%{translate:90% -100%;rotate:-90deg}60%{translate:0 -140%;rotate:-200deg}80%{translate:-90% -90%;rotate:-320deg}100%{translate:0 0;rotate:-360deg}}
+#explore .fo-seagull.bp-yum .fo-in{animation:bpChomp .7s ease-in-out}
+/* 🛹 the rider sits on the newest ride and zooms off and back */
+#explore .fo-rider .fo-face{position:relative}
+#explore .bp-ride{position:absolute;left:50%;bottom:-14%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+#explore .bp-ride i{font-style:normal;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .95);line-height:1;display:block}
+#explore .fo-rider[data-st]:not([data-st="0"]) svg{translate:0 -22%}
+#explore .fo-rider.bp-zoom .fo-face{animation:bpZoom 2.2s ease-in-out}
+@keyframes bpZoom{10%{translate:-12% 0}45%{translate:900% -10%}45.1%{translate:-900% -10%}85%{translate:6% 0}100%{translate:0 0}}
+/* 🐶 pets come and stand beside the lonely kid, hopping */
+#explore .fo-petkid .fo-face{position:relative}
+#explore .bp-pets{position:absolute;left:78%;bottom:0;display:flex;align-items:flex-end;pointer-events:none}
+#explore .bp-pets i{font-style:normal;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .5);line-height:1;animation:bpHop .7s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -.25s)}
+@keyframes bpHop{to{transform:translateY(-30%)}}
+#explore .fo-petkid .bp-glad{display:none}
+#explore .fo-petkid[data-st]:not([data-st="0"]) .bp-glad{display:inline}
+#explore .fo-petkid[data-st]:not([data-st="0"]) .bp-sad{display:none}
+/* 👶 the baby cries until it has a drink, then sleeps */
+#explore .fo-baby .fo-face{position:relative}
+#explore .fo-baby .bp-tear{stroke-dasharray:8 6;animation:bpTears .5s linear infinite}
+@keyframes bpTears{to{stroke-dashoffset:-14}}
+#explore .fo-baby[data-st="0"] .fo-in{animation:bpWail .3s ease-in-out infinite alternate}
+@keyframes bpWail{to{transform:scale(1.05,.96)}}
+#explore .bp-zzz{position:absolute;right:-10%;top:-10%;font-size:calc(min(8.5vw,12vh) * .4);line-height:1;pointer-events:none;animation:qxBob 1.4s ease-in-out infinite alternate}
 /* 😢 the wrong thing */
 #explore .bp-folk.bp-cry .fo-in{animation:bpNo .45s ease-in-out 3}
 @keyframes bpNo{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}

@@ -13,6 +13,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [x] **ABC Town: every house has a missing little letter.** One baby per screen cries on the road; the rest hide behind other houses, peeking out and giggling. Tap: PEEKABOO!, then it asks "BIG D?" and follows you home. Cleared the city lamps, the W–Z samurai and drum out of the way.
 - [ ] **Backpack.** Things you find go in it. People want things ("I'm hungry!"), and you give them something from it. Any right kind of thing works (apple or banana). A wrong thing makes them sad. A right thing = a funny reaction (the thin man eats it and gets fat). Try it in one place first.
   - [x] Pilot in 3 Letter Lake (2026-12-20): machines fill the 🎒; cold man (hats stack), thin man (gets fat), droopy flower (drinks and blooms), pirate (map). Test on the iPad, then spread to the other places.
+  - [x] Spread (2026-12-21): every picture machine fills the 🎒; any food/drink/hat/ride/pet from anywhere works; seagull + ride kid in Sound Sands, lonely pet kid + crying baby in Vocabulary Village.
 
 ## Adventure
 - [ ] **New overworld map** (`Pictures/English Dash pictures/maps/adventureoverworldmap.webp`) goes in the game.

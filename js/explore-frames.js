@@ -173,6 +173,7 @@
       sp.innerHTML = [...Array(10).keys()].map((k) => `<i style="--a:${k * 36}deg">✨</i>`).join(""); frame.appendChild(sp); setTimeout(() => sp.remove(), 1300);
       const isNew = keep(f, w);
       if (Q()) Q().made(f.id, w, frame);
+      if (window.Backpack) window.Backpack.put(w, pic(w), frame); // into your 🎒 (js/explore-quests.js)
       if (isNew) {
         shelf();
         const s = $(`.dm-slot[data-w="${w}"]`); if (s) bump(s, "just");

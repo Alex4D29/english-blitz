@@ -120,6 +120,7 @@
         if (pic) {
           const isNew = keep(m, w);
           if (Q() && Q().made(m.id, w, o)) shelf();
+          if (window.Backpack) window.Backpack.put(w, pic, o); // into your 🎒 (js/explore-quests.js)
           out.innerHTML = `<span class="dm-big">${pic}</span><span class="dm-word">${red(w)}</span>${isNew ? `<span class="dm-new">NEW!</span>` : ""}`;
           o.className = "bm-out pop"; inn.classList.add("happy");
           C().say(w); C().sfx.happy();
