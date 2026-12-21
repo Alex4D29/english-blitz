@@ -13,11 +13,11 @@
     howTo: (list) => ({ en: {
       steps: [
         ["👂", "Listen! The pitcher shouts what to hit as it throws the ball."],
-        ["⚾", "Wait for the ball to reach you (the plate lights up)…"],
-        ["🏏", "…then tap the button below with what you heard. The right one is a HOME RUN! Hit 2 to win."],
+        ["⚾", "Wait for the ball to reach you. The buttons are red until it's close…"],
+        ["🏏", "…then they light up: tap the one with what you heard. The right one is a HOME RUN! Hit 2 to win."],
       ],
       tips: [
-        "Too early? Wait for the ball!",
+        "Red buttons don't work. Wait for the ball!",
         "The wrong button, or no swing, is a STRIKE. Three strikes and you're out!",
         "Tap the pitcher to hear it again.",
         "When the game speeds up, the ball comes faster.",
@@ -29,7 +29,6 @@
     homer: "HOME RUN!",
     strike: "STRIKE!",
     out: "STRIKE OUT!",
-    wait: "WAIT FOR IT!",
     zoneWait: "WAIT…",   // on the hit zone while the ball is on its way (red)
     zoneHit: "HIT!",     // …and when it's in range (green)
     listen: "🔊",
@@ -60,9 +59,12 @@
   .bb-sign { flex:1; max-width:150px; height:var(--sh); padding:0 6px; font:inherit; cursor:pointer; touch-action:manipulation;
     background:#fff; color:#111; border:5px solid #111; border-radius:16px; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; line-height:1; white-space:nowrap; overflow:hidden; }
   .bb-sign .tx { font-size:var(--sf); }
-  .bb.ready .bb-sign { box-shadow:0 0 0 5px #ffd400, 0 5px 0 #111; animation:bb-ready .3s ease-in-out infinite alternate; }
-  .bb-sign.right { background:#b8ffcf; box-shadow:0 0 0 5px #fff, 0 0 0 10px #00b86b; }
-  .bb-sign.bad { background:#ff5a6e; color:#fff; }
+  /* Red (locked: a tap does nothing) until the ball is in the green zone, then white with a yellow ring.
+     No sway: the old pulse used the zone's translateX(-50%), so the buttons slid side to side. */
+  .bb-sign { background:#ffc2cb; border-color:#c4102f; box-shadow:0 6px 0 #c4102f; color:#7a0a1d; transition:background .1s, border-color .1s, box-shadow .1s; }
+  .bb.ready .bb-sign { background:#fff; color:#111; border-color:#111; box-shadow:0 0 0 5px #ffd400, 0 5px 0 #111; }
+  .bb-sign.right { background:#b8ffcf; color:#111; border-color:#111; box-shadow:0 0 0 5px #fff, 0 0 0 10px #00b86b; }
+  .bb-sign.bad { background:#ff5a6e; color:#fff; border-color:#111; }
   .bb-plate { position:absolute; left:50%; bottom:5%; width:70px; height:24px; transform:translateX(-50%); background:#fff; border:4px solid #111; clip-path:polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); z-index:2; }
   .bb-park.ready .bb-plate { background:#b8ffcf; }
   .bb-plate { z-index:3; }
@@ -98,13 +100,12 @@
   .bb-word { position:absolute; left:50%; top:42%; transform:translate(-50%, -50%) rotate(-8deg); font-size:2.6rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill;
     text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:bb-word 1s ease-out forwards; }
   .bb-word.bad { color:#fff; } .bb-word.small { font-size:1.6rem; }
-  @keyframes bb-ready { to { transform:translateX(-50%) scale(1.06); } }
   @keyframes bb-goggle { 0%, 100% { transform:translate(-16%, 0); } 50% { transform:translate(16%, -12%); } }
   @keyframes bb-laugh { from { transform:translate(-50%, -100%) rotate(-5deg); } to { transform:translate(-50%, -106%) rotate(5deg); } }
   @keyframes bb-pop { from { transform:scale(.3); } }
   @keyframes bb-word { from { opacity:1; transform:translate(-50%, -50%) rotate(-8deg) scale(.5); } 25% { transform:translate(-50%, -60%) rotate(-8deg) scale(1.15); }
     75% { opacity:1; } to { opacity:0; transform:translate(-50%, -100%) rotate(-8deg); } }
-  @media@media (prefers-reduced-motion: reduce) { .bb-peye i, .bb.ready .bb-sign, .bb-word, .bb-pitcher.laugh { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .bb-peye i, .bb-word, .bb-pitcher.laugh { animation:none !important; } }
   `;
   function injectCss() {
     if (document.getElementById("bb-css")) return;
@@ -254,10 +255,7 @@
       }
       function swing(i) {
         if (done || ctx.ended || swung) return;
-        if (state !== "fly" || (performance.now() - t0) / flyMs < 0.62) { // too early: no penalty
-          if (state === "fly") word(TEXT.wait, true, true);
-          return;
-        }
+        if (state !== "fly" || (performance.now() - t0) / flyMs < 0.62) return; // red buttons: a tap does nothing
         swung = true;
         state = "hit";
         park.classList.remove("ready"); wrap.classList.remove("ready");
