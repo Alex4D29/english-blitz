@@ -125,6 +125,7 @@
     background:radial-gradient(closest-side, rgba(236,242,248,.95) 55%, rgba(236,242,248,.7) 75%, transparent); }
   .aw-sea.art .aw-isle.locked .lock { top:46%; font-size:calc(var(--iz) * .28); }
   .aw-sea.art .aw-isle.beaten .crown { right:-4%; top:-8%; }
+  .aw-sea.art .aw-ship { --sz:calc(var(--iz) * .55); } /* (painted map: a smaller ship, so it fits between the islands) */
   .aw-fish { font-size:clamp(1.2rem, 4vw, 1.8rem); opacity:.7; animation:aw-swim 2.4s ease-in-out infinite alternate; }
   .aw-isle { position:absolute; width:var(--iz); height:var(--iz); margin:calc(var(--iz) / -2) 0 0 calc(var(--iz) / -2); border:0; padding:0; background:none; font:inherit;
     cursor:pointer; touch-action:manipulation; z-index:2; }
@@ -145,6 +146,12 @@
   .aw-ship .sail { left:44%; bottom:28%; width:46%; height:58%; border:4px solid #111; border-radius:4px 20px 4px 4px; background:repeating-linear-gradient(180deg, #fff 0 18%, #e8173c 18% 30%); }
   .aw-ship .me { left:0; bottom:24%; }
   .aw-ship > * { animation:aw-bob 1.1s ease-in-out infinite alternate; } /* (on the parts: the ship itself is placed with transform) */
+  .aw-wake { position:absolute; width:calc(var(--iz) * .22); height:calc(var(--iz) * .1); margin:calc(var(--iz) * -.05) 0 0 calc(var(--iz) * -.11); border-radius:50%;
+    border:3px solid rgba(255,255,255,.85); pointer-events:none; z-index:1; animation:aw-wake .9s ease-out forwards; }
+  .aw-tap { position:absolute; width:calc(var(--iz) * .5); height:calc(var(--iz) * .25); margin:calc(var(--iz) * -.125) 0 0 calc(var(--iz) * -.25); border-radius:50%;
+    border:4px solid #fff; pointer-events:none; z-index:1; animation:aw-tap .7s ease-out forwards; }
+  @keyframes aw-wake { from { opacity:.9; transform:scale(.5); } to { opacity:0; transform:scale(1.6); } }
+  @keyframes aw-tap { from { opacity:1; transform:scale(.3); } to { opacity:0; transform:scale(1.5); } }
   @keyframes aw-bob { from { translate:0 0; rotate:-3deg; } to { translate:0 -6%; rotate:3deg; } }
   @keyframes aw-swim { to { translate:16px -6px; } }
   /* ⛵ Sailing to an island: sky, sea, the island growing on the horizon, your ship bobbing over the waves */
@@ -498,25 +505,147 @@
     ship.insertBefore(crew(3).row, ship.querySelector(".me"));
     sea.appendChild(ship);
     const dock = (k) => { const c = pt(k); return { x: c.x - iz * (art ? 0.85 : 0.75), y: c.y + iz * (art ? -0.25 : 0.3) }; }; // (painted map: beside the island, clear of its name)
-    const place = (q) => { ship.style.transform = `translate(${q.x}px, ${q.y}px)`; };
-    place(dock(at));
+    let facing = 1; // (1 → right, -1 ← left: the ship turns to face where it's going)
+    const place = (q) => { ship.style.transform = `translate(${q.x}px, ${q.y}px)` + (facing < 0 ? " scaleX(-1)" : ""); };
     let busy = false;
+    // ⛵ Tap the sea to sail (2026-12-21, your idea): tap anywhere on the sea and the ship sails there, going
+    // around the islands (each island is a no-go circle; a path is found on a grid, then straightened out).
+    // It only docks when you tap an island. Tap again while sailing and it changes course.
+    // An island's no-go oval: the island and its name tag below it, nudged down because the ship is drawn above
+    // the point it sails on (the dock sits just outside it).
+    const RX = iz * 0.62, RY = iz * 0.72; // (top edge at the top of the drawing; bottom edge a ship's height below the name)
+    const rocks = ISLANDS.map((_, k) => { const c = pt(k); return { x: c.x, y: c.y + iz * 0.22 }; });
+    const ov = (q, c) => Math.hypot((q.x - c.x) / RX, (q.y - c.y) / RY);
+    const wet = (q, r = 1) => q.x > 4 && q.y > 4 && q.x < W - 4 && q.y < H - 4 && rocks.every((c) => ov(q, c) >= r);
+    const clear = (a, b, r = 1) => { // does the straight line a→b keep out of every island?
+      const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 6));
+      for (let i = 1; i < n; i++) if (!wet({ x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n }, r * 0.97)) return false;
+      return true;
+    };
+    // The nearest clear water to a point (the islands are packed close, so a dock or a tap can land in a
+    // neighbour's oval).
+    function nearestWet(q) {
+      if (wet(q)) return q;
+      for (let d = 6; d < Math.max(W, H); d += 6) {
+        for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * Math.PI * 2, t = { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d };
+          if (wet(t, 1.02)) return t;
+        }
+      }
+      return q;
+    }
+    const berth = ISLANDS.map((_, k) => nearestWet(dock(k)));
+    let pos = berth[at];
+    place(pos);
+    // A path round the islands. Where they're packed too close to squeeze between, it tries again with
+    // smaller ovals before giving up and going straight.
+    function route(a, b) {
+      for (const r of [1, 0.85, 0.7, 0.55]) { const p = findPath(a, b, r); if (p) return p; }
+      return [b];
+    }
+    function findPath(a, b, r) {
+      if (clear(a, b, r)) return [b];
+      const G = Math.max(10, iz * 0.12), cols = Math.ceil(W / G), rows = Math.ceil(H / G);
+      const cell = (q) => Math.min(cols - 1, Math.max(0, Math.floor(q.x / G))) + Math.min(rows - 1, Math.max(0, Math.floor(q.y / G))) * cols;
+      const mid = (i) => ({ x: (i % cols + 0.5) * G, y: (Math.floor(i / cols) + 0.5) * G });
+      const s0 = cell(a), g0 = cell(b);
+      const h = (i) => { const m = mid(i), e = mid(g0); return Math.hypot(m.x - e.x, m.y - e.y); };
+      const dist = new Map([[s0, 0]]), from = new Map(), open = [s0], done = new Set();
+      while (open.length) {
+        let bi = 0;
+        for (let j = 1; j < open.length; j++) if (dist.get(open[j]) + h(open[j]) < dist.get(open[bi]) + h(open[bi])) bi = j;
+        const c = open.splice(bi, 1)[0];
+        if (c === g0) break;
+        if (done.has(c)) continue;
+        done.add(c);
+        const cx = c % cols, cy = Math.floor(c / cols);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx, ny = cy + dy;
+          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const n = nx + ny * cols;
+          if (done.has(n) || (n !== g0 && !wet(mid(n), r))) continue;
+          if (dx && dy && (!wet(mid(cx + dx + cy * cols), r) || !wet(mid(cx + (cy + dy) * cols), r))) continue; // (no cutting corners)
+          const nd = dist.get(c) + (dx && dy ? 1.414 : 1) * G;
+          if (!dist.has(n) || nd < dist.get(n)) { dist.set(n, nd); from.set(n, c); open.push(n); }
+        }
+      }
+      if (!from.has(g0)) return null;
+      const cells = [];
+      for (let c = g0; c !== s0; c = from.get(c)) cells.unshift(mid(c));
+      cells[cells.length - 1] = b;
+      // Straighten it out: from each point, jump to the furthest point still in a clear line.
+      const out = [];
+      let cur = a, i = 0;
+      while (i < cells.length) {
+        let j = cells.length - 1;
+        while (j > i && !clear(cur, cells[j], r)) j--;
+        out.push(cells[j]); cur = cells[j]; i = j + 1;
+      }
+      return out;
+    }
+    let path = [], then = null, sailing = false, lastT = 0, wakeT = 0;
+    const speed = Math.max(140, iz * 2.4); // px a second
+    function steer(ts) {
+      if (!root.contains(ship)) { sailing = false; return; }
+      const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0;
+      lastT = ts;
+      let step = speed * dt;
+      while (step > 0 && path.length) {
+        const t = path[0], dx = t.x - pos.x, dy = t.y - pos.y, d = Math.hypot(dx, dy);
+        if (Math.abs(dx) > 2) facing = dx < 0 ? -1 : 1;
+        if (d <= step) { pos = { ...t }; path.shift(); step -= d; } else { pos = { x: pos.x + dx / d * step, y: pos.y + dy / d * step }; step = 0; }
+      }
+      place(pos);
+      if ((wakeT += dt) > 0.12 && path.length) { wakeT = 0; wake(pos); }
+      if (path.length) { requestAnimationFrame(steer); return; }
+      sailing = false; lastT = 0;
+      ship.classList.remove("go");
+      const f = then; then = null;
+      if (f) f();
+    }
+    function sailTo(b, onArrive) {
+      path = reduce() ? [b] : route(pos, b);
+      then = onArrive || null;
+      ship.classList.add("go");
+      if (!sailing) { sailing = true; lastT = 0; requestAnimationFrame(steer); }
+    }
+    function wake(q) {
+      const w = document.createElement("div");
+      w.className = "aw-wake";
+      w.style.left = `${q.x}px`; w.style.top = `${q.y}px`;
+      sea.appendChild(w);
+      setTimeout(() => w.remove(), 900);
+    }
+    sea.addEventListener("pointerdown", (e) => {
+      if (busy || e.target.closest(".aw-isle")) return;
+      C().unlock();
+      const r = sea.getBoundingClientRect();
+      let q = { x: e.clientX - r.left, y: e.clientY - r.top };
+      // A tap on land: the nearest bit of sea beside it.
+      const c = rocks.find((k) => ov(q, k) < 1);
+      if (c) { const d = ov(q, c) || 0.01; q = { x: c.x + (q.x - c.x) / d * 1.05, y: c.y + (q.y - c.y) / d * 1.05 }; }
+      q = nearestWet({ x: Math.min(W - 8, Math.max(8, q.x)), y: Math.min(H - 8, Math.max(8, q.y)) });
+      const m = document.createElement("div");
+      m.className = "aw-tap";
+      m.style.left = `${q.x}px`; m.style.top = `${q.y}px`;
+      sea.appendChild(m);
+      setTimeout(() => m.remove(), 700);
+      C().sfx.noise(0.25, "lowpass", 900, 300, 0.15); // splash
+      sailTo(q);
+    });
     function go(k) {
       if (busy) return;
       busy = true;
       const q = load();
       q.at = k;
       C().storage.set(KEY, { ...q, at: k });
-      if (k === at) { shown = k; render(); return; } // already docked there: straight to the island (no sailing again)
-      // Sail along the route to the island, then the close-up.
-      const a = dock(at), b = dock(k);
-      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 40 };
-      ship.classList.add("go");
-      ship.animate([{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(${mid.x}px, ${mid.y}px)`, offset: 0.5 }, { transform: `translate(${b.x}px, ${b.y}px)` }],
-        { duration: reduce() ? 1 : 1600, easing: "ease-in-out", fill: "forwards" });
+      const b = berth[k];
+      const there = Math.hypot(pos.x - b.x, pos.y - b.y) < 4;
+      if (k === at && there && !sailing) { shown = k; render(); return; } // already docked there: straight to the island (no sailing again)
       C().sfx.tone(196, 0.3, "square", 0.08); C().sfx.tone(196, 0.3, "square", 0.08, 0.35); // toot toot
       for (let n = 0; n < 2; n++) C().sfx.noise(0.8, "lowpass", 600, 300, 0.22, n * 0.8);
-      setTimeout(() => { at = k; place(b); sail(k, () => { shown = k; render(); }); }, reduce() ? 20 : 1700);
+      const back = k === at; // (back to the island you're at: no SAILING TO… scene)
+      sailTo(b, () => { at = k; setTimeout(() => { if (back) { shown = k; render(); } else sail(k, () => { shown = k; render(); }); }, reduce() ? 20 : 250); });
     }
     if (opts.autoTo != null) setTimeout(() => { if (root.contains(ship)) go(opts.autoTo); }, 900);
     C().say(TEXT.worldSay);
