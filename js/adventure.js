@@ -478,7 +478,7 @@
       const c = pt(k);
       b.style.left = `${c.x}px`; b.style.top = `${c.y}px`;
       b.innerHTML = `<div class="land"></div><div class="ic"></div><div class="lbl shout"></div><div class="st"></div>${open ? "" : '<div class="lock">☁️🔒☁️</div>'}` +
-        (starsOf(p, k, LEVELS - 1) ? '<div class="crown">👑</div>' : "");
+        (starsOf(p, k, LEVELS - 1) ? '<div class="crown">🥇</div>' : "");
       b.querySelector(".ic").textContent = isl.icon;
       b.querySelector(".lbl").textContent = isl.name;
       b.querySelector(".st").textContent = open ? `⭐ ${s}` : "";
@@ -621,7 +621,7 @@
       if (isBoss) {
         n.appendChild(window.Boss.el(isl.boss, nz * 1.5));
         if (!open) n.classList.add("dark");
-        if (s) n.insertAdjacentHTML("beforeend", '<span class="crown">👑</span>');
+        if (s) n.insertAdjacentHTML("beforeend", '<span class="crown">🥇</span>');
         // 📖 the treasure it stole, until you win it back
         else if (p.story[isl.id] && LOOT[isl.id]) n.insertAdjacentHTML("beforeend", `<span class="loot${LOOT[isl.id].gold ? " gold-loot" : ""}">${LOOT[isl.id].icon}</span>`);
         n.setAttribute("aria-label", open ? B.name : "Locked boss");
