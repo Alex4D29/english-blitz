@@ -22,4 +22,4 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [x] ~~**Prompts for island logos**~~ Not needed: your world map already draws every island (2026-12-21).
 
 ## Games
-- [ ] **Cowboy Shoot becomes a saloon shootout.** Targets pop out of windows, slide past, get carried across the sky by an eagle, and so on.
+- [x] **Cowboy Shoot becomes a saloon shootout.** (2026-12-21: windows, porch slide, eagle, barrel.) Targets pop out of windows, slide past, get carried across the sky by an eagle, and so on.

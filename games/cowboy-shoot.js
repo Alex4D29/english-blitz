@@ -1,7 +1,9 @@
-// COWBOY SHOOT — the target letter (or word) sits in a card at the top, and the
-// voice says it. A crate on the right lobs letter balls up in tall rainbow arcs across a
-// desert sky. Tap a ball and the cowboy on the left fires a homing bullet at it
-// (no need to lead the target). Shoot 3 target balls to win.
+// COWBOY SHOOT — a saloon shootout (2026-12-21, your idea; it used to be a crate lobbing balls).
+// The target letter (or word) sits in a card at the top, and the voice says it. Targets (round
+// target boards) show up all over the saloon: they pop out of the upstairs windows (the shutters
+// swing open), slide past along the porch, get carried across the sky by a googly-eyed eagle, and
+// peek up from behind a barrel. Tap one and the cowboy on the left fires a homing bullet at it
+// (no need to lead the target). Shoot 3 right targets to win.
 //
 // Right ball: BANG, it bursts and the halves fall away.
 // Wrong ball: the bullet pings off, the ball turns red and drops. Three wrong
@@ -10,7 +12,7 @@
 // Phonics list: the card shows a letter (B), and the balls carry pictures. Shoot 3 that start
 // with B. Each hit says the picture's word.
 // Bullets are faster than Shuriken Toss's stars (150 ms vs 210 ms).
-// Faster speeds: balls fly faster and are lobbed more often, 4 in the air from 1.5x,
+// Faster speeds: targets move faster and show up more often, 4 at once from 1.5x,
 // and from 1.75x a target is lobbed at least every other shot.
 (function () {
   const TEXT = {
@@ -22,34 +24,35 @@
       if (list.type === "phonics") return { en: {
         steps: [
           ["👂", "Look at the letter on the card at the top and listen, like \"B\"."],
-          ["💥", "A crate lobs pictures over the desert."],
+          ["🤠", "Pictures pop out all over the saloon: windows, the porch, the sky!"],
           ["👆", "Tap a picture that starts with B (ball, bee, bear…) and the cowboy shoots it. Hit 3 to win! ⭐⭐⭐"],
         ],
         tips: [
           "Only hit pictures that start with the letter! Three wrong hits and the cowboy gets knocked out.",
           "Missing is OK. Tapping the empty sky costs nothing.",
           "Tap the card at the top to hear the letter again.",
-          "When the game speeds up, the crate lobs faster.",
+          "When the game speeds up, they move faster and come out more often.",
         ],
       } };
       return { en: {
         steps: [
           ["👂", `Look at the card at the top and listen. That's your ${thing}.`],
-          ["💥", `A crate lobs ${thing}s over the desert.`],
+          ["🤠", `${thing === "letter" ? "Letters" : "Words"} pop out all over the saloon: windows, the porch, the sky!`],
           ["👆", `Tap your ${thing} and the cowboy shoots it. Hit 3 to win! ⭐⭐⭐`],
         ],
         tips: [
           `Only hit your ${thing}! Three wrong hits and the cowboy gets knocked out.`,
           "Missing is OK. Tapping the empty sky costs nothing.",
           "Tap the card at the top to hear it again.",
-          "When the game speeds up, the crate lobs faster.",
+          "When the game speeds up, they move faster and come out more often.",
         ],
       } };
     },
     instruction: (list) => ({ en: list.type === "letter" ? "SHOOT THE\nLETTER!" : list.type === "phonics" ? "SHOOT THE\nPICTURES!" : "SHOOT THE\nWORD!" }),
     prompt: (spoken, word) => (word ? `${spoken} for ${word}` : spoken),
     targetLabel: (spoken) => `Target: ${spoken}. Hear it again`,
-    fieldLabel: "Desert. Tap a flying letter to shoot it.",
+    fieldLabel: "Saloon. Tap a target to shoot it.",
+    saloon: "SALOON",
     cowboy: "🤠",
     cowboyKo: "😵",
     goodIcon: "⭐",
@@ -62,6 +65,9 @@
   const STRIKES = 3;     // wrong hits to lose
   const STAR_MS = 150;   // bullet flight time (Shuriken Toss: 210)
   const SLOP = 22;       // px of forgiveness around a ball when tapping
+  // Where things are in the saloon, as fractions of the field (the CSS uses the same numbers).
+  const SAL = { wins: [0.39, 0.61, 0.83], winY: 0.47, porchY: 0.8, barrelX: 0.9, barrelTop: 0.75, left: 0.26, right: 0.98 };
+  const ACTS = ["window", "slide", "eagle", "barrel"];
   const RINGS = ["#ff2e88", "#1e6bff", "#1fd65f", "#ff8a00", "#b04dff", "#00b5d8"];
   const STAR_SVG =
     '<svg viewBox="-30 -30 100 60" aria-hidden="true">' +
@@ -93,26 +99,59 @@
   .cb-spk { font-size:1.3rem; line-height:1; }
   .cb-target.bump { animation:cb-bump .25s ease-out; }
 
-  /* ---- the desert ---- */
+  /* ---- the saloon (positions are % of the field: SAL in the code uses the same numbers) ---- */
   .cb-field { position:relative; flex:1; min-height:0; width:100%; overflow:hidden; touch-action:none; cursor:crosshair;
-    background:linear-gradient(#4fc3ff, #bfe9ff 55%, #ffe29a);
+    background:linear-gradient(#4fc3ff, #bfe9ff 34%, #ffe29a 80%);
     border:5px solid #111; border-radius:24px; box-shadow:0 6px 0 #111; }
-  .cb-moon { position:absolute; right:9%; top:7%; width:17%; max-width:90px; aspect-ratio:1; border-radius:50%;
+  .cb-sun { position:absolute; left:4%; top:5%; width:11%; max-width:70px; aspect-ratio:1; border-radius:50%;
     background:#ffd400; border:4px solid #111; box-shadow:0 0 30px 8px rgba(255,212,0,.4); }
   .cb-ground { position:absolute; left:0; right:0; bottom:0; height:12%; background:#e0a458; border-top:5px solid #111;
     background-image:repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.12) 46px 52px); }
-  .cb-cactus { position:absolute; left:46%; bottom:10%; width:calc(var(--d) * .5); height:calc(var(--d) * 1.2); pointer-events:none;
-    background:#2fa84f; border:4px solid #111; border-radius:40px; }
-  .cb-cactus::before, .cb-cactus::after { content:""; position:absolute; width:55%; height:34%; background:#2fa84f; border:4px solid #111; border-radius:20px; top:30%; }
-  .cb-cactus::before { left:-70%; } .cb-cactus::after { right:-70%; top:18%; }
-
-  /* ---- the crate that lobs the balls ---- */
-  .cb-cannon { position:absolute; right:2%; bottom:6%; width:calc(var(--d) * 1.3); height:calc(var(--d) * .9); pointer-events:none;
-    background:#a0662e; border:5px solid #111; border-radius:8px;
-    background-image:linear-gradient(135deg, transparent 44%, #7a4a1c 44% 56%, transparent 56%), linear-gradient(45deg, transparent 44%, #7a4a1c 44% 56%, transparent 56%); }
-  .cb-muzzle { position:absolute; left:50%; top:-4px; width:2px; height:2px; }
-  .cb-cannon.fire { animation:cb-recoil .25s ease-out; }
-  .cb-smoke { position:absolute; left:0; top:0; border-radius:50%; background:#eee; border:4px solid #111; pointer-events:none; }
+  .cb-sal { position:absolute; left:24%; right:2%; top:30%; bottom:11%; background:#c98a4b; border:5px solid #111; border-bottom:0; pointer-events:none;
+    background-image:repeating-linear-gradient(0deg, transparent 0 20px, rgba(0,0,0,.16) 20px 23px); }
+  .cb-salsign { position:absolute; left:20%; right:20%; top:-9%; height:15%; background:#7a3e14; border:5px solid #111; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; color:#ffd34d; font-size:calc(var(--d) * .4); letter-spacing:.12em;
+    -webkit-text-stroke:2px #111; paint-order:stroke fill; box-shadow:0 4px 0 rgba(0,0,0,.3); }
+  .cb-salroof { position:absolute; left:-3%; right:-3%; top:49%; height:7%; background:#8a4a1c; border:5px solid #111; border-radius:4px;
+    background-image:repeating-linear-gradient(90deg, transparent 0 18px, rgba(0,0,0,.25) 18px 21px); }
+  .cb-salpost { position:absolute; top:56%; bottom:0; width:3%; background:#8a4a1c; border:4px solid #111; border-bottom:0; }
+  /* Upstairs windows: dark inside, two shutters that swing open */
+  .cb-salwin { position:absolute; width:14%; height:19%; transform:translate(-50%, -50%); pointer-events:none; }
+  .cb-salwin .in { position:absolute; inset:0; background:#2a1a10; border:5px solid #111; border-radius:6px 6px 2px 2px; box-shadow:inset 0 -10px 0 rgba(255,200,80,.25); }
+  .cb-salwin .sh { position:absolute; top:0; bottom:0; width:50%; background:#2f9a6a; border:4px solid #111; transition:transform .18s ease-out;
+    background-image:repeating-linear-gradient(0deg, transparent 0 7px, rgba(0,0,0,.3) 7px 9px); }
+  .cb-salwin .sh.l { left:0; transform-origin:0 50%; } .cb-salwin .sh.r { right:0; transform-origin:100% 50%; }
+  .cb-salwin.open .sh.l { transform:perspective(200px) rotateY(75deg); }
+  .cb-salwin.open .sh.r { transform:perspective(200px) rotateY(-75deg); }
+  .cb-salwin .sill { position:absolute; left:-8%; right:-8%; bottom:-10%; height:12%; background:#8a4a1c; border:4px solid #111; border-radius:3px; }
+  /* Swing doors */
+  .cb-saldoor { position:absolute; left:61%; top:72%; width:15%; height:17%; margin-left:-7.5%; pointer-events:none; }
+  .cb-saldoor::before { content:""; position:absolute; left:-6%; right:-6%; top:-45%; bottom:-6%; background:#2a1a10; border:5px solid #111; border-bottom:0; }
+  .cb-saldoor i { position:absolute; top:0; bottom:20%; width:50%; background:#e0a458; border:4px solid #111;
+    background-image:repeating-linear-gradient(90deg, transparent 0 6px, rgba(0,0,0,.28) 6px 8px); animation:cbs-swing 2.2s ease-in-out infinite alternate; }
+  .cb-saldoor i.l { left:0; transform-origin:0 50%; } .cb-saldoor i.r { right:0; transform-origin:100% 50%; animation-delay:-1.1s; }
+  /* The barrel, bottom right: targets peek up from behind it */
+  .cb-salbarrel { position:absolute; left:90%; top:75%; width:11%; height:15%; margin-left:-5.5%; z-index:3; pointer-events:none; border:5px solid #111; border-radius:22% / 12%;
+    background:linear-gradient(90deg, rgba(0,0,0,.25), transparent 30% 70%, rgba(0,0,0,.25)), #b0702e;
+    box-shadow:inset 0 calc(var(--d) * .22) 0 -2px #555, inset 0 calc(var(--d) * -.22) 0 -2px #555; }
+  /* The eagle: carries a target across the sky, hanging from its feet */
+  .cb-eagle { position:absolute; left:0; top:0; width:calc(var(--d) * 1.7); height:calc(var(--d) * 1.05); pointer-events:none; z-index:2; }
+  .cb-eagle .in { position:absolute; inset:0; }
+  .cb-eagle.left .in { transform:scaleX(-1); }
+  .cb-eagle .in > * { position:absolute; border:4px solid #111; }
+  .cb-eagle .lg { left:40%; top:62%; width:7%; height:44%; background:#ffc21a; border-width:3px; border-radius:3px; }
+  .cb-eagle .lg.b { left:52%; }
+  .cb-eagle .tl { left:4%; top:38%; width:28%; height:24%; background:#5a2e10; border-radius:40% 10% 10% 40%; }
+  .cb-eagle .bd { left:22%; top:28%; width:50%; height:44%; background:#6b3a14; border-radius:50%; }
+  .cb-eagle .wg { left:14%; top:-38%; width:52%; height:78%; background:#8a4a1c; border-radius:80% 60% 14% 14%; transform-origin:60% 100%; animation:cbs-flap .26s ease-in-out infinite alternate;
+    background-image:repeating-linear-gradient(100deg, transparent 0 9px, rgba(0,0,0,.22) 9px 11px); }
+  .cb-eagle .hd { left:60%; top:8%; width:34%; height:52%; background:#fff; border-radius:50%; }
+  .cb-eagle .bk { left:90%; top:32%; width:16%; height:18%; background:#ffc21a; border-width:3px; border-radius:0 70% 70% 0; }
+  .cb-eagle .ey { top:22%; width:15%; aspect-ratio:1; background:#fff; border-width:3px; border-radius:50%; overflow:hidden; z-index:1; }
+  .cb-eagle .ey.a { left:66%; } .cb-eagle .ey.b { left:79%; top:26%; width:12%; }
+  .cb-eagle .ey i { position:absolute; left:20%; top:20%; width:55%; aspect-ratio:1; background:#111; border-radius:50%; animation:cb-goggle .8s ease-in-out infinite; }
+  @keyframes cbs-flap { from { transform:rotate(-12deg) scaleY(1); } to { transform:rotate(8deg) scaleY(.35); } }
+  @keyframes cbs-swing { from { transform:perspective(200px) rotateY(-14deg); } to { transform:perspective(200px) rotateY(14deg); } }
 
   /* ---- the cowboy ---- */
   /* The cowboy, drawn in CSS so it can have silly googly eyes: a big tan hat, a round face,
@@ -184,8 +223,8 @@
   @keyframes cb-shake   { 0%,100% { transform:none; } 15% { transform:translate(-10px,6px); } 30% { transform:translate(9px,-8px); }
     45% { transform:translate(-7px,-5px); } 60% { transform:translate(6px,7px); } 80% { transform:translate(-3px,2px); } }
   @media (prefers-reduced-motion: reduce) {
-    .cb-target, .cb-pip.on, .cb-bad .cb-icon, .cb-cannon.fire, .cb-ninja.throw, .cb-ninja.cheer, .cb-neye i,
-    .cb.shake { animation:none; }
+    .cb-target, .cb-pip.on, .cb-bad .cb-icon, .cb-ninja.throw, .cb-ninja.cheer, .cb-neye i,
+    .cb.shake, .cb-eagle .wg, .cb-saldoor i { animation:none; }
   }`;
 
   function injectCss() {
@@ -293,14 +332,18 @@
       const field = document.createElement("div");
       field.className = "cb-field";
       field.setAttribute("aria-label", TEXT.fieldLabel);
+      const win = (x) => `<div class="cb-salwin" style="left:${x * 100}%;top:${SAL.winY * 100}%"><div class="in"></div><div class="sh l"></div><div class="sh r"></div><div class="sill"></div></div>`;
       field.innerHTML =
-        '<div class="cb-moon"></div><div class="cb-ground"></div><div class="cb-cactus"></div>' +
-        '<div class="cb-cannon"><div class="cb-muzzle"></div></div>' +
+        '<div class="cb-sun"></div><div class="cb-ground"></div>' +
+        '<div class="cb-sal"><div class="cb-salsign"></div><div class="cb-salroof"></div><div class="cb-salpost" style="left:3%"></div><div class="cb-salpost" style="right:3%"></div></div>' +
+        SAL.wins.map(win).join("") +
+        '<div class="cb-saldoor"><i class="l"></i><i class="r"></i></div><div class="cb-salbarrel"></div>' +
         '<div class="cb-ninja" aria-hidden="true"><div class="cb-nbody"></div><div class="cb-nface"></div>' +
         '<div class="cb-neye l"><i></i></div><div class="cb-neye r"><i></i></div><div class="cb-nstache"></div><div class="cb-nbandana"></div>' +
         '<div class="cb-nhat"></div><div class="cb-ngun"></div></div>';
-      const cannon = field.querySelector(".cb-cannon");
-      const muzzle = field.querySelector(".cb-muzzle");
+      field.querySelector(".cb-salsign").textContent = TEXT.saloon;
+      const winEls = [...field.querySelectorAll(".cb-salwin")];
+      const barrel = field.querySelector(".cb-salbarrel");
       const cowboy = field.querySelector(".cb-ninja");
 
 
@@ -325,7 +368,7 @@
       }
       const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
-      // ---------- The cannon ----------
+      // ---------- What comes out next ----------
       function chooseItem() {
         const pool = distractors.filter((it) => it !== lastItem);
         const want = !pool.length || lastItem === null || sinceTarget >= forceAfter || Math.random() < 0.5;
@@ -341,59 +384,98 @@
         ctx.later(fire, gapMs * (0.8 + Math.random() * 0.4));
       }
 
+      // Each target turns up in one of the saloon's ACTS: a window pops open, it slides past along the porch,
+      // an eagle carries it across the sky, or it peeks up from behind the barrel. A window or the barrel
+      // only holds one at a time, and the same act doesn't come twice in a row.
+      const busyWin = new Set();
+      let barrelBusy = false, lastAct = null;
+      const birds = [];
+      function pickAct() {
+        const ok = ACTS.filter((a) => a !== lastAct && !(a === "window" && busyWin.size >= SAL.wins.length) && !(a === "barrel" && barrelBusy) && !(a === "eagle" && bossId));
+        return ctx.pick(ok.length ? ok : ["slide"]);
+      }
       function launch(item) {
-        const m = centre(muzzle);
+        const act = lastAct = pickAct();
         const el = document.createElement("div");
         el.className = "cb-fly" + (isPhonics ? " pic" : isLetter ? "" : " word");
         el.textContent = item.text;
         el.style.setProperty("--ring", ctx.pick(RINGS));
-        // Boss Battle: each ball is held up by a flying clone of the boss (the slice cuts both in half).
+        // Boss Battle: each target is held up by a flying clone of the boss (the shot bursts both).
         let boss = null;
         if (bossId) { el.classList.add("bossy"); boss = window.Boss.carrier(bossId, "calc(var(--d) * 1.25)"); el.prepend(boss); }
-        field.insertBefore(el, cannon); // starts behind the crate
-        const f = {
-          el, item, boss, t0: performance.now(), dur: flightMs * (0.9 + Math.random() * 0.2),
-          x0f: m.x / fw, y0f: m.y / fh,                 // start: the muzzle
-          x1f: 0.3 + Math.random() * 0.3,               // where it lands: a rainbow, up from the crate and down again
-          apexf: 0.06 + Math.random() * 0.14,           // how high the arc goes (tall)
-          wobble: (Math.random() - 0.5) * 24,
-          x: m.x, y: m.y, base: "", claimed: false, gone: false,
-        };
+        const f = { el, item, boss, act, t0: performance.now(), x: 0, y: 0, base: "", claimed: false, gone: false, released: false, wobble: (Math.random() - 0.5) * 14 };
+        if (act === "window") {
+          const free = SAL.wins.map((_, k) => k).filter((k) => !busyWin.has(k));
+          f.win = ctx.pick(free);
+          busyWin.add(f.win);
+          winEls[f.win].classList.add("open");
+          f.dur = 2700 / pace;
+          creakSound();
+          field.appendChild(el);
+        } else if (act === "slide") {
+          f.dir = Math.random() < 0.5 ? 1 : -1;
+          f.dur = 3800 / pace;
+          whooshSound();
+          field.appendChild(el);
+        } else if (act === "eagle") {
+          f.dir = Math.random() < 0.5 ? 1 : -1;
+          f.dur = 4400 / pace;
+          f.ey = Math.random() * 0.025;
+          const b = document.createElement("div");
+          b.className = "cb-eagle" + (f.dir < 0 ? " left" : "");
+          b.innerHTML = '<div class="in"><div class="lg"></div><div class="lg b"></div><div class="tl"></div><div class="bd"></div><div class="wg"></div><div class="hd"></div><div class="ey a"><i></i></div><div class="ey b"><i></i></div><div class="bk"></div></div>';
+          field.appendChild(b);
+          f.bird = { el: b, t0: f.t0, dur: f.dur, dir: f.dir, ey: f.ey };
+          birds.push(f.bird);
+          screechSound();
+          field.appendChild(el);
+        } else {
+          barrelBusy = true;
+          f.dur = 2500 / pace;
+          bonkSound();
+          field.insertBefore(el, barrel); // (behind the barrel)
+        }
         flyers.push(f);
         place(f, f.t0);
-        restart(cannon, "fire");
-        plopSound();
-        puff(m);
       }
 
-      // Position along the arc. Stored as fractions so a resize doesn't throw balls around.
+      // Where a target is at time `now`. Fractions of the field, so a resize doesn't throw things around.
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
+      const popIn = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }; // (overshoots a little)
+      function birdAt(b, t) {
+        const x = b.dir > 0 ? -0.15 + 1.3 * t : 1.15 - 1.3 * t;
+        return { x: x * fw, y: b.ey * fh + Math.sin(t * Math.PI * 4) * d * 0.12 };
+      }
       function place(f, now) {
         const t = (now - f.t0) / f.dur;
         if (t >= 1) { f.gone = true; f.el.remove(); return; }
-        const x0 = f.x0f * fw, y0 = f.y0f * fh, x1 = f.x1f * fw, y1 = fh * 0.86;
-        const apex = Math.max(d / 2 + 6, f.apexf * fh);
-        const h = (y0 + y1) / 2 - apex;
-        f.x = x0 + (x1 - x0) * t;
-        f.y = y0 + (y1 - y0) * t - 4 * h * t * (1 - t);
-        f.base = `translate(${f.x}px,${f.y}px) translate(-50%,-50%) rotate(${f.wobble * Math.sin(t * Math.PI * 2)}deg)`;
-        f.el.style.transform = `${f.base} scale(${Math.min(1, 0.35 + t * 8)})`;
-      }
-
-      function puff(at) {
-        if (reduceMotion) return;
-        for (let i = 0; i < 3; i++) {
-          const p = document.createElement("div");
-          p.className = "cb-smoke";
-          const s = d * (0.3 + Math.random() * 0.25);
-          p.style.width = p.style.height = `${s}px`;
-          field.appendChild(p);
-          const dx = d * (0.3 + Math.random() * 0.5), dy = -d * (0.3 + Math.random() * 0.5);
-          p.animate(
-            [{ transform: `translate(${at.x - s / 2}px,${at.y - s / 2}px) scale(.4)`, opacity: 0.9 },
-             { transform: `translate(${at.x - s / 2 + dx}px,${at.y - s / 2 + dy}px) scale(1.5)`, opacity: 0 }],
-            { duration: 550 + Math.random() * 250, easing: "ease-out", fill: "forwards" });
-          ctx.later(() => p.remove(), 850);
+        let x, y, sc = 1;
+        if (f.act === "window") {
+          x = SAL.wins[f.win] * fw; y = SAL.winY * fh;
+          sc = t < 0.16 ? Math.max(0, popIn(t / 0.16)) : t > 0.86 ? Math.max(0, (1 - t) / 0.14) : 1;
+          y += Math.sin(t * Math.PI * 3) * d * 0.05;
+        } else if (f.act === "slide") {
+          const u = f.dir > 0 ? SAL.left + (SAL.right - SAL.left) * t : SAL.right - (SAL.right - SAL.left) * t;
+          x = u * fw; y = SAL.porchY * fh - Math.abs(Math.sin(t * Math.PI * 6)) * d * 0.12; // (a little hop as it goes)
+          sc = Math.min(1, t * 12, (1 - t) * 12);
+        } else if (f.act === "eagle") {
+          const b = birdAt(f.bird, t);
+          x = b.x + d * 0.85; y = b.y + d * 1.56; // (hanging from its feet)
+        } else {
+          const up = t < 0.2 ? ease(t / 0.2) : t > 0.8 ? ease((1 - t) / 0.2) : 1;
+          x = SAL.barrelX * fw; y = (SAL.barrelTop + 0.12) * fh - up * (d * 0.95 + 0.06 * fh);
+          sc = Math.min(1, up * 4); // (hidden while it is down behind the barrel)
         }
+        f.x = x; f.y = y;
+        f.base = `translate(${f.x}px,${f.y}px) translate(-50%,-50%) rotate(${f.wobble * Math.sin(t * Math.PI * 2)}deg)`;
+        f.el.style.transform = `${f.base} scale(${sc.toFixed(3)})`;
+      }
+      // Free the window / barrel once a target is gone (shot, dropped or back inside).
+      function release(f) {
+        if (f.released) return;
+        f.released = true;
+        if (f.act === "window") { busyWin.delete(f.win); winEls[f.win].classList.remove("open"); }
+        if (f.act === "barrel") barrelBusy = false;
       }
 
       // ---------- Throwing ----------
@@ -566,7 +648,7 @@
         flyers.forEach((f) => { if (!f.gone && isTarget(f.item)) f.el.classList.add("glow"); });
       });
 
-      // Boss Battle showdown: the boss stands on the left by the cannon, throwing bullets at the balls too.
+      // Boss Battle showdown: the boss stands on the left beside the cowboy, shooting at the targets too.
       // They whizz just behind every ball (a miss); at time up it slices one of yours.
       const rv = window.Boss && Boss.rival(ctx);
       let rival = null;
@@ -574,7 +656,7 @@
         rival = document.createElement("div");
         rival.className = "cb-rival";
         rival.appendChild(rv.el("calc(var(--d) * 1.15)"));
-        field.insertBefore(rival, cannon);
+        field.insertBefore(rival, cowboy);
       }
       function bossThrow(f, hit) {
         const o = centre(rival);
@@ -634,13 +716,23 @@
         const now = performance.now();
         flyers.forEach((f) => { if (!f.gone) place(f, now); });
         stars.forEach((s) => stepStar(s, now));
-        for (let i = flyers.length - 1; i >= 0; i--) if (flyers[i].gone) flyers.splice(i, 1);
+        // Eagles fly on across the sky whatever happens to their target.
+        for (let i = birds.length - 1; i >= 0; i--) {
+          const b = birds[i], t = (now - b.t0) / b.dur;
+          if (t >= 1) { b.el.remove(); birds.splice(i, 1); continue; }
+          const p = birdAt(b, t);
+          b.el.style.transform = `translate(${p.x}px,${p.y}px)`;
+        }
+        for (let i = flyers.length - 1; i >= 0; i--) if (flyers[i].gone) { release(flyers[i]); flyers.splice(i, 1); }
         for (let i = stars.length - 1; i >= 0; i--) if (stars[i].done) stars.splice(i, 1);
         ctx.raf(frame);
       }
 
       // ---------- Sound effects ----------
-      const plopSound = () => { noise(0.22, "lowpass", 1200, 90, 0.45); sweep(160, 55, 0.18, "sine", 0.35); };
+      const creakSound = () => { sweep(320, 520, 0.22, "sawtooth", 0.05); sweep(520, 300, 0.18, "sawtooth", 0.04, 0.2); };   // shutters
+      const whooshSound = () => noise(0.35, "bandpass", 600, 2200, 0.18);
+      const screechSound = () => { sweep(1500, 2300, 0.12, "sawtooth", 0.05); sweep(2300, 1400, 0.3, "sawtooth", 0.05, 0.12); }; // KREEE
+      const bonkSound = () => { tone(220, 0.08, "square", 0.08); sweep(300, 600, 0.12, "sine", 0.15, 0.05); };
       const shotSound = () => noise(0.12, "bandpass", 1800, 5000, 0.2);
       const bangSound = () => {
         noise(0.08, "highpass", 3000, 8000, 0.35);
