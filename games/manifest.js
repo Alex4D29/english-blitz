@@ -102,4 +102,6 @@ window.GAME_FILES = [
   "peel-away",
   "sling-smash",
   "snake-snack",
+  "bubble-wrap",
+  "junk-jumble",
 ];
