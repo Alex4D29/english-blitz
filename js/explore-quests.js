@@ -54,7 +54,12 @@
     hat: ["hat", "cap"],
     ride: ["car", "bus", "boat", "bike", "taxi", "ship", "train", "plane", "truck", "rocket", "jet", "van"],
     pet: ["dog", "cat", "pup", "pig", "hen", "cow", "fish", "frog", "duck", "bird", "horse", "cub", "rat", "ram", "chick", "goat", "hog"],
+    big: ["bus", "ship", "train", "plane", "truck", "rocket", "jet", "van", "boat", "car", "cow", "horse", "elephant", "huge", "lion", "bear", "zebra", "hog", "ox", "hut"],
+    little: ["ant", "bee", "nut", "pin", "rat", "egg", "key", "chick", "pup", "insect", "worm", "frog", "fish", "bird", "cub", "fig", "zip", "web", "nest", "sock"],
+    wear: ["hat", "cap", "coat", "sock", "socks", "shoes", "cape", "watch"],
   };
+  // ABC Town: anything that starts with the letter's own sound (not ch / sh / th / ph words: chip is not a C thing)
+  const startsWith = (L) => (w) => w[0] === L && !/^(ch|sh|th|ph|wh)/.test(w);
 
   // 🐦 the seagull (Sound Sands): white, grey wings, a big yellow beak; a lump goes down its neck at each gulp
   TF.FOLK.seagull = { art: () => S(`<path d="M44 80V95M56 80V95" stroke="#ff9800" stroke-width="4"/><path d="M37 96H51M49 96H63" stroke="#ff9800" stroke-width="4"/>
@@ -88,6 +93,51 @@
         <path class="bp-tear" d="M38 38Q34 54 36 66" fill="none" stroke="#4fc3f7" stroke-width="4"/><path class="bp-tear" d="M62 38Q66 54 64 66" fill="none" stroke="#4fc3f7" stroke-width="4"/></g>
       <g class="bp-zz" style="display:none"><path d="M36 34Q40 38 44 34M56 34Q60 38 64 34" fill="none" stroke-width="3"/><path d="M45 47Q50 51 55 47" fill="none"/><circle cx="38" cy="42" r="3.5" fill="#ff8a80" stroke="none"/><circle cx="62" cy="42" r="3.5" fill="#ff8a80" stroke="none"/></g>`),
     lines: ["Waaah!"], bub: ["WAAAH!"], burst: "💧" };
+
+  // 🅱️ the B monster (ABC Town): a round blue monster with a big B on its belly; it bounces higher with every B thing
+  const letterMon = (L, body, belly) => S(`<ellipse cx="38" cy="96" rx="10" ry="4" fill="#222"/><ellipse cx="62" cy="96" rx="10" ry="4" fill="#222"/>
+      <rect x="32" y="80" width="11" height="15" rx="5" fill="${body}"/><rect x="57" y="80" width="11" height="15" rx="5" fill="${body}"/>
+      <path d="M20 56L8 46M80 56L92 46" stroke="${body}" stroke-width="8"/><path d="M20 56L8 46M80 56L92 46" fill="none" stroke-width="2.5" opacity=".0"/>
+      <ellipse class="bp-mbody" cx="50" cy="54" rx="32" ry="30" fill="${body}"/>
+      <ellipse cx="50" cy="66" rx="17" ry="15" fill="${belly}"/><text x="50" y="76" font-size="26" font-weight="900" text-anchor="middle" fill="#333" stroke="none" font-family="'Dash A',Arial Black,sans-serif">${L}</text>
+      ${eye(38, 30, 9)}${eye(62, 28, 11)}<path d="M36 44Q50 56 64 44Z" fill="#7a1a2a"/><path d="M42 45L45 50L48 45M52 45L55 50L58 45" fill="#fff" stroke-width="1.5"/>`);
+  TF.FOLK.bmon = { art: () => letterMon("B", "#42a5f5", "#bbdefb"), lines: ["B! B! B!"], bub: ["B?"], burst: "🅱️" };
+  TF.FOLK.pmon = { art: () => letterMon("P", "#ec407a", "#f8bbd0"), lines: ["P! P! P!"], bub: ["P?"], burst: "🎈" };
+  // 💪 the giant (Sight City): a huge purple giant with one tooth; he lifts BIG things over his head
+  TF.FOLK.giant = { art: () => S(`<rect x="33" y="74" width="14" height="22" rx="5" fill="#5d4037"/><rect x="53" y="74" width="14" height="22" rx="5" fill="#5d4037"/>
+      <ellipse cx="40" cy="97" rx="10" ry="4" fill="#222"/><ellipse cx="60" cy="97" rx="10" ry="4" fill="#222"/>
+      <path class="bp-arms" d="M24 48L8 30M76 48L92 30" stroke="#8e24aa" stroke-width="10"/><path class="bp-armsup" d="M24 48L14 6M76 48L86 6" stroke="#8e24aa" stroke-width="10"/>
+      <rect x="24" y="40" width="52" height="40" rx="14" fill="#8e24aa"/><path d="M30 52Q40 58 50 52Q60 58 70 52" fill="none" stroke="#6a1b9a" stroke-width="3"/>
+      <rect x="40" y="70" width="20" height="10" fill="#ffd54f"/>
+      <circle cx="50" cy="24" r="17" fill="#ab47bc"/>${eye(44, 20, 6)}${eye(57, 19, 7)}
+      <path d="M40 31Q50 38 60 31" fill="none" stroke-width="3"/><rect x="47" y="31" width="6" height="6" fill="#fff" stroke-width="1.5"/>`),
+    lines: ["I'm a big giant!"], bub: ["BIG?"], burst: "💪" };
+  // 🧚 the tiny fairy (Sight City): wings, a wand, a little basket; LITTLE things go in and she flies higher
+  TF.FOLK.fairy = { art: () => S(`<g class="bp-wings"><ellipse cx="30" cy="44" rx="16" ry="22" fill="#b3e5fc" opacity=".85" transform="rotate(-25 30 44)"/><ellipse cx="70" cy="44" rx="16" ry="22" fill="#b3e5fc" opacity=".85" transform="rotate(25 70 44)"/></g>
+      <path d="M50 46L36 80H64Z" fill="#f48fb1"/><path d="M44 80V94M56 80V94" stroke="#ffcc99" stroke-width="4"/>
+      <path d="M62 56L80 40" stroke="#ffcc99" stroke-width="4"/><path d="M80 40L90 22" stroke-width="2"/><path d="M90 14L92 20L98 21L93 25L95 31L90 27L85 31L87 25L82 21L88 20Z" fill="#ffeb3b" stroke-width="1.5"/>
+      <path d="M38 58L28 66" stroke="#ffcc99" stroke-width="4"/>
+      <circle cx="50" cy="32" r="14" fill="#ffcc99"/><path d="M36 30Q38 14 50 16Q62 14 64 30Q58 22 50 24Q42 22 36 30Z" fill="#ffd54f"/>
+      ${eye(45, 32, 4.5)}${eye(55, 31, 5)}<path d="M46 39Q50 42 54 39" fill="none" stroke-width="2"/>`),
+    lines: ["I'm a little fairy!"], bub: ["LITTLE?"], burst: "✨" };
+  // 🐖 the pig (Phonics Farm): pink and round; mud spots appear with every bite, then it rolls in the mud
+  TF.FOLK.piggy = { art: () => S(`<rect x="28" y="72" width="10" height="20" rx="4" fill="#f48fb1"/><rect x="62" y="72" width="10" height="20" rx="4" fill="#f48fb1"/>
+      <rect x="38" y="74" width="10" height="20" rx="4" fill="#f06292"/><rect x="52" y="74" width="10" height="20" rx="4" fill="#f06292"/>
+      <path d="M84 56Q96 52 90 62Q86 68 94 66" fill="none" stroke="#f06292" stroke-width="3"/>
+      <ellipse cx="54" cy="60" rx="32" ry="22" fill="#f8bbd0"/>
+      <g class="bp-mud"><circle class="m1" cx="66" cy="54" r="7" fill="#795548" stroke="none"/><circle class="m2" cx="48" cy="72" r="6" fill="#795548" stroke="none"/><circle class="m3" cx="76" cy="68" r="5" fill="#795548" stroke="none"/></g>
+      <circle cx="30" cy="46" r="20" fill="#f8bbd0"/><path d="M16 30L14 18L26 28M38 28L46 18L44 32" fill="#f48fb1"/>
+      ${eye(24, 40, 6)}${eye(36, 39, 5)}<ellipse cx="20" cy="54" rx="9" ry="7" fill="#f48fb1"/><circle cx="17" cy="54" r="2" fill="#222" stroke="none"/><circle cx="23" cy="54" r="2" fill="#222" stroke="none"/>
+      <path d="M32 58Q38 62 42 56" fill="none"/>`),
+    lines: ["Oink! Oink!"], bub: ["OINK?"], burst: "🐽" };
+  // 🧑‍🌾 the scarecrow (Phonics Farm): a sack head on a pole, straw hands; crows sit on his arms until he's dressed
+  TF.FOLK.scarecrow = { art: () => S(`<path d="M50 50V98" stroke="#8d6e63" stroke-width="6"/><path d="M14 54H86" stroke="#8d6e63" stroke-width="6"/>
+      <path d="M14 54l-8 -6M14 54l-8 6M14 54l-9 0M86 54l8 -6M86 54l8 6M86 54l9 0" stroke="#fbc02d" stroke-width="3"/>
+      <path d="M34 50H66L62 82H38Z" fill="#a1887f"/><path d="M42 58L46 64M56 62L60 70M44 72L48 76" stroke="#6d4c41" stroke-width="2"/>
+      <path d="M38 82l-3 8M44 82l-1 9M56 82l1 9M62 82l3 8" stroke="#fbc02d" stroke-width="3"/>
+      <circle cx="50" cy="30" r="17" fill="#d7b98a"/><path d="M34 34Q50 40 66 34" fill="none" stroke="#8d6e63" stroke-width="2" stroke-dasharray="3 3"/>
+      ${eye(43, 27, 5.5)}${eye(57, 26, 6.5)}<path d="M42 38Q50 44 58 38" fill="none" stroke-width="2.5"/><path d="M45 38v3M50 39v4M55 38v3" stroke-width="1.5"/>`),
+    lines: ["The crows aren't scared of me!"], bub: ["BRR!"], burst: "🌾" };
 
   // ---------- Who wants what ----------
   // place, folk (TownFolk id), at (where they stand), takes: words that are the right kind, pics: the thought cloud,
@@ -165,6 +215,60 @@
       bub: ["BURP!"],
       after: ["Shh! The baby is sleeping!", "Zzz... zzz..."],
     },
+    {
+      id: "b-monster", place: "abc", folk: "bmon", at: { s: 0, x: 85, y: 84, z: 1.3 }, takes: startsWith("b"), pics: ["🚌", "🐝", "🐻", "🛏️"], max: 3,
+      ask: "B! B! B! I only eat B things! Bus! Bee! Bear! Give me a B thing!",
+      wait: "B! B! A B thing, please!",
+      no: "That's not a B thing! B! B! B!",
+      yum: ["B! Boing!", "B! B! Boing boing!", "B! B! B! Boing boing boing!"],
+      bub: ["BOING!", "BOING!", "BOING!!!"],
+      after: ["B! B! Thank you!", "Boing!"],
+    },
+    {
+      id: "p-monster", place: "abc", folk: "pmon", at: { s: 3, x: 50, y: 74, z: 1.3 }, takes: startsWith("p"), pics: ["🐷", "🍕", "🖊️", "🍐"], max: 3,
+      ask: "P! P! P! I only eat P things! Pig! Pizza! Pen! Give me a P thing!",
+      wait: "P! P! A P thing, please!",
+      no: "That's not a P thing! P! P! P!",
+      yum: ["P! Puff!", "P! P! Puff puff!", "P! P! P! POP!"],
+      bub: ["PUFF!", "PUFF!", "POP!"],
+      after: ["P! P! Thank you!", "Pop!"],
+    },
+    {
+      id: "giant-big", place: "city", folk: "giant", at: { s: 1, x: 50, y: 40, z: 1.5 }, takes: KINDS.big, pics: ["🚌", "🐘", "🚢", "🐄"], max: 3,
+      ask: "I'm a big giant! I want something BIG!",
+      wait: "Something BIG, please!",
+      no: "That's not big! I want something BIG!",
+      yum: ["Big! Look! I can lift it!", "Big! Up, up, up!", "Big, big, big! I can juggle!"],
+      bub: ["BIG!", "BIG!", "BIG BIG BIG!"],
+      after: ["Thank you! I'm a strong giant!", "Big! Big! Big!"],
+    },
+    {
+      id: "fairy-little", place: "city", folk: "fairy", at: { s: 3, x: 38, y: 88, z: 1.25 }, takes: KINDS.little, pics: ["🐜", "🐝", "🥚", "🔑"], max: 3,
+      ask: "I'm a little fairy! I want something LITTLE!",
+      wait: "Something LITTLE, please!",
+      no: "That's too big! I want something LITTLE!",
+      yum: ["Little! In my basket!", "Little! Look, I can fly!", "Little, little, little! Wheee!"],
+      bub: ["LITTLE!", "FLY!", "WHEEE!"],
+      after: ["Thank you for the little things!", "Little! Little!"],
+    },
+    {
+      id: "pig-food", place: "farm", folk: "piggy", at: { s: 2, x: 50, y: 74, z: 1.6 }, takes: KINDS.food, pics: ["🍎", "🍐", "🥚", "🍉"], max: 3,
+      ask: "Oink oink! I'm hungry! Give me some food!",
+      wait: "Oink! Food, please!",
+      no: "Oink! I can't eat that!",
+      yum: ["Oink! Yum! Messy!", "Oink oink! Yum yum! So messy!", "Oink! Yum! Mud time! SPLOSH!"],
+      bub: ["YUM!", "YUM YUM!", "SPLOSH!"],
+      after: ["Oink! Thank you!", "Oink oink! I love mud!"],
+    },
+    {
+      id: "scarecrow-wear", place: "farm", folk: "scarecrow", at: { s: 0, x: 50, y: 74, z: 1.8 }, takes: KINDS.wear, pics: ["🎩", "🧥", "🧦", "👟"], max: 3,
+      ask: "The crows aren't scared of me! I need something to wear!",
+      wait: "Something to wear, please!",
+      no: "I can't wear that!",
+      yum: ["Ooh! I look scary!", "Ooh! I look very scary!", "Boo! Go away, crows!"],
+      bub: ["OOH!", "SCARY!", "BOO!"],
+      after: ["Boo! Thank you!", "The crows are scared of me now!"],
+    },
   ];
   const BLANKS = 1; // empty sticker spaces after the real ones: more friends to help one day
 
@@ -177,6 +281,7 @@
   let api = null; // the town's helpers (bubble, burst, hud…), from the last place built
   const stage = {}; // how far each helper got this visit
   const done = (q) => (q.keep ? state(q) === "done" : (stage[q.id] || 0) >= q.max);
+  const ok = (q, w) => (typeof q.takes === "function" ? q.takes(w) : q.takes.includes(w));
 
   // ---------- 🎒 The backpack ----------
   const pack = () => { const v = C().storage.get(PACK, []); return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && x[0]) : []; };
@@ -241,7 +346,7 @@
   function flagMachine(world, q) {
     if (!q.machine) return;
     world.querySelectorAll(`.dm-${q.machine} .qx-flag`).forEach((f) => f.remove());
-    if (state(q) !== "ask" || q.takes.some(has)) return;
+    if (state(q) !== "ask" || pack().some((x) => ok(q, x[0]))) return;
     const m = world.querySelector(`.dm-${q.machine}`);
     if (m) { const f = document.createElement("span"); f.className = "qx-flag"; f.textContent = q.flag; m.appendChild(f); }
   }
@@ -249,10 +354,18 @@
   function look(el, q, n) {
     el.dataset.st = n;
     const got = el._got || [];
-    const box = (cls) => { let b = el.querySelector(`.${cls}`); if (!b) { b = document.createElement("span"); b.className = cls; el.querySelector(".fo-face").appendChild(b); } return b; };
+    const box = (cls, inner) => { let b = el.querySelector(`.${cls}`); if (!b) { b = document.createElement("span"); b.className = cls; el.querySelector(inner ? ".fo-in" : ".fo-face").appendChild(b); } return b; };
     if (q.folk === "coldman") box("bp-hats").innerHTML = got.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
     if (q.folk === "petkid") box("bp-pets").innerHTML = got.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
     if (q.folk === "rider") box("bp-ride").innerHTML = got.length ? `<i>${got[got.length - 1]}</i>` : "";
+    if (q.folk === "giant") box("bp-lift").innerHTML = got.map((p, k) => `<i style="--k:${k};--n:${got.length}">${p}</i>`).join("");
+    if (q.folk === "fairy") box("bp-basket", true).innerHTML = `<b></b>${got.map((p) => `<i>${p}</i>`).join("")}`;
+    if (q.folk === "scarecrow") {
+      const head = got.filter((p) => ["🎩", "🧢"].includes(p.replace(/\uFE0F/g, "")));
+      box("bp-whead").innerHTML = head.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
+      box("bp-wbody").innerHTML = got.filter((p) => !head.includes(p)).map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
+      box("bp-crows").innerHTML = n >= q.max ? "" : "<i>🐦‍⬛</i><i>🐦‍⬛</i>";
+    }
     if (q.folk === "baby") { const z = n >= 1; el.querySelector(".bp-cry").style.display = z ? "none" : ""; el.querySelector(".bp-zz").style.display = z ? "" : "none"; box("bp-zzz").textContent = z ? "💤" : ""; }
   }
   const CHEST = (open) => `<svg viewBox="0 -24 100 114" aria-hidden="true" style="overflow:visible"><g stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
@@ -339,7 +452,7 @@
   // 🎁 Give a thing: it flies from the backpack to them. The right kind: they love it. The wrong kind: tears, and it comes back.
   function give(q, el, w, pic) {
     const a = api, from = bagBtn() || el;
-    const right = q.takes.includes(w);
+    const right = ok(q, w);
     if (right) take(w);
     a.hud();
     fly(pic, bagBtn() || from, el, () => {
@@ -358,6 +471,12 @@
       else if (q.folk === "seagull") { a.burst(el, last ? "🪶" : "😋", 3); C().sfx.sweep(500, 200, 0.2, "square", 0.05); if (last) { el.classList.remove("bp-fly"); void el.offsetWidth; el.classList.add("bp-fly"); [600, 800, 1000, 800, 1200].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.06, 0.3 + j * 0.2)); } }
       else if (q.folk === "rider") { el.classList.remove("bp-zoom"); void el.offsetWidth; el.classList.add("bp-zoom"); C().sfx.sweep(150, 900, 0.9, "sawtooth", 0.05); a.burst(el, "💨", 3); }
       else if (q.folk === "petkid") { a.burst(el, "💕", 3); [660, 880, 990].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.08, j * 0.1)); }
+      else if (q.folk === "bmon") { el.style.setProperty("--hop", `${-40 - n * 40}%`); el.classList.remove("bp-bounce"); void el.offsetWidth; el.classList.add("bp-bounce"); [300, 450, 600].slice(0, n).forEach((f, j) => C().sfx.sweep(f, f * 2, 0.25, "sine", 0.08, j * 0.45)); }
+      else if (q.folk === "pmon") { if (last) { setTimeout(() => { if (!el.isConnected) return; el.classList.add("bp-popped"); a.burst(el, "🎉", 6); C().sfx.tone(90, 0.2, "square", 0.12); setTimeout(() => { el.dataset.st = 0; el.classList.remove("bp-popped"); }, 900); }, 900); } C().sfx.sweep(200, 420 + n * 120, 0.4, "triangle", 0.07); }
+      else if (q.folk === "giant") { a.burst(el, "💪", 2); [110, 90].forEach((f, j) => C().sfx.tone(f, 0.2, "square", 0.08, j * 0.2)); }
+      else if (q.folk === "fairy") { a.burst(el, "✨", 4); [1047, 1319, 1568, 2093].forEach((f, j) => C().sfx.tone(f, 0.08, "sine", 0.06, j * 0.07)); }
+      else if (q.folk === "piggy") { a.burst(el, last ? "🟤" : "😋", last ? 6 : 3); [180, 140].forEach((f, j) => C().sfx.tone(f, 0.12, "sawtooth", 0.06, j * 0.15)); if (last) { el.classList.remove("bp-roll"); void el.offsetWidth; el.classList.add("bp-roll"); } }
+      else if (q.folk === "scarecrow") { a.burst(el, last ? "🐦‍⬛" : "✨", last ? 4 : 3); if (last) C().sfx.sweep(900, 300, 0.4, "square", 0.05); else C().sfx.tone(660, 0.1, "triangle", 0.08); }
       else if (q.folk === "baby") { a.burst(el, "💤", 3); [523, 392, 330, 262].forEach((f, j) => C().sfx.tone(f, 0.3, "sine", 0.07, 0.8 + j * 0.35)); }
       else if (q.folk === "coldman") { a.burst(el, n >= q.max ? "🔥" : "✨", 3); C().sfx.sweep(300, 900, 0.25, "triangle", 0.06); }
       else { a.burst(el, n >= q.max ? "🌸" : "💧", n >= q.max ? 5 : 3); C().sfx.sweep(700, 250, 0.3, "sine", 0.08); }
@@ -419,20 +538,20 @@
   // ---------- For the word machines (js/explore-dials.js) ----------
   // wanted(machineId) → words someone asked for that you haven't got yet (the machine flags them).
   // put(word, pic, el) → you made a picture word: into the backpack (a 🎒 tag pops on the machine's plate).
-  const wanted = (mid) => QUESTS.filter((q) => q.machine === mid && state(q) === "ask" && !q.takes.some(has));
+  const wanted = (mid) => QUESTS.filter((q) => q.machine === mid && state(q) === "ask" && !pack().some((x) => ok(q, x[0])));
   function put(w, pic, el) {
     const fresh = add(w, pic);
     if (fresh && el) {
       const tag = document.createElement("span"); tag.className = "bp-tag"; tag.textContent = "🎒";
       el.appendChild(tag);
       [880, 1320].forEach((f, j) => C().sfx.tone(f, 0.06, "triangle", 0.06, 0.5 + j * 0.07));
-      const q = QUESTS.find((x) => x.takes.includes(w) && !done(x) && (x.keep ? state(x) === "ask" : true));
+      const q = QUESTS.find((x) => ok(x, w) && !done(x) && (x.keep ? state(x) === "ask" : true));
       if (q && q.keep) setTimeout(() => C().say(`The ${q.folk} needs a ${w}! It's in your backpack! Take it to him!`), 1100);
     }
     if (api) api.hud();
     return fresh;
   }
-  window.ExploreQuests = { QUESTS, wanted: (mid) => wanted(mid).map((q) => ({ word: q.takes[0], flag: q.flag, folk: q.folk })), made: () => false, book, reset: () => { C().storage.set(KEY, {}); C().storage.set(PACK, []); } };
+  window.ExploreQuests = { QUESTS, wanted: (mid) => wanted(mid).map((q) => ({ word: Array.isArray(q.takes) ? q.takes[0] : "", flag: q.flag, folk: q.folk })), made: () => false, book, reset: () => { C().storage.set(KEY, {}); C().storage.set(PACK, []); } };
   window.Backpack = { put, items: pack, open: () => openPack(), clear: () => savePack([]) };
 
   const css = document.createElement("style");
@@ -457,11 +576,11 @@
 #explore .qx-bk,#explore .bp{position:absolute;inset:0;z-index:990;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
 #explore .qx-page,#explore .bp-page{position:relative;width:min(88vw,820px);max-height:86vh;box-sizing:border-box;background:#fffde7;border:6px solid #333;border-radius:28px;padding:min(3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.25);animation:dmIn .35s cubic-bezier(.3,1.5,.5,1)}
 #explore .qx-head{text-align:center;font-family:"Dash A",Arial Black,sans-serif;font-weight:900;font-size:clamp(20px,4vw,40px);color:#ff7043;-webkit-text-stroke:1.5px #333;margin-bottom:min(2vw,18px)}
-#explore .qx-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:min(2.4vw,22px)}
-#explore .qx-st{position:relative;box-sizing:border-box;flex:0 0 auto;width:min(18vw,24vh,170px);height:min(18vw,24vh,170px);border-radius:50%;border:5px solid #333;background:#fff;padding:min(1.2vw,12px);box-shadow:0 5px 0 rgba(0,0,0,.2);font-family:inherit;cursor:pointer}
+#explore .qx-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:min(1.8vw,16px);max-height:64vh;overflow-y:auto;padding:6px}
+#explore .qx-st{position:relative;box-sizing:border-box;flex:0 0 auto;width:min(13vw,17vh,130px);height:min(13vw,17vh,130px);border-radius:50%;border:5px solid #333;background:#fff;padding:min(1.2vw,12px);box-shadow:0 5px 0 rgba(0,0,0,.2);font-family:inherit;cursor:pointer}
 #explore .qx-st .qx-face{display:block;width:100%;height:100%}
 #explore .qx-st .qx-face svg{width:100%;height:100%;display:block}
-#explore .qx-st .qx-gift{position:absolute;right:-4%;bottom:-2%;font-size:min(7vw,9vh,60px);line-height:1}
+#explore .qx-st .qx-gift{position:absolute;right:-4%;bottom:-2%;font-size:min(5vw,6.5vh,46px);line-height:1}
 #explore .qx-st.empty{display:flex;align-items:center;justify-content:center;border-style:dashed;border-color:#bbb;background:rgba(255,255,255,.5);box-shadow:none;color:#ccc;font-size:min(9vw,11vh,80px);font-weight:900;cursor:default}
 #explore .qx-st.slap{animation:qxSlap .6s cubic-bezier(.3,1.4,.5,1) .3s both}
 @keyframes qxSlap{from{transform:scale(3) rotate(-25deg);opacity:0}}
@@ -556,6 +675,47 @@
 #explore .fo-baby[data-st="0"] .fo-in{animation:bpWail .3s ease-in-out infinite alternate}
 @keyframes bpWail{to{transform:scale(1.05,.96)}}
 #explore .bp-zzz{position:absolute;right:-10%;top:-10%;font-size:calc(min(8.5vw,12vh) * .4);line-height:1;pointer-events:none;animation:qxBob 1.4s ease-in-out infinite alternate}
+/* 🅱️ 🅿️ letter monsters: B bounces higher each time; P puffs up and POPS */
+#explore .fo-bmon.bp-bounce .fo-face{animation:bpBounce 1.3s ease-out}
+@keyframes bpBounce{15%{translate:0 var(--hop)}30%{translate:0 0}45%{translate:0 calc(var(--hop) * .6)}60%{translate:0 0}75%{translate:0 calc(var(--hop) * .3)}90%{translate:0 0}}
+#explore .fo-pmon svg{transition:scale .5s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+#explore .fo-pmon[data-st="1"] svg{scale:1.18}
+#explore .fo-pmon[data-st="2"] svg{scale:1.36}
+#explore .fo-pmon[data-st="3"] svg{scale:1.55}
+#explore .fo-pmon.bp-popped svg{scale:0!important;transition:scale .08s}
+/* 💪 the giant holds big things over his head (and juggles three) */
+#explore .fo-giant .fo-face,#explore .fo-fairy .fo-face,#explore .fo-scarecrow .fo-face,#explore .fo-piggy .fo-face{position:relative}
+#explore .fo-giant .bp-armsup,#explore .fo-giant[data-st]:not([data-st="0"]) .bp-arms{display:none}
+#explore .fo-giant[data-st]:not([data-st="0"]) .bp-armsup{display:inline}
+#explore .bp-lift{position:absolute;left:50%;bottom:96%;width:0;height:0;pointer-events:none}
+#explore .bp-lift i{position:absolute;left:0;bottom:0;translate:-50% 0;font-style:normal;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .55);line-height:1}
+#explore .bp-lift i:not(:last-child){display:none}
+#explore .fo-giant[data-st="3"] .bp-lift i{display:block;animation:bpJuggle 1.5s linear infinite;animation-delay:calc(var(--k) * -.5s)}
+@keyframes bpJuggle{0%{translate:-120% 0}25%{translate:-50% -90%}50%{translate:20% 0}75%{translate:-50% -40%}100%{translate:-120% 0}}
+/* 🧚 the fairy: little things in her basket; she flies higher each time */
+#explore .bp-basket{position:absolute;left:-2%;top:56%;display:flex;flex-wrap:wrap;width:44%;justify-content:center;pointer-events:none}
+#explore .bp-basket b{position:absolute;left:0;right:0;bottom:-12%;height:60%;background:#a1887f;border:2px solid #333;border-radius:0 0 40% 40%;z-index:-1}
+#explore .bp-basket i{font-style:normal;font-size:calc(min(8.5vw,12vh) * .22);line-height:1;margin-top:-10%}
+#explore .fo-fairy .fo-in{position:relative;transition:translate .8s cubic-bezier(.3,1.5,.5,1)}
+#explore .fo-fairy[data-st="1"] .fo-in{translate:0 -25%}
+#explore .fo-fairy[data-st="2"] .fo-in{translate:0 -50%}
+#explore .fo-fairy[data-st="3"] .fo-in{translate:0 -75%}
+#explore .fo-fairy .bp-wings{transform-box:fill-box;transform-origin:50% 60%;animation:bpWings .2s ease-in-out infinite alternate}
+@keyframes bpWings{to{transform:scaleX(.7)}}
+/* 🐖 the pig: mud spots with every bite, then a roll in the mud */
+#explore .fo-piggy .bp-mud circle{opacity:0;transition:opacity .4s}
+#explore .fo-piggy:is([data-st="1"],[data-st="2"],[data-st="3"]) .m1,#explore .fo-piggy:is([data-st="2"],[data-st="3"]) .m2,#explore .fo-piggy[data-st="3"] .m3{opacity:1}
+#explore .fo-piggy.bp-roll .fo-face{animation:bpRoll 1.4s ease-in-out .6s}
+@keyframes bpRoll{30%{rotate:180deg;translate:30% 0}60%{rotate:360deg;translate:0 0}80%{translate:0 -12%}}
+/* 🧑‍🌾 the scarecrow gets dressed; the crows on his arms fly off when he's done */
+#explore .bp-whead{position:absolute;left:50%;bottom:76%;translate:-50% 0;display:flex;flex-direction:column-reverse;align-items:center;pointer-events:none}
+#explore .bp-whead i,#explore .bp-wbody i{font-style:normal;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .45);line-height:.7}
+#explore .bp-wbody{position:absolute;left:50%;top:52%;translate:-50% 0;display:flex;gap:0;pointer-events:none}
+#explore .bp-wbody i{animation:bpHatIn .5s cubic-bezier(.3,1.6,.5,1)}
+#explore .bp-crows{position:absolute;left:-8%;right:-8%;top:34%;display:flex;justify-content:space-between;pointer-events:none}
+#explore .bp-crows i{font-style:normal;font-size:calc(min(8.5vw,12vh) * .3);line-height:1;animation:bpPeck 1s ease-in-out infinite alternate}
+#explore .bp-crows i:last-child{scale:-1 1}
+@keyframes bpPeck{to{rotate:14deg}}
 /* 😢 the wrong thing */
 #explore .bp-folk.bp-cry .fo-in{animation:bpNo .45s ease-in-out 3}
 @keyframes bpNo{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}

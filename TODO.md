@@ -14,6 +14,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [ ] **Backpack.** Things you find go in it. People want things ("I'm hungry!"), and you give them something from it. Any right kind of thing works (apple or banana). A wrong thing makes them sad. A right thing = a funny reaction (the thin man eats it and gets fat). Try it in one place first.
   - [x] Pilot in 3 Letter Lake (2026-12-20): machines fill the 🎒; cold man (hats stack), thin man (gets fat), droopy flower (drinks and blooms), pirate (map). Test on the iPad, then spread to the other places.
   - [x] Spread (2026-12-21): every picture machine fills the 🎒; any food/drink/hat/ride/pet from anywhere works; seagull + ride kid in Sound Sands, lonely pet kid + crying baby in Vocabulary Village.
+  - [x] Every place (2026-12-21): B + P letter monsters in ABC Town, a BIG giant + a LITTLE fairy in Sight City, a muddy pig + a scarecrow who wants clothes in Phonics Farm.
 
 ## Adventure
 - [ ] **New overworld map** (`Pictures/English Dash pictures/maps/adventureoverworldmap.webp`) goes in the game.
