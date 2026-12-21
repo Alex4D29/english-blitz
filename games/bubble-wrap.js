@@ -58,6 +58,7 @@
   .bwr-dome::after { content:""; position:absolute; left:20%; top:14%; width:22%; height:16%; border-radius:50%; background:rgba(255,255,255,.95); transform:rotate(-30deg); }
   .bwr-txt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; color:#173a6b; font-size:calc(var(--bz) * .5); line-height:1; }
   .bwr-b.pic .bwr-txt { font-size:calc(var(--bz) * .48); }
+  .bwr-b.pic .pic-img { width:1.35em; height:1.35em; } /* (your pictures fill more of the bubble) */
   .bwr-b.word .bwr-txt { font-size:calc(var(--bz) * var(--wf, .3)); }
   .bwr-b:active:not(:disabled) .bwr-dome { transform:scale(.9); }
   /* Popped: the dome squashes flat into crinkled plastic */

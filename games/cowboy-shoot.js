@@ -187,6 +187,7 @@
   .cb-fly.word { width:auto; height:calc(var(--d) * .8); padding:0 .45em; border-radius:999px; font-size:calc(var(--d) * .44); white-space:nowrap; }
   .cb-fly.pic { font-size:calc(var(--d) * .6); }
   .cb-fly.pic.wrong { -webkit-text-stroke:0; }
+  .cb-fly.pic .pic-img { width:1.3em; height:1.3em; } /* (your pictures fill more of the target) */
   .cb-fly.wrong { background:#ff5a6e; color:#fff; -webkit-text-stroke:2px #111; paint-order:stroke fill; }
   .cb-fly.glow { box-shadow:inset 0 0 0 5px var(--ring), 0 0 0 6px #ffd400, 0 0 26px 12px #ffd400; }
   /* Boss Battle: the ball's face moves to ::before, so the boss (z -2) can sit behind it and above the ball's own box */
