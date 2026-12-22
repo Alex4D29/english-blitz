@@ -39,7 +39,7 @@
     { id: "frosty", name: "FROSTY PEAKS", icon: "🏔️", boss: "snowman", bg: ["#f0fbff", "#8cc8ee"], art: "img/maps/frosty.webp", deco: ["❄️", "🌲", "🐧", "⛷️", "🧣", "☃️"],
       games: ["snowman", "penguin-slide", "ice-sculptor", "rail-grind", "glove-hunt", "skateboard-dash", "stop-sneeze",
         "flying-kites", "gem-miner", "go-kart", "monster-golf", "archery",
-        "statue", "snowball-fight"] },
+        "statue", "snowball-fight", "igloo-builder"] },
     // 2026-12-09: the two islands that were waiting for bosses (10 in all)
     { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], art: "img/maps/sands.webp", deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
       games: ["treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",

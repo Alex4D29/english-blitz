@@ -106,4 +106,5 @@ window.GAME_FILES = [
   "junk-jumble",
   "shadow-puppets",
   "snowball-fight",
+  "igloo-builder",
 ];
