@@ -1890,7 +1890,7 @@
     { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war"] },
     { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
     { id: "trace", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
-    { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart"] },
+    { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart", "surfs-up"] },
     { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep", "snake-snack"] },
     { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue"] },
     { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder", "ice-cream-tower"] },
