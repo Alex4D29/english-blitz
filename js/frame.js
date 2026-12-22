@@ -1886,7 +1886,7 @@
   // PICK A GAME / TUTORIALS are grouped by what you DO (2026-12-08), A-Z inside each group, with a row of big
   // emoji buttons at the top that jump to each group. A game missing from here goes in MORE GAMES at the end.
   const GAME_GROUPS = [
-    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko"] },
+    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko", "snowball-fight"] },
     { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war"] },
     { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
     { id: "trace", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },

@@ -105,4 +105,5 @@ window.GAME_FILES = [
   "bubble-wrap",
   "junk-jumble",
   "shadow-puppets",
+  "snowball-fight",
 ];
