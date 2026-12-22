@@ -109,4 +109,5 @@ window.GAME_FILES = [
   "igloo-builder",
   "ice-fishing",
   "ice-cream-tower",
+  "seagull-snatch",
 ];

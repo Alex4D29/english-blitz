@@ -44,7 +44,7 @@
     { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], art: "img/maps/sands.webp", deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
       games: ["treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",
         "polly-crackers", "cowboy-shoot", "dolphin-dive", "bubblegum-blow", "egg-catcher",
-        "scratch-sniff", "ice-cream-tower"] },
+        "scratch-sniff", "ice-cream-tower", "seagull-snatch"] },
     { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], art: "img/maps/stadium.webp", deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],
       games: ["penalty-kick", "hoop-shot", "baseball-bash", "monster-golf", "go-kart", "strength-test", "archery",
         "monster-boxing", "skateboard-dash", "tug-of-war", "dance-off", "rail-grind",
