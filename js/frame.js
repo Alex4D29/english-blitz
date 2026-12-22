@@ -1887,7 +1887,7 @@
   // emoji buttons at the top that jump to each group. A game missing from here goes in MORE GAMES at the end.
   const GAME_GROUPS = [
     { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko", "snowball-fight", "seagull-snatch"] },
-    { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war", "tennis-rally"] },
+    { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war", "tennis-rally", "bowling"] },
     { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
     { id: "trace", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
     { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart", "surfs-up"] },

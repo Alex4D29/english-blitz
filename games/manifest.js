@@ -112,4 +112,5 @@ window.GAME_FILES = [
   "seagull-snatch",
   "surfs-up",
   "tennis-rally",
+  "bowling",
 ];
