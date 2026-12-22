@@ -36,7 +36,7 @@
       ["kid", "🧒", { l: "", m: "" }], ["leg", "🦵", { k: "" }], ["nest", "🪺", { l: "" }], ["key", "🔑", {}], ["nose", "👃", { l: "" }],
     ] },
     { id: "signs-or", place: "farm", s: 3, x: 42, y: 54, letters: "opqr", icon: ["🐷", "ig"], signs: [
-      ["pig", "🐷", { r: "" }], ["rat", "🐀", { o: "🌾", p: "" }], ["octopus", "🐙", {}], ["queen", "👑", {}], ["pen", "🖊️", {}],
+      ["pig", "🐷", { r: "" }], ["rat", "🐀", { o: "🌾", p: "" }], ["octopus", "🐙", {}], ["queen", "👸", {}], ["pen", "🖊️", {}],
       ["robot", "🤖", {}], ["ox", "🐂", {}], ["pear", "🍐", { r: "" }], ["quack", "🦆", {}], ["rocket", "🚀", {}],
     ] },
     { id: "signs-sv", place: "farm", s: 4, x: 8, y: 58, letters: "stuv", icon: ["☀️", "un"], signs: [
