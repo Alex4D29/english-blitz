@@ -48,7 +48,7 @@
     { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], art: "img/maps/stadium.webp", deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],
       games: ["penalty-kick", "hoop-shot", "baseball-bash", "monster-golf", "go-kart", "strength-test", "archery",
         "monster-boxing", "skateboard-dash", "tug-of-war", "dance-off", "rail-grind",
-        "six-seven-seesaw"] },
+        "six-seven-seesaw", "tennis-rally"] },
   ];
   const LEVELS = 8;                                    // 7 levels + the boss (the last)
   const SPEEDS = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3];     // a little faster along the path
