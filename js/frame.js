@@ -1895,7 +1895,7 @@
     { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue"] },
     { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me"] },
     { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze"] },
-    { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing", "light-up-night"] },
+    { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing", "light-up-night", "shadow-puppets"] },
   ];
   // A section heading (also the target of its jump button)
   function gridHead(id, ico, name, color) {

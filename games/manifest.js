@@ -104,4 +104,5 @@ window.GAME_FILES = [
   "snake-snack",
   "bubble-wrap",
   "junk-jumble",
+  "shadow-puppets",
 ];
