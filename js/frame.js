@@ -1893,7 +1893,7 @@
     { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart"] },
     { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep", "snake-snack"] },
     { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue"] },
-    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder"] },
+    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder", "ice-cream-tower"] },
     { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze"] },
     { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing", "light-up-night", "shadow-puppets", "ice-fishing"] },
   ];
