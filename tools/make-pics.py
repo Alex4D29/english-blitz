@@ -47,11 +47,13 @@ def clear_white(im):
             from PIL import ImageDraw
             ImageDraw.floodfill(rgb, corner, (255, 0, 255), thresh=40)
     px = rgb.load()
-    a = im.getchannel("A").load()
+    alpha = im.getchannel("A")   # a copy: it has to be put back at the end
+    a = alpha.load()
     for y in range(h):
         for x in range(w):
             if px[x, y] == (255, 0, 255):
                 a[x, y] = 0
+    im.putalpha(alpha)
     return im
 
 

@@ -47,7 +47,7 @@
     ["🪑", "chair"], ["🧹", "broom"], ["🪞", "mirror"], ["🖼️", "painting"], ["☎️", "telephone"], ["💾", "disk"], ["🧤", "gloves"], ["👢", "boot"],
     ["🩴", "flip flop"], ["🪒", "razor"], ["🧴", "lotion"], ["🪮", "comb"], ["🎨", "paints"], ["🖌️", "paintbrush"], ["🪃", "boomerang"],
     ["🏓", "ping pong"], ["🏸", "shuttlecock"], ["🥊", "boxing glove"], ["🛹", "skateboard"], ["🎮", "gamepad"], ["🕹️", "joystick"],
-    ["🪗", "accordion"], ["📯", "post horn"], ["🧮", "abacus"], ["🔭", "telescope"], ["🔬", "microscope"], ["🗝️", "old key"], ["🪙", "coin"],
+    ["🪗", "accordion"], ["📯", "post horn"], ["🧮", "calculator"], ["🔭", "telescope"], ["🔬", "microscope"], ["🗝️", "old key"], ["🪙", "coin"],
     ["🧭", "compass"], ["⏳", "hourglass"], ["🪀", "yo-yo"], ["🎻", "violin"], ["🪘", "bongo"], ["🥍", "lacrosse"], ["🏏", "cricket bat"],
     ["🛟", "ring"], ["🧳", "suitcase"], ["👜", "handbag"], ["🪝", "hook"], ["🧱", "brick"], ["🪵", "wood"], ["🔩", "bolt"], ["⚙️", "cog"],
   ];
