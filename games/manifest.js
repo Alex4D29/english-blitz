@@ -113,4 +113,8 @@ window.GAME_FILES = [
   "surfs-up",
   "tennis-rally",
   "bowling",
+  "star-path",
+  "rhyme-rap",
+  "all-aboard",
+  "count-aboard",
 ];
