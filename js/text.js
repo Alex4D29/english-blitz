@@ -13,7 +13,7 @@ window.TEXT = {
   challenge: "ENDLESS\nMODE",           // (was CHALLENGE MODE; the code still says challenge)
   boss: "BOSS\nBATTLE",
   explore: "EXPLORE",
-  exploreDesc: "Five places to explore: towns, a lake, a city and a desert!",
+  exploreDesc: "Six places to explore: towns, a farm, a lake, a city and a desert!",
   practice: "PICK A GAME",              // (Practice mode in the code)
   versus: "VERSUS",                    // ⚔️ two players side by side (js/versus.js)
   // One line under each title-menu button
@@ -138,7 +138,7 @@ window.TEXT = {
   musicLabel: "Music",
   musicVolLabel: "Music volume",
   listeningLabel: "Listening games",
-  listeningNote: "Off: games where you only hear the answer (Treasure Dig, Penalty Kick, Monster Boxing, Baseball Bash, Polly's Crackers) are left out, and the other games show the answer instead of only saying it. Good for a noisy room or no speakers.",
+  listeningNote: "Off: games where you only hear the answer (Treasure Dig, Penalty Kick, Monster Boxing, Baseball Bash, Polly's Crackers, Doorbell Dash, Light Up the Night) are left out, and the other games show the answer instead of only saying it. Good for a noisy room or no speakers.",
   on: "ON",
   off: "OFF",
   back: "BACK",

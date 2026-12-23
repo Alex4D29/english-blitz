@@ -263,6 +263,8 @@
     background:repeating-conic-gradient(rgba(255,255,255,.32) 0 9deg, transparent 9deg 18deg); animation:ad-rays 12s linear infinite; }
   .ad-story .loot { position:absolute; left:50%; bottom:10%; transform:translateX(-50%); font-size:calc(var(--stz) * .42); line-height:1; z-index:2; }
   .ad-story .boss { position:absolute; left:56%; bottom:2%; z-index:1; }
+  .ad-story .me { position:absolute; left:42%; bottom:4%; z-index:1; }
+  .ad-story .think { position:absolute; left:88%; bottom:62%; padding:.18em .3em; font-size:calc(var(--stz) * .2); line-height:1; background:#fff; border:4px solid #111; border-radius:50%; animation:ad-bob 1.1s ease-in-out infinite alternate; }
   .ad-story .haha { position:absolute; left:52%; top:6%; z-index:3; padding:2px 10px; background:#fff; border:4px solid #111; border-radius:16px; font-size:clamp(1rem, 4.5vw, 1.5rem);
     animation:ad-shopin .3s cubic-bezier(.2,1.6,.4,1); }
   .ad-story .say { font-size:clamp(1.2rem, 5.4vw, 1.9rem); text-align:center; line-height:1.1; white-space:pre-line; min-height:2.2em; }
@@ -544,7 +546,20 @@
       }
       return q;
     }
-    const berth = ISLANDS.map((_, k) => nearestWet(dock(k)));
+    // Each island's berth: the clear water nearest its dock where the ship doesn't cover any island's name.
+    place({ x: 0, y: 0 });
+    const sb = sea.getBoundingClientRect(), s0 = ship.getBoundingClientRect();
+    const names = [...sea.querySelectorAll(".aw-isle .lbl")].map((n) => n.getBoundingClientRect());
+    const hidesName = (q) => names.some((n) => s0.left + q.x < n.right + 3 && s0.right + q.x > n.left - 3 && s0.top + q.y < n.bottom + 3 && s0.bottom + q.y > n.top - 3);
+    const inside = (q) => s0.left + q.x > sb.left && s0.right + q.x < sb.right && s0.top + q.y > sb.top && s0.bottom + q.y < sb.bottom;
+    const berth = ISLANDS.map((_, k) => {
+      const q = dock(k);
+      for (const r of [1, 0.85, 0.7]) for (let d = 0; d < iz * 1.1; d += 6) for (let j = 0; j < (d ? 24 : 1); j++) {
+        const a = (j / 24) * Math.PI * 2, t = { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d };
+        if (wet(t, r) && inside(t) && !hidesName(t)) return t;
+      }
+      return nearestWet(q);
+    });
     let pos = berth[at];
     place(pos);
     // A path round the islands. Where they're packed too close to squeeze between, it tries again with
@@ -967,6 +982,13 @@
       sweep(600, 1200, 0.5, "triangle", 0.06);
       const h = stage.querySelector(".haha"); if (h) h.remove();
       go.hidden = false;
+      // The empty stage: in you run, thinking about the treasure.
+      const me = document.createElement("div"); me.className = "me";
+      const m = captain(Math.round(stz * 0.6)); window.Mascot.mood(m, "cheer");
+      const th = document.createElement("div"); th.className = "think"; th.textContent = L.icon;
+      me.append(m, th); stage.appendChild(me);
+      me.animate([{ transform: "translateX(-160%)" }, { transform: "translateX(-50%)" }], { duration: 500 * fast, easing: "cubic-bezier(.2,1.3,.5,1)", fill: "both" });
+      [523, 659, 784].forEach((f, k) => tone(f, 0.12, "triangle", 0.08, 0.1 + k * 0.09));
     }, 3400 * fast);
     go.addEventListener("click", () => {
       C().unlock();

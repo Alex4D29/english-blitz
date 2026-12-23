@@ -1963,6 +1963,7 @@
         const name = document.createElement("span");
         name.textContent = B.name;
         b.append(ico, name);
+        b.dataset.boss = id; // (js/wipe.js: this one opens a pop-up)
         b.addEventListener("click", () => { state.bossPick = id; askWatch("boss"); }); // (👀 Watch first? like PLAY: the stage games can show their tutorials)
         els.practiceGrid.appendChild(b);
       });
@@ -2314,6 +2315,7 @@
   });
   // For js/versus.js: what to play, and the screens.
   window.FrameAPI = {
+    pendingMode: () => state.pendingMode, // (js/wipe.js)
     listsInPlay, allowed, prepItems, showScreen, setTheme, goTitle, renderCharBtn,
     // 🗺️ Adventure: play a level (3 of the island's games) or its boss (that boss's final battle).
     playLevel: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = null; startMode("adventure"); },

@@ -945,7 +945,8 @@
     P = PLACES[id];
     const s = P.screens[P.exit.s];
     pos = { c: s.c, r: s.r, x: 9, y: 68 };
-    town({ arrive: "map" });
+    const go = () => town({ arrive: "map" });
+    if (window.Wipe) window.Wipe.run(go); else go();
   }
   function burst(el, emoji, n = 3) {
     for (let k = 0; k < n; k++) {
@@ -1071,7 +1072,28 @@
       `<span class="ex-stars">🌟<b>${starsHere()}/${P.stars.length}</b></span>`;
     hooks.hud.forEach((f) => f(P, h, hookApi()));
     root.appendChild(h);
+    watchSizes();
   }
+  // The place's name fits between the HUD (which grows: babies, backpack, stickers) and the little map.
+  // Both can change size a moment after they're drawn (the word pictures load), so it's measured again then.
+  const sizes = window.ResizeObserver ? new ResizeObserver(() => fitTitle()) : null;
+  function watchSizes() {
+    if (sizes) { sizes.disconnect(); root.querySelectorAll(".ex-hud,.ex-map").forEach((e) => sizes.observe(e)); }
+    fitTitle();
+  }
+  function fitTitle() {
+    const t = root && root.querySelector(".ex-title.place"), h = root && root.querySelector(".ex-hud");
+    if (!t || !h) return;
+    const box = root.getBoundingClientRect(), m = root.querySelector(".ex-map");
+    const left = h.getBoundingClientRect().right - box.left + 10;
+    const right = m && m.offsetWidth ? box.right - m.getBoundingClientRect().left + 10 : 12;
+    t.style.left = `${left}px`; t.style.right = `${right}px`;
+    t.style.whiteSpace = "nowrap"; t.style.fontSize = "";
+    const room = box.width - left - right;
+    t.style.visibility = room < 90 ? "hidden" : ""; // (a phone: no room at all)
+    if (t.scrollWidth > room && room > 0) t.style.fontSize = `${Math.max(12, Math.floor(parseFloat(getComputedStyle(t).fontSize) * room / t.scrollWidth))}px`;
+  }
+  window.addEventListener("resize", () => { if (root && !root.hidden) fitTitle(); });
   // Something flies from `from` up into the HUD
   function flyTo(from, emoji, sel) {
     const a = from.getBoundingClientRect(), t = root.querySelector(sel), b = t ? t.getBoundingClientRect() : { left: 80, top: 20, width: 0, height: 0 };
@@ -1200,6 +1222,7 @@
       m.appendChild(b);
     });
     root.appendChild(m);
+    watchSizes();
   }
 
   // ---------- 🏠 Inside a house ----------

@@ -32,7 +32,10 @@
   // Longest first, so a two-part emoji isn't matched by its first half; U+FE0F optional.
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const keys = [...urlFor.keys()].sort((a, b) => b.length - a.length);
-  const re = new RegExp(keys.map((k) => [...k].map(esc).join("️?") + "️?").join("|"), "gu");
+  // (?!…): an emoji followed by U+2060 (an invisible "word joiner") stays an emoji, for props that aren't the word:
+  // Penalty Kick's football is "⚽\u2060", so it isn't swapped for the "ball" picture.
+  const any = keys.map((k) => [...k].map(esc).join("\uFE0F?") + "\uFE0F?").join("|");
+  const re = new RegExp(`(?:${any})(?!\uFE0F?\u2060)`, "gu");
 
   const css = document.createElement("style");
   css.textContent = `

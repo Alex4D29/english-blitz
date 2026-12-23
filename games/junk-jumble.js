@@ -41,7 +41,7 @@
   const JUNK = [
     ["🧦", "sock"], ["🧸", "teddy"], ["🧩", "puzzle"], ["🧲", "magnet"], ["🧽", "sponge"], ["🪣", "bucket"], ["🧻", "tissue"],
     ["🪥", "toothbrush"], ["🔦", "torch"], ["📎", "clip"], ["✂️", "scissors"], ["🖍️", "crayon"], ["🧷", "safety pin"], ["🎀", "ribbon"],
-    ["🪅", "pinata"], ["🧵", "thread"], ["👓", "glasses"], ["🕶️", "sunglasses"], ["⚽", "football"], ["🏀", "basketball"], ["🏈", "rugby ball"],
+    ["🪅", "pinata"], ["🧵", "thread"], ["👓", "glasses"], ["🕶️", "sunglasses"], ["⚽\u2060", "football"], ["🏀", "basketball"], ["🏈", "rugby ball"],
     ["🎾", "tennis ball"], ["🥏", "frisbee"], ["🎳", "bowling"], ["🛼", "roller skate"], ["🎺", "trumpet"], ["📚", "books"], ["🕰️", "clock"],
     ["🔧", "spanner"], ["🪛", "screwdriver"], ["🧰", "toolbox"], ["🧪", "test tube"], ["🪤", "mousetrap"], ["🧯", "extinguisher"], ["🧺", "basket"],
     ["🪑", "chair"], ["🧹", "broom"], ["🪞", "mirror"], ["🖼️", "painting"], ["☎️", "telephone"], ["💾", "disk"], ["🧤", "gloves"], ["👢", "boot"],

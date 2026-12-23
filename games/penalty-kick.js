@@ -9,7 +9,7 @@
 (function () {
   const TEXT = {
     name: { en: "Penalty Kick" },
-    icon: "⚽",
+    icon: "⚽\u2060",
     howTo: (list) => {
       const what = list.type === "phonics" ? "a picture that starts with that letter"
         : list.type === "letter" ? "that letter" : "that word";
@@ -17,7 +17,7 @@
         steps: [
           ["👂", list.type === "phonics" ? "Listen to the letter, like \"B\"." : list.type === "letter" ? "Listen to the letter, like \"B for ball\"." : "Listen to the word, like \"cat\"."],
           ["🥅", `Find the corner of the goal with ${what}.`],
-          ["⚽", "Tap it to kick the ball there. GOAL!"],
+          ["⚽\u2060", "Tap it to kick the ball there. GOAL!"],
         ],
         tips: [
           "Tap the monster or its 🔊 bubble to hear it again.",
@@ -213,12 +213,12 @@
       const keeper = document.createElement("div");
       keeper.className = "pen-keeper";
       keeper.innerHTML = '<div class="pen-kleg l"></div><div class="pen-kleg r"></div><div class="pen-kbody"></div><div class="pen-keye l"><i></i></div><div class="pen-keye r"><i></i></div>' +
-        '<div class="pen-kmouth"></div><div class="pen-kball">⚽</div><div class="pen-glove l"></div><div class="pen-glove r"></div>';
+        '<div class="pen-kmouth"></div><div class="pen-kball">⚽\u2060</div><div class="pen-glove l"></div><div class="pen-glove r"></div>';
       // Coach Walrus in goal instead of the purple keeper.
       let wb = null;
       if (walrus) {
         keeper.classList.add("wal");
-        keeper.innerHTML = '<div class="pen-kball">⚽</div>';
+        keeper.innerHTML = '<div class="pen-kball">⚽\u2060</div>';
         wb = window.Boss.el("walrus", "var(--kz)");
         wb.classList.add("pen-wal");
         keeper.prepend(wb);
@@ -229,7 +229,7 @@
       player.innerHTML = '<div class="pen-pleg l"></div><div class="pen-pleg r"></div><div class="pen-pbody"></div><div class="pen-peye l"><i></i></div><div class="pen-peye r"><i></i></div><div class="pen-pmouth"></div>';
       const ball = document.createElement("div");
       ball.className = "pen-ball";
-      ball.textContent = "⚽";
+      ball.textContent = "⚽\u2060";
       pitch.append(keeper, player, ball);
       wrap.append(top, pitch);
       ctx.root.appendChild(wrap);
