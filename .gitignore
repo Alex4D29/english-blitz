@@ -3,3 +3,6 @@
 music/**/original*
 music/**/orginal*
 music/**/orignal*
+
+# test screenshots from tools/drive.mjs (2026-12-23): only on this computer
+tools/shots/
