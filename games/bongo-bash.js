@@ -48,7 +48,7 @@
   .bg-pip.miss { background:#444; } .bg-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
 
   /* The stage: a jungle at night with a wooden track for the notes */
-  .bg-stage { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .bg-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(ellipse at 50% 110%, #5cc055 0 30%, transparent 31%), linear-gradient(180deg, #1d6b3a, #0f4a28); touch-action:none; cursor:pointer; }
   .bg-stage::before { content:""; position:absolute; inset:0; opacity:.35;
     background:radial-gradient(circle at 10% 20%, #3fb54a 0 8%, transparent 9%), radial-gradient(circle at 85% 12%, #3fb54a 0 10%, transparent 11%), radial-gradient(circle at 70% 40%, #2e8f38 0 6%, transparent 7%); }
@@ -249,7 +249,7 @@
         ns = Math.max(54, Math.min(W * 0.17, H * 0.2, 96));
         ty = Math.max(ns * 0.9, H * 0.3);
         gap = ns * (C.rows[0][0].kind === "word" ? 2.4 : 1.9);   // notes are evenly spaced: on the beat
-        v = (W * 0.36) * pace;                                    // px a second: a note crosses in under 3 s at 1×
+        v = (Math.min(W, 560) * 0.36) * pace;                                    // px a second: a note crosses in under 3 s at 1×
         stage.style.setProperty("--ns", `${ns}px`);
         stage.style.setProperty("--ty", `${ty}px`);
         stage.style.setProperty("--th", `${ns * 1.15}px`);
@@ -282,7 +282,7 @@
         if (!started && performance.now() >= holdUntil) {
           started = true;
           // The first notes are already on their way in from the right.
-          for (let x = W + ns; x < W + ns + gap * 2; x += gap) spawn(x);
+          for (let x = Math.min(W, W / 2 + 280) + ns; x < W + ns + gap * 2; x += gap) spawn(x); // (on a wide screen they start part-way in, so there's no long wait)
         }
         if (started && !done) {
           notes.forEach((n) => { if (!n.done) { n.x -= v * dt; placeNote(n); } });

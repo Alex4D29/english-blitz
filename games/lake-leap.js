@@ -37,7 +37,7 @@
   .ll-pips { display:flex; gap:3px; flex-wrap:wrap; max-width:130px; }
   .ll-pip { width:16px; height:16px; border:3px solid #111; border-radius:50%; background:#fff; }
   .ll-pip.on { background:#4dd36b; }
-  .ll-lake { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ll-lake { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:repeating-linear-gradient(170deg, transparent 0 30px, rgba(255,255,255,.12) 30px 33px, transparent 33px 70px), linear-gradient(180deg, #4fc3f7, #1e88e5); }
   .ll-world { position:absolute; left:0; top:0; height:100%; transition:transform .5s cubic-bezier(.3,.8,.4,1); will-change:transform; }
   .ll-bank { position:absolute; top:0; bottom:0; background:#6cc04a; border:5px solid #111; z-index:1;

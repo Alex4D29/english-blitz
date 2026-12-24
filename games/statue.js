@@ -30,7 +30,7 @@
   .sta-pips { display:flex; gap:5px; }
   .sta-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; }
   .sta-pip.miss { background:#444; } .sta-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .sta-hall { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sta-hall { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#d9c6a0 0 36%, #8a5a3b 36% 100%); }
   .sta-hall { transition:box-shadow .2s; }
   .sta-hall.green { box-shadow:0 7px 0 #111, inset 0 0 0 6px rgba(61,220,132,.7); }

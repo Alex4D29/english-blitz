@@ -21,7 +21,7 @@
   .fc-top { flex:none; display:flex; gap:8px; align-items:center; min-height:30px; }
   .fc-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; }
   .fc-pip.on { background:#ffd400; } .fc-pip.on::after { content:"✔"; color:#111; font-weight:900; }
-  .fc-stage { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:manipulation; }
+  .fc-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:manipulation; }
   .fc-grid { position:absolute; display:grid; gap:var(--fg); }
   .fc-cell { position:relative; padding:0; border:0; background:none; font:inherit; cursor:pointer; touch-action:manipulation; width:var(--cz); height:var(--cz); }
   .fc-cell > * { pointer-events:none; }
@@ -85,7 +85,7 @@
     function layout() {
       const W = stage.clientWidth, H = stage.clientHeight, top = skin.topPad ? skin.topPad(H) : 0;
       api.W = W; api.H = H;
-      const g = 12, cz = Math.max(60, Math.min((W - 24 - g * (cols - 1)) / cols, (H - top - 24 - g * (rows - 1)) / rows, 150));
+      const wide = W > 800, g = wide ? 28 : 12, cz = Math.max(60, Math.min((W - 24 - g * (cols - 1)) / cols, (H - top - 24 - g * (rows - 1)) / rows, wide ? 240 : 150));   // (bigger on a wide iPad)
       stage.style.setProperty("--cz", `${cz}px`); stage.style.setProperty("--fg", `${g}px`);
       grid.style.gridTemplateColumns = `repeat(${cols}, ${cz}px)`;
       const gw = cols * cz + (cols - 1) * g, gh = rows * cz + (rows - 1) * g;

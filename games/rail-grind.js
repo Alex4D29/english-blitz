@@ -31,7 +31,7 @@
   .rgd-pips { display:flex; gap:4px; }
   .rgd-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; }
   .rgd-pip.on { background:#ffd23f; } .rgd-pip.on::after { content:"⭐"; }
-  .rgd-park { position:relative; flex:1; min-height:0; width:100%; max-width:520px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .rgd-park { position:relative; flex:1; min-height:0; width:100%; max-width:800px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#b9b4ad; touch-action:none; cursor:pointer; }
   /* concrete slabs and cracks, scrolled down in the frame loop */
   .rgd-ground { position:absolute; inset:0; pointer-events:none;

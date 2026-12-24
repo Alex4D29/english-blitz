@@ -37,7 +37,7 @@
   .nin-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .nin-pip.on { background:#ffd400; } .nin-pip.on::after { content:"🏮"; }
   .nin-pip.x.on { background:#ff5a6e; } .nin-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
-  .nin-night { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .nin-night { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(circle at 80% 18%, #fff6c9 0 5%, transparent 5.5%), radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 60px 50px, linear-gradient(180deg, #1b1446, #47307a);
     touch-action:manipulation; cursor:pointer; }
   .nin-far { position:absolute; left:0; right:0; bottom:calc(100% - var(--gy)); height:30%; opacity:.55;

@@ -33,7 +33,7 @@
   .sv-pips { display:flex; gap:4px; }
   .sv-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .sv-pip.on { background:#ffd400; } .sv-pip.on::after { content:"⭐"; } .sv-pip.x { background:#ff5a6e; } .sv-pip.x::after { content:"✕"; color:#fff; }
-  .sv-park { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sv-park { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#9fe0ff 0 65%, #6cc04a 65%); }
   .sv-park.turbo { animation:sv-shake .08s linear infinite; }
   .sv-park.turbo::before { content:""; position:absolute; inset:0; z-index:1; background:repeating-linear-gradient(90deg, transparent 0 40px, rgba(255,255,255,.5) 40px 44px); animation:sv-lines .2s linear infinite; }

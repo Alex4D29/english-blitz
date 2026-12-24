@@ -40,7 +40,7 @@
   .ssw-pip.on { background:#c38bff; } .ssw-pip.on::after { content:"🕸️"; }
   .ssw-pip.x.on { background:#ff5a6e; } .ssw-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
   /* The city at dusk: the sky stays put, the world (buildings, signs, the street) pans */
-  .ssw-city { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ssw-city { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #2a1b5e 0%, #7a3fa8 45%, #ff8a5c 100%); touch-action:manipulation; }
   .ssw-moon { position:absolute; right:12%; top:8%; width:9%; aspect-ratio:1; border-radius:50%; background:#fff6c9; box-shadow:0 0 30px 8px rgba(255,246,201,.5); }
   .ssw-world { position:absolute; left:0; top:0; bottom:0; width:1px; will-change:transform; }

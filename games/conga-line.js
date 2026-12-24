@@ -39,7 +39,7 @@
   .cg-pip.on { background:#ffd400; } .cg-pip.on::after { content:"💃"; }
   .cg-pip.x { background:#fff; } .cg-pip.x.on { background:#ff5a6e; } .cg-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
   /* A beach dance floor: the sea and the sun at the top, sand below, coloured lights */
-  .cg-floor { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .cg-floor { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffb36b 0 18%, #3fa9e0 18% 30%, #f4d28a 30%); }
   .cg-sun { position:absolute; left:70%; top:4%; width:12%; aspect-ratio:1; border-radius:50%; background:#fff27a; box-shadow:0 0 30px 10px rgba(255,240,120,.7); }
   .cg-lights { position:absolute; left:0; right:0; top:2%; height:20px; background:radial-gradient(circle, #ff5a6e 0 5px, transparent 6px) 0 0 / 40px 20px,

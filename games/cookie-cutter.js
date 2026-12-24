@@ -29,7 +29,7 @@
   .ck-pips { display:flex; gap:4px; }
   .ck-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .ck-pip.on { background:#ffd400; } .ck-pip.on::after { content:"🍪"; } .ck-pip.x { background:#ff5a6e; } .ck-pip.x::after { content:"✕"; color:#fff; }
-  .ck-table { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ck-table { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:repeating-linear-gradient(45deg, #ffe0ef 0 22px, #fff 22px 44px); touch-action:none; }
   .ck-cookie { position:absolute; left:42%; top:48%; width:var(--kz); height:var(--kz); transform:translate(-50%, -50%); border-radius:50%; border:6px solid #111;
     background:radial-gradient(circle at 25% 30%, #5a3510 0 4%, transparent 5%), radial-gradient(circle at 70% 25%, #5a3510 0 3.5%, transparent 4.5%), radial-gradient(circle at 65% 75%, #5a3510 0 4%, transparent 5%),

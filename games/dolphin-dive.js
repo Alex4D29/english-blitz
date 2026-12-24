@@ -37,7 +37,7 @@
   .dlp-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .dlp-pip.on { background:#9fe3ff; } .dlp-pip.on::after { content:"🐟"; }
   .dlp-pip.x.on { background:#ffb3c1; } .dlp-pip.x.on::after { content:"✕"; font-weight:900; color:#c0143c; }
-  .dlp-sky { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .dlp-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #7fe8ff, #1fa5e0 55%, #0b5fa8); touch-action:none; cursor:pointer; }
   /* Scenery (scrolled in the frame loop): bubbles, far seaweed hills with a sunken chest now and then, the sand */
   .dlp-clouds { position:absolute; left:0; right:0; top:6%; height:80%; pointer-events:none; opacity:.55;

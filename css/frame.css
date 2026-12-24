@@ -159,7 +159,7 @@ body.flash #burst { animation-duration: 3s; filter: saturate(1.6) brightness(1.0
 
 /* ---------- Play screen ---------- */
 #play {
-  position: fixed; inset: 0; max-width: 640px; margin: 0 auto;
+  position: fixed; inset: 0; max-width: 1200px; margin: 0 auto; /* the whole iPad; each game's own scene has its own max-width */
   display: flex; flex-direction: column; gap: 10px;
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
            max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));

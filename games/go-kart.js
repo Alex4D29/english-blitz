@@ -39,7 +39,7 @@
     filter:grayscale(1); opacity:.45; transition:all .25s; }
   .gk-pip.on { filter:none; opacity:1; scale:1.12; }
   .gk-row.g .gk-pip.on { background:#b8f5c8; } .gk-row.b .gk-pip.on { background:#ffc4c4; }
-  .gk-view { position:relative; flex:1; min-height:0; width:100%; max-width:760px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .gk-view { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #4cb8ff 0%, #bfeaff 48%); touch-action:manipulation; --bx:0px; }
   .gk-sun { position:absolute; right:9%; top:7%; width:11%; aspect-ratio:1; border-radius:50%; background:#fff3a0; box-shadow:0 0 0 6px rgba(255,243,160,.5), 0 0 40px 12px rgba(255,243,160,.6); }
   .gk-bg { position:absolute; left:0; right:0; background-repeat:repeat-x; background-position-x:var(--bx); pointer-events:none; }

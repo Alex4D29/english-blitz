@@ -31,7 +31,7 @@
   .mk-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
   .mk-card .spk { font-size:1.3rem; opacity:.6; }
-  .mk-jungle { position:relative; flex:1; min-height:0; width:100%; max-width:520px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .mk-jungle { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #7fd6ff 0%, #b8f0a0 45%, #4fae4a 100%); }
   .mk-leaves { position:absolute; left:-10%; right:-10%; top:-30px; height:70px; border-radius:0 0 50% 50%; background:#2e8f38; border-bottom:5px solid #111; z-index:1; }
   .mk-top { position:absolute; left:8%; right:8%; height:14px; background:#7a4d29; border:4px solid #111; border-radius:99px; z-index:2; }

@@ -35,7 +35,7 @@
   .ts-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
   .ts-card .spk { font-size:1.3rem; opacity:.6; }
-  .ts-fair { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ts-fair { position:relative; flex:1; min-height:0; width:100%; max-width:800px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:repeating-linear-gradient(90deg, #ff6f91 0 40px, #fff 40px 80px); touch-action:none; cursor:pointer; }
   .ts-fair::after { content:""; position:absolute; left:0; right:0; bottom:0; height:14%; background:#c98a4b; border-top:5px solid #111; }
   .ts-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:8; }

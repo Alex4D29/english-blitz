@@ -34,7 +34,7 @@
   .sw-card .spk { font-size:1.3rem; opacity:.6; }
   .sw-card.next { animation:sw-next .45s cubic-bezier(.2,1.8,.4,1); }   /* a new target each step */
   @keyframes sw-next { 0% { transform:scale(.4) rotate(-10deg); } 60% { transform:scale(1.25) rotate(4deg); } 100% { transform:none; } }
-  .sw-scene { position:relative; flex:1; min-height:0; width:100%; max-width:520px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sw-scene { position:relative; flex:1; min-height:0; width:100%; max-width:800px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #9fd4ff, #dff1ff); }
   .sw-ground { position:absolute; left:-5%; right:-5%; bottom:-20px; height:80px; background:#fff; border-top:5px solid #111; border-radius:50% 50% 0 0; }
   .sw-flake { position:absolute; top:-20px; color:#fff; font-size:1rem; animation:sw-snow linear infinite; text-shadow:0 0 2px #7fb6e0; }

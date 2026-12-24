@@ -337,7 +337,7 @@
 
       function fire() {
         if (done || ctx.ended) return;
-        if (flyers.filter((f) => !f.gone).length < maxAir) launch(chooseItem());
+        if (flyers.filter((f) => !f.gone).length < maxAir + (fw > 800 ? 1 : 0)) launch(chooseItem());
         ctx.later(fire, gapMs * (0.8 + Math.random() * 0.4));
       }
 
@@ -352,7 +352,7 @@
         if (bossId) { el.classList.add("bossy"); boss = window.Boss.carrier(bossId, "calc(var(--d) * 1.25)"); el.prepend(boss); }
         field.insertBefore(el, cannon); // starts behind the barrel
         const f = {
-          el, item, boss, t0: performance.now(), dur: flightMs * (0.9 + Math.random() * 0.2),
+          el, item, boss, t0: performance.now(), dur: flightMs * (fw > 800 ? 1.25 : 1) * (0.9 + Math.random() * 0.2), // (slower over a wide screen, with one more in the air, so they aren't harder to hit)
           x0f: m.x / fw, y0f: m.y / fh,                 // start: the muzzle
           y1f: 0.15 + Math.random() * 0.45,             // where it leaves the right edge
           apexf: 0.1 + Math.random() * 0.25,            // how high the arc goes

@@ -43,7 +43,7 @@
   .ar-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; font-size:13px; display:flex; align-items:center; justify-content:center; }
   .ar-pip.on { background:#ff4d6d; } .ar-pip.on::after { content:"🎯"; }
   .ar-pip.miss { background:#444; } .ar-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .ar-field { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ar-field { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd3ff 0 46%, #7ccf5a 46%); touch-action:none; cursor:pointer; }
   .ar-field::before { content:""; position:absolute; left:-10%; right:-10%; top:40%; height:12%; background:#5aa83c; border-radius:50% 50% 0 0; }   /* far hills */
   .ar-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:8; }

@@ -69,7 +69,7 @@
   @keyframes fd-rscrub { from { rotate:-22deg; } to { rotate:18deg; } }
   @keyframes fd-rpop { 0% { opacity:1; transform:translate(-50%, 0) scale(.4); } 30% { transform:translate(-50%, -90%) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%, -110%) scale(1); } }
   /* The dig site */
-  .fd-site { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .fd-site { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffd98a 0 18%, #f4c46a 18%); touch-action:none; user-select:none; -webkit-user-select:none; }
   .fd-site::before { content:""; position:absolute; left:0; right:0; top:10%; height:16%; background:radial-gradient(ellipse 30% 100% at 20% 100%, #eab35a 98%, transparent 100%),
     radial-gradient(ellipse 34% 100% at 75% 100%, #e6ad55 98%, transparent 100%); }   /* far dunes */

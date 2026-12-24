@@ -38,7 +38,7 @@
   .pa-pip.on { background:#ffd400; } .pa-pip.on::after { content:"🍪"; }
   .pa-pip.x.on { background:#444; } .pa-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
   /* A ship's deck: a perch at the top, a plate of crackers on a barrel below */
-  .pa-deck { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .pa-deck { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd3ff 0 40%, #3fa9e0 40% 48%, #b07a43 48%); }
   .pa-deck::after { content:""; position:absolute; left:0; right:0; top:48%; bottom:0; background:repeating-linear-gradient(90deg, transparent 0 60px, rgba(0,0,0,.15) 60px 64px); }   /* deck planks */
   .pa-perch { position:absolute; left:50%; top:var(--perch); width:calc(var(--pz) * 1.3); height:12px; transform:translateX(-50%); background:#6b4a2b; border:4px solid #111; border-radius:6px; z-index:2; }

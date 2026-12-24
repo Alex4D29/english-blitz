@@ -36,7 +36,7 @@
   .jd-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; transition:all .25s; }
   .jd-pip.off { filter:grayscale(1); opacity:.35; }
   .jd-pip.hurt { background:#ffc4c4; filter:grayscale(1); opacity:.6; }
-  .jd-view { position:relative; flex:1; min-height:0; width:100%; max-width:760px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .jd-view { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(ellipse at 50% 58%, #4a3a86 0, #271c58 48%, #120d33 100%); touch-action:manipulation; }
   .jd-floor { position:absolute; left:50%; top:50%; width:calc(var(--u) * 5.4); height:calc(var(--u) * 2.2); margin:calc(var(--u) * .78) 0 0 calc(var(--u) * -2.7); border-radius:50%;
     background:radial-gradient(ellipse, rgba(140,110,255,.5), rgba(140,110,255,0) 70%); pointer-events:none; }

@@ -47,7 +47,7 @@
   .wcr-pip.on { background:#ffd400; } .wcr-pip.on::after { content:"✂️"; }
   .wcr.robot .wcr-pip.on::after { content:"⚡"; }
   .wcr-pip.miss { background:#444; } .wcr-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .wcr-lab { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .wcr-lab { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:repeating-linear-gradient(0deg, transparent 0 38px, rgba(255,255,255,.06) 38px 40px), repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,255,255,.06) 38px 40px), #2b3a4a; }
   .wcr-lab.flash::after { content:""; position:absolute; inset:0; background:#fff; z-index:20; animation:wcr-flash .4s ease-out forwards; pointer-events:none; }
   .wcr-lab.shake { animation:wcr-shake .3s linear 2; }

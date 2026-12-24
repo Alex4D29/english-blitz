@@ -37,7 +37,7 @@
   .chk-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .chk-pip.on { background:#ffd84d; } .chk-pip.on::after { content:"🌽"; }
   .chk-pip.x.on { background:#ffb3c1; } .chk-pip.x.on::after { content:"✕"; font-weight:900; color:#c0143c; }
-  .chk-sky { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .chk-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #7fd3ff, #c9efff 70%); touch-action:none; cursor:pointer; }
   /* Scenery (scrolled in the frame loop): clouds, far hills with a red barn now and then, the grass */
   .chk-clouds { position:absolute; left:0; right:0; top:4%; height:40%; pointer-events:none; opacity:.95;

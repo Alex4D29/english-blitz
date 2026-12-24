@@ -44,7 +44,7 @@
   .tt-pip.on { background:#ffd400; } .tt-pip.on::after { content:"🤭"; }
   .tt-pip.x { background:#ff5a6e; } .tt-pip.x::after { content:"✕"; color:#fff; font-size:14px; }
 
-  .tt-stage { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .tt-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(ellipse at 50% 70%, #fff6c9 0 30%, transparent 70%), repeating-linear-gradient(45deg, #ffd9ec 0 18px, #ffc6e2 18px 36px);
     touch-action:none; user-select:none; -webkit-user-select:none; }
   .tt-stage.shake { animation:tt-shake .3s linear; }

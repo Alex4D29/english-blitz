@@ -51,7 +51,7 @@
   .box-pip.miss { background:#444; } .box-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
 
   /* The ring: ropes at the back, a canvas floor */
-  .box-ring { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .box-ring { position:relative; flex:1; min-height:0; width:100%; max-width:860px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #2b1d4a 0 18%, #54308a 18% 62%, #e9e2cf 62%); touch-action:manipulation; }
   .box-rope { position:absolute; left:0; right:0; height:7px; background:#e8173c; border-top:2px solid #111; border-bottom:2px solid #111; }
   .box-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:9; }

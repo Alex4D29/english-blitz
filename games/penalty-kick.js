@@ -52,7 +52,7 @@
   .pen-bubble::before { content:""; position:absolute; left:-14px; top:50%; margin-top:-8px; border:8px solid transparent; border-right:12px solid #111; }
 
   /* The pitch: green stripes, the goal at the top, the penalty spot below */
-  .pen-pitch { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .pen-pitch { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:repeating-linear-gradient(180deg, #4cbf3a 0 34px, #43b032 34px 68px); touch-action:none; }
   .pen-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:9; }
   .pen-goal { position:absolute; border:9px solid #fff; border-bottom:0; border-radius:6px 6px 0 0; box-shadow:0 0 0 3px #111, inset 0 0 0 3px #111;

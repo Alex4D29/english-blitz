@@ -51,7 +51,7 @@
   .sb-pip.miss { background:#444; } .sb-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
 
   /* The arena: a castle wall with battlements, a sandy floor */
-  .sb-arena { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sb-arena { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd3ff 0 14%, transparent 14%), repeating-linear-gradient(90deg, #9aa3ad 0 46px, #8a939c 46px 50px), #9aa3ad; touch-action:none; cursor:crosshair; }
   .sb-arena::before { content:""; position:absolute; left:0; right:0; top:8%; height:8%; background:repeating-linear-gradient(90deg, #9aa3ad 0 30px, transparent 30px 52px); }   /* battlements */
   .sb-arena::after { content:""; position:absolute; left:0; right:0; bottom:0; height:22%; background:#e3c27a; border-top:5px solid #111; }   /* the sandy floor */

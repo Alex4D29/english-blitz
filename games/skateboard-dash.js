@@ -35,7 +35,7 @@
   .skd-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .skd-pip.on { background:#ffd400; } .skd-pip.on::after { content:"🛹"; }
   .skd-pip.x.on { background:#ff5a6e; } .skd-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
-  .skd-street { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .skd-street { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#8fd8ff; touch-action:manipulation; cursor:pointer; }
   .skd-city { position:absolute; left:0; right:0; bottom:calc(100% - var(--gy)); height:44%;
     background:linear-gradient(0deg, #f2a0c0 0 100%) 0 100% / 90px 60% repeat-x, linear-gradient(0deg, #c38bff 0 100%) 45px 100% / 90px 85% repeat-x; opacity:.7; }

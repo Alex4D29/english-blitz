@@ -53,7 +53,7 @@
   .shp-pip.on::after { content:"⭐"; } .shp-pip.on { background:#ffd400; }
   .shp-pip.x.on::after { content:"🍅"; } .shp-pip.x.on { background:#ffc2c2; }
   /* The theatre: a lit stage behind, two curtains, a valance on top, the audience's heads in front */
-  .shp-th { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .shp-th { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffe7a3 0 70%, #b8743a 70% 72%, #d99a5b 72%); }
   .shp-th::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse 55% 60% at 50% 46%, rgba(255,255,255,.9), transparent 70%); }
   .shp-cur { position:absolute; top:0; bottom:0; width:51%; z-index:2; transition:transform .7s cubic-bezier(.6,0,.3,1);

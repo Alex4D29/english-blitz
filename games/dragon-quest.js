@@ -55,7 +55,7 @@
   const CSS = `
   .dq { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:4px; padding-bottom:2px; --t:1; user-select:none; -webkit-user-select:none; }
   .dq * { box-sizing:border-box; }
-  .dq-stage { position:relative; flex:1; min-height:0; width:100%; max-width:820px; overflow:hidden; border:5px solid #111; border-radius:12px; box-shadow:0 5px 0 #111; background:#1b1035; touch-action:manipulation; }
+  .dq-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:12px; box-shadow:0 5px 0 #111; background:#1b1035; touch-action:manipulation; }
   .dq-world { position:absolute; left:0; top:0; transform-origin:0 0; }
   .dq-world canvas { image-rendering:pixelated; display:block; }
   .dq-cam, .dq-world .dq-layer { position:absolute; left:0; top:0; width:100%; height:100%; }

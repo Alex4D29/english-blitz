@@ -82,7 +82,7 @@
   .td-map svg { position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); }
   .td-map .spk { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:56px; height:56px; border-radius:50%; background:#fff; border:4px solid #111;
     display:flex; align-items:center; justify-content:center; font-size:1.7rem; box-shadow:0 3px 0 #111; }
-  .td-beach { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .td-beach { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#f7d488; background-image:radial-gradient(circle, #e9bf6a 2px, transparent 3px), radial-gradient(circle, #fbe3a8 2px, transparent 3px);
     background-size:26px 26px, 34px 34px; background-position:0 0, 13px 17px; touch-action:manipulation; }
   .td-beach::before { content:""; position:absolute; left:-5%; right:-5%; top:-30px; height:62px; background:#3fb6e8; border-bottom:5px solid #fff;

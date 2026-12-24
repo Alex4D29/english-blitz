@@ -36,7 +36,7 @@
   .sgl-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center; }
   .sgl-pip.on { background:#ffd400; } .sgl-pip.on::after { content:"🍟"; }
   .sgl-pip.miss { background:#444; } .sgl-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .sgl-scene { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sgl-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#8fe0ff 0 22%, #2fa8e0 22% 34%, #ffe3a1 34%); }
   .sgl-scene.shake { animation:sgl-shake .35s linear; }
   .sgl-cloud { position:absolute; top:4%; width:70px; height:22px; background:#fff; border-radius:20px; opacity:.9; }

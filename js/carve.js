@@ -30,7 +30,7 @@
   .co-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .co-pip.on { background:#ffd400; } .co-pip.on::after { content:"✔"; font-weight:900; }
   .co-pip.x.on { background:#ff5a6e; } .co-pip.x.on::after { content:"✕"; color:#fff; }
-  .co-stage { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; }
+  .co-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; }
   /* A piece (--pr: its ring's radius): the skin's drawing, the label, and a ring of dashes to cut */
   .co-piece { position:absolute; width:calc(var(--pr) * 2); height:calc(var(--pr) * 2); margin:calc(var(--pr) * -1) 0 0 calc(var(--pr) * -1); z-index:2; pointer-events:none; }
   .co-in { position:absolute; inset:8%; border-radius:50%; overflow:visible; }

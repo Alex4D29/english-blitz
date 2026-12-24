@@ -36,7 +36,7 @@
   .ten-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center; }
   .ten-pip.on { background:#d4ff4a; } .ten-pip.on::after { content:"🎾"; }
   .ten-pip.miss { background:#444; } .ten-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .ten-scene { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ten-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#7fd6ff 0 14%, #5a5a6e 14% 15%, #3fae4a 15%); }
   .ten-scene.shake { animation:ten-shake .35s linear; }
   .ten-crowd { position:absolute; left:0; right:0; top:0; height:14%; background:radial-gradient(circle at 12px 70%, #ff9ad5 7px, transparent 8px) 0 0 / 24px 100%, radial-gradient(circle at 24px 40%, #ffd400 7px, transparent 8px) 0 0 / 30px 100%, #4a7bd0; }

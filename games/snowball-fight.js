@@ -35,7 +35,7 @@
   .sbf-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center; }
   .sbf-pip.on { background:#bfe6ff; } .sbf-pip.on::after { content:"☃️"; }
   .sbf-pip.miss { background:#444; } .sbf-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .sbf-scene { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sbf-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#9fd8ff 0 34%, #eaf6ff 34% 100%); }
   .sbf-scene.shake { animation:sbf-shake .35s linear; }
   .sbf-hill { position:absolute; left:-10%; right:-10%; top:24%; height:24%; background:#fff; border-radius:50% 50% 0 0 / 100% 100% 0 0; border-top:5px solid #111; }

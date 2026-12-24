@@ -48,7 +48,7 @@
   .hs-pip.miss { background:#ff4d6d; }
   .hs-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   /* The court: a blue wall at the back, a wooden floor in front */
-  .hs-court { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .hs-court { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #2f5fd0 0 62%, #d99a52 62%); touch-action:none; }
   .hs-court::before { content:""; position:absolute; left:0; right:0; top:62%; bottom:0;
     background:repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.12) 46px 49px); border-top:5px solid #111; }

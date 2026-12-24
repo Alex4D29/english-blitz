@@ -51,7 +51,7 @@
   .do-me.stumble { animation:do-stumble .45s ease-in-out; }
   @keyframes do-stumble { 25% { transform:rotate(-14deg) translateX(-6%); } 60% { transform:rotate(10deg); } }
   /* The disco: a dark room with coloured spotlights sweeping and a flashing tiled floor */
-  .do-stage { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .do-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#24124a; display:flex; align-items:center; justify-content:center; touch-action:none; }
   .do-stage::before { content:""; position:absolute; inset:-40%; background:conic-gradient(from 0deg, rgba(255,77,109,.25), transparent 15%, rgba(77,157,255,.25) 30%, transparent 45%, rgba(77,211,107,.25) 60%, transparent 75%, rgba(255,212,0,.25) 90%, transparent);
     animation:do-spin 5s linear infinite; }

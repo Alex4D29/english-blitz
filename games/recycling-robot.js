@@ -31,7 +31,7 @@
   .rcy-pips { display:flex; gap:5px; }
   .rcy-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .rcy-pip.x { background:#ffd400; } .rcy-pip.x::after { content:"⚙️"; display:block; text-align:center; font-size:12px; line-height:18px; }
-  .rcy-room { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .rcy-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #d7e8f0 0 70%, #8fa0a8 70%); touch-action:none; }
   .rcy-room::before { content:""; position:absolute; left:0; right:0; top:0; height:14px; background:repeating-linear-gradient(-45deg, #ffd400 0 12px, #111 12px 24px); }
   /* The robot at the top (--rz): a box head with a screen face, a little antenna, and its chute */

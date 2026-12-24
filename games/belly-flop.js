@@ -30,7 +30,7 @@
   .bf-card { flex:none; min-width:110px; padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111;
     font-size:clamp(1.8rem, 8vw, 3rem); line-height:1.05; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; gap:6px; white-space:nowrap; }
   .bf-card .spk { font-size:.45em; }
-  .bf-pool { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .bf-pool { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #bfe9ff 0 var(--wy), #2fa6e8 var(--wy)); }
   .bf-pool::before { content:""; position:absolute; left:0; right:0; top:var(--wy); bottom:0; background:repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,255,255,.12) 22px 26px),
     linear-gradient(90deg, rgba(255,255,255,.06) 0 50%, transparent 50%) 0 0 / 60px 100%; }

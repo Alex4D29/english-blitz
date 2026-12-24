@@ -38,7 +38,7 @@
   .jr-pips { display:flex; gap:4px; }
   .jr-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; }
   .jr-pip.on { background:#7ee07e; } .jr-pip.on::after { content:"✔"; }
-  .jr-stage { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .jr-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#8fd8ff; touch-action:none; cursor:pointer; }
   .jr-cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .jr-clip { position:absolute; left:0; right:0; top:0; bottom:0; overflow:hidden; pointer-events:none; z-index:4; }

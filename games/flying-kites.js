@@ -30,7 +30,7 @@
   .kit-pips { flex:none; display:flex; gap:5px; min-height:28px; align-items:center; }
   .kit-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .kit-pip.x { background:#ff5a6e; } .kit-pip.x::after { content:"✕"; display:block; text-align:center; color:#fff; font-weight:900; font-size:14px; line-height:18px; }
-  .kit-sky { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .kit-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd8ff 0 74%, #6fcf5a 74%); touch-action:none; }
   .kit-cloud { position:absolute; width:90px; height:28px; background:#fff; border-radius:99px; opacity:.9; animation:kit-drift 10s linear infinite alternate; }
   .kit-cloud::before { content:""; position:absolute; left:20px; top:-16px; width:44px; height:40px; background:#fff; border-radius:50%; }

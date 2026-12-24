@@ -28,7 +28,7 @@
   .gum-card { flex:none; min-width:120px; padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111;
     font-size:clamp(2rem, 9vw, 3.2rem); line-height:1.05; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; gap:6px; white-space:nowrap; }
   .gum-card .spk { font-size:.45em; }
-  .gum-stage { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .gum-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(circle at 50% 40%, #fff3fa 0 30%, #ffd1e8 70%); }
   .gum-stage::before { content:""; position:absolute; inset:0; background:radial-gradient(circle, rgba(255,111,176,.25) 0 6px, transparent 7px) 0 0 / 46px 46px; }
   .gum-steps { position:absolute; left:10px; top:10px; display:flex; flex-direction:column-reverse; gap:5px; z-index:3; }

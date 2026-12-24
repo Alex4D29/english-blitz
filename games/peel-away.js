@@ -33,7 +33,7 @@
   .pel-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center; }
   .pel-pip.on { background:#ffd400; } .pel-pip.on::after { content:"🍌"; }
   .pel-pip.miss { background:#444; } .pel-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
-  .pel-scene { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .pel-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#8fd3ff 0 46%, #5bbf5b 46% 100%); }
   .pel-scene.shake { animation:pel-shake .35s linear; }
   .pel-table { position:absolute; left:0; right:0; top:34%; height:30%; background:#b57a3d; border-top:6px solid #111; border-bottom:6px solid #111; }

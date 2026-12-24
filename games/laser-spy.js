@@ -30,7 +30,7 @@
   .lsr-pips { display:flex; gap:5px; }
   .lsr-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; }
   .lsr-pip.miss { background:#444; display:flex; align-items:center; justify-content:center; } .lsr-pip.miss::after { content:"✕"; color:#fff; font-weight:900; font-size:12px; }
-  .lsr-hall { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .lsr-hall { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#3b4a6b 0 30%, #1d2540 30% 100%); }
   .lsr-hall::after { content:""; position:absolute; left:0; right:0; top:30%; bottom:0; pointer-events:none;
     background:repeating-linear-gradient(90deg, transparent 0 58px, rgba(255,255,255,.06) 58px 60px), repeating-linear-gradient(0deg, transparent 0 58px, rgba(255,255,255,.06) 58px 60px); }
@@ -177,6 +177,7 @@
       function stepLasers() {
         lasers.forEach((l) => {
           if (now < l.end) return;
+          if (ctx.demo && l.state !== "on" && Math.abs(pos.y - l.y) < reachY() + 10) return setLaser(l, "off", 2600 / pace);   // (tutorial on a slow iPad: never switch on over the spy)
           if (l.state === "off") setLaser(l, "warn", warnMs());
           else if (l.state === "warn") setLaser(l, "on", onMs());
           else setLaser(l, "off", offMs());

@@ -44,7 +44,7 @@
     filter:grayscale(1); opacity:.45; transition:all .25s; }
   .sbz-pip.on { filter:none; opacity:1; scale:1.12; }
   .sbz-row.g .sbz-pip.on { background:#b8f5c8; } .sbz-row.b .sbz-pip.on { background:#ffc4c4; }
-  .sbz-view { position:relative; flex:1; min-height:0; width:100%; max-width:760px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sbz-view { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #05061f 0%, #14104a 58%, #2b1670 100%); touch-action:manipulation; --bx:0px; }
   .sbz-bg { position:absolute; inset:0; background-repeat:repeat; pointer-events:none; }
   .sbz-neb { background-image:radial-gradient(ellipse 260px 120px at 120px 90px, rgba(160,80,255,.35), transparent 70%), radial-gradient(ellipse 300px 140px at 520px 260px, rgba(40,200,220,.28), transparent 70%);

@@ -43,7 +43,7 @@
   .bb-pip.on { background:#ffd400; } .bb-pip.on::after { content:"⚾"; }
   .bb-pip.k.on { background:#444; } .bb-pip.k.on::after { content:"K"; color:#fff; font-weight:900; }
   /* The ballpark from home plate: sky, a fence with three signs, the outfield, the infield dirt, the mound */
-  .bb-park { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
+  .bb-park { position:relative; flex:1; min-height:0; width:100%; max-width:800px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
     background:linear-gradient(180deg, #8fd3ff 0 26%, #2f7a2f 26% 27%, #c98a4b 27% 31%, transparent 31%), repeating-linear-gradient(90deg, #5cc34a 0 44px, #4fb23f 44px 88px); }   /* sky, the fence's foot, the warning track, mown grass */
   /* The infield: a brown square (a diamond, seen from home plate) with chalk base lines, the mound in the middle */
   .bb-diamond { position:absolute; left:4%; width:92%; top:34%; height:70%; /* (an explicit width: an svg doesn't stretch between left and right, so it sat off centre) */ z-index:1; overflow:visible; pointer-events:none; }

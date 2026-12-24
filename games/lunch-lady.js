@@ -34,7 +34,7 @@
   .lch-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .lch-pip.on { background:#ffd400; } .lch-pip.on::after { content:"😋"; }
   .lch-pip.x.on { background:#8fd16a; } .lch-pip.x.on::after { content:"🤢"; }
-  .lch-room { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
+  .lch-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
     background:linear-gradient(180deg, #e9f5ee 0 var(--cy), #d9c7a8 var(--cy)), repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 40px, transparent 40px 80px); }
   .lch-room::before { content:""; position:absolute; left:0; right:0; top:0; height:calc(var(--cy) * .5); background:repeating-linear-gradient(90deg, #fff 0 30px, #cde8d8 30px 60px); opacity:.6; }   /* wall tiles */
   /* The lunch lady (--lz), behind the counter: a hairnet, googly eyes, a big smile, an apron, a ladle */

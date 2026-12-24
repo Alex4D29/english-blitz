@@ -61,7 +61,7 @@
   .pk-tear { position:absolute; top:44%; font-size:1.2rem; animation:pk-tear .6s ease-in infinite; }
   .pk-say { position:absolute; left:100%; top:0; margin-left:-6px; padding:2px 8px; background:#fff; border:3px solid #111; border-radius:12px; font-size:1.3rem; }
 
-  .pk-machine { position:relative; flex:1; min-height:0; width:100%; max-width:520px; background:linear-gradient(180deg, #2a1a5e, #4a2a8e);
+  .pk-machine { position:relative; flex:1; min-height:0; width:100%; max-width:800px; background:linear-gradient(180deg, #2a1a5e, #4a2a8e);
     border:6px solid #111; border-radius:22px 22px 14px 14px; box-shadow:0 8px 0 #111, inset 0 0 0 6px #c0c6d0; overflow:hidden; }
   .pk-machine::before { content:""; position:absolute; inset:14px; border-radius:12px;
     background-image:radial-gradient(circle, rgba(255,255,255,.35) 2px, transparent 2.5px); background-size:26px 26px; opacity:.6; }

@@ -30,7 +30,7 @@
   .bu-pips { display:flex; gap:4px; }
   .bu-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .bu-pip.on { background:#ffd400; } .bu-pip.on::after { content:"🍔"; } .bu-pip.x { background:#ff5a6e; } .bu-pip.x::after { content:"🥦"; }
-  .bu-diner { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .bu-diner { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffe9c9 0 62%, #d24b3f 62% 65%, #fff 65% 66%, #d24b3f 66% 69%, #b9e3ff 69%); }
   .bu-diner::before { content:""; position:absolute; left:0; right:0; top:0; height:12%; background:repeating-linear-gradient(90deg, #e8173c 0 30px, #fff 30px 60px); border-bottom:4px solid #111; }
   .bu-stack { position:absolute; left:30%; top:16%; width:var(--lw); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; }

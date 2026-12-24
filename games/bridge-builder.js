@@ -28,7 +28,7 @@
   .bd-pips { display:flex; gap:4px; }
   .bd-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .bd-pip.on { background:#ffd400; } .bd-pip.on::after { content:"🌉"; } .bd-pip.x { background:#5ec8ff; } .bd-pip.x::after { content:"💦"; }
-  .bd-scene { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .bd-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#8fd8ff 0 40%, #6cc04a 40%); touch-action:none; }
   .bd-river { position:absolute; left:var(--rl); right:var(--rl); top:40%; bottom:0; background:repeating-linear-gradient(180deg, #2f8fe0 0 20px, #3a9cf0 20px 40px); border-left:6px solid #3d8a2a;
     border-right:6px solid #3d8a2a; animation:bd-flow 1s linear infinite; }

@@ -36,7 +36,7 @@
   .plg-pips { flex:none; display:flex; gap:5px; min-height:28px; align-items:center; }
   .plg-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .plg-pip.x { background:#ffd400; } .plg-pip.x::after { content:"⚡"; display:block; text-align:center; font-size:13px; line-height:18px; }
-  .plg-room { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .plg-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(90deg, transparent 0 70%, #d9c7a8 70%), repeating-linear-gradient(0deg, #f6ecd8 0 30px, #efe1c6 30px 32px); touch-action:none; }
   .plg-room::before { content:""; position:absolute; left:70%; top:0; bottom:0; width:6px; background:#a8865a; border-left:3px solid #111; }   /* the wall's edge */
   .plg-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; overflow:visible; }

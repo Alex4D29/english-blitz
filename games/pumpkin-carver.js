@@ -27,7 +27,7 @@
   .pmk-pips { flex:none; display:flex; gap:6px; min-height:30px; align-items:center; }
   .pmk-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; }
   .pmk-pip.on { background:#ff8a1f; } .pmk-pip.on::after { content:"🎃"; }
-  .pmk-night { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
+  .pmk-night { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
     background:radial-gradient(circle at 85% 15%, #fff6c9 0 5%, transparent 5.5%), radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 50px 44px, linear-gradient(180deg, #1b1446, #3a2a6e 70%, #2a5a2a 70%); }
   /* The pumpkin (--kz): orange ribs, a stalk, a carved face (dark until it's lit) */
   .pmk-pump { position:absolute; left:50%; top:52%; width:var(--kz); height:calc(var(--kz) * .86); transform:translate(-50%, -50%); }

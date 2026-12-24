@@ -35,7 +35,7 @@
   .lun-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .lun-pip.on { background:#ffd400; } .lun-pip.on::after { content:"💡"; }
   .lun-pip.x.on { background:#90a4ae; } .lun-pip.x.on::after { content:"💥"; }
-  .lun-sky { position:relative; flex:1; min-height:0; width:100%; max-width:680px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .lun-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #0b1033 0%, #1b2466 55%, #31307a 100%); transition:background 1s; }
   .lun-sky.party { background:linear-gradient(180deg, #1a237e 0%, #3949ab 55%, #7e57c2 100%); }
   .lun-star { position:absolute; width:4px; height:4px; background:#fff; border-radius:50%; animation:lun-tw 1.6s ease-in-out infinite alternate; }

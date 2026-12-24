@@ -81,6 +81,7 @@
   .rap-eg.yes b { color:#e8173c; display:inline-block; animation:rap-thump2 .4s ease-in-out infinite alternate; }
   .rap-eg p { margin:0; font-size:clamp(1.8rem, 7vw, 3rem); line-height:1.2; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; visibility:hidden; }
   .rap-eg.yes p { visibility:visible; animation:rap-pop .3s cubic-bezier(.2,1.8,.4,1) both; }
+  @media (max-height:480px) { .rap-eg .pair div { font-size:1.7rem; padding:4px; width:min(30%, 150px); } .rap-eg p { font-size:1.6rem; } }
   .rap-word { position:absolute; left:50%; top:50%; z-index:9; font-size:2.4rem; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:rap-word 1s ease-out forwards; }
   .rap-word.bad { color:#ff6b6b; }
   @media (max-width: 480px) { .rap-top { padding-left:42px; } .rap-card { font-size:29px; padding:4px 9px; } }

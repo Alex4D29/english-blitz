@@ -39,7 +39,7 @@
   .alt-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .alt-pip.on { background:#7dff6a; } .alt-pip.on::after { content:"👯"; }
   .alt-pip.x.on { background:#ff5a6e; } .alt-pip.x.on::after { content:"⚡"; }
-  .alt-sky { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; cursor:pointer;
+  .alt-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; cursor:pointer;
     background:radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 46px 40px, radial-gradient(circle at 12% 16%, #6ad7ff 0 5%, #2a7ab0 5.5% 6.5%, transparent 7%), linear-gradient(180deg, #140a3a, #3a1f7a); }
   /* The moon's surface (from --my down): grey, with craters */
   .alt-moon { position:absolute; left:-10%; right:-10%; top:var(--my); bottom:-10%; border-top:5px solid #111; border-radius:50% 50% 0 0 / 40px 40px 0 0;

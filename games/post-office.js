@@ -30,7 +30,7 @@
   .pst-pips { display:flex; gap:5px; }
   .pst-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .pst-pip.x { background:#ff5a6e; } .pst-pip.x::after { content:"✕"; display:block; text-align:center; color:#fff; font-weight:900; font-size:14px; line-height:18px; }
-  .pst-room { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .pst-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffe9c2 0 62%, #9aa3b5 62%); touch-action:none; }
   .pst-room::before { content:"📮"; position:absolute; left:5%; top:5%; font-size:2rem; }
   .pst-belt { position:absolute; left:50%; top:0; width:var(--pz); height:62%; margin-left:calc(var(--pz) / -2); background:repeating-linear-gradient(0deg, #444 0 16px, #555 16px 32px);

@@ -44,7 +44,7 @@
   .yc-miss { display:flex; gap:4px; }
 
   /* The room: striped wallpaper, a skirting board and a wooden floor */
-  .yc-room { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .yc-room { position:relative; flex:1; min-height:0; width:100%; max-width:800px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, transparent 0 22%, #fff 22% 23.5%, #111 23.5% 24.2%, transparent 24.2%),
       linear-gradient(180deg, transparent 0 24%, #c98a4b 24%),
       repeating-linear-gradient(90deg, #ffe3a3 0 22px, #ffd27a 22px 44px);

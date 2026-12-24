@@ -35,7 +35,7 @@
   .db-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .db-pip.on { background:#ffd400; } .db-pip.on::after { content:"📦"; }
   .db-pip.x.on { background:#a86a35; } .db-pip.x.on::after { content:"🐾"; }
-  .db-street { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .db-street { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #9fe0ff 0 12%, transparent 12%), linear-gradient(180deg, transparent 0 calc(var(--hy) + var(--hz) * 1.25), #b9b9c4 calc(var(--hy) + var(--hz) * 1.25) calc(var(--hy) + var(--hz) * 1.36), #7a7a86 calc(var(--hy) + var(--hz) * 1.36)), #9fe0ff; }
   /* A house (--hz wide): a wall, a roof, a window, a door with its sign above */
   .db-house { position:absolute; top:var(--hy); width:var(--hz); height:calc(var(--hz) * 1.25); margin-left:calc(var(--hz) / -2); z-index:1; }

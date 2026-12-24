@@ -33,7 +33,7 @@
   .png-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .png-pip.on { background:#8fd3ff; } .png-pip.on::after { content:"🐟"; }
   .png-pip.x.on { background:#a86a35; } .png-pip.x.on::after { content:"👢"; }
-  .png-ice { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .png-ice { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #bfe9ff 0 18%, #e9f8ff 18%); touch-action:none; cursor:pointer; }
   .png-hills { position:absolute; left:0; right:0; top:4%; height:18%; background:radial-gradient(ellipse 60px 40px at 50% 100%, #fff 0 98%, transparent 100%) 0 100% / 120px 100% repeat-x; opacity:.9; }
   .png-lane { position:absolute; left:0; right:0; height:var(--lh); margin-top:calc(var(--lh) / -2); background:linear-gradient(90deg, rgba(120,190,230,.25) 0 40px, transparent 40px 80px) 0 0 / 80px 100% repeat-x;

@@ -26,7 +26,7 @@
 
   const CSS = `
   .sox { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; }
-  .sox-yard { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sox-yard { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #9fe0ff 0 62%, #7fd36b 62%); }
   .sox-cloud { position:absolute; width:90px; height:30px; background:#fff; border-radius:99px; opacity:.85; animation:sox-drift 9s linear infinite alternate; }
   .sox-cloud::before { content:""; position:absolute; left:20px; top:-16px; width:44px; height:40px; background:#fff; border-radius:50%; }

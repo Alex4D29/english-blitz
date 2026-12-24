@@ -29,7 +29,7 @@
   .spg-pips { flex:none; display:flex; gap:5px; min-height:28px; align-items:center; }
   .spg-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .spg-pip.x { background:#ff5a6e; } .spg-pip.x::after { content:"✕"; display:block; text-align:center; color:#fff; font-weight:900; font-size:14px; line-height:18px; }
-  .spg-room { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .spg-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(90deg, rgba(232,23,60,.14) 50%, transparent 50%) 0 0 / 44px 44px, linear-gradient(rgba(232,23,60,.14) 50%, transparent 50%) 0 0 / 44px 44px, #fff7e8; touch-action:none; }
   .spg-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; overflow:visible; }
   .spg-svg path { fill:none; stroke-linecap:round; stroke-linejoin:round; }

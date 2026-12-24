@@ -41,7 +41,7 @@
   .sls-shots { display:flex; gap:4px; align-items:flex-end; }
   .sls-shot { transition:opacity .3s, filter .3s; }
   .sls-shot.used { opacity:.25; filter:grayscale(1); }
-  .sls-stage { position:relative; flex:1; min-height:0; width:100%; max-width:760px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .sls-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #7fd3ff 0%, #c7efff 70%); touch-action:none; cursor:grab; }
   .sls-cloud { position:absolute; width:90px; height:30px; background:#fff; border-radius:30px; opacity:.85; pointer-events:none; }
   .sls-cloud::before, .sls-cloud::after { content:""; position:absolute; background:#fff; border-radius:50%; }

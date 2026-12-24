@@ -30,7 +30,7 @@
   .dd-pips { display:flex; gap:4px; }
   .dd-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .dd-pip.on { background:#bff0ff; } .dd-pip.on::after { content:"✨"; } .dd-pip.x { background:#ff5a6e; } .dd-pip.x::after { content:"✕"; color:#fff; font-weight:900; }
-  .dd-room { position:relative; flex:1; min-height:0; width:100%; max-width:620px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .dd-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #d9f4ff 0 76%, #9fd8c8 76%); }
   .dd-room::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,.4) 0 2px, transparent 2px) 0 0 / 46px 46px, linear-gradient(rgba(255,255,255,.4) 0 2px, transparent 2px) 0 0 / 46px 46px; }
   /* The poster with the picture (tap: hear the word) */

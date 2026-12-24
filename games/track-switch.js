@@ -34,7 +34,7 @@
   .tk-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
   .tk-card .spk { font-size:1.3rem; opacity:.6; }
-  .tk-scene { position:relative; flex:1; min-height:0; width:100%; max-width:520px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .tk-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#7ccf5a; background-image:radial-gradient(circle, #93dd72 3px, transparent 4px); background-size:28px 28px; touch-action:manipulation; }
   /* The world scrolls under the camera; it's drawn in screen px at camera 0, junctions stacked upwards */
   .tk-world { position:absolute; left:0; top:0; width:100%; height:100%; will-change:transform; }

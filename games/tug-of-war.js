@@ -44,7 +44,7 @@
   .tw-pip.on { background:#ffd400; } .tw-pip.on::after { content:"💪"; }
 
   /* The field: sky, grass, and a mud pit in the middle */
-  .tw-field { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .tw-field { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd3ff 0 55%, #6cc04a 55%); }
   .tw-mud { position:absolute; left:50%; top:var(--gy); width:var(--mw); height:calc(var(--mw) * .34); transform:translate(-50%, -40%); border-radius:50%; z-index:1;
     background:radial-gradient(ellipse at 40% 40%, #8a5a2b 0 30%, #6b4320 60%, #553417 100%); border:5px solid #111; }

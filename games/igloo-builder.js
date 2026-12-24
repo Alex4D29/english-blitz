@@ -29,7 +29,7 @@
   .igl-pips { display:flex; gap:4px; }
   .igl-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .igl-pip.on { background:#ffd400; } .igl-pip.on::after { content:"🏠"; } .igl-pip.x { background:#5ec8ff; } .igl-pip.x::after { content:"❄️"; }
-  .igl-scene { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .igl-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(#5b7fd6 0, #9fc8ff 55%, #f2f9ff 55%); touch-action:none; transition:background-color .4s; }
   .igl-scene::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 70%, rgba(255,190,80,.55), transparent 60%); opacity:0; transition:opacity .5s; pointer-events:none; }
   .igl-scene.warm::before { opacity:1; }

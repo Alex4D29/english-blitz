@@ -35,7 +35,7 @@
   .pck-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .pck-pip.on { background:#ffd400; } .pck-pip.on::after { content:"🍰"; }
   .pck-pip.x.on { background:#ff5a6e; } .pck-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
-  .pck-room { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
+  .pck-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
     background:radial-gradient(circle, rgba(255,255,255,.5) 0 3px, transparent 4px) 0 0 / 34px 34px, linear-gradient(180deg, #ffd6e8, #ffeaf3); }
   .pck-room::before { content:"🎈"; position:absolute; left:3%; top:3%; font-size:1.8rem; } .pck-room::after { content:"🎉"; position:absolute; right:3%; top:3%; font-size:1.8rem; }
   /* The monster (--mz), at the left, with the order in a bubble */

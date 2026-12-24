@@ -28,7 +28,7 @@
   .rp-pips { display:flex; gap:4px; }
   .rp-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .rp-pip.on { background:#ffd400; } .rp-pip.on::after { content:"🤖"; } .rp-pip.x { background:#ff5a6e; } .rp-pip.x::after { content:"✕"; color:#fff; }
-  .rp-fac { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .rp-fac { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #c9d3e0 0 70%, #8d99a8 70%), repeating-linear-gradient(90deg, transparent 0 60px, rgba(0,0,0,.06) 60px 64px); }
   .rp-fac::before { content:""; position:absolute; left:0; right:0; top:0; height:16px; background:repeating-linear-gradient(-45deg, #ffd400 0 14px, #111 14px 28px); }
   /* The robot (--rz) */
@@ -196,7 +196,7 @@
       function frame(ts) {
         const dt = last == null ? 0 : Math.min(50, ts - last) / 1000;
         last = ts;
-        const v = (W + bz * 2) / cross;
+        const v = (W + bz * 2) / (cross * Math.max(1, Math.min(1.4, Math.sqrt(W / 640))));   // (a bit longer to cross a wide screen, so the pieces aren't harder to tap)
         nextGap -= v * dt;
         if (!done && nextGap <= 0) { spawn(); nextGap = bz * 1.9; }
         for (let i = bolts.length - 1; i >= 0; i--) {

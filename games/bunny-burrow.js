@@ -35,7 +35,7 @@
   .bn-card .spk { font-size:1.3rem; opacity:.6; }
   .bn-pips { display:flex; gap:2px; font-size:1.5rem; }
   .bn-pip { filter:grayscale(1) opacity(.35); } .bn-pip.on { filter:none; }
-  .bn-dirt { position:relative; flex:1; min-height:0; width:100%; max-width:520px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .bn-dirt { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#7a4d29; background-image:radial-gradient(circle at 20% 30%, #8b5a2b 0 6px, transparent 7px), radial-gradient(circle at 70% 60%, #6b4222 0 5px, transparent 6px),
       radial-gradient(circle at 40% 80%, #8b5a2b 0 4px, transparent 5px); background-size:90px 80px; }
   .bn-dirt::before { content:""; position:absolute; left:0; right:0; top:58%; height:22%; background:#4a2d17; border-top:4px solid #111; border-bottom:4px solid #111; opacity:.6; }

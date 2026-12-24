@@ -48,7 +48,7 @@
   .snf-mon.yuck .snf-head { background:#c9e27a; }
   .snf-mon.yuck .snf-eye i { animation:snf-dizzy .4s linear infinite; }
   /* The sticker sheet */
-  .snf-sheet { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .snf-sheet { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#fffdf4; background-image:linear-gradient(rgba(0,0,0,.04) 1px, transparent 1px); background-size:100% 26px; touch-action:none; }
   .snf-sheet::before { content:""; position:absolute; inset:10px; border:3px dashed #c9b79a; border-radius:12px; pointer-events:none; }
   .snf-stk { position:absolute; width:var(--sz); height:var(--sz); margin:calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2); border-radius:50%; border:4px solid #111;

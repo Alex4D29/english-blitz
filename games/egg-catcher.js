@@ -35,7 +35,7 @@
   .egc-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
   .egc-pip.on { background:#ffd400; } .egc-pip.on::after { content:"🐣"; }
   .egc-pip.x.on { background:#ff5a6e; } .egc-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
-  .egc-yard { position:relative; flex:1; min-height:0; width:100%; max-width:640px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; cursor:pointer;
+  .egc-yard { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; cursor:pointer;
     background:radial-gradient(ellipse 60px 22px at 20% 18%, #fff 0 98%, transparent 100%), radial-gradient(ellipse 80px 26px at 75% 12%, #fff 0 98%, transparent 100%), linear-gradient(180deg, #8fd8ff 0 72%, #7fd36b 72%); }
   /* a fence along the back, and the three spots marked on the ground */
   .egc-fence { position:absolute; left:0; right:0; top:62%; height:10%; background:linear-gradient(180deg, transparent 0 30%, #c98a4b 30% 42%, transparent 42% 64%, #c98a4b 64% 76%, transparent 76%),

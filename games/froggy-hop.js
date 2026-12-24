@@ -45,7 +45,7 @@
     background:#fff; color:#111; border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px;
     cursor:pointer; touch-action:manipulation; animation:fh-in .3s cubic-bezier(.2,1.8,.4,1) both; }
   .fh-card .spk { font-size:1.3rem; opacity:.6; }
-  .fh-river { position:relative; flex:1; min-height:0; width:100%; max-width:520px; overflow:hidden; border:5px solid #111; border-radius:16px;
+  .fh-river { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px;
     background:linear-gradient(180deg, #2fa3e6, #1f7fd0); box-shadow:0 7px 0 #111; touch-action:manipulation; }
   .fh-river::before { content:""; position:absolute; inset:0; opacity:.35;
     background:repeating-linear-gradient(170deg, transparent 0 26px, rgba(255,255,255,.5) 26px 29px, transparent 29px 60px);

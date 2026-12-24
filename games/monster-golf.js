@@ -34,7 +34,7 @@
   .mg-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
   .mg-card .spk { font-size:1.3rem; opacity:.6; }
-  .mg-course { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .mg-course { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd3ff 0 40%, #5fc24a 40%); touch-action:none; cursor:pointer; }
   .mg-course::before { content:""; position:absolute; left:-20%; right:-20%; top:52%; height:60%; background:#7fdc5c; border-radius:50% 50% 0 0; }   /* the fairway */
   .mg-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:8; }

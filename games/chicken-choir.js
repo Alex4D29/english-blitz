@@ -44,7 +44,7 @@
   .ch-eggs { display:flex; gap:2px; font-size:1.1rem; }
   .ch-egg { filter:grayscale(1) opacity(.25); } .ch-egg.on { filter:none; }
   /* The stage: a barnyard at sunset, a fence, the chickens on it */
-  .ch-stage { position:relative; flex:1; min-height:0; width:100%; max-width:560px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .ch-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffb36b 0 45%, #ffd37a 45% 58%, #7cc95a 58%); touch-action:manipulation; }
   .ch-stage::before { content:""; position:absolute; left:72%; top:8%; width:16%; aspect-ratio:1; border-radius:50%; background:#ffe680; box-shadow:0 0 30px 10px rgba(255,230,128,.6); }   /* the sun */
   .ch-fence { position:absolute; left:0; right:0; top:var(--fy); height:calc(var(--cz) * .5); z-index:1;

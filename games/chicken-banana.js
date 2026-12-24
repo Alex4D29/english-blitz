@@ -34,7 +34,7 @@
   .cb-pips { flex:none; display:flex; gap:5px; }
   .cb-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; }
   .cb-pip.on { background:#ffd400; } .cb-pip.on::after { content:"⭐"; } .cb-pip.x { background:#ff5a6e; } .cb-pip.x::after { content:"✕"; color:#fff; }
-  .cb-stage { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .cb-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(ellipse at 50% 110%, #ff9ce0 0 30%, transparent 60%), linear-gradient(#2a1b5e, #6a2c8f); }
   .cb-stage.flash { animation:cb-flash .5s ease-out; }
   .cb-floor { position:absolute; left:0; right:0; bottom:0; height:22%; background:repeating-linear-gradient(90deg, #ff4fa0 0 50px, #ffd400 50px 100px, #4dd36b 100px 150px, #2f8fe0 150px 200px);

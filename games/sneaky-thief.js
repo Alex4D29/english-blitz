@@ -33,7 +33,7 @@
   .thf-pips { display:flex; gap:4px; }
   .thf-pip { width:30px; height:30px; border:3px solid #111; border-radius:50%; background:#ffe27a; display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1; transition:all .25s; }
   .thf-pip.off { filter:grayscale(1); opacity:.35; background:#fff; }
-  .thf-view { position:relative; flex:1; min-height:0; width:100%; max-width:760px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; background:#2a1018; touch-action:manipulation; }
+  .thf-view { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; background:#2a1018; touch-action:manipulation; }
   .thf-bg { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .thf-deco, .thf-world, .thf-fx { position:absolute; inset:0; pointer-events:none; }
   .thf-fx { z-index:100000; overflow:hidden; }

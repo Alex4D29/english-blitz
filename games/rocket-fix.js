@@ -34,7 +34,7 @@
   .rk-pips { display:flex; gap:4px; }
   .rk-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .rk-pip.on { background:#ffd400; } .rk-pip.on::after { content:"🚀"; } .rk-pip.x { background:#ff5a6e; } .rk-pip.x::after { content:"✕"; color:#fff; }
-  .rk-sky { position:relative; flex:1; min-height:0; width:100%; max-width:600px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
+  .rk-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(circle at 20% 20%, #fff 0 1px, transparent 2px) 0 0 / 60px 50px, radial-gradient(circle at 70% 60%, #fff 0 1.5px, transparent 2.5px) 0 0 / 90px 70px,
       linear-gradient(#1b1f4d, #3b3f8f 70%, #6b5fb0); }
   .rk-pad { position:absolute; left:34%; bottom:0; width:calc(var(--sw) * 1.8); height:6%; transform:translateX(-50%); background:#666; border:4px solid #111; border-bottom:0; border-radius:8px 8px 0 0; }
