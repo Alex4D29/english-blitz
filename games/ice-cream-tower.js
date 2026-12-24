@@ -200,6 +200,7 @@
         const s = slots[i];
         if (done || busy || ctx.ended || s.empty) return;
         busy = true; s.empty = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (s.o.kind === "pic") ctx.say(s.o.spoken);
         const b = s.b, o = s.o;
         const x0 = colX(i), y0 = H * 0.09;
@@ -229,7 +230,7 @@
         scene.appendChild(p); ctx.later(() => p.remove(), 1250);
         noise(0.25, "lowpass", 900, 200, 0.4);
         word(TEXT.oops, true);
-        ctx.later(() => { if (done) return; fill(i, true); layout(); busy = false; }, 500);
+        ctx.later(() => { if (done) return; fill(i, true); layout(); busy = false; ctx.pauseTimer(0); }, 500);
       }
       function stackUp(o, i) {
         const el = document.createElement("div");
@@ -245,7 +246,7 @@
         pips.querySelector(".hits").children[hits].classList.add("on");
         hits++;
         if (hits >= NEED) { win(); return; }
-        ctx.later(() => { if (done) return; ri++; deal(true); busy = false; }, 450);
+        ctx.later(() => { if (done) return; ri++; deal(true); busy = false; ctx.pauseTimer(0); }, 450);
       }
       function yuck(o, i) {
         // it lands, goes green and stinky, and the cone spits it out
@@ -271,7 +272,7 @@
           noise(0.2, "highpass", 1500, 3000, 0.3);
           cone.classList.remove("bleh");
           if (misses >= MISSES) { done = true; ctx.lose(); showRight(); ctx.say(R.answer); return; }
-          ctx.later(() => { if (done) return; ri++; deal(true); busy = false; }, 300);
+          ctx.later(() => { if (done) return; ri++; deal(true); busy = false; ctx.pauseTimer(0); }, 300);
         }, 600);
       }
       function win() {

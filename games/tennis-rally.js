@@ -209,6 +209,7 @@
       function tap(t) {
         if (done || busy || ctx.ended || !flying || picked || t.out) return;
         picked = t;
+        ctx.pauseTimer(6000); // you've chosen: the clock stops until the monster hits the next ball
         t.el.classList.add("picked");
         tone(660, 0.05, "square", 0.06);
         if (t.o.kind === "pic") ctx.say(t.o.spoken);
@@ -216,12 +217,13 @@
       function arrive() {
         flying = false; busy = true;
         if (!picked) {
+          ctx.pauseTimer(6000);
           // whizz past
           const p = meP();
           ballTo(p, { x: p.x + 60, y: H + 60 }, 300, 1.6, 2.2, 0);
           sweep(1400, 400, 0.3, "sine", 0.06);
           word(TEXT.past, true, W / 2, H * 0.62);
-          ctx.later(serve, 900);
+          ctx.later(() => { ctx.pauseTimer(0); serve(); }, 900);
           return;
         }
         meBox.classList.remove("swing"); void meBox.offsetWidth; meBox.classList.add("swing");
@@ -273,7 +275,7 @@
         ctx.later(() => mon.classList.remove("laugh"), 800);
         if (misses >= MISSES) { done = true; ctx.lose(); showRight(); ctx.say(C.answer); return; }
         t.el.classList.add("dim");
-        ctx.later(() => { window.Mascot.mood(me, null); serve(); }, 1000);
+        ctx.later(() => { window.Mascot.mood(me, null); ctx.pauseTimer(0); serve(); }, 1000);
       }
       function win() {
         if (done) return;

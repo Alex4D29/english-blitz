@@ -115,6 +115,5 @@ window.GAME_FILES = [
   "bowling",
   "star-path",
   "rhyme-rap",
-  "all-aboard",
   "count-aboard",
 ];

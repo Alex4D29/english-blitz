@@ -121,7 +121,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 12000,       // 3 bonks (the beats between them don't count)
+    duration: 15000,       // 3 bonks (the beats between them don't count)
     input: "tap",
     tutorial: true,
 
@@ -228,6 +228,7 @@
       function tap(m) {
         if (done || busy || ctx.ended || m.gone) return;
         busy = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (m.o.kind === "pic") ctx.say(m.o.spoken);
         window.Mascot.mood(me, "heave");
         ctx.later(() => window.Mascot.mood(me, null), 300);
@@ -285,7 +286,7 @@
             misses++;
             pips.querySelector(".misses").children[misses - 1].classList.add("miss");
             if (misses >= MISSES) { done = true; ctx.lose(); ctx.later(showRight, 400); ctx.say(C.answer); return; }
-            ctx.later(() => { window.Mascot.mood(me, null); busy = false; }, 600);
+            ctx.later(() => { window.Mascot.mood(me, null); busy = false; ctx.pauseTimer(0); }, 600);
           });
         }, 650);
       }

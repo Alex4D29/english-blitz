@@ -183,16 +183,18 @@
       // too slow: the whole set crashes on the beach and another one comes
       function crash() {
         rolling = false; busy = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         noise(0.6, "lowpass", 1000, 150, 0.45);
         waves.forEach((w) => { if (!reduceMotion) w.el.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(${w.x}px, ${w.y + H * 0.1}px) scale(1.1, .3)` }], { duration: 400, fill: "forwards" }); });
         spray(meX, H * 0.8, 12);
         word(TEXT.slow, true);
-        ctx.later(() => { if (!done) newSet(); }, 600);
+        ctx.later(() => { if (!done) { ctx.pauseTimer(0); newSet(); } }, 600);
       }
 
       function tap(w) {
         if (done || busy || ctx.ended || w.gone || !rolling) return;
         busy = true; rolling = false;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (w.o.kind === "pic") ctx.say(w.o.spoken);
         // paddle over to it
         const from = meX; meX = w.x;
@@ -241,7 +243,7 @@
           misses++;
           pips.querySelector(".misses").children[misses - 1].classList.add("miss");
           if (misses >= MISSES) { done = true; ctx.lose(); ctx.say(C.answer); return; }
-          ctx.later(() => { meBox.classList.remove("dunk"); window.Mascot.mood(me, null); if (!done) newSet(); }, 950);
+          ctx.later(() => { meBox.classList.remove("dunk"); window.Mascot.mood(me, null); if (!done) { ctx.pauseTimer(0); newSet(); } }, 950);
         }, 250);
       }
       function spray(x, y, n) {

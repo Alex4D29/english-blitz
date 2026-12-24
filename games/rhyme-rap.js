@@ -190,6 +190,7 @@
         const r = recs[i];
         if (done || busy || ctx.ended || !r || r.out) return;
         busy = true; token++;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (r.o === S[k].right) rap(r); else scratch(r);
       }
       function rap(r) {

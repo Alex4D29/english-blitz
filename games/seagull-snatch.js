@@ -116,7 +116,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 12000,
+    duration: 15000,
     input: "tap",
     tutorial: true,
 
@@ -191,6 +191,7 @@
       function tap(s) {
         if (done || busy || ctx.ended || s.gone) return;
         busy = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (s.o.kind === "pic") ctx.say(s.o.spoken);
         const c = centreOf(s.btn);
         sweep(1200, 500, 0.35, "triangle", 0.06); // swoop
@@ -237,7 +238,7 @@
             s.el.classList.add("dim");
             fly(home, 500, () => {
               if (misses >= MISSES) { done = true; ctx.lose(); showRight(); ctx.say(C.answer); return; }
-              ctx.later(() => { gull.classList.remove("dizzy"); busy = false; }, 250);
+              ctx.later(() => { gull.classList.remove("dizzy"); busy = false; ctx.pauseTimer(0); }, 250);
             });
           }, 300);
         }, 250);

@@ -197,6 +197,7 @@
       function tap(f) {
         if (done || busy || ctx.ended || f.caught || f.gone) return;
         busy = true; f.caught = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (f.o.kind === "pic") ctx.say(f.o.spoken);
         const x = f.x, y = laneY(f.lane);
         // slide over to it
@@ -279,7 +280,7 @@
           f.gone = true; f.el.classList.add("dim");
           if (!reduceMotion) f.el.animate([{ transform: `translate(${x}px, ${sky + ih + fw * 0.35}px)` }, { transform: `translate(${x}px, ${H + fw}px)` }], { duration: 500, easing: "ease-in", fill: "forwards" });
           if (misses >= MISSES) { done = true; ctx.lose(); ctx.later(showRight, 300); ctx.say(C.answer); return; }
-          ctx.later(() => { window.Mascot.mood(me, null); busy = false; }, 600);
+          ctx.later(() => { window.Mascot.mood(me, null); busy = false; ctx.pauseTimer(0); }, 600);
         }, 450);
       }
       function nextTarget() {

@@ -5,7 +5,7 @@
 //   PHONICS  the card shows a letter: join up the 3 pictures that start with it (any order)
 //   CVC / SOUNDS / VOCAB   the card shows the picture: spell its word (the voice says it)
 //   SIGHT    the card shows the word: spell it
-// When the path is done the stars turn into a constellation and the picture shines in the sky. 2 paths win.
+// When the path is done the stars turn into a constellation and the picture shines in the sky. One path wins (it was 2: too long).
 // A wrong star ZAPs the rocket (✕); 3 zaps lose. Sweeping quickly over a wrong star is fine: only stopping on it counts.
 (function () {
   const TEXT = {
@@ -17,25 +17,30 @@
           : list.type === "phonics" ? ["👀", "Look at the letter. Find the stars that start with it."]
           : ["👂", "Listen to the word. Which letter comes first?"],
         ["👆", "Draw a line from star to star. You can tap them too!"],
-        ["🌟", "Finish the path and it lights up the sky. Make 2 to win!"],
+        ["🌟", "Finish the path and it lights up the sky."],
       ],
       tips: ["A wrong star goes ZAP! Three zaps and you lose.", "Tap the card to hear it again."],
     } }),
     instruction: (list) => ({ en: list.type === "phonics" ? "JOIN THE\nSTARS!" : list.type === "letter" ? "A B C\nSTARS!" : "SPELL IT IN\nTHE STARS!" }),
+    job: { letter: "WHAT COMES NEXT?", phonics: "FIND 3!", word: "SPELL IT!" }, // (on the card, over the boxes to fill)
+    spell: "Spell",
     zap: "ZAP!", good: ["STAR-TASTIC!", "SHINY!", "WOW!"],
   };
-  const NEED = 2, MISSES = 3;
+  const NEED = 1, MISSES = 3;
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const COLORS = ["#ffd400", "#ff9ad5", "#7fe0ff", "#a8f07a", "#ffb35c", "#c9a8ff"];
   const CSS = `
   .stp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0 6px; }
   .stp-top { flex:none; display:flex; align-items:center; justify-content:center; gap:10px; min-height:66px; width:100%; }
-  .stp-card { display:flex; align-items:center; gap:8px; padding:4px 12px; background:#fff; color:#111; border:5px solid #111; border-radius:14px; box-shadow:0 5px 0 #111; cursor:pointer; touch-action:manipulation; }
-  .stp-pic { font-size:40px; line-height:1.15; }
+  .stp-card { display:flex; align-items:center; gap:8px; padding:5px 16px 7px; background:#fff; color:#111; border:5px solid #111; border-radius:14px; box-shadow:0 5px 0 #111; cursor:pointer; touch-action:manipulation; }
+  .stp-pic { font-size:84px; line-height:1.1; }
+  .stp-job { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .stp-job em { font-style:normal; font-size:21px; line-height:1; color:#e8323c; white-space:nowrap; }
   .stp-pic:empty { display:none; }
-  .stp-slots { display:flex; gap:4px; }
-  .stp-slot { min-width:34px; height:44px; padding:0 3px; display:flex; align-items:center; justify-content:center; border:3px dashed #999; border-radius:9px; font-size:30px; line-height:1; color:#bbb; }
+  .stp-slots { display:flex; gap:5px; }
+  .stp-slot { box-sizing:border-box; min-width:52px; height:60px; padding:0 4px; display:flex; align-items:center; justify-content:center; border:3px dashed #999; border-radius:11px; font-size:42px; line-height:1; color:#bbb; }
   .stp-slot.on { border:3px solid #111; background:#ffd400; color:#111; }
+  .stp-slot.now { border:4px solid #e8323c; background:#fff3b0; animation:stp-now .7s ease-in-out infinite alternate; }
   .stp-pips { display:flex; flex-direction:column; gap:4px; }
   .stp-row { display:flex; gap:5px; }
   .stp-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center; }
@@ -76,7 +81,9 @@
   .stp-big { position:absolute; left:50%; top:46%; transform:translate(-50%, -50%); z-index:6; font-size:var(--big); line-height:1; pointer-events:none; filter:drop-shadow(0 0 18px #ffe95c); animation:stp-big 1s cubic-bezier(.2,1.6,.4,1) both; color:#ffe95c; -webkit-text-stroke:3px #111; paint-order:stroke fill; }
   .stp-word { position:absolute; left:50%; top:80%; z-index:7; font-size:2.2rem; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:stp-word 1s ease-out forwards; }
   .stp-word.zap { color:#ff6b6b; }
-  @media (max-width: 480px) { .stp-top { box-sizing:border-box; padding-left:42px; gap:6px; } .stp-card { padding:3px 7px; gap:5px; } .stp-pic { font-size:30px; } .stp-slots { gap:2px; } .stp-slot { min-width:24px; height:36px; padding:0; font-size:23px; } .stp-pip { width:18px; height:18px; font-size:10px; } }
+  @media (max-width: 480px) { .stp-top { box-sizing:border-box; padding-left:42px; gap:6px; } .stp-card { padding:3px 7px; gap:5px; } .stp-pic { font-size:48px; } .stp-job em { font-size:15px; } .stp-slots { gap:2px; } .stp-slot { min-width:28px; height:42px; padding:0; font-size:28px; } .stp-pip { width:18px; height:18px; font-size:10px; } }
+  @media (max-height: 480px) { .stp-pic { font-size:46px; } .stp-job em { font-size:14px; } .stp-slots { gap:2px; } .stp-slot { min-width:34px; height:38px; padding:0; font-size:28px; } }
+  @keyframes stp-now { to { transform:scale(1.12); } }
   @keyframes stp-twinkle { from { opacity:.45; } }
   @keyframes stp-in { from { transform:scale(0) rotate(-90deg); } }
   @keyframes stp-lit { 40% { transform:scale(1.35); } }
@@ -102,7 +109,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 20000,
+    duration: 14000,
     hardBonusMs: 3000, // (a lot of taps for HARD's clock)
     input: "drag",
     tutorial: true,
@@ -150,8 +157,8 @@
       const wrap = document.createElement("div");
       wrap.className = "stp";
       const pip = '<span class="stp-pip"></span>';
-      wrap.innerHTML = '<div class="stp-top"><div class="stp-card"><span class="stp-pic"></span><span class="stp-slots"></span></div><div class="stp-pips">' +
-        `<div class="stp-row hits">${pip.repeat(NEED)}</div><div class="stp-row misses">${pip.repeat(MISSES)}</div></div></div>` +
+      wrap.innerHTML = '<div class="stp-top"><div class="stp-card"><span class="stp-pic"></span><span class="stp-job"><em></em><span class="stp-slots"></span></span></div><div class="stp-pips">' +
+        `<div class="stp-row hits"${NEED < 2 ? ' style="display:none"' : ""}>${pip.repeat(NEED)}</div><div class="stp-row misses">${pip.repeat(MISSES)}</div></div></div>` +
         '<div class="stp-sky"><div class="stp-dots"></div><div class="stp-planet"></div><svg class="stp-line"><polyline class="g"/><polyline class="m"/><polyline class="d"/></svg>' +
         '<div class="stp-ship"><div><div class="fire"></div><div class="fin l"></div><div class="fin r"></div><div class="hull"></div><div class="eye l"><i></i></div><div class="eye r"><i></i></div></div></div></div>';
       ctx.root.appendChild(wrap);
@@ -195,7 +202,7 @@
         slotsEl.innerHTML = "";
         p.seq.forEach((t, i) => {
           const s = document.createElement("span");
-          s.className = "stp-slot" + (trail[i] ? " on" : "");
+          s.className = "stp-slot" + (trail[i] ? " on" : i === trail.length ? " now" : ""); // (the box to fill next throbs)
           s.textContent = trail[i] ? trail[i].t : p.ghost ? t : "";
           slotsEl.appendChild(s);
         });
@@ -205,6 +212,7 @@
         stars.forEach((s) => s.el.remove());
         trail = [];
         $(".stp-pic").textContent = p.pic;
+        $(".stp-job em").textContent = TEXT.job[type] || TEXT.job.word;
         const all = ctx.shuffle([...p.seq, ...p.wrong]);
         stars = all.map((t, i) => {
           const el = document.createElement("div");
@@ -240,6 +248,7 @@
       }
       function zap(s) {
         misses++;
+        ctx.pauseTimer(800); // (the clock waits for the ZAP)
         s.el.classList.remove("in", "no"); void s.el.offsetWidth; s.el.classList.add("no");
         // (a letter that's needed later in the word stays; one that isn't in the path goes dark)
         if (!path().seq.includes(s.t)) { s.bad = true; ctx.later(() => s.el.classList.add("bad"), 350); }
@@ -322,8 +331,9 @@
       deal();
       const ro = new ResizeObserver(layout); ro.observe(sky);
       ctx.raf(watchStill);
-      ctx.say(path().prompt);
-      ctx.later(() => ctx.hint({ x: ctx.root.clientWidth * 0.36, y: ctx.root.clientHeight * 0.93 }, { x: ctx.root.clientWidth * 0.64, y: ctx.root.clientHeight * 0.93 }, { small: true }), 500);
+      const wait = ctx.reveal(card); // the picture and its empty boxes, big in the middle first
+      ctx.say(TEXT.job[type] ? path().prompt : `${TEXT.spell} ${path().prompt}!`);
+      ctx.later(() => ctx.hint({ x: ctx.root.clientWidth * 0.36, y: ctx.root.clientHeight * 0.93 }, { x: ctx.root.clientWidth * 0.64, y: ctx.root.clientHeight * 0.93 }, { small: true }), wait + 300);
       ctx.tutorial(P.map((p) => p.item), async (f) => {
         for (let r = 0; r < P.length && !done; r++) {
           await f.until(() => !busy && k === r, 5000);

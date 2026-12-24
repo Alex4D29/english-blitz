@@ -212,6 +212,7 @@
       function choose(b, l) {
         if (done || busy || ctx.ended) return;
         busy = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         b.classList.add("gone");
         const g = blocks[st.gap];
         g.classList.remove("gap");
@@ -274,6 +275,7 @@
           g.classList.add("gap");
           b.classList.remove("gone");
           busy = false;
+          ctx.pauseTimer(0);
         }, 1100);
       }
       function showAnswer() { const g = blocks[st.gap]; g.classList.remove("gap"); g.classList.add("answer"); g.textContent = st.answer; }

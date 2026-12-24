@@ -8,7 +8,6 @@
 //   SOUNDS / VOCAB   3 ducks (only words you can count: see COUNTING below for sheep, mice…)
 // Exactly right: TOOT TOOT!, off it sails. Too many, too few or the wrong ones: the boat sinks (GLUG GLUG!, ✕) and
 // everyone swims back. 2 trips win, 2 sinkings lose.
-// One of two versions of the same boat game, for you to choose between: the other is games/all-aboard.js (find everyone who matches).
 (function () {
   const TEXT = {
     name: { en: "Count Aboard!" },
@@ -17,9 +16,9 @@
       steps: [
         ["👂", list.type === "phonics" ? "The boat wants 3 things that start with a letter, like B." : list.type === "letter" ? "The boat wants some letters, like 3 B." : "The boat shouts what it wants, like \"three ducks\"."],
         ["👆", "Tap them to hop on the boat. Count them: one, two, three!"],
-        ["🔔", "Just right? Ring the bell! 2 trips win!"],
+        ["🔔", "Just right? Press the big GO! button. 2 trips win!"],
       ],
-      tips: ["Too many? Tap one on the boat and it hops off again.", "If it isn't right when you ring the bell, the boat sinks! Two and you lose.", "Tap the card to hear it again."],
+      tips: ["Too many? Tap one on the boat and it hops off again.", "If it isn't right when you press GO!, the boat sinks! Two and you lose.", "Tap the card to hear it again."],
     } }),
     instruction: { en: "COUNT\nTHEM!" },
     toot: "TOOT TOOT!", glug: "GLUG GLUG!", many: "TOO MANY!", few: "MORE!", wrong: "OOPS!", win: "AHOY!",
@@ -46,7 +45,7 @@
   .cnt-pip.on { background:#7fe0ff; } .cnt-pip.on::after { content:"⚓"; }
   .cnt-pip.miss { background:#444; } .cnt-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   .cnt-sea { position:relative; flex:1; min-height:0; width:100%; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; background:linear-gradient(#a5e8ff 0 26%, #35aee0 26%, #1b7fc0); }
-  .cnt-sun { position:absolute; right:7%; top:4%; width:48px; height:48px; background:#ffd400; border:4px solid #111; border-radius:50%; }
+  .cnt-sun { position:absolute; left:4%; top:4%; width:48px; height:48px; background:#ffd400; border:4px solid #111; border-radius:50%; }
   .cnt-wave { position:absolute; left:-40px; right:-40px; height:12px; pointer-events:none; background:radial-gradient(circle at 15px 14px, transparent 12px, rgba(255,255,255,.85) 13px 16px, transparent 17px) 0 0 / 30px 12px repeat-x; animation:cnt-wave 2.6s linear infinite; }
   .cnt-front { position:absolute; left:0; right:0; top:51%; height:14%; background:linear-gradient(rgba(53,174,224,.94), rgba(35,143,204,.96)); z-index:3; pointer-events:none; }
   /* the ferry */
@@ -71,9 +70,9 @@
   .cnt-guy.on .tag { background:#fff3b0; }
   .cnt-guy.good .tag { box-shadow:0 0 0 5px #fff, 0 0 0 11px #00d36b; } .cnt-guy.dim { opacity:.35; }
   .cnt-guy em { position:absolute; left:50%; top:-10%; transform:translate(-50%, -100%); font-style:normal; font-size:calc(var(--gz) * .5); line-height:1; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; pointer-events:none; animation:cnt-num .8s ease-out forwards; }
-  .cnt-bell { position:absolute; right:2%; top:27%; z-index:7; width:clamp(66px, 15%, 104px); aspect-ratio:1; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1fd65f; border:5px solid #111; border-radius:50%; box-shadow:0 6px 0 #111; font:inherit; font-size:1.3rem; line-height:1; color:#111; cursor:pointer; touch-action:manipulation; }
-  .cnt-bell span { font-size:1.7em; } .cnt-bell:disabled { background:#c9c9c9; opacity:.75; }
-  .cnt-bell:not(:disabled) { animation:cnt-ring 1s ease-in-out infinite; }
+  .cnt-bell { position:absolute; right:1.5%; top:5%; z-index:7; width:clamp(80px, 21%, 136px); aspect-ratio:1; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1fd65f; border:5px solid #111; border-radius:50%; box-shadow:0 6px 0 #111; font:inherit; font-size:clamp(1.5rem, 5vw, 2.5rem); line-height:1; color:#111; cursor:pointer; touch-action:manipulation; }
+  .cnt-bell span { font-size:1.05em; } .cnt-bell:disabled { background:#c9c9c9; opacity:.6; transform:scale(.72); }
+  .cnt-bell:not(:disabled) { animation:cnt-ring .8s ease-in-out infinite; }
   .cnt-word { position:absolute; left:50%; top:32%; z-index:9; font-size:2.4rem; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:cnt-word 1.1s ease-out forwards; }
   .cnt-word.bad { color:#ff7b7b; }
   .cnt-bub { position:absolute; width:18px; height:18px; border:3px solid #fff; border-radius:50%; z-index:5; pointer-events:none; animation:cnt-bub .9s ease-out forwards; }
@@ -84,7 +83,7 @@
   @keyframes cnt-talk { to { transform:scaleY(1.9); } }
   @keyframes cnt-sway { from { transform:rotate(-4deg); } to { transform:rotate(4deg); } }
   @keyframes cnt-num { from { transform:translate(-50%, -60%) scale(.3); } 30% { transform:translate(-50%, -100%) scale(1.2); } 75% { opacity:1; } to { transform:translate(-50%, -140%); opacity:0; } }
-  @keyframes cnt-ring { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+  @keyframes cnt-ring { 0%, 100% { transform:scale(.96); box-shadow:0 6px 0 #111, 0 0 0 5px #ffd400; } 50% { transform:scale(1.08); box-shadow:0 6px 0 #111, 0 0 0 13px rgba(255,212,0,.75); } }
   @keyframes cnt-bub { to { transform:translateY(-70px); opacity:0; } }
   @keyframes cnt-word { from { transform:translate(-50%, -50%) scale(.4) rotate(-5deg); } 25% { transform:translate(-50%, -50%) scale(1.12) rotate(-5deg); opacity:1; } 80% { opacity:1; } to { transform:translate(-50%, -90%) rotate(-5deg); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .cnt * { animation:none !important; } .cnt-word { transform:translate(-50%, -50%); } }
@@ -231,6 +230,7 @@
       function ring() {
         if (done || busy || ctx.ended || !aboard.length) return;
         busy = true; bell.disabled = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         [0, 0.16].forEach((t) => { tone(1568, 0.3, "triangle", 0.14, t); tone(2093, 0.25, "sine", 0.08, t); });
         const t = T[k], ok = aboard.length === t.n && aboard.every((g) => g.right);
         ctx.later(() => (ok ? sail() : sink()), 420);
@@ -246,14 +246,14 @@
         word(last ? TEXT.win : TEXT.toot);
         ctx.confetti(sea, W / 2, H * 0.3, { count: last ? 90 : 40 });
         ctx.say(T[k].prompt);
-        together([[0, 0], [-W * 0.05, 0], [W * 1.1, 0]], 1500, "ease-in");
+        together([[0, 0], [W * 0.05, 0], [-W * 1.1, 0]], 1500, "ease-in");
         if (last) { done = true; ctx.win(); return; }
         ctx.pauseTimer(2500);
         ctx.later(() => {
           if (done || ctx.ended) return;
           boat.getAnimations().forEach((a) => a.cancel());
           k++; deal();
-          boat.animate([{ transform: `translateX(${-W}px)` }, { transform: "none" }], { duration: 650, easing: "ease-out" });
+          boat.animate([{ transform: `translateX(${W}px)` }, { transform: "none" }], { duration: 650, easing: "ease-out" });
           shout(500);
           ctx.later(() => { busy = false; }, 650);
         }, 1650);

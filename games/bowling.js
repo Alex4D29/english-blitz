@@ -59,7 +59,7 @@
   .bwl-pin .mouth { position:absolute; left:32%; top:64%; width:36%; height:14%; background:#5a0f1e; border:2px solid #111; border-radius:0 0 99px 99px; }
   .bwl-pin .plate { position:absolute; left:-6%; right:-6%; top:56%; height:32%; background:#fff; border:4px solid #111; border-radius:10px; display:flex; align-items:center; justify-content:center;
     font-size:calc(var(--pw) * .44); line-height:1; color:#111; white-space:nowrap; z-index:3; }
-  .bwl-pin.hop .in { animation:bwl-hop .6s ease-in-out forwards; }
+  .bwl-pin.hop .in { animation:bwl-hop .8s ease-in-out forwards; }
   .bwl-pin.hop .mouth { height:24%; border-radius:0 0 50% 50%; }
   .bwl-pin.out { opacity:.35; pointer-events:none; }
   .bwl-pin.right .plate { box-shadow:0 0 0 5px #fff, 0 0 0 10px #00b86b; }
@@ -79,7 +79,7 @@
   @keyframes bwl-next { 0% { transform:scale(.4); } 60% { transform:scale(1.25); } 100% { transform:none; } }
   @keyframes bwl-goggle { 0%, 100% { transform:translate(-16%, 0); } 50% { transform:translate(16%, -12%); } }
   @keyframes bwl-drop { from { transform:translateY(-120%); opacity:0; } }
-  @keyframes bwl-hop { 0% { transform:none; } 30% { transform:translate(var(--hx), -40%) rotate(var(--hr)); } 60% { transform:translate(var(--hx), 0) rotate(var(--hr)); } 100% { transform:translate(var(--hx), 0); } }
+  @keyframes bwl-hop { 0% { transform:none; } 12% { transform:scale(1.12, .82); } 40% { transform:translateY(-52%) scale(.95, 1.06); } 68% { transform:translateY(-52%) rotate(5deg); } 88% { transform:scale(1.12, .84); } 100% { transform:none; } }
   @keyframes bwl-blink { 50% { opacity:.5; } }
   @keyframes bwl-shake { 20% { transform:translate(-7px, 3px); } 40% { transform:translate(6px, -3px); } 60% { transform:translate(-5px, 2px); } 80% { transform:translate(4px, -2px); } }
   @keyframes bwl-word { from { opacity:1; transform:translate(-50%, -50%) rotate(-8deg) scale(.5); } 25% { transform:translate(-50%, -60%) rotate(-8deg) scale(1.15); }
@@ -98,7 +98,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 12000,
+    duration: 15000,
     input: "drag",
     tutorial: true,
 
@@ -209,6 +209,7 @@
       function roll(p) {
         if (done || busy || ctx.ended || p.out) return;
         busy = true;
+        ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (p.o.kind === "pic") ctx.say(p.o.spoken);
         window.Mascot.mood(me, "heave");
         ctx.later(() => window.Mascot.mood(me, null), 300);
@@ -220,9 +221,8 @@
           if (!reduceMotion) ball.animate([{ transform: `translate(${home.x}px, ${home.y}px) scale(1) rotate(0)` }, { transform: `translate(${to.x}px, ${to.y}px) scale(.5) rotate(720deg)` }], { duration: ms, easing: "ease-in", fill: "forwards" });
           ctx.later(() => strike(p, to), ms);
         } else {
-          // the pin hops aside, the ball carries on into the gutter
+          // the pin jumps straight up (sideways it bumped into its neighbours), the ball rolls under it and on into the gutter
           const side = c.x < W / 2 ? -1 : 1;
-          p.el.style.setProperty("--hx", `${-side * 60}%`); p.el.style.setProperty("--hr", `${-side * 20}deg`);
           ctx.later(() => { p.el.classList.add("hop"); word(TEXT.haha, true, c.y - H * 0.05); [330, 392, 330].forEach((f, i) => tone(f, 0.07, "square", 0.06, i * 0.1)); }, ms * 0.45);
           const gx = side < 0 ? W * 0.14 : W * 0.86;
           if (!reduceMotion) ball.animate([{ transform: `translate(${home.x}px, ${home.y}px) scale(1) rotate(0)` }, { transform: `translate(${to.x}px, ${to.y}px) scale(.5) rotate(720deg)`, offset: 0.8 }, { transform: `translate(${gx}px, ${to.y - H * 0.08}px) scale(.4) rotate(900deg)`, opacity: 0.3 }],
@@ -268,7 +268,7 @@
         misses++;
         pips.querySelector(".misses").children[misses - 1].classList.add("miss");
         if (misses >= MISSES) { done = true; ctx.lose(); showRight(); ctx.say(C.answer); return; }
-        ctx.later(() => { window.Mascot.mood(me, null); ballHome(); }, 500);
+        ctx.later(() => { window.Mascot.mood(me, null); ballHome(); ctx.pauseTimer(0); }, 500);
       }
       function ballHome() {
         ball.getAnimations().forEach((a) => a.cancel());

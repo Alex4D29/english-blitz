@@ -31,7 +31,7 @@
     { id: "sea", name: "SPLASHY SEA", icon: "🌊", boss: "octopus", bg: ["#9ff0ff", "#1f9ed1"], art: "img/maps/sea.webp", deco: ["🐚", "🐠", "🦀", "🌊", "⚓", "🐬"],
       games: ["dolphin-dive", "treasure-dig", "fishing", "belly-flop", "polly-crackers", "conga-line", "window-wiper",
         "lake-leap", "bubblegum-blow", "ghost-hunt", "smelly-socks", "sling-smash",
-        "dangerous-dentist", "bridge-builder", "surfs-up", "all-aboard", "count-aboard"] },
+        "dangerous-dentist", "bridge-builder", "surfs-up", "count-aboard"] },
     { id: "space", name: "SPACE STATION", icon: "🚀", boss: "alien", bg: ["#6b5bd6", "#1c1452"], art: "img/maps/space.webp", deco: ["🪐", "⭐", "🛸", "🌙", "☄️", "🛰️"],
       games: ["space-blitz", "alien-twins", "rocket-fix", "robot-repair", "laser-rescue", "spot-imposter", "beam-knight",
         "recycling-robot", "plug-it-in", "track-switch", "pachinko", "claw-catch",
