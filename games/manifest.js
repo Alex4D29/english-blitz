@@ -118,4 +118,10 @@ window.GAME_FILES = [
   "count-aboard",
   "roll-over",
   "toilet-paper",
+  "silly-soup",
+  "rhyme-bubbles",
+  "splash-slides",
+  "letter-swap",
+  "spelling-sheep",
+  "ketchup-splat",
 ];

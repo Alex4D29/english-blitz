@@ -113,19 +113,7 @@
       if (window.Core.fewer) N = Math.max(2, N - 1);
       const words = window.Rhymes.words(ctx.items);
 
-      // The steps: a word, one that rhymes with it, and some that don't (one starts with the same letter when
-      // there is one: for "cat", "cap" sounds close but doesn't rhyme).
-      const S = [], usedTails = new Set();
-      for (const it of words) {
-        if (S.length >= NEED) break;
-        const t = tail(it.text), pals = words.filter((o) => o !== it && tail(o.text) === t && o.emoji !== it.emoji);
-        if (!pals.length || usedTails.has(t)) continue;
-        usedTails.add(t);
-        const right = ctx.pick(pals), no = ctx.shuffle(words.filter((o) => tail(o.text) !== t && o.emoji !== right.emoji && o.emoji !== it.emoji));
-        const near = no.find((o) => o.text[0] === it.text[0]);
-        const wrong = [...new Set([near, ...no].filter(Boolean))].slice(0, N - 1);
-        S.push({ it, right, row: ctx.shuffle([right, ...wrong]) });
-      }
+      const { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
 
       const wrap = document.createElement("div");
       wrap.className = "rap";

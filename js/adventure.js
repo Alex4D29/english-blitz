@@ -14,7 +14,7 @@
     { id: "ninja", name: "NINJA CASTLE", icon: "🏯", boss: "banana", bg: ["#ffc2dc", "#e86aa6"], art: "img/maps/ninja.webp", deco: ["🏯", "🌸", "⛩️", "🎋", "🌸", "🗻"],
       games: ["samurai-slice", "shuriken-toss", "maze-run", "whack-a-mole", "shield-breaker", "egg-shuffle", "spot-imposter",
         "ninja-rooftops", "beam-knight", "sneaky-thief", "cartoon-saw", "bunny-burrow",
-        "box-sneak", "dragon-quest"] },
+        "box-sneak", "dragon-quest", "letter-swap"] },
     { id: "funfair", name: "ROBOT FUNFAIR", icon: "🎡", boss: "robot", bg: ["#c7a8ff", "#7a4fe0"], art: "img/maps/funfair.webp", deco: ["🎡", "🎪", "🎠", "🎈", "🍿", "⚙️"],
       games: ["wire-cut", "pachinko", "dance-off", "monster-boxing", "strength-test", "claw-catch", "hoop-shot",
         "space-blitz", "laser-rescue", "robot-repair", "recycling-robot", "go-kart", "junk-jumble",
@@ -26,12 +26,12 @@
     { id: "cottage", name: "COSY COTTAGE", icon: "🏡", boss: "kitty", bg: ["#bfe9ff", "#4aa8e8"], art: "img/maps/cottage.webp", deco: ["🏡", "🐟", "🧶", "🌻", "🐔", "🦜"],
       games: ["fishing", "mouse-trap", "yarn-chase", "polly-crackers", "tickle-tummy", "chicken-choir", "pizza-chef",
         "burger-stack", "lunch-lady", "doorbell-dash", "egg-catcher", "shopping-sweep", "bubble-wrap",
-        "toilet-paper", "chicken-banana", "chicken-flap", "post-office", "pumpkin-carver"] },
+        "toilet-paper", "silly-soup", "spelling-sheep", "chicken-banana", "chicken-flap", "post-office", "pumpkin-carver"] },
     // 2026-12-05: three more islands, one per new boss (8 in all)
     { id: "sea", name: "SPLASHY SEA", icon: "🌊", boss: "octopus", bg: ["#9ff0ff", "#1f9ed1"], art: "img/maps/sea.webp", deco: ["🐚", "🐠", "🦀", "🌊", "⚓", "🐬"],
       games: ["dolphin-dive", "treasure-dig", "fishing", "belly-flop", "polly-crackers", "conga-line", "window-wiper",
         "lake-leap", "bubblegum-blow", "ghost-hunt", "smelly-socks", "sling-smash",
-        "dangerous-dentist", "bridge-builder", "surfs-up", "count-aboard"] },
+        "dangerous-dentist", "bridge-builder", "surfs-up", "count-aboard", "rhyme-bubbles"] },
     { id: "space", name: "SPACE STATION", icon: "🚀", boss: "alien", bg: ["#6b5bd6", "#1c1452"], art: "img/maps/space.webp", deco: ["🪐", "⭐", "🛸", "🌙", "☄️", "🛰️"],
       games: ["space-blitz", "alien-twins", "rocket-fix", "robot-repair", "laser-rescue", "spot-imposter", "beam-knight",
         "recycling-robot", "plug-it-in", "track-switch", "pachinko", "claw-catch",
@@ -44,11 +44,11 @@
     { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], art: "img/maps/sands.webp", deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
       games: ["treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",
         "polly-crackers", "cowboy-shoot", "dolphin-dive", "bubblegum-blow", "egg-catcher",
-        "scratch-sniff", "ice-cream-tower", "seagull-snatch", "surfs-up"] },
+        "scratch-sniff", "ice-cream-tower", "seagull-snatch", "surfs-up", "splash-slides"] },
     { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], art: "img/maps/stadium.webp", deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],
       games: ["penalty-kick", "hoop-shot", "baseball-bash", "monster-golf", "go-kart", "strength-test", "archery",
         "monster-boxing", "skateboard-dash", "tug-of-war", "dance-off", "rail-grind",
-        "six-seven-seesaw", "tennis-rally", "bowling"] },
+        "six-seven-seesaw", "tennis-rally", "bowling", "ketchup-splat"] },
   ];
   const LEVELS = 8;                                    // 7 levels + the boss (the last)
   const SPEEDS = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3];     // a little faster along the path

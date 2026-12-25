@@ -1,4 +1,4 @@
-// RHYMES: what the rhyming games share (Rhyme Rap, Roll Over!).
+// RHYMES: what the rhyming games share (Rhyme Rap, Roll Over!, Silly Soup, Rhyme Bubbles, Splash Slides).
 // Two words rhyme when they're the same from the first vowel on (c-at, h-at; m-oon, sp-oon). That's true for every CVC
 // and SOUNDS word with a picture; NOT for VOCAB or sight words (donkey / monkey, to / go), so rhyming games don't take those.
 (function () {
@@ -23,12 +23,29 @@
   }
   const cut = (w) => Math.max(0, w.search(/[aeiou]/)); // where the rhyme starts: c|at, sp|oon
   const tail = (w) => w.slice(cut(w));
-  const words = (items) => items.filter((it) => it.emoji && /^[a-z]+$/.test(it.text));
+  const words = (items) => items.filter((it) => it.emoji && /^[a-z]+$/.test(it.text) && it.text !== "jog"); // (jog's picture looks just like run's)
   const sayOf = (it) => it.say || it.text;
   // "cat" with its rhyming part marked: c<b>at</b>, into el
   function mark(el, text) {
     const b = document.createElement("b"); b.textContent = tail(text);
     el.append(text.slice(0, cut(text)), b);
+  }
+  // The steps: a word, one that rhymes with it, and some that don't (one starts with the same letter when
+  // there is one: for "cat", "cap" sounds close but doesn't rhyme).
+  function steps(ctx, need, N) {
+    const words = window.Rhymes.words(ctx.items);
+    const S = [], usedTails = new Set();
+    for (const it of words) {
+      if (S.length >= need) break;
+      const t = tail(it.text), pals = words.filter((o) => o !== it && tail(o.text) === t && o.emoji !== it.emoji);
+      if (!pals.length || usedTails.has(t)) continue;
+      usedTails.add(t);
+      const right = ctx.pick(pals), no = ctx.shuffle(words.filter((o) => tail(o.text) !== t && o.emoji !== right.emoji && o.emoji !== it.emoji));
+      const near = no.find((o) => o.text[0] === it.text[0]);
+      const wrong = [...new Set([near, ...no].filter(Boolean))].slice(0, N - 1);
+      S.push({ it, right, row: ctx.shuffle([right, ...wrong]) });
+    }
+    return { S, usedTails };
   }
   // Every game opens with an example: two words that rhyme, one after the other, then the part that's the same turns
   // red. `usedTails`: the game's own rhymes, never given away. Returns its length in ms (0: nothing to show).
@@ -56,5 +73,5 @@
     ctx.later(() => eg.remove(), 4000);
     return 4000;
   }
-  window.Rhymes = { cut, tail, words, sayOf, mark, example };
+  window.Rhymes = { cut, tail, words, sayOf, mark, steps, example };
 })();
