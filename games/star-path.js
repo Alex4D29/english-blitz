@@ -108,6 +108,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
+    skill: "spell",
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     duration: 14000,
     hardBonusMs: 3000, // (a lot of taps for HARD's clock)

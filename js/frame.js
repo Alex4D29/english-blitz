@@ -40,6 +40,7 @@
   const FUN_MIN_MS = 30000;                          // FUN style: no game shorter than this
   const FUN_RETRY_MIN_MS = 10000;                    // FUN style: a retry gets at least this long
   const FUN_NOPE_MS = 1400;                          // FUN style: let the game's "nope" play before trying again
+  const SKILLS_KEY = "wwe.skills";                   // localStorage (per player): { rhyme, spell } true / false once changed in Settings
   const LISTENING_KEY = "wwe.listening";             // localStorage: listening games on/off (Settings)
   const PRACTICE_SPEED_KEY = "wwe.practice.speed";   // localStorage: the Practice difficulty
   const BOSS_KEY = "wwe.boss.beaten";                // localStorage: the bosses beaten so far (Boss Battle)
@@ -294,6 +295,17 @@
   const bossFight = () => isBoss() && state.boss.phase !== "levels"; // the showdown or the final battle
   // Listening games off (Settings): games whose target is only ever spoken are left out everywhere.
   const allowed = (g) => state.listening || !g.listening;
+  // 🎤 RHYMING and 🔤 SPELLING games (a game's `skill`: "rhyme" / "spell") in the random mix? Left out in 🧸 FUN and in
+  // for 🔥 CHALLENGE, until the switch in Settings is changed (your idea, 2026-12-25). PICK A GAME always has them.
+  // A spelling game's ABC and PHONICS versions aren't spelling, so those always stay in.
+  const skillOn = (k) => { const v = (C.storage.get(SKILLS_KEY, null) || {})[k]; return typeof v === "boolean" ? v : !funStyle(); };
+  function flipSkill(k) {
+    const on = !skillOn(k), saved = { ...C.storage.get(SKILLS_KEY, null) };
+    if (on === !funStyle()) delete saved[k]; else saved[k] = on; // (back to what the style does anyway: follow it again)
+    C.storage.set(SKILLS_KEY, saved);
+    return on;
+  }
+  const inMix = (g, list) => !g.skill || (g.skill === "spell" && ["letter", "phonics"].includes(list.type)) || skillOn(g.skill);
   // Pick the content type first, so each ticked type comes up about equally often,
   // then a game that can use it (never the same game twice in a row when there's a choice).
   function chooseRound() {
@@ -303,7 +315,7 @@
     // 🗺️ Adventure: only that island's games (any game, if none of them can use the content in play).
     let island = state.mode && state.mode.id === "adventure" && state.adv ? state.adv.games : null;
     const usable = (g) => (!only || g.id === only) && !state.broken.has(g.id) && allowed(g) && (!island || island.includes(g.id));
-    const gamesFor = (list) => C.MICROGAMES.filter((g) => usable(g) && (g.contentTypes || []).includes(list.type));
+    const gamesFor = (list) => C.MICROGAMES.filter((g) => usable(g) && (g.contentTypes || []).includes(list.type) && (only || inMix(g, list)));
     let lists = listsInPlay().filter((l) => gamesFor(l).length);
     if (!lists.length && island) { island = null; lists = listsInPlay().filter((l) => gamesFor(l).length); }
     if (!lists.length) return null;
@@ -1892,8 +1904,10 @@
     { id: "trace", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
     { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart", "surfs-up"] },
     { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep", "snake-snack"] },
-    { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue", "rhyme-rap"] },
-    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder", "ice-cream-tower", "star-path"] },
+    { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue"] },
+    { id: "rhyme", ico: "🎤", color: "#e0399b", games: ["rhyme-rap", "roll-over"] },
+    { id: "spell", ico: "🔤", color: "#2f9e44", games: ["star-path", "toilet-paper"] },
+    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder", "ice-cream-tower"] },
     { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze", "count-aboard"] },
     { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing", "light-up-night", "shadow-puppets", "ice-fishing"] },
   ];
@@ -2085,7 +2099,7 @@
   els.howtoBackBtn.addEventListener("click", () => showPractice());
   els.helpBtn.addEventListener("click", practiceHelp);
   // ---------- Settings: music on/off and volume, listening games on/off ----------
-  const musicBtn = $("#musicBtn"), musicVol = $("#musicVol"), listeningBtn = $("#listeningBtn");
+  const musicBtn = $("#musicBtn"), musicVol = $("#musicVol"), listeningBtn = $("#listeningBtn"), rhymeBtn = $("#rhymeBtn"), spellBtn = $("#spellBtn");
   function renderSettings() {
     const musicOn = !(window.Music && Music.muted);
     musicBtn.setAttribute("aria-pressed", String(musicOn));
@@ -2094,6 +2108,7 @@
     musicVol.disabled = !musicOn;
     listeningBtn.setAttribute("aria-pressed", String(state.listening));
     listeningBtn.textContent = state.listening ? T.on : T.off;
+    [["rhyme", rhymeBtn], ["spell", spellBtn]].forEach(([k, b]) => { b.setAttribute("aria-pressed", String(skillOn(k))); b.textContent = skillOn(k) ? T.on : T.off; });
     if (window.Players) window.Players.renderManager(els.playersBox, renderCharBtn);
     const io = !window.Items || window.Items.on();
     els.itemsBtn.setAttribute("aria-pressed", String(io)); els.itemsBtn.textContent = io ? T.on : T.off;
@@ -2112,6 +2127,11 @@
     C.sfx.tone(state.listening ? 660 : 440, 0.08);
     renderSettings();
   });
+  [["rhyme", rhymeBtn], ["spell", spellBtn]].forEach(([k, b]) => b.addEventListener("click", () => {
+    C.unlock();
+    C.sfx.tone(flipSkill(k) ? 660 : 440, 0.08);
+    renderSettings();
+  }));
   els.settingsBtn.addEventListener("click", () => { renderSettings(); showScreen("settings"); });
   // 📊 TRACKING (js/tracking.js): each player's right/wrong per item, as a colour grid per content type
   els.trackingBtn.addEventListener("click", () => { if (window.Tracking) Tracking.render(els.trackingBox); showScreen("tracking"); });
@@ -2316,7 +2336,7 @@
   // For js/versus.js: what to play, and the screens.
   window.FrameAPI = {
     pendingMode: () => state.pendingMode, // (js/wipe.js)
-    listsInPlay, allowed, prepItems, showScreen, setTheme, goTitle, renderCharBtn,
+    listsInPlay, allowed, inMix, prepItems, showScreen, setTheme, goTitle, renderCharBtn,
     // 🗺️ Adventure: play a level (3 of the island's games) or its boss (that boss's final battle).
     playLevel: (adv) => { state.adv = adv; state.bossPick = null; state.showdownPick = null; startMode("adventure"); },
     playBoss: (adv) => { state.adv = adv; state.bossPick = adv.boss; state.showdownPick = null; askWatch("boss"); }, // (👀 Watch first?, as in PICK A GAME)

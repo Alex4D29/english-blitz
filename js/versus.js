@@ -412,7 +412,8 @@
 
   function pickGame() {
     const lists = F().listsInPlay();
-    const usable = (g) => !VERSUS_SKIP.includes(g.id) && F().allowed(g) && lists.some((l) => (g.contentTypes || []).includes(l.type));
+    const fits = (g, l) => (g.contentTypes || []).includes(l.type) && F().inMix(g, l); // (rhyming / spelling games: Settings)
+    const usable = (g) => !VERSUS_SKIP.includes(g.id) && F().allowed(g) && lists.some((l) => fits(g, l));
     const only = new URLSearchParams(location.search).get("vsgame");
     let pool = C().MICROGAMES.filter((g) => usable(g) && (!only || g.id === only));
     if (!pool.length) return null;
@@ -420,7 +421,7 @@
     if (!fresh.length) { match.played.clear(); fresh = pool.filter((g) => g.id !== match.last); }
     const game = C().pick(fresh.length ? fresh : pool);
     match.played.add(game.id); match.last = game.id;
-    const list = C().pick(lists.filter((l) => (game.contentTypes || []).includes(l.type)));
+    const list = C().pick(lists.filter((l) => fits(game, l)));
     return { game, list };
   }
 

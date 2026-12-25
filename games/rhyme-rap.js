@@ -19,7 +19,6 @@
       tips: ["Tap DJ Robot to hear them all again.", "A wrong record goes SCRATCH! Two and you lose."],
     } },
     instruction: { en: "WHAT\nRHYMES?" },
-    rhyme: "THEY RHYME!", rhymeSay: "They rhyme!",
     scratch: "SCRAAATCH!", win: "MIC DROP!", yo: ["YO!", "YEAH!", "WOO!"],
   };
   const NEED = 3, MISSES = 2;
@@ -72,21 +71,10 @@
   .rap-say { position:absolute; left:50%; top:32%; z-index:8; display:flex; gap:12px; pointer-events:none; transform:translate(-50%, -50%); }
   .rap-say span { padding:2px 14px; background:#fff; color:#111; border:5px solid #111; border-radius:16px; font-size:clamp(1.7rem, 7vw, 2.9rem); line-height:1.2; animation:rap-pop .3s cubic-bezier(.2,1.8,.4,1) both; animation-delay:var(--dl); }
   .rap-say b { color:#e8173c; font-weight:inherit; }
-  .rap-eg { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4%; border:5px solid #111; border-radius:16px; background:radial-gradient(circle at 50% 45%, #7a4fe0, #3b1a6e 75%); transition:opacity .25s; }
-  .rap-eg .pair { display:flex; gap:5%; justify-content:center; width:100%; }
-  .rap-eg .pair div { width:min(40%, 230px); box-sizing:border-box; padding:10px 6px 12px; text-align:center; background:#fff; color:#111; border:6px solid #111; border-radius:22px; box-shadow:0 7px 0 #111; font-size:clamp(2rem, 9vw, 3.6rem); line-height:1.1; visibility:hidden; }
-  .rap-eg .pair div.on { visibility:visible; animation:rap-pop .3s cubic-bezier(.2,1.8,.4,1) both; }
-  .rap-eg .pair i { display:block; font-style:normal; font-size:1.9em; line-height:1.15; }
-  .rap-eg b { font-weight:inherit; }
-  .rap-eg.yes b { color:#e8173c; display:inline-block; animation:rap-thump2 .4s ease-in-out infinite alternate; }
-  .rap-eg p { margin:0; font-size:clamp(1.8rem, 7vw, 3rem); line-height:1.2; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; visibility:hidden; }
-  .rap-eg.yes p { visibility:visible; animation:rap-pop .3s cubic-bezier(.2,1.8,.4,1) both; }
-  @media (max-height:480px) { .rap-eg .pair div { font-size:1.7rem; padding:4px; width:min(30%, 150px); } .rap-eg p { font-size:1.6rem; } }
   .rap-word { position:absolute; left:50%; top:50%; z-index:9; font-size:2.4rem; color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:rap-word 1s ease-out forwards; }
   .rap-word.bad { color:#ff6b6b; }
   @media (max-width: 480px) { .rap-top { padding-left:42px; } .rap-card { font-size:29px; padding:4px 9px; } }
   @keyframes rap-beam { from { transform:rotate(-14deg); } to { transform:rotate(14deg); } }
-  @keyframes rap-thump2 { to { transform:scale(1.18); } }
   @keyframes rap-thump { to { transform:scale(1.07); } }
   @keyframes rap-nod { from { transform:rotate(-3deg); } to { transform:rotate(3deg) translateY(4%); } }
   @keyframes rap-look { 0%, 100% { transform:translate(-18%, 0); } 50% { transform:translate(18%, -12%); } }
@@ -103,8 +91,7 @@
     if (document.getElementById("rap-css")) return;
     const s = document.createElement("style"); s.id = "rap-css"; s.textContent = CSS; document.head.appendChild(s);
   }
-  const cut = (w) => Math.max(0, w.search(/[aeiou]/)); // where the rhyme starts: c|at, sp|oon
-  const tail = (w) => w.slice(cut(w));
+  const { cut, tail, sayOf } = window.Rhymes; // js/rhyme.js
 
   registerMicrogame({
     id: "rhyme-rap",
@@ -112,6 +99,7 @@
     icon: TEXT.icon,
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
+    skill: "rhyme",
     contentTypes: ["cvc", "sounds"],
     duration: 14000,
     input: "tap",
@@ -123,8 +111,7 @@
       const { tone, sweep, noise } = ctx.sfx;
       let N = speed >= 1.75 ? 4 : 3;
       if (window.Core.fewer) N = Math.max(2, N - 1);
-      const words = ctx.items.filter((it) => it.emoji && /^[a-z]+$/.test(it.text));
-      const sayOf = (it) => it.say || it.text;
+      const words = window.Rhymes.words(ctx.items);
 
       // The steps: a word, one that rhymes with it, and some that don't (one starts with the same letter when
       // there is one: for "cat", "cap" sounds close but doesn't rhyme).
@@ -196,29 +183,6 @@
           ctx.say(sayOf(r.o));
         }, wait + GAP * (i + 1)));
         ctx.later(() => { if (!ok()) return; recs.forEach((r) => r.el.classList.remove("hey")); busy = false; }, total);
-      }
-      // The example first: two words that rhyme, one after the other, then the part that's the same turns red. Returns its length.
-      function example() {
-        const all = ctx.shuffle(words.filter((o) => !usedTails.has(tail(o.text))));
-        const a = all.find((o) => all.some((x) => x.text !== o.text && x.emoji !== o.emoji && tail(x.text) === tail(o.text)));
-        if (!a) return 0;
-        const b = all.find((x) => x.text !== a.text && x.emoji !== a.emoji && tail(x.text) === tail(a.text));
-        const eg = document.createElement("div");
-        eg.className = "rap-eg";
-        eg.innerHTML = '<div class="pair"></div><p></p>';
-        eg.querySelector("p").textContent = TEXT.rhyme;
-        const boxes = [a, b].map((o) => {
-          const d = document.createElement("div"), i = document.createElement("i"), t = document.createElement("b");
-          i.textContent = o.emoji; t.textContent = tail(o.text);
-          d.append(i, o.text.slice(0, cut(o.text)), t); eg.firstChild.appendChild(d);
-          return d;
-        });
-        wrap.appendChild(eg);
-        [a, b].forEach((o, i) => ctx.later(() => { boxes[i].classList.add("on"); tone(520 + i * 130, 0.1, "triangle", 0.08); ctx.say(sayOf(o)); }, 150 + i * 950));
-        ctx.later(() => { eg.classList.add("yes"); [523, 659, 784].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.08)); ctx.say(TEXT.rhymeSay); }, 2100);
-        ctx.later(() => { eg.style.opacity = "0"; }, 3750);
-        ctx.later(() => eg.remove(), 4000);
-        return 4000;
       }
       const boxIn = (el) => { const r = el.getBoundingClientRect(), g = stage.getBoundingClientRect(); return { x: r.left - g.left - stage.clientLeft, y: r.top - g.top - stage.clientTop, w: r.width, h: r.height }; };
 
@@ -303,7 +267,7 @@
 
       deal(); layout();
       const ro = new ResizeObserver(layout); ro.observe(stage);
-      const egMs = example();
+      const egMs = window.Rhymes.example(ctx, wrap, words, usedTails);
       ctx.pauseTimer(egMs + 200);
       ctx.later(() => { if (!done) introduce(ctx.reveal(card) + 100); }, egMs);
       ctx.tutorial(S.map((s) => s.it), async (f) => {

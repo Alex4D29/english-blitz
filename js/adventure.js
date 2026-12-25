@@ -22,11 +22,11 @@
     { id: "nursery", name: "TOY NURSERY", icon: "🧸", boss: "baby", bg: ["#ffe0b8", "#f5a95c"], art: "img/maps/nursery.webp", deco: ["🧸", "🪀", "🧩", "🍼", "🚂", "🎈"],
       games: ["feed-me", "clean-room", "ghost-hunt", "find-my-baby", "stop-sneeze", "train-builder", "window-wiper",
         "smelly-socks", "bubblegum-blow", "cookie-cutter", "glove-hunt", "spaghetti-slurp", "bubble-wrap", "junk-jumble",
-        "party-cake", "sack-man", "puzzle-reveal", "shadow-puppets"] },
+        "roll-over", "party-cake", "sack-man", "puzzle-reveal", "shadow-puppets"] },
     { id: "cottage", name: "COSY COTTAGE", icon: "🏡", boss: "kitty", bg: ["#bfe9ff", "#4aa8e8"], art: "img/maps/cottage.webp", deco: ["🏡", "🐟", "🧶", "🌻", "🐔", "🦜"],
       games: ["fishing", "mouse-trap", "yarn-chase", "polly-crackers", "tickle-tummy", "chicken-choir", "pizza-chef",
         "burger-stack", "lunch-lady", "doorbell-dash", "egg-catcher", "shopping-sweep", "bubble-wrap",
-        "chicken-banana", "chicken-flap", "post-office", "pumpkin-carver"] },
+        "toilet-paper", "chicken-banana", "chicken-flap", "post-office", "pumpkin-carver"] },
     // 2026-12-05: three more islands, one per new boss (8 in all)
     { id: "sea", name: "SPLASHY SEA", icon: "🌊", boss: "octopus", bg: ["#9ff0ff", "#1f9ed1"], art: "img/maps/sea.webp", deco: ["🐚", "🐠", "🦀", "🌊", "⚓", "🐬"],
       games: ["dolphin-dive", "treasure-dig", "fishing", "belly-flop", "polly-crackers", "conga-line", "window-wiper",

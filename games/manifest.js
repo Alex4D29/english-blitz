@@ -116,4 +116,6 @@ window.GAME_FILES = [
   "star-path",
   "rhyme-rap",
   "count-aboard",
+  "roll-over",
+  "toilet-paper",
 ];

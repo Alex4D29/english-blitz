@@ -54,7 +54,7 @@ window.TEXT = {
   bossSection: "👑 BOSS BATTLE",
   // PICK A GAME / TUTORIALS groups (what you DO in the game)
   gameGroups: { shoot: "SHOOT & HIT", sports: "SPORTS", slice: "SLICE & CUT", trace: "TRACE & RUB", run: "RUN & FLY",
-    hop: "HOP & EXPLORE", rhythm: "MUSIC & DANCE", build: "BUILD & SPELL", match: "MATCH & SORT", find: "FIND & REMEMBER", more: "MORE GAMES" },       // PICK A GAME: a section with one card per boss (its final battle)
+    hop: "HOP & EXPLORE", rhythm: "MUSIC & DANCE", build: "BUILD & FIX", rhyme: "RHYMING", spell: "SPELLING", match: "MATCH & SORT", find: "FIND & REMEMBER", more: "MORE GAMES" },       // PICK A GAME: a section with one card per boss (its final battle)
   whatToPlay: "WHAT TO PLAY?",
   pickContent: "Tap to pick one or more!",
   // Content picker: one toggle per list type, in this order.
@@ -139,6 +139,9 @@ window.TEXT = {
   musicVolLabel: "Music volume",
   listeningLabel: "Listening games",
   listeningNote: "Off: games where you only hear the answer (Treasure Dig, Penalty Kick, Monster Boxing, Baseball Bash, Polly's Crackers, Doorbell Dash, Light Up the Night) are left out, and the other games show the answer instead of only saying it. Good for a noisy room or no speakers.",
+  rhymeLabel: "Rhyming games",
+  spellLabel: "Spelling games",
+  skillNote: "Whether these come up in the game mix. They start OFF in 🧸 FUN and ON in 🔥 CHALLENGE. You can always play them from PICK A GAME.",
   on: "ON",
   off: "OFF",
   back: "BACK",
