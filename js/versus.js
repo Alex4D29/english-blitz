@@ -455,7 +455,7 @@
       if (RACES[game.id]) { RACES[game.id](game, list, alive); return; }
     }
     const items = F().prepItems(list);
-    const paceMs = game.duration || 5000;
+    let paceMs = game.duration || 5000; // (ctx.needTime can raise it)
     const seed = Math.floor(Math.random() * 1e9);
     match.result = null;
     match.sides = []; // (filled as each copy is made, so ctx.say can check the sides before it while the game starts)
@@ -477,7 +477,7 @@
         items: items.slice(),
         list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds", vocab: list.type === "vocab" },
         speed: 1, timeLimit: paceMs, paceMs, demo: false, boss: null,
-        hint: () => {}, tutorial: () => {}, reveal: () => 0, nightTheme: () => {},
+        hint: () => {}, tutorial: () => {}, reveal: () => 0, showAgain: () => 0, needTime: (ms) => { paceMs = Math.max(paceMs, Math.round(ms)); }, nightTheme: () => {},
         audio: C().audioCtx(),
         canSpeak: F().canSpeak(),
         get ended() { return !alive() || side.state !== "playing"; },
@@ -1248,7 +1248,7 @@
     match.shared = box;
     const gameEl = box.querySelector(".vf-game");
     const btns = [...box.querySelectorAll(".vt-pad .btns")];
-    const paceMs = game.duration || 16000;
+    let paceMs = game.duration || 16000;
     const t0 = performance.now() + 400;
     let over = false, frozenAt = 0, paused = 0, pauseFrom = 0, pauseTo = 0, timedOut = false;
     const timeoutFns = [];
@@ -1265,7 +1265,7 @@
     const ctx = {
       root: gameEl, items: items.slice(), list: { id: list.id, type: C().gameType(list.type), sounds: list.type === "sounds", vocab: list.type === "vocab" },
       speed: 1, timeLimit: paceMs, paceMs, demo: false, boss: null,
-      hint: () => {}, tutorial: () => {}, reveal: () => 0, nightTheme: () => {},
+      hint: () => {}, tutorial: () => {}, reveal: () => 0, showAgain: () => 0, needTime: (ms) => { paceMs = Math.max(paceMs, Math.round(ms)); }, nightTheme: () => {},
       audio: C().audioCtx(), canSpeak: F().canSpeak(),
       get ended() { return !alive() || over; },
       say: (t) => { if (alive()) C().say(t); },

@@ -154,6 +154,7 @@
         });
       }
       const P = paths();
+      if (type !== "letter" && type !== "phonics") ctx.needTime(ctx.paceMs + 5000); // (you: spelling a long word was too hard on MEDIUM)
 
       const wrap = document.createElement("div");
       wrap.className = "stp";

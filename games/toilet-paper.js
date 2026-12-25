@@ -78,7 +78,7 @@
     instruction: TEXT.instruction,
     skill: "spell",
     contentTypes: ["cvc", "hfw", "sounds", "vocab"],
-    duration: 16000, // (the tearing doesn't count)
+    duration: 16000, // (the tearing doesn't count; start asks for more, by the length of the word)
     hardBonusMs: 3000,
     input: "tap",
     tutorial: true,
@@ -94,6 +94,10 @@
       const ok = (it, max) => new RegExp(`^[a-z]{2,${max}}$`, "i").test(it.text) && (hfw || it.emoji);
       const item = ctx.items.find((it) => ok(it, 4)) || ctx.items.find((it) => ok(it, 8)) || ctx.items[0];
       const seq = item.text.split(""), spoken = item.say || item.text;
+
+      // Most of the time goes on waiting for the roll, so the clock comes from the roll: each letter gets 2 full turns
+      // of the strip (so it can be missed once). It was 16 s / speed: 4 letters couldn't be done on MEDIUM.
+      ctx.needTime(seq.length * N * 2 * sheetMs);
 
       const wrap = document.createElement("div");
       wrap.className = "tpr";
@@ -146,7 +150,7 @@
         const wrong = [...new Set([...first, ...ctx.shuffle(pool)])].slice(0, N - 1).map((l) => (upper ? l.toUpperCase() : l));
         letters = ctx.shuffle(wrong);
         letters.splice(1 + Math.floor(Math.random() * (N - 1)), 0, right); // (never the first sheet)
-        pos = -1.2;
+        pos = -0.7; // (the first sheet is almost there)
         slots.forEach((s, i) => s.classList.toggle("now", i === step));
       }
       function go() { newStrip(); draw(); rolling = true; busy = false; roll.classList.add("go"); ctx.pauseTimer(0); }

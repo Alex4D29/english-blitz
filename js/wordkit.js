@@ -57,6 +57,19 @@
         const go = () => { k.W = stage.clientWidth; k.H = stage.clientHeight; if (k.W && k.H) layout(); };
         go(); const ro = new ResizeObserver(go); ro.observe(stage); return () => ro.disconnect();
       },
+      // Say something while the clock waits for the voice to finish (4.5 s at most: some browsers never say it's over).
+      // Taps can stay open: if one starts an animation (busy() is true), that has the clock now.
+      hold: 0,
+      sayHold(text, busy) {
+        const id = ++k.hold, t0 = performance.now();
+        ctx.say(text); ctx.pauseTimer(5000);
+        const check = () => {
+          if (id !== k.hold || ctx.ended || busy()) return;
+          const t = performance.now() - t0;
+          if ((t > 400 && !window.Core.isSpeaking()) || t > 4500) ctx.pauseTimer(0); else ctx.later(check, 80);
+        };
+        ctx.later(check, 400);
+      },
       // The ending plays with the clock stopped, and only then is the win called.
       win(ms) { ctx.freezeTimer(); ctx.later(() => ctx.win(), ms); },
     };

@@ -1285,6 +1285,11 @@
         ctx.raf(() => revealCard(card, ctx.later));
         return REVEAL_MS;
       },
+      // The same zoom again in the middle of a round, when the target changes. The clock and the taps are the
+      // game's job (pauseTimer, its own `busy`). Returns its length in ms.
+      showAgain: (card) => { if (!alive() || state.reported || !card) return 0; revealCard(card, ctx.later); return REVEAL_MS; },
+      // At least this much time for this round (a long word to spell). Call it in start. A FUN retry keeps the time it had left.
+      needTime: (ms) => { const c = state.current; if (alive() && c && !opts.timeLeft) c.timeLimit = Math.max(c.timeLimit, Math.round(ms)); },
       audio: C.audioCtx(),
       canSpeak: C.canSpeak && state.listening, // listening games off (Settings): games show their target instead of only saying it
       get ended() { return !alive() || state.reported; },
