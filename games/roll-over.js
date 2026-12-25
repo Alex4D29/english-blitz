@@ -5,6 +5,8 @@
 // Tap one that does rhyme and it wakes up crying (WAAAH!, ✕). 3 beds win, and your character hops into the last gap;
 // 2 cries lose. Every game opens with an example (js/rhyme.js), never one of the game's own rhymes.
 // The odd one out sounds quite different at first (cat, hat, bat… dog); from 1.5× it's a near miss (cat, hat, bat… cap).
+// The LITTLE ONE (2026-12-25, your idea) stands at the foot of the bed, wide awake, like in the song: "Roll over!" So they
+// all roll over and one falls out. At the end the little one says "Good night!"
 (function () {
   const TEXT = {
     name: { en: "Roll Over!" },
@@ -19,7 +21,7 @@
     } },
     instruction: { en: "WHO DOESN'T\nRHYME?" },
     card: "WHO DOESN'T RHYME?", ask: "Who doesn't rhyme?",
-    bonk: "BONK!", cry: "WAAAH!", win: "GOOD NIGHT!", roll: "Roll over!",
+    bonk: "BONK!", cry: "WAAAH!", win: "GOOD NIGHT!", roll: "Roll over!", rollBig: "ROLL OVER!", night: "Good night!",
   };
   const NEED = 3, MISSES = 2, GAP = 950;
   const COLORS = ["#ff8fb8", "#7cc8ff", "#ffc94d", "#8fdc7a"];
@@ -34,7 +36,7 @@
   .rov-pip.miss { background:#444; } .rov-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   .rov-stage { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; box-sizing:border-box; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; background:linear-gradient(#2c3e80 0 78%, #8a5a3a 78%); }
   .rov-win { position:absolute; left:4%; top:4%; width:min(17%, 130px); aspect-ratio:1; background:radial-gradient(circle at 66% 34%, #fff6c4 0 17%, transparent 18%), radial-gradient(circle at 24% 70%, #fff 0 3%, transparent 4%), radial-gradient(circle at 40% 24%, #fff 0 3%, transparent 4%), #101a45; border:5px solid #111; border-radius:12px; outline:5px solid #c98d5a; outline-offset:-10px; }
-  .rov-bed { position:absolute; left:50%; bottom:11%; width:var(--bw); height:var(--bh); margin-left:calc(var(--bw) * -.5); }
+  .rov-bed { position:absolute; left:50%; bottom:var(--bb); width:var(--bw); height:var(--bh); margin-left:calc(var(--bw) * -.5); }
   .rov-bed .hb { position:absolute; left:-2%; right:-2%; top:0; bottom:0; background:#b5713d; border:5px solid #111; border-radius:40px 40px 8px 8px; }
   .rov-bed .sheet { position:absolute; left:1%; right:1%; top:15%; bottom:8%; background:#f4f0ff; border:4px solid #111; border-radius:18px; }
   .rov-bed .quilt { position:absolute; left:-1%; right:-1%; top:58%; bottom:2%; border:5px solid #111; border-radius:14px; background:repeating-linear-gradient(45deg, #6a5ae0 0 22px, #7f70f0 22px 44px); }
@@ -60,11 +62,25 @@
   .rov-z.off { pointer-events:none; } .rov-z.off .rov-pic { filter:grayscale(1); opacity:.55; }
   .rov-z.out { z-index:9; pointer-events:none; } .rov-z.out .rov-in { animation:none; transform-origin:50% 50%; }
   .rov-z.right .rov-pic { box-shadow:0 0 0 12px #00d36b; }
+  .rov-kid { position:absolute; bottom:2.5%; width:var(--ls); height:calc(var(--ls) * 1.4); margin-left:calc(var(--ls) * -.5); z-index:1; pointer-events:none; } /* (in front of the quilt, but never over a picture) */
+  .rov-kid div { position:absolute; box-sizing:border-box; } .rov-kid .j { inset:0; animation:rov-snore 1.1s ease-in-out infinite alternate; transform-origin:50% 100%; }
+  .rov-kid .foot { bottom:0; width:30%; height:11%; background:#fff; border:3px solid #111; border-radius:50%; } .rov-kid .foot.l { left:18%; } .rov-kid .foot.r { right:18%; }
+  .rov-kid .body { left:17%; right:17%; bottom:5%; height:42%; background:repeating-linear-gradient(#fff 0 7px, #36c5b0 7px 14px); border:4px solid #111; border-radius:44% 44% 30% 30%; }
+  .rov-kid .arm { width:15%; height:32%; bottom:20%; background:#c79bff; border:3px solid #111; border-radius:99px; transform-origin:50% 90%; } .rov-kid .arm.l { left:7%; transform:rotate(-150deg); } .rov-kid .arm.r { right:7%; transform:rotate(150deg); }
+  .rov-kid .face { left:2%; right:2%; top:10%; height:56%; background:#c79bff; border:4px solid #111; border-radius:50% 50% 46% 46%; }
+  .rov-kid .cap { left:12%; right:12%; top:0; height:24%; background:repeating-linear-gradient(90deg, #fff 0 7px, #2f8fff 7px 14px); border:4px solid #111; border-radius:50% 50% 10px 10px; } .rov-kid .cap::after { content:""; position:absolute; right:-16%; top:-10%; width:26%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; }
+  .rov-kid .e { top:25%; width:33%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; } .rov-kid .e.l { left:15%; } .rov-kid .e.r { right:17%; width:27%; } .rov-kid .e::after { content:""; position:absolute; left:28%; top:12%; width:50%; aspect-ratio:1; background:#111; border-radius:50%; } /* (looking up at the bed) */
+  .rov-kid .m { left:35%; width:30%; top:50%; height:7%; background:#7a1022; border:3px solid #111; border-radius:10% 10% 60% 60%; }
+  .rov-kid.talk .j { animation:rov-jump .24s ease-in-out infinite alternate; } .rov-kid.talk .m { height:15%; animation:rov-talk .13s linear infinite alternate; } .rov-kid.talk .arm.l { transform:rotate(-24deg); } .rov-kid.talk .arm.r { transform:rotate(24deg); }
+  .rov-kid.night .e { background:none; border-color:transparent transparent #111; } .rov-kid.night .e::after { display:none; }
+  .rov-say { position:absolute; z-index:11; left:50%; translate:-50% 0; bottom:calc(2.5% + var(--ls) * 1.55); padding:4px 16px 6px; background:#fff; color:#111; border:5px solid #111; border-radius:20px; font-size:clamp(1.5rem, 6vw, 2.8rem); line-height:1.15; white-space:nowrap; pointer-events:none; animation:rov-pop .2s cubic-bezier(.2,1.8,.4,1) both; }
+  .rov-say::after { content:""; position:absolute; left:50%; bottom:-15px; margin-left:-10px; width:20px; height:20px; background:#fff; border:solid #111; border-width:0 5px 5px 0; transform:rotate(45deg); box-sizing:border-box; }
   .rov-me { position:absolute; z-index:3; pointer-events:none; }
   .rov-word { position:absolute; left:50%; top:16%; z-index:12; font-size:clamp(2rem, 8vw, 3.4rem); color:#ffe95c; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111; white-space:nowrap; pointer-events:none; animation:rov-word 1.1s ease-out forwards; }
   .rov-word.bad { color:#8fdcff; }
   .rov-zz { position:absolute; right:-6%; top:-28%; font-size:calc(var(--sz) * .26); color:#fff; animation:rov-zz 1.8s ease-in-out infinite; } .hey .rov-zz, .cry .rov-zz, .out .rov-zz { display:none; }
   @media (max-width:480px) { .rov-top { padding-left:42px; gap:8px; } .rov-card { padding:5px 9px; } }
+  @keyframes rov-jump { to { transform:translateY(-13%); } } @keyframes rov-talk { to { height:6%; } }
   @keyframes rov-snore { to { transform:translateY(-3%) scaleY(1.025); } }
   @keyframes rov-hey { 40% { transform:translateY(-10%) scale(1.12); } }
   @keyframes rov-shake { from { transform:translateX(-4px) rotate(-3deg); } to { transform:translateX(4px) rotate(3deg); } }
@@ -120,10 +136,11 @@
       const pip = '<span class="rov-pip"></span>';
       wrap.innerHTML = '<div class="rov-top"><button class="rov-card"><span>🔊</span><span class="t"></span></button><div class="rov-pips">' +
         `<div class="rov-row hits">${pip.repeat(S.length)}</div><div class="rov-row misses">${pip.repeat(MISSES)}</div></div></div>` +
-        '<div class="rov-stage"><div class="rov-win"></div><div class="rov-bed"><div class="hb"></div><div class="sheet"></div><div class="pils"></div><div class="quilt"></div></div></div>';
+        '<div class="rov-stage"><div class="rov-win"></div><div class="rov-bed"><div class="hb"></div><div class="sheet"></div><div class="pils"></div><div class="quilt"></div></div>' +
+        '<div class="rov-kid"><div class="j"><div class="foot l"></div><div class="foot r"></div><div class="arm l"></div><div class="arm r"></div><div class="body"></div><div class="face"></div><div class="cap"></div><div class="e l"></div><div class="e r"></div><div class="m"></div></div></div></div>';
       ctx.root.appendChild(wrap);
       const $ = (s) => wrap.querySelector(s);
-      const card = $(".rov-card"), stage = $(".rov-stage"), bed = $(".rov-bed"), pils = $(".pils");
+      const card = $(".rov-card"), stage = $(".rov-stage"), bed = $(".rov-bed"), pils = $(".pils"), kid = $(".rov-kid");
       $(".rov-card .t").textContent = TEXT.card;
       let k = 0, misses = 0, done = false, busy = true, zs = [], token = 0, W = 0, H = 0, bw = 0, bh = 0, sz = 80, me = null;
 
@@ -132,7 +149,11 @@
         W = stage.clientWidth; H = stage.clientHeight;
         bw = Math.min(W * 0.92, H * 1.75); bh = Math.min(H * 0.76, bw * 0.68);
         sz = Math.min((bw / N) * 0.86, bh * 0.41);
-        for (const [key, v] of Object.entries({ "--bw": bw, "--bh": bh, "--cw": bw / N, "--sz": sz })) stage.style.setProperty(key, `${v}px`);
+        // The little one stands between two pictures; where that's too tight (a phone, Versus) the bed moves up to make room.
+        const gap = bw / N - sz * 0.82, tight = gap < 74, ls = tight ? Math.min(78, H * 0.15) : Math.min(gap * 1.08, 120);
+        const bb = tight ? Math.max(H * 0.11, Math.min(ls * 1.3, (H - bh) * 0.7)) : H * 0.11;
+        kid.style.left = `${(W - bw) / 2 + bw / N * Math.floor(N / 2)}px`;
+        for (const [key, v] of Object.entries({ "--ls": ls, "--bb": bb, "--bw": bw, "--bh": bh, "--cw": bw / N, "--sz": sz })) stage.style.setProperty(key, `${v}px`);
         [...pils.children].forEach((p, i) => { p.style.left = `${xOf(i)}px`; });
         zs.forEach((z) => { z.el.style.left = `${xOf(z.slot)}px`; });
         if (me) me.style.left = `${xOf(me.slot) - sz / 2}px`;
@@ -174,7 +195,17 @@
         ctx.pauseTimer(6000); // the clock stops while it plays out (until you can tap again)
         if (z.o === S[k].odd) rollOut(z); else cry(z);
       }
-      function rollOut(z) {
+      // The little one jumps up and down and says it, in a squeaky voice.
+      function little(text, spoken, ms) {
+        const b = document.createElement("div"); b.className = "rov-say"; b.textContent = text; stage.appendChild(b);
+        kid.classList.add("talk"); ctx.say(spoken, { pitch: 1.8 });
+        ctx.later(() => { b.remove(); kid.classList.remove("talk"); }, ms);
+      }
+      function rollOut(z) { // "Roll over!" … so they all rolled over, and one fell out
+        little(TEXT.rollBig, TEXT.roll, 1050); z.el.classList.add("hey");
+        ctx.later(() => { z.el.classList.remove("hey"); roll(z); }, 550);
+      }
+      function roll(z) {
         const last = k + 1 >= S.length, stay = zs.filter((x) => x !== z);
         z.el.classList.add("out");
         // Up, over the side it's nearest to, and down onto the floor in front of the bed.
@@ -185,7 +216,7 @@
         inn.style.transform = land;
         inn.animate([{ transform: "none" }, { transform: `translate(${dx * 0.45}px, ${-bh * 0.24}px) rotate(${dir * 330}deg)`, offset: 0.5 }, { transform: land }], { duration: 720, easing: "ease-in" });
         sweep(300, 900, 0.35, "triangle", 0.1); sweep(900, 180, 0.35, "triangle", 0.1, 0.36);
-        ctx.say(TEXT.roll);
+        stay.forEach((x) => x.el.querySelector(".rov-in").animate([{ transform: "none" }, { transform: `rotate(${dir * 26}deg)`, offset: 0.45 }, { transform: `rotate(${dir * -7}deg)`, offset: 0.8 }, { transform: "none" }], { duration: 700, easing: "ease-in-out" }));
         $(".hits").children[k].classList.add("on");
         ctx.later(() => {
           noise(0.18, "lowpass", 500, 90, 0.5); tone(80, 0.2, "sine", 0.3);
@@ -203,8 +234,8 @@
         }, 1250);
         if (last) {
           done = true; ctx.freezeTimer(); // (the win waits until the rhyme has been said and the gap is filled)
-          ctx.later(() => climbIn(z.slot), 2700);
-          ctx.later(() => ctx.win(), 3500);
+          ctx.later(() => climbIn(z.slot), 3100);
+          ctx.later(() => ctx.win(), 4500);
           return;
         }
         ctx.later(() => { if (done || ctx.ended) return; k++; deal(); introduce(450); }, 3100);
@@ -216,7 +247,7 @@
         bed.appendChild(me);
         me.animate([{ transform: `translateY(${-bh}px)` }, { transform: "translateY(8%)", offset: 0.7 }, { transform: "none" }], { duration: 480, easing: "ease-in" });
         window.Mascot.mood(me, "cheer");
-        word(TEXT.win);
+        ctx.later(() => { little(TEXT.win, TEXT.night, 5000); kid.classList.add("night"); }, 420);
         ctx.confetti(stage, W / 2, H * 0.35, { count: 90 });
         [784, 659, 523].forEach((f, i) => tone(f, 0.2, "triangle", 0.09, 0.1 + i * 0.16));
       }

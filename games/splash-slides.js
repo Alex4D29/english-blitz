@@ -42,6 +42,7 @@
       const sides = ctx.shuffle([A, B]), Q = ctx.shuffle(sides.flatMap((f, s) => f.slice(1, 4).map((o) => ({ o, s }))));
       const k = window.WordKit.shell(ctx, { id: "spl", css: CSS, need: Q.length, misses: 3 });
       k.stage.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${PATHS.map((d, i) => `<path d="${d}" stroke="#111" stroke-width="58"/><path class="s" d="${d}" stroke="${["#ffb52e", "#ff6fb5"][i]}" stroke-width="46"/><path d="${d}" stroke="#bdf0ff" stroke-width="20"/>`).join("")}</svg><div class="spl-tower"></div>`;
+      if (ctx.speed >= 1.5) ctx.needTime(ctx.paceMs + 2000); // (you: MEDIUM was a little short)
       const paths = [...k.stage.querySelectorAll("path.s")];
       const signs = sides.map((f, s) => { const el = mk(`spl-sign ${s ? "r" : "l"}`, k.stage, "<i></i>"); el.style.setProperty("--c", ["#ffb52e", "#ff6fb5"][s]); el.firstChild.textContent = f[0].emoji; mark(el, f[0].text); return el; });
       const pools = ["l", "r"].map((c) => mk(`spl-pool ${c}`, k.stage));

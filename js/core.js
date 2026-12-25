@@ -609,7 +609,7 @@
   // iOS Safari often silently drops an utterance that's spoken right after cancel(), so when
   // something is still speaking (the last answer, "Your turn!") the new line waits a moment.
   let sayToken = 0;
-  function say(text) {
+  function say(text, opts) { // opts.pitch: a squeakier voice (Roll Over!'s little one)
     if (!canSpeak || !text) return;
     try {
       const busy = speechSynthesis.speaking || speechSynthesis.pending;
@@ -621,7 +621,7 @@
       if (voice) u.voice = voice;
       u.lang = voice ? voice.lang : "en-US";
       u.rate = 0.9;
-      u.pitch = 1.1;
+      u.pitch = (opts && opts.pitch) || 1.1;
       u.onerror = (e) => {
         if (e.error !== "interrupted" && e.error !== "canceled") console.error("speech:", e.error);
       };

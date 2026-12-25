@@ -1293,7 +1293,7 @@
       audio: C.audioCtx(),
       canSpeak: C.canSpeak && state.listening, // listening games off (Settings): games show their target instead of only saying it
       get ended() { return !alive() || state.reported; },
-      say: (text) => { if (alive()) C.say(text); },
+      say: (text, o) => { if (alive()) C.say(text, o); },
       sfx: C.sfx,
       win: () => report(token, true),
       lose: () => report(token, false),

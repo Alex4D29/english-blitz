@@ -482,7 +482,7 @@
         canSpeak: F().canSpeak(),
         get ended() { return !alive() || side.state !== "playing"; },
         // One voice: the first side still playing speaks for both (player 1's, or player 2's once player 1 is out).
-        say: (text) => { if (alive() && match.sides.slice(0, i).every((s) => s.state !== "playing")) C().say(text); },
+        say: (text, o) => { if (alive() && match.sides.slice(0, i).every((s) => s.state !== "playing")) C().say(text, o); },
         sfx: C().sfx,
         win: () => result(side, true),
         lose: () => result(side, false),
@@ -1268,7 +1268,7 @@
       hint: () => {}, tutorial: () => {}, reveal: () => 0, showAgain: () => 0, needTime: (ms) => { paceMs = Math.max(paceMs, Math.round(ms)); }, nightTheme: () => {},
       audio: C().audioCtx(), canSpeak: F().canSpeak(),
       get ended() { return !alive() || over; },
-      say: (t) => { if (alive()) C().say(t); },
+      say: (t, o) => { if (alive()) C().say(t, o); },
       sfx: C().sfx,
       win: () => done(true),
       lose: () => done(false),
