@@ -246,7 +246,7 @@
       let hits = 0, missN = 0, done = false, busy = false;
       function pick(w) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         if (w.o.right) join(w); else trip(w);
       }
       // A right dancer: it hops up into the back of the line, and everyone kicks.
@@ -298,7 +298,7 @@
         missPips[missN].classList.add("on");
         missN++;
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 500); return; }
-        ctx.later(() => { floor.classList.remove("trip"); w.b.classList.remove("bad"); busy = false; }, 900);
+        ctx.later(() => { floor.classList.remove("trip"); w.b.classList.remove("bad"); busy = false; ctx.pauseTimer(0); }, 900);
       }
       function showAnswer() { waiting.forEach((x) => x.b.classList.add(x.o.right ? "right" : "dim")); ctx.say(st.answer); }
       function note(x, y) {

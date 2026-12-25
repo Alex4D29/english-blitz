@@ -332,7 +332,7 @@
       function choose(i) {
         if (done || busy || ctx.ended) return;
         const o = opts[i];
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         // Fly the option from the tray to its place on the stack.
         const sr = scene.getBoundingClientRect(), br = o.el.getBoundingClientRect();
         o.el.classList.add("gone");
@@ -347,7 +347,7 @@
           if (!o.item.right) { topple(); return; }
           if (o.item.kind === "pic") ctx.say(o.item.spoken);
           step++;
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
           if (step >= R) win();
           else { nextTarget(o.item.kind === "pic"); showStep(); bossSay(["HMPH!", "UH-OH!", "NO NO NO!"][step - 1], "angry", 900); }
         }, reduceMotion ? 10 : 390);

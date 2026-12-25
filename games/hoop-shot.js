@@ -283,7 +283,7 @@
       // ---------- Shooting ----------
       function shoot(h) {
         if (done || flying || ctx.ended) return;
-        flying = true;
+        flying = true; ctx.pauseTimer(6000);
         const right = h.opt.right;
         sweep(300, 600, 0.12, "sine", 0.1); // whoosh
         if (wb) walJump(h, right);
@@ -345,7 +345,7 @@
           if (k < 1) { ctx.raf(bounce); return; }
           if (done) { showRight(); ctx.say(C.answer); return; }
           showRow(true); // the same choice again, reshuffled
-          newBall();
+          newBall(); ctx.pauseTimer(0);
         })(t0);
       }
 

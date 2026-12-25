@@ -230,7 +230,7 @@
 
       function stop() {
         if (done || busy || ctx.ended || !spinning) return;
-        busy = true; spinning = false;
+        busy = true; ctx.pauseTimer(6000); spinning = false;
         me.classList.remove("press"); void me.offsetWidth; me.classList.add("press");
         const k = sectorOf(ang), p = plates[k];
         const cen = (k * 360) / N, dd = ((((ang - cen) % 360) + 540) % 360) - 180;
@@ -286,7 +286,7 @@
           ctx.later(showRight, 500); ctx.say(C.answer);
           return;
         }
-        ctx.later(() => { wheel.classList.remove("shake"); p.el.classList.remove("bad"); wheel.classList.remove("sad"); spinning = true; busy = false; }, 700);
+        ctx.later(() => { wheel.classList.remove("shake"); p.el.classList.remove("bad"); wheel.classList.remove("sad"); spinning = true; busy = false; ctx.pauseTimer(0); }, 700);
       }
       function showRight() { plates.forEach((p) => p.el.classList.add(p.opt.right ? "right" : "dim")); }
       function showCard(anim) {

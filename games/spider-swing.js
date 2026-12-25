@@ -265,7 +265,7 @@
       let hits = 0, missN = 0, done = false, busy = false;
       function pick(s) {
         if (done || busy || ctx.ended || s.dead || !["ground", "hang"].includes(me.mode)) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         shoot(s);
       }
       // The web shoots out to the sign (a fast THWIP).
@@ -323,7 +323,7 @@
         }
         spi.classList.remove("stagger"); void spi.offsetWidth; spi.classList.add("stagger");
         word(TEXT.whoa, true, me.x - cam, me.y - sz);
-        ctx.later(() => { aim = null; web.classList.remove("flop"); web.hidden = !hold; spi.classList.remove("stagger"); busy = false; }, 600);
+        ctx.later(() => { aim = null; web.classList.remove("flop"); web.hidden = !hold; spi.classList.remove("stagger"); busy = false; ctx.pauseTimer(0); }, 600);
       }
       function fall() {
         me.mode = "fall"; me.vy = 0; spi.classList.remove("swing");
@@ -386,7 +386,7 @@
           me.x = hold.x + r * Math.sin(theta); me.y = hold.y + r * Math.cos(theta);
           if (k >= 1) {
             if (hits >= GOAL) finale();
-            else { me.mode = "hang"; t0 = now; busy = false; }
+            else { me.mode = "hang"; t0 = now; busy = false; ctx.pauseTimer(0); }
           }
         } else if (me.mode === "hang" && hold) {
           theta = th1 * Math.cos(omega() * (now - t0));   // keeps swinging gently while you choose

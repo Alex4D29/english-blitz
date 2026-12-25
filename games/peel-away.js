@@ -202,7 +202,7 @@
 
       function tap(n) {
         if (done || busy || ctx.ended || n.gone) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         n.peeled = true;
         n.el.classList.add("peeled");
         noise(0.08, "highpass", 3000, 6000, 0.25); tone(300, 0.05, "square", 0.06);
@@ -270,7 +270,7 @@
             ctx.later(showRight, 500); ctx.say(C.answer);
             return;
           }
-          ctx.later(() => { n.el.style.visibility = "hidden"; busy = false; }, 350);
+          ctx.later(() => { n.el.style.visibility = "hidden"; busy = false; ctx.pauseTimer(0); }, 350);
         }, 650);
       }
       function win() {

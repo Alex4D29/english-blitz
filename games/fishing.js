@@ -726,6 +726,7 @@
       function pull(f) {
         const won = f.item === target;
         if (won && (!kitty || caught + 1 >= KGOAL)) { done = true; ctx.win(); }
+        else ctx.pauseTimer(6000); // the clock waits until you can cast again
         const now = performance.now();
         f.el.classList.remove("bite");
         f.el.classList.add("hooked");
@@ -786,7 +787,7 @@
           f.nx = nx; f.ny = f.baseNy = ny;
           hooked = { f, from: { x: T.x + 10, y: T.y + S * 0.55 }, to: toPx(nx, ny), t0: performance.now(), dur: 420, back: true };
           f.state = "toss";
-          state = "ready";
+          state = "ready"; ctx.pauseTimer(0);
           bob.classList.remove("hide");
           tossSound();
         }, 700);

@@ -248,7 +248,7 @@
 
       function pick(sp) {
         if (done || busy || ctx.ended || sp.el.classList.contains("used")) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         sp.el.classList.add("used");
         const g = secs[st.gap];
         if (sp.l === st.answer) {
@@ -300,7 +300,7 @@
         if (missN < MISSES) bossSay(TEXT.boss.laugh, "laugh");
         if (!reduceMotion) sp.el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.3) rotate(90deg)" }], { duration: 400 });
         if (missN >= MISSES) { done = true; ctx.lose(); showAnswer(); ctx.say(st.say); flyOff(TEXT.boss.bye, "laugh"); return; }
-        ctx.later(() => { busy = false; }, 500);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 500);
       }
       function showAnswer() { const g = secs[st.gap]; g.classList.remove("gap"); g.classList.add("answer"); g.firstChild.textContent = st.answer; }
       function word(text, bad) {

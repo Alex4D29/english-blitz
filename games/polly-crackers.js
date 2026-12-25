@@ -184,7 +184,7 @@
       let hits = 0, misses = 0, done = false, busy = false;
       function pick(b, o) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         if (o.right) crunch(b, o); else bleh(b);
       }
       // It swoops down onto the cracker, gobbles it up (crumbs), and flies back to its perch.
@@ -238,7 +238,7 @@
           ctx.later(() => { crackers.forEach((x) => x.b.classList.add(x.o.right ? "right" : "dim")); ctx.say(C.answer); }, 500);
           return;
         }
-        ctx.later(() => { b.classList.add("gone"); busy = false; }, 600);
+        ctx.later(() => { b.classList.add("gone"); busy = false; ctx.pauseTimer(0); }, 600);
       }
       function crumb(x, y) {
         const c = document.createElement("div");

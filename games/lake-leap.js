@@ -203,7 +203,7 @@
       // ---------- Jumping ----------
       function jump(c, k) {
         if (done || busy || ctx.ended || c !== step) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         setLive();
         const s = cols[c][k];
         if (step === JUMPS - 1 || !s.item.right) ctx.freezeTimer(); // decided: stop the clock now
@@ -217,7 +217,7 @@
         step++;
         pan();
         if (step >= JUMPS) { ctx.later(() => hop(spot(JUMPS), 420, partyTime), 250); return; }
-        busy = false;
+        busy = false; ctx.pauseTimer(0);
         setLive();
       }
       function partyTime() {

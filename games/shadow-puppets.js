@@ -241,7 +241,7 @@
         fit();
         sweep(300, 900, 0.18, "sine", 0.06); // the spotlight clunks on… whoo
         noise(0.05, "lowpass", 400, 200, 0.3);
-        busy = false;
+        busy = false; ctx.pauseTimer(0);
       }
       function fit() {
         if (!buttons.length) return;
@@ -298,7 +298,7 @@
         });
       }
       function right(b) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         hits++;
         b.classList.add("right");
         buttons.forEach((x) => { if (x !== b) x.classList.add("dim"); });

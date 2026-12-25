@@ -245,7 +245,7 @@
       let hits = 0, done = false, busy = false;
       function pick(btn, o) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         if (o.right) heave(o); else yank(btn);
       }
       function heave(o) {
@@ -269,7 +269,7 @@
         team.forEach((t) => { t.box.animate([{ translate: "0 0" }, { translate: "8px -6px" }, { translate: "0 0" }], { duration: 300 }); });
         setP(p - 1 / GOAL);
         if (p <= -0.99) { done = true; ctx.lose(); ctx.later(teamInMud, 380); return; }
-        ctx.later(() => { foeMood(null); busy = false; }, 550);
+        ctx.later(() => { foeMood(null); busy = false; ctx.pauseTimer(0); }, 550);
       }
       // The beat: the clock stops, the card pops to the next target, the voice says it, new buttons.
       function next() {

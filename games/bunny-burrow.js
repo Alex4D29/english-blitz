@@ -228,7 +228,7 @@
 
       function choose(i) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const d = doors[i];
         doors.forEach((x) => x.el.classList.remove("live"));
         sweep(400, 700, 0.12, "square", 0.06); // hop
@@ -253,7 +253,7 @@
           setBunny(W / 2, homeY, 0);
           if (step >= R) { win(); return; }
           buildDoors(step);
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, reduceMotion ? 10 : 230);
       }
 

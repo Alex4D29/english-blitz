@@ -356,7 +356,7 @@
         } else if (now - lastGig > 200) { lastGig = now; tone(200, 0.05, "square", 0.05); } // hmm…
       }
       function tickled(p) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const final = hits + 1 >= GOAL;
         if (final) ctx.freezeTimer();
         mon.classList.add("giggle");
@@ -381,7 +381,7 @@
         ctx.later(next, 650);
       }
       function scratch(p, wasGrumpy) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const final = scratches + 1 >= MISSES;
         if (final) ctx.freezeTimer();
         up();
@@ -424,7 +424,7 @@
           mon.classList.remove("claws");
           if (!grumpy) mon.classList.remove("grumpy");
           patches.forEach((x) => { x.f = 0; x.el.style.setProperty("--f", 0); x.el.classList.remove("bad"); });
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, 800);
       }
       // The beat: the clock stops, the card pops to the next target, the voice says it, fresh patches.

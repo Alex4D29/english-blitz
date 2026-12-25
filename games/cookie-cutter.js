@@ -190,7 +190,7 @@
 
       function choose(c) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         c.el.classList.add("gone");
         if (c.l === st.answer) eat(); else bounce(c);
       }
@@ -250,7 +250,7 @@
         const gr = g.getBoundingClientRect(), tr = table.getBoundingClientRect();
         word(TEXT.nope, true, gr.left - tr.left + gr.width / 2, gr.top - tr.top - 30);
         if (missN >= MISSES) { done = true; ctx.lose(); showAnswer(); ctx.say(st.say); return; }
-        ctx.later(() => { c.el.classList.remove("gone"); busy = false; }, 500);
+        ctx.later(() => { c.el.classList.remove("gone"); busy = false; ctx.pauseTimer(0); }, 500);
       }
       function showAnswer() { const g = ls[st.gap]; g.classList.remove("hole"); g.classList.add("answer"); g.textContent = st.answer; }
       function word(text, bad, x, y) {

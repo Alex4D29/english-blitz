@@ -237,7 +237,7 @@
 
       function shoot(t) {
         if (done || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         sweep(900, 300, 0.15, "sine", 0.1); // twang
         const arrow = document.createElement("div");
         arrow.className = "ar-arrow";
@@ -288,7 +288,7 @@
           ctx.later(() => { showRight(); ctx.say(C.answer); }, 300);
           return;
         }
-        ctx.later(() => { arrow.remove(); showRow(true); bar.reset(); busy = false; }, 700);
+        ctx.later(() => { arrow.remove(); showRow(true); bar.reset(); busy = false; ctx.pauseTimer(0); }, 700);
       }
       function win() {
         done = true; ctx.win(); bar.lock();

@@ -211,7 +211,7 @@
       // ---------- Choosing ----------
       function pick(b) {
         if (done || busy || ctx.ended || b.state !== "ride") return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         b.state = "fly";
         const g = cells[st.gap].getBoundingClientRect(), fr = fac.getBoundingClientRect();
         const to = { x: g.left - fr.left + g.width / 2, y: g.top - fr.top + g.height / 2 };
@@ -251,7 +251,7 @@
         sparks(at);
         bot.animate([{ translate: "0 0" }, { translate: "-6px 0" }, { translate: "6px 0" }, { translate: "0 0" }], { duration: 250 });
         if (missN >= MISSES) { done = true; ctx.lose(); showAnswer(); ctx.say(st.say); return; }
-        ctx.later(() => { busy = false; }, 350);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 350);
       }
       function sparks(at) {
         if (reduceMotion) return;

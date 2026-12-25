@@ -214,7 +214,7 @@
         if (m.p === q.p) slurp(m, q, n); else snap(m, n);
       }
       function slurp(m, q, n) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         m.done = q.done = true;
         m.el.classList.add("done", "chew"); q.el.classList.add("done");
         // The noodle gets sucked up into the mouth.
@@ -232,18 +232,18 @@
           ctx.say(m.p.say);
           fed++;
           if (fed >= P.length) { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.4, { count: 90 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0.2 + i * 0.08)); return; }
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         })(t0);
       }
       function snap(m, n) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         n.g.classList.add("bad");
         tone(200, 0.1, "square", 0.1); sweep(600, 150, 0.25, "sawtooth", 0.07);   // BOING
         word(TEXT.boing, true, W / 2, (n.a.y + n.b.y) / 2);
         m.el.classList.add("sad");
         missPips[missN].classList.add("x");
         missN++;
-        ctx.later(() => { dropNoodle(n); m.el.classList.remove("sad"); busy = false; }, 450);
+        ctx.later(() => { dropNoodle(n); m.el.classList.remove("sad"); busy = false; ctx.pauseTimer(0); }, 450);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 500); }
       }
       function showAnswer() { mons.forEach((m) => { if (!m.done) { m.el.classList.add("right"); const q = plates.find((x) => x.p === m.p); q.el.classList.add("right"); } }); }

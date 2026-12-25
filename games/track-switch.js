@@ -277,7 +277,7 @@
 
       function choose(i) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const b = junctions[step][i];
         b.rail.classList.add("tk-pick");
         tone(1200, 0.04, "square", 0.08); tone(900, 0.05, "square", 0.08, 0.05); // clack of the points
@@ -317,7 +317,7 @@
         junctions[step].forEach((x) => x.sign.classList.add("past"));
         step++;
         if (step >= R) { win(); return; }
-        busy = false;
+        busy = false; ctx.pauseTimer(0);
       }
 
       function win() {

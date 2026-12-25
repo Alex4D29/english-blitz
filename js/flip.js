@@ -103,7 +103,7 @@
       ctx.say(c.h.spoken);
       if (!first) { first = c; return; }
       const a = first; first = null;
-      busy = true;
+      busy = true; ctx.pauseTimer(6000); // the clock waits until you can tap again
       if (a.h.pair === c.h.pair) {
         ctx.later(() => {
           a.state = c.state = "matched";
@@ -115,7 +115,7 @@
           word(skin.text.found[(found - 1) % skin.text.found.length], false, m.x, m.y - 40);
           if (skin.onMatch) skin.onMatch(a, c, api);
           ctx.later(() => ctx.say(a.h.p.say), 350);
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
           if (found >= P.length) {
             done = true;
             ctx.win();
@@ -131,7 +131,7 @@
         }, 450);
         ctx.later(() => {
           [a, c].forEach((x) => { x.state = "closed"; x.el.classList.remove("open"); if (skin.onClose) skin.onClose(x, api); });
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, reduceMotion ? 900 : 1300);
       }
     }
@@ -157,7 +157,7 @@
     // Preview: all the pairs together in the middle, so you know what you're hunting; then each card dashes off to
     // its (random) hiding place and vanishes into it. Taps are blocked until they're all hidden.
     function showPreview() {
-      busy = true;
+      busy = true; ctx.pauseTimer(9000);
       const cz = parseFloat(stage.style.getPropertyValue("--cz")) || 100, s = cz * 0.8;
       const perRow = Math.max(1, Math.min(P.length, Math.floor((api.W - 16) / (s * 2.5 + 12)), P.length === 4 ? 2 : 3));
       const rowsN = Math.ceil(P.length / perRow), gw = s * 2.5, gh = s * 1.3;
@@ -198,7 +198,7 @@
           ], { duration: reduceMotion ? 300 : 750, delay: reduceMotion ? 0 : i * 60, easing: "ease-in-out", fill: "forwards" });
         });
       }, hold);
-      ctx.later(() => { els.forEach((e) => e.remove()); busy = false; }, hold + (reduceMotion ? 350 : 800 + cells.length * 60));
+      ctx.later(() => { els.forEach((e) => e.remove()); busy = false; ctx.pauseTimer(0); }, hold + (reduceMotion ? 350 : 800 + cells.length * 60));
     }
 
     ctx.onTimeout(() => {

@@ -216,7 +216,7 @@
           b.style.fontSize = `${Math.min(mz * 0.3, 34)}px`;
           mon.appendChild(b);
           ctx.say(st.prompt);
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         })(t0);
       }
 
@@ -252,7 +252,7 @@
 
       // ---------- Serving ----------
       function serve(s) {
-        s.free = true; busy = true; up();
+        s.free = true; busy = true; ctx.pauseTimer(6000); up();
         const tx = mx - cr, ty = my - cr - mz * 0.1;
         s.el.style.zIndex = 6;
         const a = s.el.animate([{ transform: s.el.style.transform }, { transform: `translate(${tx}px, ${ty - cr * 0.5}px) scale(.55) rotate(-30deg)`, offset: 0.6 }, { transform: `translate(${tx}px, ${ty}px) scale(.3) rotate(-50deg)` }],
@@ -273,7 +273,7 @@
         // The beat: the customer skips off, the next one comes for a fresh cake.
         ctx.later(() => {
           if (done) return;
-          ctx.pauseTimer(900);
+          ctx.pauseTimer(6000); // (until the next one has hopped in and asked)
           const m = mon; m.classList.remove("chomp"); m.classList.add("hop");
           m.animate([{ transform: m.style.transform }, { transform: `translate(${-mz * 1.4}px, ${my - mz / 2}px)` }], { duration: 400, fill: "forwards" });
           ctx.later(() => m.remove(), 420);
@@ -293,7 +293,7 @@
         s.el.animate([{ transform: `translate(${mx - cr}px, ${my - cr - mz * 0.1}px) scale(.3)` }, { transform: `translate(${mx - cr + mz}px, ${H}px) scale(.3) rotate(200deg)`, opacity: 0 }], { duration: 600, fill: "forwards" });
         ctx.later(() => { a.cancel(); s.el.remove(); mon && mon.classList.remove("bleh"); }, 620);
         if (missN >= MISSES) { done = true; ctx.lose(); showRight(); return; }
-        ctx.later(() => { busy = false; }, 650);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 650);
       }
       function showRight() { if (cake) cake.slices.forEach((x) => { if (x.o.right && !x.free) x.el.classList.add("right"); }); ctx.say(st.answer); }
       function word(text, bad, x, y) {

@@ -262,7 +262,7 @@
         if (lit >= P.length) { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.4, { count: 90 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0.3 + i * 0.08)); }
       }
       function zap(g, s, c) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         c.g.classList.add("bad");
         noise(0.25, "highpass", 2000, 5000, 0.4); sweep(900, 200, 0.3, "sawtooth", 0.08);   // ZAP
         word(TEXT.zap, true, s.x - sz * 0.3, s.y - sz * 0.6);
@@ -270,7 +270,7 @@
         g.el.classList.add("smoke"); pop("💨", g.x, g.y - gz * 0.4);
         missPips[missN].classList.add("x");
         missN++;
-        ctx.later(() => { dropCable(c); g.el.classList.remove("smoke"); busy = false; }, 500);
+        ctx.later(() => { dropCable(c); g.el.classList.remove("smoke"); busy = false; ctx.pauseTimer(0); }, 500);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 550); }
       }
       function showAnswer() { gads.forEach((g) => { if (!g.done) { g.el.classList.add("right"); socks.find((s) => s.p === g.p).el.classList.add("right"); } }); }

@@ -219,7 +219,7 @@
       }
       // The right window: the light comes on and a character pops up and waves.
       function light(o) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         o.lit = true;
         o.b.classList.add("lit");
         const who = M ? M.el(wz * 0.7, whoFor(o.opt)) : document.createElement("div");

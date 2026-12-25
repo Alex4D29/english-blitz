@@ -150,7 +150,7 @@
       function pick(b, o) {
         if (done || busy || ctx.ended) return;
         if (!o.right) { pop(b); return; }
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         r++;
         // Chomp chomp, then a big breath into the bubble.
         if (window.Mascot) window.Mascot.mood(fig, "eat");
@@ -163,7 +163,7 @@
           if (o.kind === "pic") ctx.say(o.spoken);
           if (r >= R) { done = true; ctx.win(); floatAway(); return; }
           deal();
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, reduceMotion ? 10 : 260);
       }
       // The last puff: the bubble is so big it lifts you up and away.

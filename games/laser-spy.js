@@ -218,7 +218,7 @@
       function reach() {
         let k = 0, d = 1e9;
         doors.forEach((s, i) => { const dx = Math.abs(doorX(i) - pos.x); if (dx < d) { d = dx; k = i; } });
-        busy = true; holding = false;
+        busy = true; ctx.pauseTimer(6000); holding = false;
         me.classList.remove("walk");
         pos.x = doorX(k); place();
         const s = doors[k];
@@ -241,7 +241,7 @@
         }
       }
       function zap() {
-        busy = true; holding = false;
+        busy = true; ctx.pauseTimer(6000); holding = false;
         me.classList.remove("walk"); me.classList.add("zapped");
         sweep(1400, 90, 0.35, "sawtooth", 0.1);
         const f = document.createElement("div"); f.className = "lsr-flash"; fx.appendChild(f); ctx.later(() => f.remove(), 400);
@@ -264,7 +264,7 @@
         me.classList.remove("zapped");
         me.classList.add("glide");
         pos.x = W / 2; pos.y = startY(); targetX = pos.x; place();
-        ctx.later(() => { me.classList.remove("glide"); busy = false; }, 650);
+        ctx.later(() => { me.classList.remove("glide"); busy = false; ctx.pauseTimer(0); }, 650);
       }
 
       // ---------- Input ----------

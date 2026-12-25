@@ -237,7 +237,7 @@
       function smash(b) {
         if (done || busy || ctx.ended) return;
         if (!gorillaMode) done = true;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         bar.lock();
         mon.classList.remove("raise", "flex", "oops"); mon.classList.add("slam");
         noise(0.12, "lowpass", 800, 100, 0.8); tone(90, 0.12, "square", 0.15); // WHAM on the pad
@@ -300,7 +300,7 @@
           window.Boss.setMood(gor, null);
           word(tx, H * 0.18, TEXT.yourTurn, false);
           bar.reset();
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, 1700);
       }
       function gDing(b) {
@@ -349,7 +349,7 @@
           mon.classList.remove("oops");
           window.Boss.setMood(gor, null);
           bar.reset();
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, 800);
       }
       function ding(b) {

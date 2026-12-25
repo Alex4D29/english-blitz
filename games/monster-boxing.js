@@ -273,7 +273,7 @@
       // ---------- Punching ----------
       function punch(p) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const glove = p.i === 1 ? gloves[0] : p.i === 2 ? gloves[1] : gloves[step % 2];
         const g = glove.getBoundingClientRect(), r = ring.getBoundingClientRect(), t = p.el.getBoundingClientRect();
         const dx = t.left + t.width / 2 - (g.left + g.width / 2), dy = t.top + t.height / 2 - (g.top + g.height * 0.35);
@@ -321,7 +321,7 @@
         misses++;
         pips.querySelector(".misses").children[misses - 1].classList.add("miss");
         if (misses >= MISSES) { ctx.later(() => { mon.classList.remove("block"); youreOut(); }, 350); return; }
-        ctx.later(() => { mon.classList.remove("block"); showRow(true); busy = false; }, 550); // the same choice, reshuffled
+        ctx.later(() => { mon.classList.remove("block"); showRow(true); busy = false; ctx.pauseTimer(0); }, 550); // the same choice, reshuffled
       }
 
       function knockout() {

@@ -238,7 +238,7 @@
 
       function choose(i) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const b = boxes[i];
         b.el.classList.add("open");
         noise(0.08, "highpass", 1500, 3000, 0.2); // box flap
@@ -247,7 +247,7 @@
           throwOnto(b.el, b.item, b.item.kind === "word" ? 3 : 4, SAUCE[step % SAUCE.length], () => {
             if (done || ctx.ended) return; // time ran out mid-throw
             step++;
-            busy = false;
+            busy = false; ctx.pauseTimer(0);
             tone(784, 0.06, "triangle", 0.1);
             if (step >= R) win(); else { nextTarget(b.item.kind === "pic"); showStep(); }
           });

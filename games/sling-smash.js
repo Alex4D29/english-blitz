@@ -312,7 +312,7 @@
 
       // ---------- A shot ----------
       function fire(v) {
-        flying = true;
+        flying = true; ctx.pauseTimer(6000); // the clock waits until you're back in the slingshot
         shots--;
         shotIcons[SHOTS - 1 - shots].classList.add("used");
         sweep(220, 900, 0.18, "square", 0.08);   // thwang
@@ -324,8 +324,6 @@
         restBands();
         (function go(now) {
           if (done && !crashed) return;
-          // the clock runs while you fly, but a shot already in the air when time's nearly up gets to land
-          if (!done && ctx.pauseTimer && ctx.timeFrac && ctx.timeFrac() > 0.97) ctx.pauseTimer(200);
           acc += Math.min(0.05, (now - last) / 1000); last = now;
           let end = null;
           while (acc >= DT && !end) {
@@ -394,7 +392,7 @@
           const k = Math.min(1, (now - t0) / ms);
           place({ x: from.x + (anchor.x - from.x) * k, y: from.y + (anchor.y - from.y) * k - Math.sin(k * Math.PI) * H * 0.25 });
           if (k < 1) { ctx.raf(go); return; }
-          flying = false;
+          flying = false; ctx.pauseTimer(0);
           drawBands();
         })(t0);
       }

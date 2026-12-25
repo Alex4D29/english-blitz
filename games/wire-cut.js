@@ -230,7 +230,7 @@
       let step = 0, misses = 0, done = false, busy = false;
       function cut(w) {
         if (done || busy || ctx.ended || w.cut) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         w.cut = true;
         w.plug.classList.add("cut");
         // snip it in the middle: a gap opens in the wire
@@ -286,7 +286,7 @@
           word({ x: bot.x, y: bot.y - R * 0.45 }, TEXT.tick, true);
         }
         if (misses >= MISSES) { done = true; ctx.lose(); if (!robotMode) ctx.later(bombBoom, 200); ctx.later(() => { showRight(); ctx.say(C.answer); }, 600); return; }
-        ctx.later(() => { mood(null); busy = false; }, 500);
+        ctx.later(() => { mood(null); busy = false; ctx.pauseTimer(0); }, 500);
       }
       // 3 wires cut, bomb: the fuse goes out, PHEW!, confetti.
       function defused() {

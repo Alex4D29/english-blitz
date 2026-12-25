@@ -168,7 +168,7 @@
 
       function pick(b, l) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         // The tooth flies up into the gap.
         const g = teeth[st.gap].getBoundingClientRect(), rr = room.getBoundingClientRect(), br = b.getBoundingClientRect();
         const fly = document.createElement("div");
@@ -219,7 +219,7 @@
           missPips[missN].classList.add("x");
           missN++;
           if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 500); return; }
-          ctx.later(() => { busy = false; }, 700);   // (that tooth stays gone from the tray, like a cut wire)
+          ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 700);   // (that tooth stays gone from the tray, like a cut wire)
         }, 420);
       }
       function showAnswer() { const g = teeth[st.gap]; g.classList.remove("gap"); g.classList.add("answer"); g.textContent = st.answer; ctx.say(st.say); }

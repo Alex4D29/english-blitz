@@ -310,6 +310,7 @@
       }
       // The beat between pitches: the clock stops, new signs, the next pitch.
       function next() {
+        ctx.pauseTimer(6000);
         ctx.later(() => {
           if (done) return;
           ctx.pauseTimer(1500);

@@ -293,12 +293,12 @@
         if (best) pounce(best);
       });
       function pounce(b) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         b.state = "held";
         b.el.classList.add("caught");
         const right = b.o.right;
         const final = right ? hits + 1 >= GOAL : missN + 1 >= MISSES;
-        if (final) ctx.freezeTimer(); else ctx.pauseTimer(520);
+        if (final) ctx.freezeTimer();
         const dx = b.x - home.x, dy = b.y - home.y + cz * 0.2;
         catBox.classList.add("air");
         sweep(300, 900, 0.25, "triangle", 0.09); // whoosh up
@@ -359,7 +359,7 @@
         ctx.later(() => goHome(() => {
           catBox.classList.remove("tangled");
           mood(null);
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }), 750);
       }
       // The beat: the clock stops, the card pops to the next target, the voice says it; the balls on the

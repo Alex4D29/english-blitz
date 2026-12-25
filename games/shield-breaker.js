@@ -319,7 +319,7 @@
       let step = 0, misses = 0, done = false, busy = false;
       function slash(s, ang) {
         if (done || busy || ctx.ended || s.gone) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         sword.classList.remove("bonk"); sword.classList.add("swing");
         noise(0.1, "highpass", 2500, 7000, 0.3); // swish
         streak(spots[s.i], ang);
@@ -403,7 +403,7 @@
         misses++;
         pips.querySelector(".misses").children[misses - 1].classList.add("miss");
         if (misses >= MISSES) { lose(); return; }
-        ctx.later(() => { mood(null); busy = false; }, 550); // same shields: try again
+        ctx.later(() => { mood(null); busy = false; ctx.pauseTimer(0); }, 550); // same shields: try again
       }
       function sparks(c) {
         if (reduceMotion) return;
@@ -447,7 +447,7 @@
         arena.insertBefore(el, sword);
         shields = [fin];
         place(fin);
-        ctx.later(() => { busy = false; }, 250);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 250);
         ctx.later(() => { if (!done && !fin.gone) ctx.hint(fin.el, null, { small: true }); }, 1800); // (the only answer, so a hint can point at it)
         // (the clock is stopped, so never leave it hanging: after a while the sword finishes the job by itself)
         ctx.later(() => { if (!done && !fin.gone) slash(fin, -0.55); }, 8000);

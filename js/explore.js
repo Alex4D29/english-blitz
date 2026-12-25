@@ -321,6 +321,7 @@
 #explore .ex-door:disabled{filter:grayscale(1) brightness(.8)}
 /* 🏘️ ABC Town: backgrounds, props, secrets, folk, pals, the HUD */
 #explore .ex-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#explore img.ex-bg{object-fit:fill;pointer-events:none}
 #explore .ex-deco{font-size:calc(min(7vw,52px) * var(--k,1));line-height:1}
 #explore .ex-deco svg,#explore .ex-spot svg{display:block;width:calc(min(7vw,52px) * var(--k,1) * 1.1);height:auto;overflow:visible}
 #explore .ex-house{pointer-events:none}
@@ -598,7 +599,7 @@
   ];
   // 🧑‍🤝‍🧑 Game characters around town (js/town-folk.js). x/y on that screen; patrol: walks between x and x2.
   const FOLKS = [
-    { id: "spider", s: 0, x: 5.5, y: 33, hang: 13 } /* (hangs from the park tree's branches) */, { id: "gorilla", s: 0, x: 90, y: 99 },
+    { id: "spider", s: 0, x: 5.5, y: 39, hang: 13 } /* (hangs from the park tree's branches) */, { id: "gorilla", s: 0, x: 90, y: 99 },
     { id: "delivery", s: 1, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 86, y: 99, x2: 14, t: 20 },
     { id: "cowboy", s: 2, x: 42, y: 52 }, { id: "farmer", s: 2, x: 9, y: 99 }, { id: "chicken", s: 2, x: 19, y: 99, z: 0.7 },
     { id: "pirate", s: 3, x: 34, y: 52 }, { id: "digger", s: 3, x: 9, y: 99 },
@@ -606,13 +607,19 @@
     { id: "knight", s: 5, x: 9, y: 99 }, { id: "samurai", s: 5, x: 47, y: 52 } /* (by the path, clear of the babies hiding behind W) */,
   ];
 
+  // 🖼️ Painted backgrounds (your Gemini art, prompts in ART-PROMPTS.md), one per screen: put the file's path here
+  // (img/bg/abc-park.webp, made by tools/make-bg.py) and the painting covers the drawn ground, and that screen's
+  // DECOR emojis go (the painting has its own trees). It is stretched to fit, so its road stays under your feet.
+  // If the file can't load, the drawn ground and the emojis are still there. null = not painted yet.
+  const ART = ["img/bg/abc-park.webp", null, null, null, null, null];
+
   PLACES.abc = {
     id: "abc", name: "ABC TOWN", ico: "🏘️", cols: 3, rows: 2,
     screens: ["ABCDE", "FGHIJ", "KLMN", "OPQR", "STUV", "WXYZ"].map((s, i) => {
       const blds = s.split("");
       return { blds, slots: SLOTS[blds.length], c: i % 3, r: Math.floor(i / 3), label: `${blds[0]}–${blds[blds.length - 1]}`, theme: THEMES[i] };
     }),
-    ground, decor: DECOR, loot: LOOT, stars: STARS, folks: FOLKS, critters: [],
+    ground, art: ART, decor: DECOR, loot: LOOT, stars: STARS, folks: FOLKS, critters: [],
     exit: { s: 0 },               // 🛣️ the main road out (the left edge of this screen) goes back to the map
     bus: { s: 0, x: 61, y: 62 },  // 🚏 the bus stop
     map: { x: 21, y: 70, show: ["A", "B", "C"] }, // where it is on the Explore map, and the houses drawn there
@@ -637,7 +644,13 @@
       sc.style.left = `${(s.c * 100) / P.cols}%`; sc.style.top = `${(s.r * 100) / P.rows}%`;
       sc.innerHTML = P.ground(i, s);
       world.appendChild(sc);
-      (P.decor[i] || []).forEach(([e, x, y, k]) => { const d = document.createElement("span"); d.className = "ex-deco"; d.style.setProperty("--k", k); d.innerHTML = prop(e); put(d, at(i, x, y), zOf(s.r, y) - 2); });
+      const art = P.art && P.art[i], decos = [];
+      if (art) { // the painting, over the drawn ground
+        const im = new Image(); im.className = "ex-bg"; im.alt = ""; im.draggable = false;
+        im.onload = () => { sc.appendChild(im); decos.forEach((d) => d.remove()); };
+        im.src = art;
+      }
+      (P.decor[i] || []).forEach(([e, x, y, k]) => { const d = document.createElement("span"); d.className = "ex-deco"; d.style.setProperty("--k", k); d.innerHTML = prop(e); decos.push(put(d, at(i, x, y), zOf(s.r, y) - 2)); });
     });
     me = makeMe(0.1);
     const hw = houseHalf();

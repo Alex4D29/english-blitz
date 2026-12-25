@@ -201,7 +201,7 @@
       let step = 0, misses = 0, done = false, busy = false;
       function pick(c) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         if (c.opt.right) sing(c); else sour(c);
       }
       function sing(c) {
@@ -253,7 +253,7 @@
         top.querySelectorAll(".ch-egg")[misses].classList.add("on");
         misses++;
         if (misses >= 3) { done = true; ctx.lose(); ctx.later(() => { showRight(); ctx.say(C.answer); }, 500); return; }
-        ctx.later(() => { window.Mascot.mood(me, null); busy = false; }, 800);
+        ctx.later(() => { window.Mascot.mood(me, null); busy = false; ctx.pauseTimer(0); }, 800);
       }
       // All 5 notes: the whole choir sings the song together, ENCORE!
       function encore() {

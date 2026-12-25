@@ -161,11 +161,11 @@
         bot.classList.remove("happy");
         junk.animate([{ transform: `translateY(${restY() - jz * 0.8}px) scale(.4)`, opacity: 0 }, { transform: `translateY(${restY()}px)`, opacity: 1 }], { duration: reduceMotion ? 1 : 380, easing: "cubic-bezier(.3,1.6,.5,1)", fill: "forwards" });
         sweep(600, 300, 0.15, "square", 0.05);   // ka-chunk out of the chute
-        ctx.later(() => { busy = false; if (cur && cur.kind !== "letter") ctx.say(cur.spoken); }, reduceMotion ? 10 : 400);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); if (cur && cur.kind !== "letter") ctx.say(cur.spoken); }, reduceMotion ? 10 : 400);
       }
       function send(i) {
         if (done || busy || ctx.ended || !cur) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const b = bins[i], br = b.getBoundingClientRect(), rr = room.getBoundingClientRect();
         const dx = br.left - rr.left + br.width / 2 - W / 2, dy = br.top - rr.top + br.height * 0.1 - restY() - jz * 0.3;
         b.classList.add("open");
@@ -199,7 +199,7 @@
           { duration: reduceMotion ? 1 : 520, easing: "ease-out", fill: "forwards" });
         ctx.later(() => bot.classList.remove("jam"), 600);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 540); return; }
-        ctx.later(() => { busy = false; }, 540);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 540);
       }
       function pop(e, x, y, k) {
         if (reduceMotion) return;

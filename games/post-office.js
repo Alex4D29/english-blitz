@@ -167,12 +167,12 @@
         parcel.style.opacity = "1";
         parcel.animate([{ transform: `translateY(${-pz}px)` }, { transform: `translateY(${restY()}px)` }], { duration: reduceMotion ? 1 : 450, easing: "ease-out", fill: "forwards" });
         tone(330, 0.05, "triangle", 0.05);
-        ctx.later(() => { busy = false; if (cur && cur.kind !== "letter") ctx.say(cur.spoken); }, reduceMotion ? 10 : 460);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); if (cur && cur.kind !== "letter") ctx.say(cur.spoken); }, reduceMotion ? 10 : 460);
       }
       // Into a van (i: 0 left, 1 right).
       function send(i) {
         if (done || busy || ctx.ended || !cur) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         const v = vans[i], vr = v.getBoundingClientRect(), rr = room.getBoundingClientRect();
         const dx = vr.left - rr.left + vr.width / 2 - W / 2, dy = vr.top - rr.top + vr.height * 0.3 - restY() - pz * 0.4;
         const fly = parcel.animate([{ transform: `translateY(${restY()}px)` }, { transform: `translate(${dx * 0.6}px, ${restY() - pz * 0.4}px) rotate(${i ? 20 : -20}deg)`, offset: 0.4 },
@@ -201,7 +201,7 @@
         parcel.animate([{ transform: `translate(${dx}px, ${restY() + dy}px) scale(.5)` }, { transform: `translate(${dx * 0.5}px, ${restY() - pz * 0.6}px) rotate(${i ? -30 : 30}deg)`, offset: 0.5 }, { transform: `translateY(${restY()}px)` }],
           { duration: reduceMotion ? 1 : 500, easing: "ease-out", fill: "forwards" });
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 520); return; }
-        ctx.later(() => { busy = false; }, 520);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 520);
       }
       function driveOff() {
         [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.12, "triangle", 0.1, 0.2 + k * 0.08));

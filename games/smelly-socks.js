@@ -187,7 +187,7 @@
       }
       // A right sock: off the peg, down onto the next bare foot, and the toes wiggle (COMFY!).
       function putOn(s) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         s.taken = true;
         const foot = feet[got];
         got++;
@@ -207,7 +207,7 @@
           word(TEXT.comfy[got - 1] || TEXT.comfy[0], false, f.left - yr.left + f.width / 2, f.top - yr.top - 30);
           if (s.o.kind === "pic") ctx.say(s.o.spoken);
           if (got >= 2) { done = true; ctx.win(); party(); return; }
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, reduceMotion ? 20 : 530);
       }
       function party() {

@@ -205,7 +205,7 @@
       let hits = 0, missN = 0, done = false, busy = false;
       function pick(o) {
         if (done || busy || ctx.ended || !o.opt) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         // Dash to the door, ring the bell, the door opens.
         mon.classList.add("run");
         at = o;
@@ -260,7 +260,7 @@
         missN++;
         ctx.later(back, 300);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 700); return; }
-        ctx.later(() => { o.h.classList.remove("open", "out"); o.who.innerHTML = ""; mon.classList.remove("scared"); busy = false; speak(); }, 1100);
+        ctx.later(() => { o.h.classList.remove("open", "out"); o.who.innerHTML = ""; mon.classList.remove("scared"); busy = false; ctx.pauseTimer(0); speak(); }, 1100);
       }
       function showAnswer() { houses.forEach((o) => o.h.classList.add(o.opt.right ? "right" : "dim")); ctx.say(st.answer); }
       function word(text, bad, x, y) {

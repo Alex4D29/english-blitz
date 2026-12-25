@@ -166,7 +166,7 @@
       }
     }
     function free(p) {
-      busy = true;
+      busy = true; ctx.pauseTimer(6000);
       up();
       if (p.o.right) {
         p.state = "free";
@@ -179,7 +179,6 @@
         // clock waits for it, the beat comes that much later, and the last one is reported when it's over)
         const extra = (skin.onRight && +skin.onRight(p, api)) || 0;
         ctx.say(p.o.kind === "pic" ? p.o.spoken : st.answer);
-        if (extra && hits < GOAL) ctx.pauseTimer(extra);
         if (hits >= GOAL) {
           done = true;
           if (extra) { ctx.freezeTimer(); ctx.later(() => ctx.win(), extra); } else ctx.win();
@@ -207,7 +206,7 @@
         if (skin.onWrong) skin.onWrong(p, api);
         if (p.o.kind === "pic") ctx.say(p.o.spoken);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 700); return; }
-        ctx.later(() => { busy = false; }, 700);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 700);
       }
     }
     function showAnswer() { api.pieces.forEach((p) => { if (p.o.right) p.el.classList.add("right"); }); ctx.say(st.answer); }

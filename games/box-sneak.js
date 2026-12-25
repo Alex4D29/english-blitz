@@ -228,7 +228,7 @@
       function reach() {
         let k = 0, d = 1e9;
         doors.forEach((s, i) => { const dy = Math.abs(doorY(i) - pos.y); if (dy < d) { d = dy; k = i; } });
-        busy = true; holding = false;
+        busy = true; ctx.pauseTimer(6000); holding = false;
         me.classList.remove("walk");
         pos.y = doorY(k); place();
         const s = doors[k];
@@ -250,7 +250,7 @@
         }
       }
       function caught() {
-        busy = true; holding = false;
+        busy = true; ctx.pauseTimer(6000); holding = false;
         me.classList.remove("walk"); me.classList.add("caught");
         tone(1400, 0.25, "square", 0.1); tone(1400, 0.25, "square", 0.1, 0.3);
         word(TEXT.caught, "bad");
@@ -273,7 +273,7 @@
         pos.x = startX(); pos.y = H / 2; targetY = pos.y; place();
         // move the lights on a bit, so you don't start right under one
         lt += 1.6;
-        ctx.later(() => { me.classList.remove("glide"); busy = false; }, 650);
+        ctx.later(() => { me.classList.remove("glide"); busy = false; ctx.pauseTimer(0); }, 650);
       }
 
       // ---------- Input ----------

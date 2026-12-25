@@ -262,7 +262,7 @@
       function dance(p) {
         if (done || busy || ctx.ended) return;
         if (!p.opt.right) return slips++ < 1 ? stumble(p) : trip(p); // the first mistake is only a stumble
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         pose(p.dir);
         p.el.classList.add("lit");
         stage.classList.add("flash");
@@ -295,7 +295,7 @@
       }
       // The first wrong pad: the monster stumbles, the ❤️ breaks, and the same move comes back reshuffled.
       function stumble(p) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         p.el.classList.add("bad");
         sweep(500, 200, 0.2, "sawtooth", 0.08);
         me.classList.remove("stumble"); void me.offsetWidth; me.classList.add("stumble");
@@ -308,7 +308,7 @@
           if (robot) window.Boss.setMood(robot, null);
           if (done) return;
           showRow(true);
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, 600);
       }
       function trip(p) {

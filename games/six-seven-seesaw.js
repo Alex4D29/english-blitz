@@ -154,7 +154,7 @@
       }
       function pick(b, o) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         if (o.right) right(o); else wrong(b);
       }
       // The seesaw tips; whoever goes up shouts.
@@ -205,7 +205,7 @@
         sweep(400, 250, 0.3, "sawtooth", 0.07); sweep(320, 200, 0.35, "sawtooth", 0.07, 0.25); // aww
         word(TEXT.sad);
         if (missN >= MISSES) { done = true; ctx.freezeTimer(); ctx.later(fallOff, 300); ctx.later(() => ctx.lose(), 1500); return; }
-        ctx.later(() => { b.classList.remove("bad"); busy = false; }, 600);
+        ctx.later(() => { b.classList.remove("bad"); busy = false; ctx.pauseTimer(0); }, 600);
       }
       function fallOff() {
         plank.style.transform = "rotate(0deg)";

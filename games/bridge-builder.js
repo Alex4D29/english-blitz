@@ -178,7 +178,7 @@
 
       function choose(b, l) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         b.classList.add("gone");
         const g = planks[st.gap];
         g.classList.remove("gap");
@@ -241,7 +241,7 @@
           g.textContent = "";
           g.classList.add("gap");
           b.classList.remove("gone");
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, 1500);
       }
       function showAnswer() { const g = planks[st.gap]; g.getAnimations().forEach((a) => a.cancel()); g.classList.remove("gap"); g.classList.add("answer"); g.textContent = st.answer; }

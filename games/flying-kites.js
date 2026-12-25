@@ -253,14 +253,14 @@
         if (flown >= P.length) { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.3, { count: 90 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0.3 + i * 0.08)); }
       }
       function crash(d, k, s) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         k.el.classList.add("crash"); d.el.classList.add("sad");
         (function follow() { if (!s.g.isConnected) return; s.b = knotOf(k); drawString(s); ctx.raf(follow); })();   // (the tangled string goes down with the kite)
         sweep(1200, 200, 0.6, "sawtooth", 0.06); ctx.later(() => noise(0.15, "lowpass", 600, 200, 0.4), 500);   // wheee… crunch
         word(TEXT.tangle, true, (s.a.x + s.b.x) / 2, (s.a.y + s.b.y) / 2);
         missPips[missN].classList.add("x");
         missN++;
-        ctx.later(() => { dropString(s); k.el.classList.remove("crash"); d.el.classList.remove("sad"); busy = false; }, 900);
+        ctx.later(() => { dropString(s); k.el.classList.remove("crash"); d.el.classList.remove("sad"); busy = false; ctx.pauseTimer(0); }, 900);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(showAnswer, 950); }
       }
       function showAnswer() { kids.forEach((d) => { if (!d.done) { d.el.classList.add("right"); kites.find((k) => k.p === d.p).el.classList.add("right"); } }); }

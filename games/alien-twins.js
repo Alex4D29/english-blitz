@@ -291,7 +291,7 @@
       function release(a) { a.state = "walk"; a.el.classList.remove("grab"); a.el.classList.add("walk"); }
 
       function beamUp(a, b) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         b.state = "grab"; b.el.classList.remove("walk"); b.el.classList.add("grab");
         sweep(300, 1600, 0.9, "sine", 0.07);
         word(TEXT.found[found % TEXT.found.length], false, (a.x + b.x) / 2, Math.min(a.y, b.y) - az);
@@ -315,11 +315,11 @@
           else if (found >= N) {
             done = true; ctx.win();
             ctx.later(() => { ufo.classList.add("go"); sweep(200, 1400, 1.1, "sine", 0.08); word(TEXT.win, false, W / 2, H * 0.3); ctx.confetti(fx, W / 2, H * 0.3, { count: 90 }); }, 300);
-          } else busy = false;
+          } else { busy = false; ctx.pauseTimer(0); }
         }, reduceMotion ? 20 : 780);
       }
       function zap(a, b) {
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         beam.className = "alt-beam fizz";
         noise(0.25, "highpass", 2000, 5000, 0.35); sweep(900, 200, 0.3, "sawtooth", 0.06);
         word(TEXT.zap, true, (a.x + b.x) / 2, Math.min(a.y, b.y) - az * 0.8);
@@ -331,7 +331,7 @@
           beam.className = "alt-beam"; sel = null;
           [a, b].forEach((x) => { release(x); x.panic = 1.2; const t = Math.random() * Math.PI * 2; x.dx = Math.cos(t); x.dy = Math.sin(t); });
           if (missN >= MISSES) { done = true; if (alien) ctx.later(() => ctx.lose(), 600); else ctx.lose(); showPair(); return; }
-          busy = false;
+          busy = false; ctx.pauseTimer(0);
         }, 520);
         ctx.later(() => [a, b].forEach((x) => x.el.classList.remove("zapped")), 1700);
       }

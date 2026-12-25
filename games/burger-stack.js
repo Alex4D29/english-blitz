@@ -180,7 +180,7 @@
       // ---------- Choosing ----------
       function pick(b, l) {
         if (done || busy || ctx.ended) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         b.classList.add("used");
         const br = b.getBoundingClientRect(), gr = layers[st.gap].getBoundingClientRect(), dr = diner.getBoundingClientRect();
         const f = document.createElement("div");
@@ -231,7 +231,7 @@
         noise(0.2, "lowpass", 900, 200, 0.4); sweep(500, 200, 0.3, "sawtooth", 0.08); // PTOO
         word(TEXT.bleh, true);
         if (missN >= MISSES) { done = true; ctx.lose(); showAnswer(); ctx.say(st.say); return; }
-        ctx.later(() => { b.classList.remove("used"); cust.classList.remove("yuck"); busy = false; }, 600);
+        ctx.later(() => { b.classList.remove("used"); cust.classList.remove("yuck"); busy = false; ctx.pauseTimer(0); }, 600);
       }
       function showAnswer() { const g = layers[st.gap]; g.classList.remove("gap"); g.classList.add("answer"); g.textContent = st.answer; }
       function word(text, bad) {

@@ -201,7 +201,7 @@
         cust.appendChild(b);
         tone(660, 0.06, "triangle", 0.06); tone(880, 0.08, "triangle", 0.06, 0.08);
         ctx.say(st.prompt);
-        busy = false;
+        busy = false; ctx.pauseTimer(0);
       }
       function leave(c) {
         c.classList.add("walk");
@@ -219,7 +219,7 @@
       let hits = 0, missN = 0, done = false, busy = true;
       function serve(t) {
         if (done || busy || walking || ctx.ended || !cust) return;
-        busy = true;
+        busy = true; ctx.pauseTimer(6000);
         lady.classList.remove("serve"); void lady.offsetWidth; lady.classList.add("serve");
         // The tray slides across the counter, down to the customer.
         const cx = parseFloat(cust.dataset.x);
@@ -241,7 +241,7 @@
         // The beat: the next customer walks up with a new order; new trays.
         ctx.later(() => {
           if (done) return;
-          ctx.pauseTimer(BEAT_MS);
+          ctx.pauseTimer(6000); // (until they've walked up and asked)
           st = S[++si];
           setTrays();
           newCustomer();
@@ -258,7 +258,7 @@
         ctx.later(() => { a.cancel(); t.el.classList.add("nope"); cust.classList.remove("eww"); }, 500);
         ctx.later(() => t.el.classList.remove("nope"), 1000);
         if (missN >= MISSES) { done = true; ctx.lose(); ctx.later(() => { trays.forEach((x) => { if (x.o.right) x.el.classList.add("right"); }); ctx.say(st.answer); }, 600); return; }
-        ctx.later(() => { busy = false; }, 650);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 650);
       }
       function word(text, bad, x, y) {
         const w = document.createElement("div");

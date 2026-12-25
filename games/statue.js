@@ -226,7 +226,7 @@
         // the nearest snack to where we are
         let k = 0, d = 1e9;
         snacks.forEach((s, i) => { const dx = Math.abs(snackX(i) - pos.x); if (dx < d) { d = dx; k = i; } });
-        busy = true; holding = false;
+        busy = true; ctx.pauseTimer(6000); holding = false;
         me.classList.remove("walk");
         pos.x = snackX(k); place();
         const s = snacks[k];
@@ -248,7 +248,7 @@
         }
       }
       function caught() {
-        busy = true; holding = false;
+        busy = true; ctx.pauseTimer(6000); holding = false;
         sweep(700, 120, 0.4, "sawtooth", 0.1);
         word(TEXT.caught, "bad");
         guard.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 350 });
@@ -268,7 +268,7 @@
         if (done) return;
         me.classList.add("glide");
         pos.x = W / 2; pos.y = startY(); targetX = pos.x; place();
-        ctx.later(() => { me.classList.remove("glide"); busy = false; setPhase("green", 1200 / pace); }, 650);
+        ctx.later(() => { me.classList.remove("glide"); busy = false; ctx.pauseTimer(0); setPhase("green", 1200 / pace); }, 650);
       }
 
       // ---------- Input: hold to sneak, slide to steer, let go to freeze ----------

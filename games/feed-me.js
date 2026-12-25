@@ -264,7 +264,7 @@
     let step = 0, misses = 0, done = false, busy = false;
     function feed(s) {
       if (done || busy || ctx.ended || s.used) return;
-      busy = true;
+      busy = true; ctx.pauseTimer(6000);
       s.used = true;
       // up to the mouth (the bowl at the lips)
       slide(s, { x: mouth.x, y: mouth.y + sw * 0.4 }, 260, () => (s.opt.right ? nom(s) : ptoo(s)));
@@ -315,7 +315,7 @@
       s.el.classList.add("dim");
       slide(s, home(s.i), 260);
       if (misses >= MISSES) { done = true; ctx.lose(); ctx.later(() => { showRight(); ctx.say(C.answer); }, 450); return; }
-      ctx.later(() => { window.Boss.setMood(baby, null); busy = false; }, 650);
+      ctx.later(() => { window.Boss.setMood(baby, null); busy = false; ctx.pauseTimer(0); }, 650);
     }
     function burp() {
       window.Boss.setMood(baby, "happy");
