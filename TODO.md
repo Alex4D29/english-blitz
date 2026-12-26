@@ -30,10 +30,15 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [ ] **Push the new ABC Town** (Playground, Funfair, Town square: built and tested on the PC 2026-12-25, not committed yet), then try it on the iPad.
 - [ ] **5 more rhyming games** (ideas picked together 2026-12-26):
   - [x] Muddy Pups: rub the pup that rhymes until it's clean (built 2026-12-26, try it on the iPad)
-  - [ ] Rhyme Smoothie: slice the flying fruits that rhyme, into a blender; a wrong one squirts the screen
-  - [ ] Duck Shoot: squirt the funfair ducks that rhyme; a wrong one squirts you back
+  - [x] Rhyme Smoothie: slice the flying fruits that rhyme, into a blender; a wrong one squirts the screen (built 2026-12-26, try it on the iPad)
+  - [x] Duck Shoot: squirt the funfair ducks that rhyme; a wrong one squirts you back (built 2026-12-26, try it on the iPad)
   - [ ] Hungry Frog: tap the flies that rhyme; a wrong one is a wasp and his tongue swells up
   - [ ] Dino Twins: open two eggs at a time, a rhyming pair hatches twins (3 pairs, show the pictures first)
+- [ ] **Rub hint in the older rubbing games** (you, 2026-12-26: it "worked perfectly" in Genie Lamp): if a child only taps, show the tool sliding over the arrow and say "Rub, rub, rub!" (`WordKit.rubHint` in js/wordkit.js).
+  - [ ] Window Wiper
+  - [ ] Scratch and Sniff
+  - [ ] Fossil Dig
+  - [ ] Tickle Tummy
 - [ ] **5 more spelling games** (ideas picked together 2026-12-26):
   - [x] Sausage Chop: chop the extra letters off the word (built 2026-12-26, try it on the iPad)
   - [x] Pie Fight: throw pies at the clowns in spelling order (built 2026-12-26, try it on the iPad)

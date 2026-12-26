@@ -38,7 +38,7 @@
   `;
   registerMicrogame({
     id: "genie-lamp", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 18000, hardBonusMs: 4000, input: "drag", tutorial: true,
+    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 22000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, spell } = window.WordKit, { tone, sweep, noise } = ctx.sfx, sayOf = (it) => it.say || it.text;
       const S = spell.items(ctx, NEED), N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0)), HFW = ctx.list.type === "hfw";

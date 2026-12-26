@@ -2,17 +2,18 @@
 // Googly-eyed monsters line up for the class photo with a letter sign each, but they're in the wrong order: T-C-A. Drag one onto
 // another (or tap one, then the other) and they swap. When it spells the word: CHEEEESE!, FLASH!, and they all pull silly faces.
 // Nothing loses but the clock, and then the photo is a disaster: one's picking its nose, one's facing the wrong way, one has fallen over.
-// 3 words: the first is one swap away, then more. A sign in the right place goes green (not on HARD). 3 or 4 letters.
+// 2 words (3 was too many: you, 2026-12-26): the first is one swap away, then more. Signs are green in the right place and red in
+// the wrong one (not on HARD). 3 or 4 letters.
 (function () {
   const TEXT = {
     name: { en: "Monster School Photo" }, icon: "📸",
     howTo: (list) => ({ en: {
       steps: [list.type === "hfw" ? ["👀", "Look at the word on the card."] : ["👂", "Listen to the word, like \"cat\"."], ["👾", "The monsters are in the wrong order: t, c, a!"], ["👆", "Drag a monster onto another one to swap them. Spell the word and say CHEESE!"]],
-      tips: ["Tap the card to hear the word again.", "A green sign means that monster is in the right place.", "Be quick, or the photo will be a disaster!"],
+      tips: ["Tap the card to hear the word again.", "Green sign: the right place! Red sign: the wrong place!", "Be quick, or the photo will be a disaster!"],
     } }),
     instruction: { en: "SWAP THE\nMONSTERS!" }, cheese: "CHEEEESE!", cheeseSay: "Cheese!", win: "WHAT A PHOTO!", oops: "OH NO!",
   };
-  const NEED = 3, COL = ["#ff6b6b", "#4db8ff", "#7ed957", "#c58bff", "#ffb52e", "#ff8fd0"];
+  const NEED = 2, COL = ["#ff6b6b", "#4db8ff", "#7ed957", "#c58bff", "#ffb52e", "#ff8fd0"];
   const CSS = `
   .pho .wk-stage { background:linear-gradient(#bfe3c6 0 66%, #111 66% 67.2%, #c98d55 67.2%); }
   .pho-board { position:absolute; left:8%; right:8%; top:4%; height:34%; background:#2f6b4f; border:9px solid #a8703a; border-radius:10px; box-shadow:0 0 0 4px #111; }
@@ -25,7 +26,7 @@
   .pho-m .top.ear { top:10%; width:.25em; height:.25em; background:var(--c); border:5px solid #111; border-radius:50%; } .pho-m .top.ear.l { left:11%; } .pho-m .top.ear.r { right:11%; }
   .pho-m .wk-eye { width:.23em; top:23%; height:auto; z-index:3; } .pho-m .wk-eye.l { left:26%; } .pho-m .wk-eye.r { right:26%; width:.19em; top:24.5%; }
   .pho-m .mouth { left:32%; width:36%; top:42%; height:9%; background:#7a1022; border:4px solid #111; border-radius:10% 10% 99px 99px; z-index:3; overflow:hidden; } .pho-m .tongue { left:42%; width:20%; top:48%; height:17%; background:#ff7d9c; border:4px solid #111; border-radius:20% 20% 99px 99px; z-index:6; visibility:hidden; }
-  .pho-m .sign { left:17%; right:17%; top:55%; height:36%; background:#fff; border:5px solid #111; border-radius:.06em; z-index:5; display:flex; align-items:center; justify-content:center; color:#111; } .pho-m .sign span { font-size:.42em; line-height:1; } .pho-m.good .sign { background:#c9ffdc; }
+  .pho-m .sign { left:17%; right:17%; top:55%; height:36%; background:#fff; border:5px solid #111; border-radius:.06em; z-index:5; display:flex; align-items:center; justify-content:center; color:#111; } .pho-m .sign span { font-size:.42em; line-height:1; } .pho-m.good .sign { background:#5dff94; } .pho-m.bad .sign { background:#ff9c9c; }
   .pho-m .paw { top:66%; width:.14em; height:.14em; background:var(--c); border:4px solid #111; border-radius:50%; z-index:6; } .pho-m .paw.l { left:9%; } .pho-m .paw.r { right:9%; }
   .pho-m.held .in { animation:pho-kick .14s linear infinite alternate; } .pho-m.sel .sign, .pho-m.aim .sign { box-shadow:0 0 0 8px #ffe95c; }
   .pho-m.silly .tongue { visibility:visible; } .pho-m.silly .mouth { height:14%; } .pho-m.silly .wk-eye i { animation:none; left:46%; top:34%; } .pho-m.silly .wk-eye.r i { left:4%; } .pho-m.silly .wk-eye { transform:scale(1.18); } .pho-m.silly .in { animation:pho-silly .28s ease-in-out infinite alternate; }
@@ -39,7 +40,7 @@
   `;
   registerMicrogame({
     id: "school-photo", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 20000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 22000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, spell, drag } = window.WordKit, { tone, sweep, noise } = ctx.sfx, sayOf = (it) => it.say || it.text, easy = (ctx.speed || 1) < 2;
       const fit = ctx.items.filter((it) => it.text.length > 2 && new Set(it.text).size > 1), S = spell.items(Object.assign(Object.create(ctx), { items: fit.length >= NEED ? fit : ctx.items }), NEED); // (no 2-letter words: one swap and it's over)
@@ -48,7 +49,7 @@
       let n = 0, done = false, busy = true, row = [], seq = [], slots = [], mz = 160, my = 200, sel = null;
       const X = (i) => k.W / 2 + (i - (row.length - 1) / 2) * Math.min((k.W - 60) / row.length, mz * 1.12);
       const put = (m, x, y) => { m.el.style.transform = `translate(${x}px, ${y}px)`; };
-      const lay = () => row.forEach((m, i) => { if (!m.held) put(m, X(i), my); m.el.classList.toggle("good", easy && m.l === seq[i]); });
+      const lay = () => row.forEach((m, i) => { if (!m.held) put(m, X(i), my); m.el.classList.toggle("good", easy && m.l === seq[i]); m.el.classList.toggle("bad", easy && !done && m.l !== seq[i]); });
       const size = () => { mz = Math.min((k.W - 60) / Math.max(3, row.length) * 0.96, k.H * 0.56, 330); const cz = Math.min(k.H * 0.2, 130); my = Math.max(mz * 0.68, (k.H - cz * 0.6) * 0.52); k.vars({ "--mz": mz, "--cz": cz }); lay(); };
       const stop = k.fit(() => { if (row.length) size(); });
       const spelt = () => row.every((m, i) => m.l === seq[i]);

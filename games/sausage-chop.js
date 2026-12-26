@@ -32,20 +32,19 @@
   .sch-cat .nose { left:45%; width:10%; top:52%; height:7%; background:#ff5d86; border:3px solid #111; border-radius:40% 40% 60% 60%; } .sch-cat .mouth { left:30%; width:40%; top:60%; height:16%; background:#7a1022; border:5px solid #111; border-radius:20% 20% 60% 60%; transition:height .12s, top .12s; overflow:hidden; } .sch-cat .mouth::after { content:""; position:absolute; left:18%; right:18%; bottom:-20%; height:62%; background:#ff7d9c; border-radius:50%; }
   .sch-cat.open .mouth { top:50%; height:40%; } .sch-cat.open .nose { top:44%; } .sch-cat.nom .in { animation:sch-nom .16s ease-in-out 3 alternate; }
   .sch-cut { position:absolute; width:9px; margin-left:-4.5px; background:linear-gradient(transparent, #fff 20% 80%, transparent); box-shadow:0 0 14px #fff; border-radius:50%; z-index:9; pointer-events:none; animation:sch-cut .28s ease-out forwards; }
-  .sch-tr { position:absolute; width:16px; height:16px; margin:-8px; background:#fff; border-radius:50%; z-index:9; pointer-events:none; animation:sch-tr .28s linear forwards; } @keyframes sch-tr { to { transform:scale(.1); opacity:0; } }
   .sch-s.touch .meat { background:linear-gradient(90deg, #ffd0bd, #ff9a7d); }
   @keyframes sch-sway { from { transform:rotate(-2.5deg); } to { transform:rotate(2.5deg); } } @keyframes sch-ow { from { transform:translateX(-7%); } to { transform:translateX(7%); } } @keyframes sch-dance { from { transform:translateY(0) rotate(-6deg); } to { transform:translateY(-12%) rotate(6deg); } }
   @keyframes sch-nom { to { transform:scale(1.07, .9); } } @keyframes sch-cut { from { transform:scaleY(.2); } 40% { transform:scaleY(1.1); opacity:1; } to { opacity:0; } }
   `;
   registerMicrogame({
     id: "sausage-chop", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 20000, hardBonusMs: 3000, input: "slice", tutorial: true,
+    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 4000, input: "slice", tutorial: true,
     start(ctx) {
       const { mk, EYES, spell } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1, sayOf = (it) => it.say || it.text;
       const S = spell.items(ctx, NEED), k = window.WordKit.shell(ctx, { id: "sch", css: CSS, need: S.length, misses: 3 });
       mk("sch-rail", k.stage); mk("sch-floor", k.stage);
       const cat = mk("sch-cat", k.stage, `<div class="in"><div class="ear l"></div><div class="ear r"></div><div class="head"></div>${EYES}<div class="nose"></div><div class="mouth"></div></div>`);
-      let n = 0, done = false, busy = true, slots = [], seq = [], str = [], pre = 0, sw = 80, sh = 130, cz = 160, my = 150, st = null; // str: the sausages still on the string; the first `pre` of them are extra
+      let n = 0, done = false, busy = true, slots = [], seq = [], str = [], pre = 0, sw = 80, sh = 130, cz = 160, my = 150; // str: the sausages still on the string; the first `pre` of them are extra
       const X = (i) => k.W / 2 + (i - (str.length - 1) / 2) * sw;
       const put = (s, x, y, more = "") => { s.x = x; s.y = y; s.el.style.transform = `translate(${x}px, ${y}px)${more}`; };
       const lay = () => str.forEach((s, i) => { s.el.classList.toggle("first", !i); put(s, X(i), my); });
@@ -106,23 +105,8 @@
         k.word(TEXT.yum[n % 2]); ctx.later(() => { if (done || ctx.ended) return; n++; cat.style.transform = ""; deal(); }, 1300);
       }
       function reveal() { spell.show(slots, seq); str.slice(pre, pre + seq.length).forEach((s) => s.el.classList.add("glow")); ctx.later(() => ctx.say(sayOf(S[n])), 500); }
-      // The finger must travel far enough inside ONE sausage (further for a letter of the word, so brushing it is fine). One cut per swipe.
-      const touch = (s) => { if (st && st.on !== s) { if (st.on) st.on.el.classList.remove("touch"); st.on = s; st.in = 0; if (s) s.el.classList.add("touch"); } };
-      k.stage.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); if (st) return; const p = k.xy(e.clientX, e.clientY); st = { id: e.pointerId, x: p.x, y: p.y, far: 0, in: 0, on: null, used: false };
-        try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
-      });
-      k.stage.addEventListener("pointermove", (e) => {
-        if (!st || e.pointerId !== st.id) return;
-        const p = k.xy(e.clientX, e.clientY), d = Math.hypot(p.x - st.x, p.y - st.y), m = Math.max(1, Math.ceil(d / 6)), x0 = st.x, y0 = st.y; st.far += d; st.x = p.x; st.y = p.y;
-        const t = mk("sch-tr", k.stage); t.style.left = `${p.x}px`; t.style.top = `${p.y}px`; ctx.later(() => t.remove(), 280);
-        for (let q = 1; q <= m && !st.used && !busy && !done; q++) { // (in small steps: a fast swipe jumps)
-          const i = which(x0 + (p.x - x0) * q / m, y0 + (p.y - y0) * q / m); touch(i < 0 ? null : str[i]); if (i < 0) continue;
-          st.in += d / m; if (st.in >= sw * (isWord(i) ? 1.1 : 0.7)) { st.used = true; touch(null); chop(i); }
-        }
-      });
-      const up = (e) => { if (!st || e.pointerId !== st.id) return; if (!st.used && !busy && !done && (st.far < 14 || st.on)) k.word(TEXT.swipe); touch(null); st = null; };
-      k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
+      // (further for a letter of the word, so brushing it is fine)
+      window.WordKit.slicer(k, ctx, { can: () => !busy && !done && !ctx.ended, at: (x, y) => str[which(x, y)], need: (q) => sw * (isWord(str.indexOf(q)) ? 1.1 : 0.7), cut: (q) => chop(str.indexOf(q)), miss: () => k.word(TEXT.swipe) });
       k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!done) ctx.say(sayOf(S[n])); });
       const stop = k.fit(size);
       ctx.onTimeout(() => { done = true; reveal(); });

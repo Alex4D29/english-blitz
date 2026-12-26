@@ -2,6 +2,7 @@
 //   shell(ctx, { css, id, need, misses })  the card, the ★ / ✕ pips and the stage
 //   drag(k, el, { can, start, move, end }) dragging, in stage px; end(x, y, moved): not moved = a tap
 //   rub(k, { tool, at, on, … })            rubbing things on the stage
+//   slicer(k, ctx, { at, need, cut, … })   slicing things on the stage
 //   sayInTurn(ctx, list, opts)             things say their words one after the other while the clock waits
 //   spell.*                                picking a word to spell, its boxes, and wrong letters
 (function () {
@@ -25,6 +26,7 @@
   .wk-word.bad { color:#ff8a8a; }
   .wk-lab { padding:0 10px; background:#fff; color:#111; border:4px solid #111; border-radius:12px; line-height:1.2; white-space:nowrap; }
   .wk-lab b, .wk-card b { color:#e8173c; font-weight:inherit; }
+  .wk-trail { position:absolute; width:16px; height:16px; margin:-8px; background:#fff; border-radius:50%; z-index:9; pointer-events:none; animation:wk-trail .28s linear forwards; } @keyframes wk-trail { to { transform:scale(.1); opacity:0; } }
   .wk-rub { position:absolute; display:none; height:0; transform:translateX(-50%); z-index:19; pointer-events:none; }
   .wk-rub .arr { position:absolute; left:0; right:0; top:-26px; height:52px; background:#111; clip-path:polygon(0 50%, 18% 0, 18% 30%, 82% 30%, 82% 0, 100% 50%, 82% 100%, 82% 70%, 18% 70%, 18% 100%); } .wk-rub .arr::after { content:""; position:absolute; inset:7px 9px; background:#ffe95c; clip-path:inherit; }
   .wk-rub .mv { position:absolute; left:50%; top:0; animation:wk-rub .45s ease-in-out infinite alternate; } .wk-rub .mv > div { visibility:visible !important; }
@@ -134,6 +136,29 @@
     return stop;
   }
 
+  // SLICING (you, 2026-12-26: slice the thing itself, any direction). The finger must travel need(thing) px inside ONE thing; one cut
+  // per swipe. at(x, y) → the thing there ({ el }; it gets .touch while the finger's on it), can(), cut(thing, angle), miss(): only a tap,
+  // or stopped halfway. Works in small steps, because a fast swipe jumps.
+  function slicer(k, ctx, o) {
+    let c = null;
+    const touch = (t) => { if (c && c.on !== t) { if (c.on) c.on.el.classList.remove("touch"); c.on = t; c.in = 0; if (t) t.el.classList.add("touch"); } };
+    k.stage.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); if (c) return; const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, far: 0, in: 0, on: null, used: false };
+      try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
+    });
+    k.stage.addEventListener("pointermove", (e) => {
+      if (!c || e.pointerId !== c.id) return;
+      const p = k.xy(e.clientX, e.clientY), d = Math.hypot(p.x - c.x, p.y - c.y), m = Math.max(1, Math.ceil(d / 6)), x0 = c.x, y0 = c.y; c.far += d; c.x = p.x; c.y = p.y;
+      const t = mk("wk-trail", k.stage); t.style.left = `${p.x}px`; t.style.top = `${p.y}px`; ctx.later(() => t.remove(), 280);
+      for (let q = 1; q <= m && !c.used && o.can(); q++) {
+        const h = o.at(x0 + (p.x - x0) * q / m, y0 + (p.y - y0) * q / m) || null; touch(h); if (!h) continue;
+        c.in += d / m; if (c.in >= o.need(h)) { c.used = true; touch(null); o.cut(h, Math.atan2(p.y - y0, p.x - x0)); }
+      }
+    });
+    const up = (e) => { if (!c || e.pointerId !== c.id) return; const half = !c.used && (c.far < 14 || c.on); touch(null); c = null; if (half && o.can()) o.miss(); };
+    k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
+  }
+
   // "RUB me" (you, 2026-12-26: some kids only tap): the game's own tool sliding side to side over a big double arrow.
   // show(x, y, w): there, w px wide; hide(). `tool`: the tool's class.
   function rubHint(k, tool) {
@@ -185,5 +210,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, drag, rub, rubHint, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, drag, rub, rubHint, slicer, sayInTurn, spell, mk, EYES };
 })();
