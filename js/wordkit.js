@@ -110,6 +110,7 @@
 
   const LOOK = { b: "dph", d: "bpq", p: "qbd", m: "nw", n: "mhu", u: "nv", w: "mv", a: "oe", o: "ace", e: "ac", c: "oe", h: "nb", t: "fl", f: "t", i: "lj", l: "it", g: "qj", s: "z", r: "n", j: "ig" };
   const ABC = "abcdefghijklmnoprstuvwyz".split("");
+  const RUDE = "anal anus arse ass bitch bich boob cock cok coon crap cum cunt cun dic dik dyke fag fuc fuk gay gook homo hoe jap kkk knob nazi nig paki phuk piss pis poof porn prick rape sex shag shit sht slag slut spic tit twat wank whor wog".split(" ");
   const spell = {
     sayLetter: (l) => ({ a: "Ay", e: "Ee" }[l.toLowerCase()] || l.toUpperCase()),
     // n words to spell from the round's items: with a picture (sight words don't need one), up to `max` letters
@@ -123,6 +124,10 @@
       const bad = new Set(not.map((l) => l.toLowerCase())), up = like !== like.toLowerCase();
       const first = hard ? ctx.shuffle((LOOK[like.toLowerCase()] || "").split("")) : [];
       return [...new Set([...first, ...ctx.shuffle(ABC.slice())])].filter((l) => ABC.includes(l) && !bad.has(l)).slice(0, n).map((l) => (up ? l.toUpperCase() : l));
+    },
+    // Would these letters in a row have a rude word in them that `word` itself doesn't? (S + hit…) For games that make strings of letters.
+    rude(text, word = "") {
+      return RUDE.some((r) => text.toLowerCase().includes(r) && !word.toLowerCase().includes(r));
     },
     // The card: the picture and an empty box per letter (sight words: the word itself, faintly). Returns the boxes.
     boxes(card, item, hfw) {

@@ -124,4 +124,7 @@ window.GAME_FILES = [
   "letter-swap",
   "spelling-sheep",
   "ketchup-splat",
+  "muddy-pups",
+  "sausage-chop",
+  "pie-fight",
 ];
