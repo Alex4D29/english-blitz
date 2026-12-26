@@ -11,7 +11,7 @@
       tips: ["Tap the card to hear them all again.", "Rub the wrong pup and it shakes mud all over you! Two and you lose."],
     } },
     instruction: { en: "RUB THE PUP\nTHAT RHYMES!" },
-    ask: (w) => `What rhymes with ${w}?`, clean: ["FLOOF!", "SPARKLY!", "SO FLUFFY!"], shake: "SPLAT!", win: "SQUEAKY CLEAN!",
+    ask: (w) => `What rhymes with ${w}?`, clean: ["FLOOF!", "SPARKLY!", "SO FLUFFY!"], shake: "SPLAT!", win: "SQUEAKY CLEAN!", rub: "RUB!", rubSay: "Rub, rub, rub!",
   };
   const NEED = 3, RUB = 5.5, WRONG_AT = 1.7, TAP = 0.5; // (how far to rub, in pup widths; a tap does a little)
   const FUR = [["#fff6e0", "#f0c98a"], ["#ffd27a", "#e08f2e"], ["#ffc7dd", "#f07fb0"], ["#d9f0ff", "#7dbdf0"]]; // fur, ears
@@ -52,8 +52,8 @@
       const N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0));
       const { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
       const k = window.WordKit.shell(ctx, { id: "mud", css: CSS, need: S.length, misses: 2 });
-      const sponge = mk("mud-sp", k.stage);
-      let n = 0, done = false, busy = true, token = 0, pups = [], dz = 150, cur = null, lastFoam = 0;
+      const sponge = mk("mud-sp", k.stage), hint = window.WordKit.rubHint(k, "mud-sp");
+      let n = 0, done = false, busy = true, token = 0, pups = [], dz = 150, lastFoam = 0, knows = false; // knows: has really rubbed, so no more hint
       const home = (p) => { p.x = (p.i + 0.5) * k.W / pups.length; p.y = k.H - dz * 0.68; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; };
       const stop = k.fit(() => { dz = Math.min(k.W / N * 0.94, k.H * 0.72, 330); k.vars({ "--dz": dz }); pups.forEach(home); });
       function deal() {
@@ -73,13 +73,15 @@
         const mine = ++token, s = S[n], ok = () => mine === token && !done && !ctx.ended;
         busy = true; letGo();
         ctx.later(() => ok() && ctx.say(TEXT.ask(sayOf(s.it))), wait);
-        sayInTurn(ctx, pups.filter((p) => !p.off).map((p) => ({ el: p.el, say: sayOf(p.o) })), { wait: wait + 1500, ok, then: () => { busy = false; } });
+        sayInTurn(ctx, pups.filter((p) => !p.off).map((p) => ({ el: p.el, say: sayOf(p.o) })), { wait: wait + 1500, ok, then: () => { busy = false; if (!knows) hint.show(k.W / 2, Math.max(48, (k.H - dz * 1.28) * 0.5), Math.min(k.W * 0.6, 260)); } });
       }
       const pupAt = (x, y) => pups.find((p) => !p.off && Math.abs(x - p.x) < dz * 0.52 && Math.abs(y - p.y) < dz * 0.68);
       const isRight = (p) => p.o === S[n].right;
-      function scrub(p, by, x, y) { // `by`: in pup widths
+      function scrub(p, by, x, y, tapped) { // `by`: in pup widths
         if (busy || done || ctx.ended) return;
-        p.rub += by; const now = performance.now();
+        if (tapped) { hint.show(p.x, p.y - dz * 0.12, dz * 0.9); k.word(TEXT.rub); ctx.say(TEXT.rubSay); } // (only a tap: show how, on that pup)
+        else hint.hide();
+        p.rub += by; if (!tapped && p.rub > 1) knows = true; const now = performance.now();
         if (now - lastFoam > 70) {
           lastFoam = now; const f = mk("foam", p.inn); f.style.left = `${50 + (x - p.x) / dz * 100}%`; f.style.top = `${50 + (y - p.y) / (dz * 1.2) * 100}%`; ctx.later(() => f.remove(), 700);
           noise(0.06, "bandpass", 1800 + Math.random() * 900, 1200, 0.12);
@@ -88,30 +90,9 @@
         if (isRight(p)) { if (p.rub >= RUB) clean(p); } else if (p.rub >= WRONG_AT) shake(p);
       }
       function forget(p) { if (p) { p.el.classList.remove("rub"); if (!isRight(p)) { p.rub = 0; p.dirt.forEach((d) => d.classList.remove("gone")); } } }
-      function letGo() { if (cur) forget(cur.on); cur = null; sponge.style.visibility = "hidden"; }
-      const moveSponge = (x, y) => { sponge.style.transform = `translate(${x}px, ${y}px)`; };
-      k.stage.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); if (cur || busy || done || ctx.ended) return;
-        const p = k.xy(e.clientX, e.clientY); cur = { id: e.pointerId, x: p.x, y: p.y, far: 0, on: null };
-        try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
-        sponge.style.visibility = "visible"; moveSponge(p.x, p.y);
-      });
-      k.stage.addEventListener("pointermove", (e) => {
-        if (!cur || e.pointerId !== cur.id) return;
-        const p = k.xy(e.clientX, e.clientY), d = Math.hypot(p.x - cur.x, p.y - cur.y), on = pupAt(p.x, p.y);
-        moveSponge(p.x, p.y); cur.x = p.x; cur.y = p.y; cur.far += d;
-        if (on !== cur.on) { forget(cur.on); cur.on = on; if (on) on.el.classList.add("rub"); }
-        if (on) scrub(on, Math.min(0.5, d / dz), p.x, p.y);
-      });
-      const up = (e) => {
-        if (!cur || e.pointerId !== cur.id) return;
-        const tap = cur.far < 12 && e.type === "pointerup" ? pupAt(cur.x, cur.y) : null, { x, y } = cur;
-        if (tap) scrub(tap, TAP, x, y); // (a tap washes a little: enough taps clean the right one, and never count against a wrong one)
-        if (cur) { if (tap) forget(tap); letGo(); }
-      };
-      k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
+      const letGo = window.WordKit.rub(k, { tool: sponge, size: () => dz, at: pupAt, can: () => !busy && !done && !ctx.ended, on: scrub, enter: (p) => p.el.classList.add("rub"), leave: forget, tap: TAP });
       function clean(p) {
-        busy = true; token++; ctx.pauseTimer(6000); letGo(); p.dirt.forEach((d) => d.classList.add("gone")); p.el.classList.add("clean");
+        busy = true; hint.hide(); token++; ctx.pauseTimer(6000); letGo(); p.dirt.forEach((d) => d.classList.add("gone")); p.el.classList.add("clean");
         k.hit(); k.word(TEXT.clean[n % 3]); [523, 659, 784].forEach((f, i) => tone(f, 0.12, "triangle", 0.09, i * 0.09)); [0.3, 0.45].forEach((d) => sweep(620, 380, 0.09, "square", 0.07, d)); // (yip yip!)
         const at = S[n], say = mk("mud-say", k.stage); [at.it, p.o].forEach((o) => mark(mk("wk-lab", say), o.text));
         ctx.later(() => ctx.say(`${sayOf(at.it)}, ${sayOf(p.o)}!`), 200);
@@ -123,7 +104,7 @@
         ctx.later(() => { if (done || ctx.ended) return; say.remove(); n++; deal(); introduce(200); }, 1900);
       }
       function shake(p) {
-        busy = true; token++; ctx.pauseTimer(6000); letGo(); p.off = true; p.el.classList.add("shake");
+        busy = true; hint.hide(); token++; ctx.pauseTimer(6000); letGo(); p.off = true; p.el.classList.add("shake");
         const last = k.miss(); if (last) done = true;
         [0, 0.1, 0.2, 0.3].forEach((d) => noise(0.08, "bandpass", 500, 250, 0.3, d));
         ctx.later(() => {
@@ -136,7 +117,7 @@
       }
       function reveal() { const s = S[n], p = pups.find((q) => q.o === s.right); if (p) p.el.classList.add("right"); ctx.later(() => ctx.say(`${sayOf(s.it)}, ${sayOf(s.right)}!`), 400); }
       k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!busy && !done) introduce(0); });
-      ctx.onTimeout(() => { done = true; token++; letGo(); reveal(); });
+      ctx.onTimeout(() => { done = true; token++; letGo(); hint.hide(); reveal(); });
       deal();
       const eg = window.Rhymes.example(ctx, k.wrap, window.Rhymes.words(ctx.items), usedTails);
       ctx.pauseTimer(eg + 300); ctx.later(() => { if (!done) introduce(0); }, eg);

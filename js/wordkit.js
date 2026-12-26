@@ -1,6 +1,7 @@
 // WORDKIT: what the newer rhyming and spelling games share (2026-12-25), so each game file is only its own scene.
 //   shell(ctx, { css, id, need, misses })  the card, the ★ / ✕ pips and the stage
 //   drag(k, el, { can, start, move, end }) dragging, in stage px; end(x, y, moved): not moved = a tap
+//   rub(k, { tool, at, on, … })            rubbing things on the stage
 //   sayInTurn(ctx, list, opts)             things say their words one after the other while the clock waits
 //   spell.*                                picking a word to spell, its boxes, and wrong letters
 (function () {
@@ -24,6 +25,10 @@
   .wk-word.bad { color:#ff8a8a; }
   .wk-lab { padding:0 10px; background:#fff; color:#111; border:4px solid #111; border-radius:12px; line-height:1.2; white-space:nowrap; }
   .wk-lab b, .wk-card b { color:#e8173c; font-weight:inherit; }
+  .wk-rub { position:absolute; display:none; height:0; transform:translateX(-50%); z-index:19; pointer-events:none; }
+  .wk-rub .arr { position:absolute; left:0; right:0; top:-26px; height:52px; background:#111; clip-path:polygon(0 50%, 18% 0, 18% 30%, 82% 30%, 82% 0, 100% 50%, 82% 100%, 82% 70%, 18% 70%, 18% 100%); } .wk-rub .arr::after { content:""; position:absolute; inset:7px 9px; background:#ffe95c; clip-path:inherit; }
+  .wk-rub .mv { position:absolute; left:50%; top:0; animation:wk-rub .45s ease-in-out infinite alternate; } .wk-rub .mv > div { visibility:visible !important; }
+  @keyframes wk-rub { from { left:24%; } to { left:76%; } }
   .wk-me { position:absolute; pointer-events:none; }
   @media (max-width:480px) { .wk-top { padding-left:42px; gap:8px; } .wk-card { font-size:30px; padding:4px 8px; gap:6px; } .wk-slot { width:34px; height:42px; font-size:28px; } }
   @keyframes wk-now { to { transform:scale(1.08); } }
@@ -99,6 +104,43 @@
     el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   }
 
+  // RUBBING, anywhere on the stage (one finger at a time). o: tool (an element that follows the finger), size() (px, one "width"),
+  // at(x, y) → the thing there, can(), on(thing, widths, x, y, tapped) as it's rubbed, enter(thing) / leave(thing), tap: what a tap counts for.
+  // Returns stop(): lift the finger off (call it when a rub has finished something).
+  function rub(k, o) {
+    let c = null;
+    const show = (x, y) => { o.tool.style.transform = `translate(${x}px, ${y}px)`; };
+    const stop = () => { if (c && c.on) o.leave(c.on); c = null; o.tool.style.visibility = "hidden"; };
+    k.stage.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); if (c || !o.can()) return;
+      const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, far: 0, on: null };
+      try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
+      o.tool.style.visibility = "visible"; show(p.x, p.y);
+    });
+    k.stage.addEventListener("pointermove", (e) => {
+      if (!c || e.pointerId !== c.id) return;
+      const p = k.xy(e.clientX, e.clientY), d = Math.hypot(p.x - c.x, p.y - c.y), on = o.at(p.x, p.y);
+      show(p.x, p.y); c.x = p.x; c.y = p.y; c.far += d;
+      if (on !== c.on) { if (c.on) o.leave(c.on); c.on = on; if (on) o.enter(on); }
+      if (on && o.can()) o.on(on, Math.min(0.5, d / o.size()), p.x, p.y);
+    });
+    const up = (e) => {
+      if (!c || e.pointerId !== c.id) return;
+      const t = c.far < 12 && e.type === "pointerup" ? o.at(c.x, c.y) : null, { x, y } = c;
+      if (t && o.can()) { o.on(t, o.tap, x, y, true); if (c) o.leave(t); }
+      stop();
+    };
+    k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
+    return stop;
+  }
+
+  // "RUB me" (you, 2026-12-26: some kids only tap): the game's own tool sliding side to side over a big double arrow.
+  // show(x, y, w): there, w px wide; hide(). `tool`: the tool's class.
+  function rubHint(k, tool) {
+    const el = mk("wk-rub", k.stage, `<div class="arr"></div><div class="mv"><div class="${tool}"></div></div>`);
+    return { show(x, y, w) { el.style.cssText = `display:block;left:${x}px;top:${y}px;width:${w}px`; }, hide() { el.style.display = "none"; } };
+  }
+
   // list: [{ el, say }]. Each gets .hey while it speaks. ok(): still wanted? Calls then() at the end. Returns the ms.
   function sayInTurn(ctx, list, { wait = 0, gap = 950, ok = () => true, then }) {
     const total = wait + gap * list.length, quiet = () => list.forEach((x) => x.el.classList.remove("hey"));
@@ -111,7 +153,11 @@
   const LOOK = { b: "dph", d: "bpq", p: "qbd", m: "nw", n: "mhu", u: "nv", w: "mv", a: "oe", o: "ace", e: "ac", c: "oe", h: "nb", t: "fl", f: "t", i: "lj", l: "it", g: "qj", s: "z", r: "n", j: "ig" };
   const ABC = "abcdefghijklmnoprstuvwyz".split("");
   const RUDE = "anal anus arse ass bitch bich boob cock cok coon crap cum cunt cun dic dik dyke fag fuc fuk gay gook homo hoe jap kkk knob nazi nig paki phuk piss pis poof porn prick rape sex shag shit sht slag slut spic tit twat wank whor wog".split(" ");
+  // Real words, to keep out of the wrong answers (js/wordkit.js knows the game's own lists and these; not a whole dictionary).
+  const MORE = "that chat what flat spat brat than then when them scan plan clan span swan slap clap trap snap wrap flap snag flag brag drag stag slam gram cram tram clam bran fled shed sled open spin skin chin thin twin spit quit slit twit knit grid skid slid flip slip clip trip chip ship whip drip skip twig swig brig stop chop shop drop crop flop slot spot shot plot knot trot clog frog flog blog smog spun stun shut glut slug plug drug chug snug club stub grub scum drum plum glum scud stud spud pant cart mart part band land hand sand camp lamp damp ramp want pink wink link sink wind find mint hint lint tint fist list mist bent sent tent went dent rent melt felt belt pelt lend send bend mend tend cold hold gold bold fold told host post most lost cost bust dust just must rust hung sung rung bunk dunk hunk junk sunk bump dump hump jump lump pump farm harm warm bark dark mark park barn cork fork form dorm bush push rush hush mush such much rich wish dish fish with bath path math moth both king ring sing wing sang rang bang hang fang song long gong tank bank sank rank thank mask task cast fast last past vast mast colt bolt half calf hall ball call tall wall fall mall bell sell tell well yell fell bill fill hill kill mill pill till will doll roll full pull bull dull mass pass boss loss moss toss miss kiss less mess loft soft lift gift sift left theft raft daft fact pact duct duck luck suck tuck buck back pack sack rack tack lack neck deck peck pick kick lick sick tick wick rock sock lock dock mock window grain brain drain strain chair hair stair scar start stark cart card yard bone boat coat moat float bloat crown brown frown clown town gown down owl howl fowl growl beef been seed feed need weed seek seem bees teen free bat bad bag bin bit bet beg bid bog bun bus cot cob cop con cub cud cur dab dam den did dim din dip doc doe don dot dub dud due fab fad fan far fat fee fen few fib fig fin fir fit fob foe fog fop fox fry gab gap gel gig gin god got gum gun gut had hag ham has hat hem hen her hid him hip his hit hob hod hop hot how hub hue hug hum hut jab jam jar jaw jet jig job jot joy jug jut keg kin lad lag lap law lax lay led leg let lid lip lit lob log lop lot low mat may men met mix mob mop mud mug nab nag nap net nib nip nit nod nor not now nun nut pad pal pan par pat paw pay peg pen pep per pet pie pig pin pit ply pod pop pot pro pry pub pug pun pup pus put rag ram ran rat raw ray red rib rid rig rim rip rob rod rot row rub rug rum run rut sad sag sap sat saw say set sew shy sin sip sir sit six ski sky sly sob sod son soy spa spy sty sub sum sun tab tad tag tan tap tar tax tea ten tie tin tip toe tom ton top tot tow toy try tub tug van vat vet vow wag war was wax way web wed wet wig win wit woe won wow yak yam yap yes yet zap zen zip zoo dug den pea peak pear bear beer deer dear fear gear hear near rear tear wear year boot foot hoot root soot room loom zoom noon soon tool cool fool pool wool food hood wood good book hook cook took look shoe tail sail mail nail rail pail hail jail bail wail main pain gain vain maid paid laid said load road toad goal foal coal soak".split(" ");
+  let known = null;
   const spell = {
+    real(w) { known = known || new Set([...MORE, ...window.WORD_LISTS.flatMap((l) => l.items.map((i) => i.text.toLowerCase()))]); return known.has(w.toLowerCase()); },
     sayLetter: (l) => ({ a: "Ay", e: "Ee" }[l.toLowerCase()] || l.toUpperCase()),
     // n words to spell from the round's items: with a picture (sight words don't need one), up to `max` letters
     items(ctx, n, max = 4) {
@@ -139,5 +185,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, drag, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, drag, rub, rubHint, sayInTurn, spell, mk, EYES };
 })();

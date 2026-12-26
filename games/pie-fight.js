@@ -37,7 +37,7 @@
   `;
   registerMicrogame({
     id: "pie-fight", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 16000, hardBonusMs: 3000, input: "tap", tutorial: true,
+    skill: "spell", contentTypes: ["cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 5000, input: "tap", tutorial: true,
     start(ctx) {
       const { mk, EYES, spell } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1, sayOf = (it) => it.say || it.text;
       const S = spell.items(ctx, NEED), extra = Math.max(1, (speed >= 1.5 ? 3 : 2) - (window.Core.fewer ? 1 : 0));

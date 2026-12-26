@@ -127,4 +127,6 @@ window.GAME_FILES = [
   "muddy-pups",
   "sausage-chop",
   "pie-fight",
+  "genie-lamp",
+  "school-photo",
 ];

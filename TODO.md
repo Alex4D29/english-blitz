@@ -37,8 +37,8 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [ ] **5 more spelling games** (ideas picked together 2026-12-26):
   - [x] Sausage Chop: chop the extra letters off the word (built 2026-12-26, try it on the iPad)
   - [x] Pie Fight: throw pies at the clowns in spelling order (built 2026-12-26, try it on the iPad)
-  - [ ] Genie Lamp: rub the lamp with the missing letter; a wrong one: the genie has a smelly sock
-  - [ ] Monster School Photo: swap the muddled monsters until the word is right, then CHEESE!; out of time: a disaster photo
+  - [x] Genie Lamp: rub the lamp with the missing letter; a wrong one: the genie has a smelly sock (built 2026-12-26, try it on the iPad)
+  - [x] Monster School Photo: swap the muddled monsters until the word is right, then CHEESE!; out of time: a disaster photo (built 2026-12-26, try it on the iPad)
   - [ ] Wrecking Ball: smash the wrong spellings, leave the right one; a cross granny pops out if you smash the right one. Make every wrong spelling in advance and check the list (no real words, no rude ones); sight words by hand
 - [ ] **Art for the other Explore places.** Each needs prompts and layout pictures first, then your paintings, then into the game:
   - [ ] Phonics Farm (6 screens)

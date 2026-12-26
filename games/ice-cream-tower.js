@@ -110,7 +110,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 15000,
+    duration: 25000, // (you, 2026-12-26: 15 s was too short)
+    hardBonusMs: 4000,
     input: "tap",
     tutorial: true,
 
@@ -181,7 +182,7 @@
 
       // the cone runs back and forth (it slows down near each end, like it's turning round)
       let last = 0;
-      const v = () => W * 0.00022 * (0.85 + speed * 0.35);
+      const v = () => W * 0.00015 * (0.85 + speed * 0.35);
       function run(t) {
         const dt = last ? Math.min(50, t - last) : 16; last = t;
         if (!done) {
