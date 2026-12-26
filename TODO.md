@@ -45,6 +45,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
   - [x] Genie Lamp: rub the lamp with the missing letter; a wrong one: the genie has a smelly sock (built 2026-12-26, try it on the iPad)
   - [x] Monster School Photo: swap the muddled monsters until the word is right, then CHEESE!; out of time: a disaster photo (built 2026-12-26, try it on the iPad)
   - [x] Wrecking Ball (built 2026-12-26, try it on the iPad): smash the wrong spellings, leave the right one; a cross granny pops out if you smash the right one. Make every wrong spelling in advance and check the list (no real words, no rude ones); sight words by hand
+  - [ ] **Wrecking Ball: a built-in example at the start** (you, 2026-12-27), like "THEY RHYME!" in the rhyming games (`Rhymes.example`, the clock waits). Children expect to tap the right answer as soon as they hear it, so "hit the wrong ones" is tricky. E.g. two houses: "kat" ✕, the ball smashes it; "cat" ✓, leave it standing! Then the round starts. Same for any other "touch the wrong ones" game.
 - [ ] **TAP TAP TAP! hint in the other keep-tapping games** (you, 2026-12-26; it is in Sumo Smash): if a child taps once and stops, a finger taps away on the thing (`WordKit.tapHint` in js/wordkit.js).
   - [ ] Treasure Dig
   - [ ] Check for others where one thing needs lots of taps
