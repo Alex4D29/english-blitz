@@ -12,7 +12,7 @@
         ["👆", "Tap him again and again! BOING, BOING, BOING!"],
         ["💥", "Bump 3 sumos out of the ring to win."],
       ],
-      tips: ["Tap fast! Every tap is a bump.", "Tap a wrong sumo and he bounces you away. Two of those and you lose.", "Tap the card to hear it again."],
+      tips: ["Tap fast! Every tap is a bump. If you stop, a finger shows you to keep tapping.", "Tap a wrong sumo and he bounces you away. Two of those and you lose.", "Tap the card to hear it again."],
     } }),
     boing: ["BOING!", "BONK!", "BUMP!", "BOING!"], out: ["OUT!", "BYE BYE!", "SMASH!"], ha: "HA HA!", win: "SUMO CHAMPION!",
   };
@@ -33,7 +33,7 @@
   .sum-s .sgn { position:absolute; left:50%; top:62%; transform:translate(-50%, -50%); width:var(--sw); height:var(--sh); box-sizing:border-box; background:#fff; color:#111; border:5px solid #111; border-radius:calc(var(--sh) * .5); display:flex; align-items:center; justify-content:center; line-height:1; white-space:nowrap; z-index:3; }
   .sum-s.bump .in { animation:sum-squash .22s ease-out; } .sum-s.ha .in { animation:sum-ha .16s linear infinite alternate; } .sum-s.off { opacity:.45; } .sum-s.right .sgn { background:#7dffb3; box-shadow:0 0 0 6px #00a854; }
   .sum-me { position:absolute; left:0; top:0; margin:calc(var(--mez) * -1) 0 0 calc(var(--mez) * -.5); transition:transform .12s ease-out; z-index:6; pointer-events:none; } .sum-boom { position:absolute; width:calc(var(--sz) * .8); aspect-ratio:1; margin:calc(var(--sz) * -.4); background:#fff3a0; clip-path:polygon(50% 0, 61% 30%, 90% 12%, 74% 42%, 100% 52%, 72% 62%, 86% 92%, 56% 74%, 44% 100%, 36% 72%, 8% 88%, 24% 58%, 0 46%, 28% 38%, 14% 8%, 42% 28%); z-index:7; pointer-events:none; animation:sum-boom .25s ease-out forwards; }
-  .sum-go { position:absolute; left:50%; bottom:2%; transform:translateX(-50%); z-index:8; }
+  .sum-s .wk-tap { top:74%; }
   @keyframes sum-crowd { to { transform:translateY(-6px); } } @keyframes sum-stomp { 0%, 50%, 100% { transform:none; } 25% { transform:rotate(-7deg) translateY(-3%); } 75% { transform:rotate(7deg) translateY(-3%); } } @keyframes sum-squash { 30% { transform:scale(1.2, .78); } 65% { transform:scale(.9, 1.1); } } @keyframes sum-ha { from { transform:scale(1.12, 1.02) rotate(-3deg); } to { transform:scale(1.18, 1.1) rotate(3deg); } } @keyframes sum-boom { from { transform:scale(.3); } to { transform:scale(1.2); opacity:0; } }
   `;
   registerMicrogame({
@@ -66,15 +66,18 @@
       }
       function boom(x, y) { const b = mk("sum-boom", k.stage); b.style.left = `${x}px`; b.style.top = `${y}px`; ctx.later(() => b.remove(), 260); }
       const clear = () => k.stage.querySelectorAll(".wk-word").forEach((w) => w.remove()); // fast taps: one word at a time
-      let back = 0;
+      let back = 0, tip = null;
+      const noTip = () => { if (tip) tip.remove(); tip = null; };
+      // Only tapped once? Show a finger tapping him again and again (until the next tap)
+      const more = (s) => { noTip(); tip = window.WordKit.tapHint(ctx, s.el, sz); s.el.style.zIndex = 7; };
       function tap(s) {
         if (busy || done || ctx.ended || s.off) return;
-        const p0 = at(s); putMe(p0.x, p0.y + mz * 0.42); M.mood(me, "heave"); if (s.b === 0 && s.o.kind === "pic") ctx.say(s.o.spoken);
+        noTip(); const p0 = at(s); putMe(p0.x, p0.y + mz * 0.42); M.mood(me, "heave"); if (s.b === 0 && s.o.kind === "pic") ctx.say(s.o.spoken);
         if (!s.o.right) { bad(s); return; }
         s.b++; const id = ++back; boom(p0.x, p0.y - sz * 0.3); s.el.classList.remove("bump"); void s.el.offsetWidth; s.el.classList.add("bump"); putS(s);
         sweep(140 + s.b * 40, 380 + s.b * 90, 0.16, "sine", 0.28); noise(0.05, "lowpass", 700, 200, 0.4);
         if (s.b >= BUMPS) { out(s); return; }
-        clear(); k.word(TEXT.boing[(s.b - 1) % 4]); ctx.later(() => { if (id === back && !busy && !done) { putMe(home.x, home.y); M.mood(me, null); } }, 900);
+        clear(); k.word(TEXT.boing[(s.b - 1) % 4]); ctx.later(() => { if (id === back && !busy && !done) { putMe(home.x, home.y); M.mood(me, null); if (!ctx.demo) more(s); } }, 900);
       }
       function out(s) {
         busy = true; ctx.pauseTimer(6000); k.hit(); const p = at(s), dir = p.x < k.W / 2 ? -1 : 1;
@@ -95,7 +98,7 @@
           M.mood(me, null); ctx.say(S[n].prompt); ctx.pauseTimer(0); busy = false;
         }, 1200);
       }
-      function reveal() { sumos.forEach((s) => { if (s.o.right) s.el.classList.add("right"); else s.el.classList.add("off"); }); M.mood(me, "sad"); ctx.say(S[n].answer); }
+      function reveal() { noTip(); sumos.forEach((s) => { if (s.o.right) s.el.classList.add("right"); else s.el.classList.add("off"); }); M.mood(me, "sad"); ctx.say(S[n].answer); }
       k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!done) ctx.say(S[n].prompt); });
       ctx.onTimeout(() => { done = true; reveal(); });
       show(k, S[0]); deal(); const stop = k.fit(layout); ctx.say(S[0].prompt); ctx.reveal(k.card);

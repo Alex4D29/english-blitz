@@ -45,6 +45,9 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
   - [x] Genie Lamp: rub the lamp with the missing letter; a wrong one: the genie has a smelly sock (built 2026-12-26, try it on the iPad)
   - [x] Monster School Photo: swap the muddled monsters until the word is right, then CHEESE!; out of time: a disaster photo (built 2026-12-26, try it on the iPad)
   - [x] Wrecking Ball (built 2026-12-26, try it on the iPad): smash the wrong spellings, leave the right one; a cross granny pops out if you smash the right one. Make every wrong spelling in advance and check the list (no real words, no rude ones); sight words by hand
+- [ ] **TAP TAP TAP! hint in the other keep-tapping games** (you, 2026-12-26; it is in Sumo Smash): if a child taps once and stops, a finger taps away on the thing (`WordKit.tapHint` in js/wordkit.js).
+  - [ ] Treasure Dig
+  - [ ] Check for others where one thing needs lots of taps
 - [x] **4 general games** (you, 2026-12-26: fun themes, no rhyming or spelling): Sushi Train, Sumo Smash, Fire Rescue, Vacuum Monster (built 2026-12-26, try them on the iPad)
 - [ ] **Art for the other Explore places.** Each needs prompts and layout pictures first, then your paintings, then into the game:
   - [ ] Phonics Farm (6 screens)

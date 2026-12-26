@@ -1,6 +1,7 @@
 // WORDKIT: what the newer rhyming and spelling games share (2026-12-25), so each game file is only its own scene.
 //   shell(ctx, { css, id, need, misses })  the card, the ★ / ✕ pips and the stage
 //   show(k, C) / label(el, o, w, h)        a choice game's card, and an answer fitted into a box
+//   tapHint(ctx, parent, size)             "TAP TAP TAP!" on something that needs more taps
 //   drag(k, el, { can, start, move, end }) dragging, in stage px; end(x, y, moved): not moved = a tap
 //   rub(k, { tool, at, on, … })            rubbing things on the stage
 //   slicer(k, ctx, { at, need, cut, … })   slicing things on the stage
@@ -31,6 +32,8 @@
   .wk-rub { position:absolute; display:none; height:0; transform:translateX(-50%); z-index:19; pointer-events:none; }
   .wk-rub .arr { position:absolute; left:0; right:0; top:-26px; height:52px; background:#111; clip-path:polygon(0 50%, 18% 0, 18% 30%, 82% 30%, 82% 0, 100% 50%, 82% 100%, 82% 70%, 18% 70%, 18% 100%); } .wk-rub .arr::after { content:""; position:absolute; inset:7px 9px; background:#ffe95c; clip-path:inherit; }
   .wk-rub .mv { position:absolute; left:50%; top:0; animation:wk-rub .45s ease-in-out infinite alternate; } .wk-rub .mv > div { visibility:visible !important; }
+  .wk-tap { position:absolute; left:0; right:0; z-index:19; text-align:center; pointer-events:none; } .wk-tap i { display:block; font-style:normal; font-size:calc(var(--tz) * .34); line-height:1; animation:wk-tap .16s ease-in infinite alternate; } .wk-tap b { display:inline-block; margin:0 -20%; padding:2px .5em; background:#ffe95c; color:#111; border:4px solid #111; border-radius:12px; font-size:clamp(12px, calc(var(--tz) * .13), 30px); white-space:nowrap; animation:wk-pulse .32s ease-in-out infinite alternate; }
+  @keyframes wk-tap { from { transform:translateY(22%); } to { transform:translateY(-6%) scale(.92); } } @keyframes wk-pulse { to { transform:scale(1.1); } }
   @keyframes wk-rub { from { left:24%; } to { left:76%; } }
   .wk-me { position:absolute; pointer-events:none; }
   @media (max-width:480px) { .wk-top { padding-left:42px; gap:8px; } .wk-card { font-size:30px; padding:4px 8px; gap:6px; } .wk-slot { width:34px; height:42px; font-size:28px; } }
@@ -90,6 +93,11 @@
     k.card.textContent = t;
     k.card.style.fontSize = t.length > 2 ? `${Math.max(22, Math.min(40, 190 / t.length))}px` : "";
     if (anim) k.card.animate([{ scale: 0.4 }, { scale: 1.25, offset: 0.6 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
+  }
+  // For games where one thing needs tapping again and again: a child stopped, so a finger taps away on it, "TAP TAP TAP!".
+  // parent: the thing (positioned), size: its width in px. Remove the returned element at the next tap.
+  function tapHint(ctx, parent, size) {
+    css("wk-css", CSS); const d = mk("wk-tap", parent, "<i>👆</i><b>TAP TAP TAP!</b>"); d.style.setProperty("--tz", `${size}px`); ctx.say("Tap, tap, tap!"); return d;
   }
   function label(el, o, w, h) {
     if (el.dataset.t !== o.text) { el.dataset.t = o.text; el.textContent = o.text; }
@@ -223,5 +231,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, show, label, drag, rub, rubHint, slicer, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, slicer, sayInTurn, spell, mk, EYES };
 })();
