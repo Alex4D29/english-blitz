@@ -134,4 +134,8 @@ window.GAME_FILES = [
   "hungry-frog",
   "dino-twins",
   "wrecking-ball",
+  "sushi-train",
+  "sumo-smash",
+  "fire-rescue",
+  "vacuum-monster",
 ];

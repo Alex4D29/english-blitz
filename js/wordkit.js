@@ -1,5 +1,6 @@
 // WORDKIT: what the newer rhyming and spelling games share (2026-12-25), so each game file is only its own scene.
 //   shell(ctx, { css, id, need, misses })  the card, the ★ / ✕ pips and the stage
+//   show(k, C) / label(el, o, w, h)        a choice game's card, and an answer fitted into a box
 //   drag(k, el, { can, start, move, end }) dragging, in stage px; end(x, y, moved): not moved = a tap
 //   rub(k, { tool, at, on, … })            rubbing things on the stage
 //   slicer(k, ctx, { at, need, cut, … })   slicing things on the stage
@@ -81,6 +82,18 @@
       win(ms) { ctx.freezeTimer(); ctx.later(() => ctx.win(), ms); },
     };
     return k;
+  }
+
+  // For the choice games (choiceSteps / choiceRows): the target on the card, and an answer fitted into a w x h box.
+  function show(k, C, anim) {
+    const t = C.listen ? C.target.text : C.cardText; // (sight words are always shown, not only said)
+    k.card.textContent = t;
+    k.card.style.fontSize = t.length > 2 ? `${Math.max(22, Math.min(40, 190 / t.length))}px` : "";
+    if (anim) k.card.animate([{ scale: 0.4 }, { scale: 1.25, offset: 0.6 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
+  }
+  function label(el, o, w, h) {
+    if (el.dataset.t !== o.text) { el.dataset.t = o.text; el.textContent = o.text; }
+    el.style.fontSize = `${Math.floor(o.kind === "pic" ? Math.min(w, h) * 0.62 : o.kind === "word" ? Math.min(h * 0.7, w / Math.max(2, o.text.length * 0.74)) : Math.min(w, h) * 0.74)}px`;
   }
 
   function drag(k, el, o) {
@@ -210,5 +223,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, drag, rub, rubHint, slicer, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, show, label, drag, rub, rubHint, slicer, sayInTurn, spell, mk, EYES };
 })();

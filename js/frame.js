@@ -1903,8 +1903,8 @@
   // PICK A GAME / TUTORIALS are grouped by what you DO (2026-12-08), A-Z inside each group, with a row of big
   // emoji buttons at the top that jump to each group. A game missing from here goes in MORE GAMES at the end.
   const GAME_GROUPS = [
-    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko", "snowball-fight", "seagull-snatch"] },
-    { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war", "tennis-rally", "bowling"] },
+    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko", "snowball-fight", "seagull-snatch", "fire-rescue"] },
+    { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war", "tennis-rally", "bowling", "sumo-smash"] },
     { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
     { id: "trace", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
     { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart", "surfs-up"] },
@@ -1913,7 +1913,7 @@
     { id: "rhyme", ico: "🎤", color: "#e0399b", games: ["rhyme-rap", "roll-over", "silly-soup", "rhyme-bubbles", "splash-slides", "muddy-pups", "rhyme-smoothie", "duck-shoot", "hungry-frog", "dino-twins"] },
     { id: "spell", ico: "🔤", color: "#2f9e44", games: ["star-path", "toilet-paper", "letter-swap", "spelling-sheep", "ketchup-splat", "sausage-chop", "pie-fight", "genie-lamp", "school-photo", "wrecking-ball"] },
     { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder", "ice-cream-tower"] },
-    { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze", "count-aboard"] },
+    { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze", "count-aboard", "sushi-train", "vacuum-monster"] },
     { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing", "light-up-night", "shadow-puppets", "ice-fishing"] },
   ];
   // A section heading (also the target of its jump button)
