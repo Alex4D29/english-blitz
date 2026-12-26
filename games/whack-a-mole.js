@@ -9,6 +9,8 @@
 // Faster speeds: moles stay up for less time, pop up more often, and more of
 // them can be up at once. Letter lists use a 3×3 field; word lists use 2×3 so
 // the moles are wide enough for "there".
+// On a wide screen (iPad landscape; you, 2026-12-27): 7 holes in a zigzag, 3 at the back and 4 at the front, so the
+// moles are big, with dirt mounds, a fence and flowers. Tall screens and Versus halves keep the three rows.
 (function () {
   const TEXT = {
     name: { en: "Whack-a-Mole" },
@@ -55,6 +57,7 @@
   const STRIKES = 3;  // wrong whacks to explode
   const SVG_NS = "http://www.w3.org/2000/svg";
 
+  const art = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`; // (a drawing as a background)
   const CSS = `
   .wm { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
   .wm-fx { position:absolute; inset:0; pointer-events:none; z-index:5; overflow:hidden; }
@@ -89,6 +92,15 @@
     cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; }
   .wm-pit { position:absolute; left:50%; bottom:4%; width:min(94%, calc(var(--ch) * 1.15)); height:24%; transform:translateX(-50%);
     border-radius:50%; background:#2a1708; border:5px solid #111; box-shadow:inset 0 8px 0 rgba(0,0,0,.45), 0 4px 0 rgba(0,0,0,.2); }
+  /* wide screens: 3 holes at the back, 4 at the front, zigzag */
+  .wm-field.wide { grid-template-columns:repeat(8, 1fr); grid-template-rows:repeat(2, 1fr); padding:7% 8px 8px; }
+  .wm-field.wide .wm-hole { grid-column-end:span 2; z-index:1; } .wm-field.wide .wm-hole:nth-of-type(n+4) { grid-row:2; } .wm-field.wide .wm-hole:nth-of-type(-n+3) { grid-row:1; }
+  .wm-field.wide .wm-hole:nth-of-type(1) { grid-column-start:2; } .wm-field.wide .wm-hole:nth-of-type(2) { grid-column-start:4; } .wm-field.wide .wm-hole:nth-of-type(3) { grid-column-start:6; }
+  .wm-field.wide .wm-hole:nth-of-type(4) { grid-column-start:1; } .wm-field.wide .wm-hole:nth-of-type(5) { grid-column-start:3; } .wm-field.wide .wm-hole:nth-of-type(6) { grid-column-start:5; } .wm-field.wide .wm-hole:nth-of-type(7) { grid-column-start:7; }
+  .wm-field.wide::before { content:""; position:absolute; left:0; right:0; top:0; height:17%; pointer-events:none; background:${art(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100"><rect width="60" height="100" fill="#9be0ff"/><path d="M0 40H60V52H0ZM0 72H60V84H0Z" fill="#f3e3c3" stroke="#111" stroke-width="4"/><path d="M10 104V30L30 8L50 30V104Z" fill="#fff6e0" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>`)} 0 0/auto 100% repeat-x; border-bottom:5px solid #111; }
+  .wm-field.wide::after { content:""; position:absolute; left:0; right:0; top:14%; height:11%; pointer-events:none; background:${art(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100"><g stroke="#111" stroke-width="5"><path d="M50 98V52M250 98V60" fill="none" stroke="#111" stroke-width="12"/><path d="M50 98V52M250 98V60" fill="none" stroke="#2f9a2a" stroke-width="6"/><g fill="#ff7ac0"><circle cx="50" cy="20" r="13"/><circle cx="70" cy="36" r="13"/><circle cx="62" cy="58" r="13"/><circle cx="38" cy="58" r="13"/><circle cx="30" cy="36" r="13"/></g><circle cx="50" cy="40" r="11" fill="#ffe14d"/><g fill="#fff"><circle cx="250" cy="28" r="13"/><circle cx="270" cy="44" r="13"/><circle cx="262" cy="66" r="13"/><circle cx="238" cy="66" r="13"/><circle cx="230" cy="44" r="13"/></g><circle cx="250" cy="48" r="11" fill="#ffb52e"/></g></svg>`)} 0 0/auto 100% repeat-x; }
+  .wm-field.wide .wm-hole::before { content:""; position:absolute; left:50%; bottom:0; width:min(97%, calc(var(--ch) * 1.3)); height:33%; transform:translateX(-50%); background:#8a5a2b; border:5px solid #111; border-radius:48% 52% 50% 50% / 62% 58% 42% 42%; box-sizing:border-box; }
+  .wm-field.wide .wm-pit { bottom:8%; height:20%; width:min(87%, calc(var(--ch) * 1.1)); }
   .wm-clip { position:absolute; left:-6%; right:-6%; top:-6%; bottom:16%; overflow:hidden; pointer-events:none; }
 
   /* ---- the mole ---- */
@@ -284,8 +296,9 @@
       fx.className = "wm-fx";
       wrap.append(top, field, fx);
       ctx.root.appendChild(wrap);
-      const holes = [];
-      for (let i = 0; i < cols * rows; i++) {
+      const WIDE = 7, all = []; // every hole there is; `holes` are the ones on the lawn now (see measure)
+      let holes = all;
+      for (let i = 0; i < Math.max(WIDE, cols * rows); i++) {
         const el = document.createElement("button");
         el.className = "wm-hole";
         el.setAttribute("aria-label", TEXT.holeLabel(""));
@@ -301,7 +314,7 @@
         const h = { el, boss, word: el.querySelector(".wm-word"), item: null, state: "empty", token: 0 };
         el.addEventListener("click", (e) => { if (e.detail === 0) whack(h, null); }); // keyboard / assistive
         field.appendChild(el);
-        holes.push(h);
+        all.push(h);
       }
 
       // One pointer handler for the whole lawn, so misses still swing the mallet.
@@ -327,10 +340,15 @@
         return Math.max(0.5, widest / 100);
       }
       function measure() {
+        const wide = field.clientWidth > field.clientHeight * 1.25, n = wide ? WIDE : cols * rows;
+        if (holes.length !== n) all.slice(n).forEach((h) => { if (h.state !== "empty") hide(h); });
+        holes = all.slice(0, n);
+        field.classList.toggle("wide", wide);
+        all.forEach((h, i) => { h.el.style.display = i < n ? "" : "none"; });
         const r = holes[0].el.getBoundingClientRect();
         cw = r.width; ch = r.height;
-        mw = Math.max(40, Math.min(cw * 0.86, ch * (square ? 0.95 : 1.25)));
-        const bellyW = mw * 0.82 - 18, bellyH = ch * 0.85 * 0.46 - 8;
+        mw = Math.max(40, Math.min(cw * (wide ? 0.95 : 0.86), ch * (square ? 0.95 : 1.25)));
+        const bellyW = mw * 0.82 - 24, bellyH = ch * 0.85 * 0.46 - 8;
         const fs = Math.max(12, Math.min(bellyH * 0.82, bellyW / textRatio()));
         field.style.setProperty("--ch", `${ch}px`);
         field.style.setProperty("--mw", `${mw}px`);
@@ -587,7 +605,7 @@
         rival = document.createElement("div");
         rival.className = "wm-rival";
         rival.appendChild(rv.el("var(--bbs)"));
-        fx.style.setProperty("--bbs", `${Math.max(44, Math.min(mw * 0.95, 110))}px`);
+        fx.style.setProperty("--bbs", `${Math.max(44, Math.min(mw * 0.95, field.classList.contains("wide") ? 160 : 110))}px`);
         fx.appendChild(rival);
         rival.style.transition = "none";
         bossTo(ctx.pick(holes));

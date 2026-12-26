@@ -48,7 +48,9 @@
           const el = mk("wrk-h up", k.stage, `<div class="in"><div class="chim"></div><div class="roof"></div><div class="wall"></div>${EYES}<div class="mouth"></div><div class="sgn"><span></span></div></div>`), w = { el, t, i, ok: t === s.text, c: cols[i % 4] };
           el.style.setProperty("--c", w.c); el.querySelector(".sgn span").textContent = t; el.setAttribute("aria-label", t); el.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(w); }); return w;
         });
-        size(); busy = false; ctx.pauseTimer(0); ctx.say(sayOf(s));
+        size(); if (!n) { busy = false; ctx.pauseTimer(0); ctx.say(sayOf(s)); return; }
+        // The next word: big in the middle first, like at the start, and the clock waits.
+        const ms = ctx.showAgain(k.card); ctx.pauseTimer(ms + 200); ctx.say(sayOf(s)); ctx.later(() => { if (!done && !ctx.ended) { busy = false; ctx.pauseTimer(0); } }, ms);
       }
       function hit(w) {
         if (busy || done || ctx.ended || w.down) return;
