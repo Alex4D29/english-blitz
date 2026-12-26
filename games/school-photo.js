@@ -81,7 +81,9 @@
             } });
           return m;
         });
-        size(); busy = false; ctx.pauseTimer(0); ctx.say(sayOf(it));
+        size(); if (!n) { busy = false; ctx.pauseTimer(0); ctx.say(sayOf(it)); return; }
+        // The next word: big in the middle first, like at the start (as in Letter Swap Wizard), and the clock waits.
+        const ms = ctx.showAgain(k.card); ctx.pauseTimer(ms + 200); ctx.say(sayOf(it)); ctx.later(() => { if (!done && !ctx.ended) { busy = false; ctx.pauseTimer(0); } }, ms);
       }
       function pick(m) { if (sel) sel.el.classList.remove("sel"); sel = m; if (m) m.el.classList.add("sel"); }
       function swap(i, j) {

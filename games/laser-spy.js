@@ -37,9 +37,9 @@
   .lsr-doors { position:absolute; left:0; right:0; top:0; height:30%; z-index:3; display:flex; justify-content:space-around; align-items:flex-end; }
   .lsr-door { position:relative; width:var(--dw); height:92%; background:linear-gradient(90deg, #9aa7bd, #d6dde9 50%, #9aa7bd); border:5px solid #111; border-bottom:none; border-radius:14px 14px 0 0;
     display:flex; align-items:center; justify-content:center; transform-origin:0 50%; transition:transform .5s ease-in; }
-  .lsr-door::before { content:""; position:absolute; right:12%; top:50%; width:14%; aspect-ratio:1; border:4px solid #111; border-radius:50%; background:#ffd400; }
-  .lsr-door b { background:#fff; color:#111; border:4px solid #111; border-radius:12px; padding:0 6px; min-width:60%; text-align:center; font-size:calc(var(--dw) * .5); line-height:1.15; white-space:nowrap; }
-  .lsr-door.right { transform:perspective(300px) rotateY(-70deg); }
+  .lsr-door::before { content:""; position:absolute; right:8%; bottom:7%; width:min(14%, 26px); aspect-ratio:1; border:4px solid #111; border-radius:50%; background:#ffd400; }
+  .lsr-door b { background:#fff; color:#111; border:4px solid #111; border-radius:12px; padding:0 .15em; min-width:60%; max-width:98%; box-sizing:border-box; margin-bottom:8%; text-align:center; font-size:var(--fs); line-height:1.15; white-space:nowrap; }
+  .lsr-door.right { transform:perspective(calc(var(--dw) * 4)) rotateY(-55deg); }
   .lsr-door.right b { background:#7dff9a; }
   .lsr-door.bad b { background:#ff8a99; }
   .lsr-door.dim { opacity:.45; }
@@ -120,7 +120,6 @@
         el.className = "lsr-door";
         const b = document.createElement("b");
         b.textContent = o.text;
-        if (o.kind === "word") b.style.fontSize = `calc(var(--dw) * ${Math.min(0.42, 1.3 / Math.max(2, o.text.length * 0.62))})`;
         el.appendChild(b);
         doorRow.appendChild(el);
         return { o, el };
@@ -154,7 +153,11 @@
         W = hall.clientWidth; H = hall.clientHeight;
         mz = Math.max(38, Math.min(W * 0.13, H * 0.095, 62));
         hall.style.setProperty("--mz", `${mz}px`);
-        hall.style.setProperty("--dw", `${Math.max(46, Math.min(W / N - 16, H * 0.14, 90))}px`);
+        // Big doors, and the answers as big as fits inside them (measured, so "yellow" never sticks out of its door).
+        const dw = Math.max(46, Math.min(W / N - 10, H * 0.42, 280)), signs = doors.map((s) => s.el.querySelector("b"));
+        hall.style.setProperty("--dw", `${dw}px`); hall.style.setProperty("--fs", "40px");
+        const widest = Math.max(...signs.map((b) => { b.style.cssText = "flex:none;min-width:0;max-width:none"; const w = b.offsetWidth - 20; b.style.cssText = ""; return w; })) / 40;
+        hall.style.setProperty("--fs", `${Math.max(12, Math.min((dw * 0.94 - 20) / (Math.max(0.4, widest) + 0.3), H * 0.13, dw * 0.55))}px`);
         // spread the lasers evenly between the start and the doors
         const a = goalY() + mz * 0.7, b = startY() - mz * 0.8;
         lasers.forEach((l, i) => { l.y = a + (b - a) * (K === 1 ? 0.5 : i / (K - 1)); l.el.style.top = `${l.y}px`; });
