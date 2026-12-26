@@ -28,23 +28,23 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 - [ ] **ABC Town paintings into the game.** Market, Playground, Funfair and Town square are painted (`Pictures/English Dash pictures/backgrounds/abc-town`). Run `tools/make-bg.py`, add them to `ART` in js/explore.js, and check the road, houses and characters line up on each screen.
 - [ ] **Woods painting (W to Z).** Not in the folder yet on 2026-12-25; the prompt is in ART-PROMPTS.md.
 - [ ] **Push the new ABC Town** (Playground, Funfair, Town square: built and tested on the PC 2026-12-25, not committed yet), then try it on the iPad.
-- [ ] **5 more rhyming games** (ideas picked together 2026-12-26):
+- [x] **5 more rhyming games** (ideas picked together 2026-12-26):
   - [x] Muddy Pups: rub the pup that rhymes until it's clean (built 2026-12-26, try it on the iPad)
   - [x] Rhyme Smoothie: slice the flying fruits that rhyme, into a blender; a wrong one squirts the screen (built 2026-12-26, try it on the iPad)
   - [x] Duck Shoot: squirt the funfair ducks that rhyme; a wrong one squirts you back (built 2026-12-26, try it on the iPad)
-  - [ ] Hungry Frog: tap the flies that rhyme; a wrong one is a wasp and his tongue swells up
-  - [ ] Dino Twins: open two eggs at a time, a rhyming pair hatches twins (3 pairs, show the pictures first)
+  - [x] Hungry Frog: tap the flies that rhyme; a wrong one is a wasp and his tongue swells up (built 2026-12-26, try it on the iPad)
+  - [x] Dino Twins: open two eggs at a time, a rhyming pair hatches twins (3 pairs, show the pictures first) (built 2026-12-26, try it on the iPad)
 - [ ] **Rub hint in the older rubbing games** (you, 2026-12-26: it "worked perfectly" in Genie Lamp): if a child only taps, show the tool sliding over the arrow and say "Rub, rub, rub!" (`WordKit.rubHint` in js/wordkit.js).
   - [ ] Window Wiper
   - [ ] Scratch and Sniff
   - [ ] Fossil Dig
   - [ ] Tickle Tummy
-- [ ] **5 more spelling games** (ideas picked together 2026-12-26):
+- [x] **5 more spelling games** (ideas picked together 2026-12-26):
   - [x] Sausage Chop: chop the extra letters off the word (built 2026-12-26, try it on the iPad)
   - [x] Pie Fight: throw pies at the clowns in spelling order (built 2026-12-26, try it on the iPad)
   - [x] Genie Lamp: rub the lamp with the missing letter; a wrong one: the genie has a smelly sock (built 2026-12-26, try it on the iPad)
   - [x] Monster School Photo: swap the muddled monsters until the word is right, then CHEESE!; out of time: a disaster photo (built 2026-12-26, try it on the iPad)
-  - [ ] Wrecking Ball: smash the wrong spellings, leave the right one; a cross granny pops out if you smash the right one. Make every wrong spelling in advance and check the list (no real words, no rude ones); sight words by hand
+  - [x] Wrecking Ball (built 2026-12-26, try it on the iPad): smash the wrong spellings, leave the right one; a cross granny pops out if you smash the right one. Make every wrong spelling in advance and check the list (no real words, no rude ones); sight words by hand
 - [ ] **Art for the other Explore places.** Each needs prompts and layout pictures first, then your paintings, then into the game:
   - [ ] Phonics Farm (6 screens)
   - [ ] 3 Letter Lake (4 screens)

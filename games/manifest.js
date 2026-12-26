@@ -131,4 +131,7 @@ window.GAME_FILES = [
   "school-photo",
   "rhyme-smoothie",
   "duck-shoot",
+  "hungry-frog",
+  "dino-twins",
+  "wrecking-ball",
 ];
