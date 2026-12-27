@@ -70,7 +70,7 @@
     picks.forEach((p) => { p.big = p.key !== p.key.toLowerCase(); p.name = `${p.big ? "Big" : "little"} ${p.sound = p.name}`; });
     const k = shell(ctx, { id, css, need: picks.length, misses: 0 }); k.wrap.classList.add("trc");
     const host = mk("trc-host", k.stage);
-    let own = [], look = 0, shown = 0, n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null;
+    let own = [], look = 0, shown = 0, n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null, open = null;
     const a = {
       ctx, k, host, mk, speed, cur: null, box: { x: 0, y: 0, w: 0, h: 0, s: 1 }, total: picks.length,
       face(parent, cls = "") { return mk(`trc-face ${cls}`, parent, `${EYES}<div class="mo"></div>`); },
@@ -143,7 +143,7 @@
       if (a.cur.strokes.every(isDone)) finish();
     }
     k.stage.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); if (c || busy || over || ctx.ended) return; hush();
+      e.preventDefault(); if (c || over || ctx.ended) return; if (busy && open && skin.hurry && skin.hurry()) open(); if (busy) return; hush(); // (skin.hurry: an eager child can write before the entrance is over)
       const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, st: null }; tool.style.visibility = "visible"; tool.classList.add("on"); if (a.free) { clearTimeout(look); own.push([]); }
       try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
       go(p.x, p.y);
@@ -206,7 +206,7 @@
       n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })); load(p, strokes); a.keep = null; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
       card(p, p.big ? "BIG" : "little"); gG.style.display = "";
       const ms = skin.next(n); fit(); if (skin.asks) skin.asks(p.big, p.name, p.key, n); else ctx.say(p.name);
-      ctx.later(() => { if (over) return; busy = false; idle = performance.now(); mark(); if (n || skin.free) ctx.pauseTimer(0); }, ms);
+      const go1 = open = () => { if (over || open !== go1) return; open = null; busy = false; idle = performance.now(); mark(); if (n || skin.free) ctx.pauseTimer(0); }; ctx.later(go1, ms);
     }
     function finish() {
       busy = true; lift(); hush(); wipe.hidden = true; a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();
