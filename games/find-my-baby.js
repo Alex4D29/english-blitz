@@ -6,6 +6,9 @@
 // Wrong baby: the monster shakes its head, the baby is tossed back, and the
 // real baby glows. Dropping a baby anywhere else just lets it go (no penalty).
 // Tapping a baby makes it cry its letter name; tapping the monster repeats the prompt.
+// Three families (2026-12-27: one was over after a single drag). Each reunited pair waits by the swings, and
+// after the third all three families jump for joy. One wrong baby is allowed (a ✕), the second loses. The
+// clock stops while you can't drag. It all happens in a playground, with the babies in the sandpit.
 // Faster speeds add babies (5 at 1.5×, 6 at 2×) and make them wander faster.
 (function () {
   const TEXT = {
@@ -16,12 +19,12 @@
       steps: [
         ["😭", "A big capital-letter monster has lost its baby, like big M."],
         ["🔍", "Find its baby: the small letter that matches. Big M's baby is little m."],
-        ["👆", "Drag the baby up to the big monster."],
+        ["👆", "Drag the baby up to the big monster. Bring 3 babies home!"],
       ],
       tips: [
         "Tap a baby to hear its letter. Tap the big monster to hear it again.",
         "Watch out for look-alikes, like m, n and w.",
-        "Dropping a baby somewhere else is OK. Just try again.",
+        "Dropping a baby somewhere else is OK, but two wrong babies and you lose.",
         "When the game speeds up, there are more babies and they move faster.",
       ],
     } },
@@ -34,14 +37,49 @@
     babyLabel: (spoken) => `Baby ${spoken}`,
   };
 
-  const MONSTER_COLOR = "#b04dff";
+  const ROUNDS = 3, MISSES = 2;
+  const MONSTER_COLORS = ["#b04dff", "#ff6a3d", "#00a88f"];
+  const PARK = '<svg class="mb-park" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1000" height="500" fill="#9be3ff"/>' +
+    '<g fill="#fff"><ellipse cx="240" cy="70" rx="66" ry="22"/><ellipse cx="270" cy="54" rx="38" ry="24"/><ellipse cx="720" cy="90" rx="60" ry="20"/></g>' +
+    '<path d="M0 300 Q250 210 520 290 T1000 250 V500 H0 Z" fill="#b5e878" stroke="#111" stroke-width="5"/>' +
+    '<g stroke="#111" stroke-width="5"><path d="M960 320 V250" stroke-width="16"/><circle cx="960" cy="212" r="52" fill="#4fbf4a"/></g>' +
+    '<g fill="none" stroke="#111" stroke-width="15" stroke-linecap="round"><path d="M120 390 L160 200 H330 L370 390"/></g><g fill="none" stroke="#ff4d6d" stroke-width="7" stroke-linecap="round"><path d="M120 390 L160 200 H330 L370 390"/></g>' +
+    '<g class="swing" stroke="#111" stroke-width="4"><path d="M205 202 V330 M285 202 V330"/><rect x="194" y="328" width="102" height="13" rx="5" fill="#ffd400"/></g>' +
+    '<g stroke="#111" stroke-width="6" stroke-linejoin="round"><path d="M812 390 V200 M872 390 V200 M812 240 H872 M812 280 H872 M812 320 H872 M812 360 H872" fill="none" stroke-width="8"/>' +
+    '<path d="M806 196 H878 V214 H806 Z" fill="#ffd400"/><path d="M810 206 C740 240 720 350 640 372 V392 C750 384 770 270 816 236 Z" fill="#1e9bff"/></g>' +
+    '<rect y="386" width="1000" height="114" fill="#7ed04f"/><path d="M0 386 H1000" stroke="#111" stroke-width="5"/></svg>';
   const BABY_COLORS = ["#ff2e3b", "#1e6bff", "#1fd65f", "#ff8a00", "#ff4fb3", "#00c2c7", "#ffd400"];
 
   const CSS = `
-  .mb { position:absolute; inset:0; overflow:hidden; touch-action:none; }
+  .mb { position:absolute; inset:0; overflow:hidden; touch-action:none; background:#7ed04f; border:5px solid #111; border-radius:18px; box-sizing:border-box; --mc:#b04dff; }
+  .mb-park { position:absolute; left:0; top:0; width:100%; height:56%; }
+  .mb-park .swing { transform-box:view-box; transform-origin:245px 202px; animation:mb-swing 1.5s ease-in-out infinite alternate; }
+  .mb-pips { position:absolute; left:10px; top:10px; z-index:6; display:flex; flex-direction:column; gap:5px; }
+  .mb-pips div { display:flex; gap:5px; }
+  .mb-pip { width:32px; height:32px; box-sizing:border-box; border:3px dashed rgba(0,0,0,.45); border-radius:50%; background:rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; color:#fff; }
+  .mb-pip.on { background:#ffe14d; border:3px solid #111; } .mb-pip.miss { background:#e8173c; border:3px solid #111; }
+  .mb-fam { --F:min(21vw, 15vh); position:absolute; bottom:50%; width:var(--F); height:var(--F); z-index:3; animation:mb-arrive .4s cubic-bezier(.2,1.7,.4,1) both; }
+  .mb-fam.f0 { left:12%; } .mb-fam.f1 { right:12%; }
+  .mb { container-type:size; }
+  @container (max-width: 700px) { .mb-fam { --F:min(15cqw, 13cqh); } .mb-fam.f0 { left:1%; } .mb-fam.f1 { right:6%; } .mb .mb-bubble { left:62%; top:-46%; } } /* phones and Versus halves: clear of the mum */
+  .mb-fam > div { position:absolute; bottom:0; }
+  .mb-fam .mum { left:0; width:100%; height:100%; font-size:var(--F); }
+  .mb-fam .kid { right:-34%; width:55%; height:55%; font-size:calc(var(--F) * .55); }
+  .mb-fam .in { position:absolute; inset:0; animation:mb-jump .8s ease-in-out infinite; }
+  .mb-fam .kid .in { animation-delay:-.4s; }
+  .mb-fam .mb-tear { display:none; }
+  .mb-fam .mb-brow { top:-40%; transform:none !important; }
+  .mb-fam .mb-mouth { animation:none; border-radius:15% 15% 50% 50% / 10% 10% 90% 90%; }
+  .mb.party .mb-fam .in { animation-duration:.4s; }
+  .mb.away .mb-mon { transition:transform .25s ease-in, opacity .25s; transform:scale(.2); opacity:0; }
+  .mb-mon.arrive { animation:mb-arrive .4s cubic-bezier(.2,1.7,.4,1) both; }
+  .mb-baby.bye { transition:opacity .25s; opacity:0; }
+  .mb-baby.arrive .mb-baby-body { animation:mb-arrive .4s cubic-bezier(.2,1.7,.4,1) both; }
+  @keyframes mb-arrive { from { transform:scale(.1); } }
+  @keyframes mb-swing { from { transform:rotate(-13deg); } to { transform:rotate(13deg); } }
   .mb-top { position:absolute; left:0; right:0; top:0; height:50%; display:flex; align-items:flex-end; justify-content:center; padding-bottom:2%; }
-  .mb-ground { position:absolute; left:4%; right:4%; top:50%; bottom:2%; border-radius:28px;
-    background:rgba(255,255,255,.22); border:4px dashed rgba(17,17,17,.25); }
+  .mb-ground { position:absolute; left:4%; right:4%; top:52%; bottom:3%; border-radius:28px;
+    background:radial-gradient(circle, rgba(190,130,50,.4) 0 2px, transparent 3px) 0 0 / 34px 30px, #ffe2a0; border:12px solid #c98a4b; outline:4px solid #111; box-shadow:inset 0 0 0 4px #111; box-sizing:border-box; }
 
   .mb-mon { --S:min(46vw, 27vh); position:relative; width:var(--S); height:var(--S); font-size:var(--S); cursor:pointer; touch-action:manipulation; }
   .mb-mon-body { position:absolute; inset:0; transform-origin:50% 90%; animation:mb-sob 1.1s ease-in-out infinite; }
@@ -71,7 +109,7 @@
     border:.025em solid #111; border-radius:50% 50% 20% 20% / 90% 90% 10% 10%; overflow:hidden; animation:mb-wail .55s ease-in-out infinite alternate; }
   .mb-mouth::after { content:""; position:absolute; left:25%; right:25%; bottom:-10%; height:40%; background:#ff5c8a; border-radius:50% 50% 0 0; }
   .mb-feet { position:absolute; left:20%; right:20%; top:82%; height:.13em; display:flex; justify-content:space-between; z-index:1; }
-  .mb-foot { width:.24em; height:.13em; background:${MONSTER_COLOR}; border:.025em solid #111; border-radius:50% 50% 30% 30%; box-shadow:0 .02em 0 #111; }
+  .mb-foot { width:.24em; height:.13em; background:var(--mc); border:.025em solid #111; border-radius:50% 50% 30% 30%; box-shadow:0 .02em 0 #111; }
 
   .mb-bubble { position:absolute; left:100%; top:8%; z-index:4; font-size:.2em; padding:.15em .25em; background:#fff; border:.07em solid #111;
     border-radius:.5em; box-shadow:0 .08em 0 #111; line-height:1; animation:mb-bob .8s ease-in-out infinite alternate; white-space:nowrap; }
@@ -118,7 +156,7 @@
   @keyframes mb-hop    { 40% { transform:translateY(-25%) scale(1.15); } }
   @keyframes mb-glow   { from { transform:scale(1); filter:drop-shadow(0 0 0 #fff); } to { transform:scale(1.2); filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #fff); } }
   @media (prefers-reduced-motion: reduce) {
-    .mb-mon-body, .mb-pupil, .mb-tear, .mb-mouth, .mb-bubble, .mb-baby .mb-baby-body { animation:none !important; }
+    .mb-park .swing, .mb-fam, .mb-fam .in, .mb-mon.arrive, .mb-mon-body, .mb-pupil, .mb-tear, .mb-mouth, .mb-bubble, .mb-baby .mb-baby-body { animation:none !important; }
     .mb-tear { opacity:1; }
   }`;
 
@@ -145,7 +183,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter"],
-    duration: 7000,
+    duration: 16000,      // 3 babies (the reunions don't count)
     input: "drag",
     tutorial: true, // has a ctx.tutorial script
 
@@ -158,17 +196,19 @@
       let done = false;
       let drag = null;
 
-      const target = ctx.items[0];
       const n = Math.min(speed >= 2 ? 6 : speed >= 1.5 ? 5 : 4, ctx.items.length);
-      const options = ctx.shuffle(ctx.pickOptions(target, n));
+      // Every round is made now, so the two halves of Versus get the same ones.
+      const rounds = ctx.choiceSteps(ROUNDS, 2).map((s) => ({ target: s.target, options: ctx.shuffle(ctx.pickOptions(s.target, n)) }));
+      let round = 0, misses = 0, busy = false;
+      let target = rounds[0].target;
       const spoken = (it) => it.say || it.text.toUpperCase(); // letter *names*: TTS reads "a" as "uh"
-      const big = target.text.toUpperCase();
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
       wrap.className = "mb";
-      wrap.innerHTML = `
+      wrap.innerHTML = `${PARK}
         <div class="mb-ground"></div>
+        <div class="mb-pips"><div>${'<span class="mb-pip"></span>'.repeat(ROUNDS)}</div><div>${'<span class="mb-pip"></span>'.repeat(MISSES)}</div></div>
         <div class="mb-top">
           <div class="mb-mon" role="button" tabindex="0">
             <div class="mb-mon-body">
@@ -180,16 +220,20 @@
         </div>`;
       const mon = wrap.querySelector(".mb-mon");
       const monGlyph = mon.querySelector(".mb-glyph");
-      monGlyph.textContent = big;
-      monGlyph.style.color = MONSTER_COLOR;
-      mon.setAttribute("aria-label", TEXT.monsterLabel(spoken(target)));
+      function showMum() {
+        monGlyph.textContent = target.text.toUpperCase();
+        monGlyph.style.color = MONSTER_COLORS[round];
+        wrap.style.setProperty("--mc", MONSTER_COLORS[round]);
+        mon.setAttribute("aria-label", TEXT.monsterLabel(spoken(target)));
+      }
+      showMum();
       const monLooks = [...mon.querySelectorAll(".mb-look")];
       const ground = wrap.querySelector(".mb-ground");
       ctx.root.appendChild(wrap);
       ctx.later(() => ctx.hint(ground, mon, { noWord: true }), 80); // 👆 just the finger, from the babies up to the monster
 
       const colors = ctx.shuffle(BABY_COLORS.slice());
-      const babies = options.map((item, i) => {
+      const bring = (options) => options.map((item, i) => {
         const el = document.createElement("div");
         el.className = "mb-baby";
         el.setAttribute("role", "button");
@@ -208,10 +252,11 @@
         el.addEventListener("pointercancel", cancel);
         el.addEventListener("lostpointercapture", cancel);
         el.addEventListener("keydown", (e) => {
-          if ((e.key === "Enter" || e.key === " ") && !done) { e.preventDefault(); deliver(b); }
+          if ((e.key === "Enter" || e.key === " ") && !done && !busy) { e.preventDefault(); deliver(b); }
         });
         return b;
       });
+      let babies = bring(rounds[0].options);
 
       const replay = (e) => { if (e) e.preventDefault(); if (!done) ctx.say(TEXT.prompt(spoken(target))); };
       mon.addEventListener("pointerdown", replay);
@@ -224,7 +269,7 @@
         return { x: r.left - w.left, y: r.top - w.top, w: r.width, h: r.height };
       }
       function bounds() {
-        const g = rel(ground), half = babies[0].el.offsetWidth * 0.5;
+        const g = rel(ground), half = babies[0].el.offsetWidth * 0.5 + 10;
         return { x0: g.x + half, x1: g.x + g.w - half, y0: g.y + half + 10, y1: g.y + g.h - half };
       }
       function place(b) { b.el.style.transform = `translate(${b.x}px, ${b.y}px)`; }
@@ -243,10 +288,11 @@
       }
 
       // Spread the babies over a grid of cells so nobody starts on top of anybody.
+      const baseSpeed = (reduceMotion ? 0 : 38) * speed; // px/s
+      function spread() {
       const B0 = bounds();
       const cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols);
       const cells = ctx.shuffle([...Array(cols * rows).keys()]);
-      const baseSpeed = (reduceMotion ? 0 : 38) * speed; // px/s
       babies.forEach((b, i) => {
         const c = cells[i], cx = c % cols, cy = Math.floor(c / cols);
         b.x = B0.x0 + (B0.x1 - B0.x0) * ((cx + 0.3 + Math.random() * 0.4) / cols);
@@ -256,6 +302,8 @@
         b.vy = Math.sin(a) * baseSpeed;
         place(b);
       });
+      }
+      spread();
 
       // ---------- Wandering ----------
       let last = performance.now();
@@ -303,7 +351,7 @@
       // ---------- Dragging ----------
       function grab(e, b) {
         e.preventDefault();
-        if (done || drag || ctx.ended || !b.free) return;
+        if (done || busy || drag || ctx.ended || !b.free) return;
         try { b.el.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
         const w = wrap.getBoundingClientRect();
         drag = { b, id: e.pointerId, ox: b.x - (e.clientX - w.left), oy: b.y - (e.clientY - w.top), sx: e.clientX, sy: e.clientY, moved: false };
@@ -355,13 +403,19 @@
 
       // ---------- Reunion ----------
       function deliver(b) {
-        if (done || ctx.ended) return;
-        done = true;
+        if (done || busy || ctx.ended) return;
+        busy = true;
+        ctx.pauseTimer(6000); // the clock stops until you can drag again
         release(b);
         const m = rel(mon);
         if (b.item === target) {
-          ctx.win();
           b.free = false;
+          const pip = wrap.querySelector(".mb-pips").children[0].children[round];
+          pip.classList.add("on");
+          pip.textContent = "👶";
+          const last = round === ROUNDS - 1;
+          if (last) { done = true; ctx.win(); wrap.classList.add("party"); }
+          else later(nextFamily, 1250);
           const tx = m.x + m.w * 1.02, ty = m.y + m.h * 0.78; // tucked in beside the big letter
           glide(b, tx, ty, 260, 0.75);
           wrap.classList.add("happy");
@@ -373,15 +427,55 @@
             ctx.say(TEXT.found);
           }, 260);
         } else {
-          ctx.lose();
-          wrap.classList.add("nope");
+          const pip = wrap.querySelector(".mb-pips").children[1].children[misses++];
+          pip.classList.add("miss");
+          pip.textContent = "✕";
+          if (misses >= MISSES) { done = true; ctx.lose(); }
+          restartClass(wrap, "nope", 1050);
           noSound();
           ctx.say(TEXT.no);
-          // Toss the stranger back down, then point out the real baby.
+          // Toss the stranger back down. The first time you can try again; the second, point out the real baby.
           const B = bounds();
+          b.free = false;
           glide(b, B.x0 + Math.random() * (B.x1 - B.x0), B.y0 + (B.y1 - B.y0) * (0.4 + Math.random() * 0.6), 500, 1);
-          later(revealAnswer, 650);
+          later(() => {
+            if (done) { revealAnswer(); return; }
+            b.free = true;
+            busy = false;
+            ctx.pauseTimer(0);
+            ctx.say(TEXT.prompt(spoken(target)));
+          }, done ? 650 : 900);
         }
+      }
+      // The happy pair goes to wait by the swings (or the slide), and the next mum hops in with new babies.
+      function nextFamily() {
+        if (done) return;
+        const fam = document.createElement("div");
+        fam.className = `mb-fam f${round}`;
+        fam.innerHTML = `<div class="mum"><div class="in">${FACE}</div></div><div class="kid mb-baby-face"><div class="in">${FACE}</div></div>`;
+        const home = babies.find((x) => x.item === target), gs = fam.querySelectorAll(".mb-glyph");
+        gs[0].textContent = target.text.toUpperCase();
+        gs[0].style.color = MONSTER_COLORS[round];
+        gs[1].textContent = target.text.toLowerCase();
+        gs[1].style.color = home.el.querySelector(".mb-glyph").style.color;
+        wrap.appendChild(fam);
+        wrap.classList.add("away");
+        const old = babies;
+        old.forEach((x) => { x.free = false; x.el.classList.add("bye"); });
+        later(() => {
+          old.forEach((x) => x.el.remove());
+          round++;
+          target = rounds[round].target;
+          wrap.classList.remove("away", "happy", "near");
+          showMum();
+          restartClass(mon, "arrive", 450);
+          babies = bring(rounds[round].options);
+          babies.forEach((x) => restartClass(x.el, "arrive", 450));
+          spread();
+          tone(392, 0.08, "square", 0.08); tone(523, 0.1, "square", 0.08, 0.1);
+          ctx.say(TEXT.prompt(spoken(target)));
+          later(() => { busy = false; ctx.pauseTimer(0); }, 420);
+        }, 280);
       }
       function revealAnswer() {
         const real = babies.find((x) => x.item === target);
@@ -433,9 +527,14 @@
 
 
       // Tutorial: point at the big monster's letter, then drag the right baby up to it.
-      ctx.tutorial(target, async (f) => {
-        await f.point(mon);
-        await f.drag(babies.find((b) => b.item === target).el, mon, 1100);
+      ctx.tutorial(rounds.map((q) => q.target), async (f) => {
+        for (let k = 0; k < ROUNDS && !done; k++) {
+          await f.until(() => !busy && round === k, 5000);
+          await f.point(mon);
+          await f.drag(babies.find((b) => b.item === target).el, mon, 1100);
+          await f.until(() => round > k || done, 3000);
+          await f.step();
+        }
       });
 
       return function cleanup() {

@@ -10,6 +10,9 @@
 //
 // The round is split up front: the watching part (stand, drop, shuffle) gets
 // about 60% of the time limit, choosing gets the rest (never less than 1.8 s).
+// Two rounds (2026-12-27: over after one answer felt short, three would drag, since watching is the fun part).
+// A silly hen in a farmyard does the shuffling. The second round is quicker, has one more swap, and in one
+// move ALL the eggs roll along a place. The clock stops while you can only watch.
 // Faster speeds squeeze the watching part (quicker swaps), add a swap at 2×,
 // and add a 4th egg from 2×.
 (function () {
@@ -23,7 +26,7 @@
           ["👂", `Look at the card at the top and listen. Find that ${thing} in the row!`],
           ["🥚", `Eggs drop down and hide them. Keep your eyes on the egg with your ${thing}!`],
           ["👀", "Follow that egg while the eggs move around."],
-          ["👆", "When they stop, tap it to crack it open!"],
+          ["👆", "When they stop, tap it to crack it open! Then once more, a bit faster."],
         ],
         tips: [
           "You can't tap the eggs while they're moving. Wait until they stop.",
@@ -36,11 +39,13 @@
     instruction: { en: "FOLLOW THE\nEGG!" },
     prompt: (spoken, word) => (word ? `${spoken} for ${word}` : spoken),
     targetLabel: (spoken) => `Find ${spoken}. Tap to hear it again`,
+    bawk: ["BAWK!", "FASTER!"],
     eggLabel: (i) => `Egg ${i + 1}`,
   };
 
   const COLORS = ["#ff2e88", "#1e6bff", "#8a2be2", "#ff8a00", "#00b86b", "#e8173c"];
   const ROTTEN = "#a8d14a";
+  const ROUNDS = 2;
   const MAX_WORD = 5; // 4 when there are 4 eggs
 
   // Egg drawn in a 100×130 box, split along a zigzag so it can crack in two.
@@ -51,6 +56,28 @@
   const BOT_CLIP = `0,70 ${zigPts} 100,70 100,130 0,130`;
   // The same speckles on every egg, so no egg can be told apart.
   const SPECKLES = [[34, 30, 3], [62, 22, 2.2], [70, 48, 3.4], [26, 56, 2.4], [52, 44, 2], [40, 92, 3], [72, 98, 2.6], [22, 100, 2], [58, 112, 2.4], [80, 78, 2]];
+
+  // The farmyard behind it all, and the hen who shuffles the eggs.
+  const FARM = '<svg class="es-farm" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+    '<rect width="1000" height="600" fill="#8fdcff"/><circle cx="800" cy="150" r="48" fill="#ffe14d" stroke="#111" stroke-width="5"/>' +
+    '<g fill="#fff"><ellipse cx="330" cy="80" rx="70" ry="24"/><ellipse cx="365" cy="62" rx="40" ry="26"/><ellipse cx="640" cy="130" rx="54" ry="18"/></g>' +
+    '<path d="M0 330 Q180 220 420 310 T1000 270 V600 H0 Z" fill="#a6e06a" stroke="#111" stroke-width="5"/>' +
+    '<g stroke="#111" stroke-width="6" stroke-linejoin="round"><path d="M60 360 V215 L95 160 H215 L250 215 V360 Z" fill="#e2453c"/>' +
+    '<path d="M45 222 L88 150 H222 L265 222" fill="none" stroke="#111" stroke-width="16"/><path d="M45 222 L88 150 H222 L265 222" fill="none" stroke="#fff" stroke-width="7"/>' +
+    '<rect x="115" y="265" width="80" height="95" fill="#fff"/><path d="M115 265 L195 360 M195 265 L115 360" stroke="#e2453c" stroke-width="9"/><circle cx="155" cy="212" r="19" fill="#5a2418"/></g>' +
+    '<g stroke="#111" stroke-width="5"><ellipse cx="850" cy="335" rx="62" ry="58" fill="#f2c14b"/><path d="M850 335 m-34 0 a34 32 0 1 1 34 32 M850 335 m-14 0 a14 13 0 1 1 14 13" fill="none" stroke="#b9832a"/></g>' +
+    '<g fill="#fff6df" stroke="#111" stroke-width="4">' + [...Array(17)].map((_, i) => `<path d="M${i * 62 - 4} 415 V350 l13 -14 l13 14 V415 Z"/>`).join("") +
+    '<rect x="-10" y="362" width="1020" height="12"/><rect x="-10" y="390" width="1020" height="12"/></g>' +
+    '<rect y="408" width="1000" height="192" fill="#6cc644"/><path d="M0 408 H1000" stroke="#111" stroke-width="5"/>' +
+    '<g fill="none" stroke="#4aa52a" stroke-width="5" stroke-linecap="round"><path d="M90 470 l6 -16 l6 16 M300 560 l6 -16 l6 16 M520 450 l6 -16 l6 16 M700 565 l6 -16 l6 16 M900 480 l6 -16 l6 16"/></g></svg>';
+  const HEN = '<div class="es-hen"><svg viewBox="0 0 200 190" aria-hidden="true"><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M80 160 V182 M66 184 H92 M120 160 V182 M108 184 H134" stroke="#ff8a00" stroke-width="8"/>' +
+    '<path d="M76 40 q-6 -28 12 -24 q6 -20 20 -2 q18 -8 16 24 Z" fill="#e8173c"/>' +
+    '<path d="M100 30 C142 30 142 74 146 92 C162 128 146 164 100 164 C54 164 38 128 54 92 C58 74 58 30 100 30 Z" fill="#fff"/>' +
+    '<path class="wing l" d="M56 98 C22 92 10 116 14 142 C34 142 58 136 62 118 Z" fill="#ffe9c9"/><path class="wing r" d="M144 98 C178 92 190 116 186 142 C166 142 142 136 138 118 Z" fill="#ffe9c9"/>' +
+    '<path d="M92 92 q8 26 16 0 Z" fill="#e8173c"/><path d="M82 76 L100 98 L118 76 Z" fill="#ffb300"/></g>' +
+    '<g stroke="#111" stroke-width="5"><circle cx="80" cy="58" r="20" fill="#fff"/><circle cx="121" cy="60" r="16" fill="#fff"/></g>' +
+    '<g class="pup"><circle cx="82" cy="62" r="8"/><circle cx="118" cy="63" r="6.5"/></g></svg></div>';
 
   let uid = 0;
   function eggSvg() {
@@ -81,7 +108,29 @@
   .es-tt { font-size:3rem; line-height:1; white-space:nowrap; }
   .es-card.word .es-tt { font-size:2.2rem; }
   .es-spk { font-size:1.3rem; line-height:1; }
-  .es-stage { position:relative; flex:1; min-height:0; width:100%; overflow:hidden; }
+  .es-top { flex:none; position:relative; z-index:4; display:flex; align-items:center; gap:14px; }
+  .es-pips { display:flex; gap:6px; }
+  .es-pip { width:34px; height:34px; border:3px dashed rgba(0,0,0,.45); border-radius:50%; background:rgba(255,255,255,.45); display:flex; align-items:center; justify-content:center; font-size:20px; line-height:1; }
+  .es-pip.on { background:#ffe14d; border:3px solid #111; animation:es-slam .35s; }
+  .es-stage { position:relative; flex:1; min-height:0; width:100%; overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; }
+  .es-farm { position:absolute; inset:0; width:100%; height:100%; }
+  .es-henbox { position:absolute; left:0; top:0; width:var(--hw); height:calc(var(--hw) * .95); transition:transform .22s ease-out; }
+  .es-hen { position:absolute; inset:0; transform-origin:50% 100%; animation:es-sway .9s ease-in-out infinite alternate; }
+  .es-hen svg { width:100%; height:100%; overflow:visible; }
+  .es-hen .wing { transform-box:fill-box; } .es-hen .wing.l { transform-origin:100% 20%; } .es-hen .wing.r { transform-origin:0 20%; }
+  .es-hen .pup { animation:es-pup 1.1s ease-in-out infinite alternate; }
+  .es-henbox.flap .es-hen { animation:es-boing .22s ease-in-out infinite alternate; }
+  .es-henbox.flap .wing.l { animation:es-flapl .11s linear infinite alternate; } .es-henbox.flap .wing.r { animation:es-flapr .11s linear infinite alternate; }
+  .es-henbox.sick .es-hen { filter:sepia(1) hue-rotate(50deg) saturate(2.4); animation:es-faint .5s .3s ease-in forwards; }
+  .es-word { position:absolute; left:50%; top:4%; z-index:6; font-size:clamp(2rem, 7vmin, 4rem); line-height:1; color:#ffe14d; -webkit-text-stroke:7px #111; paint-order:stroke fill;
+    white-space:nowrap; pointer-events:none; animation:es-word 1s cubic-bezier(.2,1.8,.4,1) both; }
+  .es-pod.gone { transition:opacity .25s; opacity:0; }
+  @keyframes es-pup { from { transform:translate(-5px, 3px); } to { transform:translate(5px, -4px); } }
+  @keyframes es-boing { from { transform:translateY(0) scale(1.05, .95); } to { transform:translateY(-14%) scale(.96, 1.06); } }
+  @keyframes es-flapl { from { transform:rotate(20deg); } to { transform:rotate(75deg); } }
+  @keyframes es-flapr { from { transform:rotate(-20deg); } to { transform:rotate(-75deg); } }
+  @keyframes es-faint { to { transform:rotate(84deg); } }
+  @keyframes es-word { 0% { transform:translateX(-50%) scale(.3) rotate(-6deg); opacity:0; } 25%, 75% { transform:translateX(-50%) scale(1) rotate(-3deg); opacity:1; } 100% { transform:translateX(-50%) scale(1.1); opacity:0; } }
   .es-fx { position:absolute; inset:0; pointer-events:none; z-index:5; overflow:visible; }
 
   .es-pod { position:absolute; left:0; top:0; width:var(--ew); height:calc(var(--ew) * 1.3); padding:0; margin:0; border:0;
@@ -146,7 +195,7 @@
   @keyframes es-stink  { 0% { transform:translate(0,0) scale(.3); opacity:0; } 20% { opacity:1; } 100% { transform:translate(var(--sx), -120%) scale(1.3); opacity:0; } }
   @keyframes es-rise   { 0% { transform:translateY(20%) scaleY(.4); opacity:0; } 25% { opacity:1; } 100% { transform:translateY(-60%) scaleY(1); opacity:0; } }
   @media (prefers-reduced-motion: reduce) {
-    .es-card, .es-card.show, .es-sway, .es-pod.ready .es-egg, .es-pod.crack .es-egg,
+    .es-hen, .es-hen .wing, .es-hen .pup, .es-word, .es-pip, .es-card, .es-card.show, .es-sway, .es-pod.ready .es-egg, .es-pod.crack .es-egg,
     .es-pod.open.hop .es-kid, .es-pod.answer .es-sway, .es-stink, .es-wave { animation:none; }
     .es-pod.open .es-top { animation:none; opacity:0; }
     .es-stink, .es-wave { display:none; }
@@ -167,7 +216,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "cvc", "hfw", "sounds", "vocab"],
-    duration: 10000,
+    duration: 8000,       // choosing time for both rounds (the watching doesn't count)
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
 
@@ -183,25 +232,30 @@
       const maxWord = speed >= 2 ? MAX_WORD - 1 : MAX_WORD;
       const pool = isLetter ? ctx.items : ctx.items.filter((it) => it.text.length <= maxWord);
       const n = Math.min(speed >= 2 ? 4 : 3, pool.length);
-      const target = pool[0];
-      let options = ctx.pickOptions(target, n).filter((it) => isLetter || it.text.length <= maxWord);
-      for (const it of pool) {
-        if (options.length >= n) break;
-        if (!options.includes(it)) options.push(it);
-      }
-      options = ctx.shuffle(options);
-      const prompt = isLetter ? TEXT.prompt(spoken(target), target.word) : spoken(target);
+      // Both rounds are made now, so the two halves of Versus get the same ones.
+      const wanted = ctx.choiceSteps(ROUNDS, 2).map((s) => s.target).filter((it) => isLetter || it.text.length <= maxWord);
+      for (const it of pool) if (wanted.length < ROUNDS && !wanted.includes(it)) wanted.push(it);
+      const rounds = wanted.map((target) => {
+        const options = ctx.pickOptions(target, n).filter((it) => isLetter || it.text.length <= maxWord);
+        for (const it of pool) {
+          if (options.length >= n) break;
+          if (!options.includes(it)) options.push(it);
+        }
+        return { target, options: ctx.shuffle(options), prompt: isLetter ? TEXT.prompt(spoken(target), target.word) : spoken(target) };
+      });
+      let round = 0;
+      let { target, prompt } = rounds[0];
 
-      // ---------- Timing (all inside ctx.timeLimit) ----------
-      // The shuffle is paced on the normal limit (paceMs), so the long Challenge
-      // warm-up limits don't play it in slow motion; the spare time goes to choosing.
-      const P = ctx.paceMs || ctx.timeLimit;
+      // ---------- Timing ----------
+      // The shuffle is paced on the normal limit (paceMs), so the long Challenge warm-up limits don't play
+      // it in slow motion. The clock is stopped while it plays.
+      const P = (ctx.paceMs || ctx.timeLimit) * 1.25;
       const watchMs = Math.max(900, P - Math.max(1800, P * 0.4) - 150);
-      const swapCount = speed >= 2 ? 4 : 3;
+      const swapCount = () => (speed >= 2 ? 4 : 3) + round;
       const showMs = watchMs * 0.35;
       const dropMs = Math.min(600, watchMs * 0.12);
-      const swapSlot = Math.min(800, (watchMs - showMs - dropMs) / swapCount);
-      const swapMs = swapSlot * 0.85;
+      const swapSlot = () => Math.min(800, (watchMs - showMs - dropMs) / (speed >= 2 ? 4 : 3)) * (round ? 0.8 : 1);
+      const swapMs = () => swapSlot() * 0.85;
 
       let phase = "watch"; // watch → choose → done
 
@@ -211,27 +265,46 @@
       const card = document.createElement("button");
       // The target is on the card from the start: spot it in the row, then follow its egg.
       card.className = "es-card show" + (isLetter ? "" : " word");
-      card.setAttribute("aria-label", TEXT.targetLabel(spoken(target)));
       const tt = document.createElement("span");
       tt.className = "es-tt";
-      tt.textContent = target.text;
       card.appendChild(tt);
       const spk = document.createElement("span");
       spk.className = "es-spk";
       spk.setAttribute("aria-hidden", "true");
-      spk.textContent = ctx.canSpeak ? "🔊" : target.emoji || "";
-      if (spk.textContent) card.appendChild(spk);
+      card.appendChild(spk);
+      function showCard() {
+        card.setAttribute("aria-label", TEXT.targetLabel(spoken(target)));
+        tt.textContent = target.text;
+        spk.textContent = ctx.canSpeak ? "🔊" : target.emoji || "";
+        spk.hidden = !spk.textContent;
+        card.classList.remove("show");
+        void card.offsetWidth;
+        card.classList.add("show");
+      }
+      showCard();
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       card.addEventListener("click", (e) => { if (e.detail === 0) replay(); });
       const stage = document.createElement("div");
       stage.className = "es-stage";
       const fx = document.createElement("div");
       fx.className = "es-fx";
-      stage.appendChild(fx);
-      wrap.append(card, stage);
+      stage.innerHTML = FARM;
+      const hen = document.createElement("div");
+      hen.className = "es-henbox";
+      hen.style.transition = "none"; // (no sliding in from the corner)
+      ctx.later(() => { hen.style.transition = ""; }, 150);
+      hen.innerHTML = HEN;
+      stage.append(hen, fx);
+      const top = document.createElement("div");
+      top.className = "es-top";
+      const pips = document.createElement("div");
+      pips.className = "es-pips";
+      pips.innerHTML = '<span class="es-pip"></span>'.repeat(ROUNDS);
+      top.append(card, pips);
+      wrap.append(top, stage);
       ctx.root.appendChild(wrap);
 
-      const pods = options.map((item, i) => {
+      const lay = (options) => options.map((item, i) => {
         const el = document.createElement("button");
         el.className = "es-pod";
         el.disabled = true;
@@ -257,15 +330,20 @@
         stage.appendChild(el);
         return pod;
       });
+      let pods = lay(rounds[0].options);
 
       // ---------- Layout ----------
-      let w = 0, h = 0, ew = 0, baseY = 0;
+      let w = 0, h = 0, ew = 0, baseY = 0, hw = 0;
+      const henTo = (x) => { hen.style.transform = `translate(${x - hw / 2}px, ${baseY - hw * 0.74}px)`; };
       function measure() {
         const r = stage.getBoundingClientRect();
         w = r.width;
         h = r.height;
-        ew = Math.max(56, Math.min((w - 24) / n * 0.84, h * 0.5 / 1.3));
-        baseY = Math.max(ew * 0.9, h * 0.62 - ew * 0.65); // leave room above for hatching
+        ew = Math.max(56, Math.min((w - 24) / n * 0.84, h * 0.44 / 1.3));
+        baseY = Math.max(ew * 0.9, h * 0.89 - ew * 1.3); // the hen stands behind them, with room for hatching
+        hw = Math.min(baseY * 0.95, w * 0.42);
+        stage.style.setProperty("--hw", `${hw}px`);
+        henTo(w / 2);
         stage.style.setProperty("--ew", `${ew}px`);
       }
       const slotX = (s) => (w / n) * (s + 0.5) - ew / 2;
@@ -281,8 +359,20 @@
       ro.observe(stage);
 
       // ---------- Watch phase: stand, drop, shuffle ----------
-      ctx.say(prompt);
-      ctx.later(dropEggs, showMs);
+      function watch() {
+        ctx.pauseTimer(30000); // the clock waits until the eggs can be tapped
+        ctx.say(prompt);
+        ctx.later(dropEggs, showMs);
+      }
+      watch();
+
+      function shout(text) {
+        const e = document.createElement("div");
+        e.className = "es-word";
+        e.textContent = text;
+        stage.appendChild(e);
+        ctx.later(() => e.remove(), 1000);
+      }
 
       function dropEggs() {
         pods.forEach((p, i) => {
@@ -296,14 +386,21 @@
           }
         });
         ctx.later(() => { thud(); pods.forEach((p) => p.el.classList.add("covered")); }, dropMs * 0.75 + 40 * n);
-        ctx.later(() => runSwaps(0, null), dropMs + 80);
+        ctx.later(() => {
+          if (ctx.ended) return;
+          hen.classList.add("flap");
+          shout(TEXT.bawk[round]);
+          bawk();
+          runSwaps(0, null);
+        }, dropMs + 80);
       }
 
       // Each swap trades two eggs: one hops over the top, the other ducks under.
       // The first swap always moves the target's egg, so it never just sits still.
       function runSwaps(k, lastPair) {
         if (ctx.ended) return;
-        if (k >= swapCount) { startChoosing(); return; }
+        if (k >= swapCount()) { startChoosing(); return; }
+        if (round && k === 1) { roll(); ctx.later(() => runSwaps(k + 1, null), swapSlot() * 1.25); return; }
         let a, b;
         do {
           if (k === 0) a = pods.find((p) => p.item === target);
@@ -311,7 +408,33 @@
           b = ctx.pick(pods.filter((p) => p !== a));
         } while (lastPair && lastPair.includes(a) && lastPair.includes(b) && pods.length > 2);
         swap(a, b);
-        ctx.later(() => runSwaps(k + 1, [a, b]), swapSlot);
+        ctx.later(() => runSwaps(k + 1, [a, b]), swapSlot());
+      }
+
+      // Every egg moves along one place, and the last one hops over them all to the front.
+      function roll() {
+        const ms = swapSlot() * 1.1, dir = Math.random() < 0.5 ? 1 : -1;
+        whoosh();
+        henTo(w / 2);
+        swapping++;
+        const anims = pods.map((p) => {
+          const from = slotX(p.slot), to = (p.slot + dir + n) % n, jump = Math.abs(to - p.slot) > 1;
+          p.slot = to;
+          place(p);
+          p.el.style.zIndex = jump ? 2 : 1;
+          return p.el.animate(
+            [{ transform: `translate(${from}px, ${baseY}px)` },
+             { transform: `translate(${(from + slotX(to)) / 2}px, ${baseY - (jump ? ew * 0.8 : 0)}px) rotate(${jump ? 0 : dir * 12}deg)` },
+             { transform: `translate(${slotX(to)}px, ${baseY}px)` }],
+            { duration: ms, easing: "ease-in-out" });
+        });
+        settle(anims);
+      }
+      function settle(anims) {
+        Promise.all(anims.map((an) => an.finished)).catch(() => {}).then(() => {
+          swapping--;
+          if (!swapping) pods.forEach(place);
+        });
       }
 
       function swap(a, b) {
@@ -319,6 +442,7 @@
         const lift = ew * (0.55 + 0.12 * Math.abs(a.slot - b.slot));
         [a.slot, b.slot] = [b.slot, a.slot];
         whoosh();
+        henTo((ax + bx) / 2 + ew / 2);
         swapping++;
         const arc = (p, from, to, dy) => {
           place(p);
@@ -328,18 +452,18 @@
             [{ transform: `translate(${from}px, ${baseY}px)` },
              { transform: `translate(${mid}px, ${baseY + dy}px) scale(${dy < 0 ? 1.06 : 0.94})` },
              { transform: `translate(${to}px, ${baseY}px)` }],
-            { duration: swapMs, easing: "ease-in-out" });
+            { duration: swapMs(), easing: "ease-in-out" });
         };
         const anims = [arc(a, ax, bx, -lift), arc(b, bx, ax, lift * 0.25)];
-        Promise.all(anims.map((an) => an.finished)).catch(() => {}).then(() => {
-          swapping--;
-          if (!swapping) pods.forEach(place);
-        });
+        settle(anims);
       }
 
       function startChoosing() {
         if (ctx.ended) return;
         phase = "choose";
+        ctx.pauseTimer(0);
+        hen.classList.remove("flap");
+        henTo(w / 2);
         card.classList.remove("show");
         void card.offsetWidth;
         card.classList.add("show"); // slam the card again: "now find it!"
@@ -351,7 +475,7 @@
         const g = ctx.root.getBoundingClientRect(), rs = pods.map((p) => p.el.getBoundingClientRect());
         const left = Math.min(...rs.map((r) => r.left)), right = Math.max(...rs.map((r) => r.right));
         const bottom = Math.max(...rs.map((r) => r.bottom));
-        ctx.hint({ x: (left + right) / 2 - g.left, y: bottom + 18 - g.top }, null, { side: true, scale: 0.7 });
+        if (!round) ctx.hint({ x: (left + right) / 2 - g.left, y: bottom + 18 - g.top }, null, { side: true, scale: 0.7 });
       }
 
       function replay() { if (phase !== "done") ctx.say(prompt); }
@@ -383,7 +507,16 @@
         lockAll();
         const right = pods.find((x) => x.item === target);
         if (p === right) {
-          ctx.win();
+          const pip = pips.children[round];
+          pip.classList.add("on");
+          pip.textContent = "🐣";
+          hen.classList.add("flap");
+          round++;
+          if (round >= ROUNDS) ctx.win();
+          else {
+            ctx.pauseTimer(30000);
+            ctx.later(nextRound, 1900);
+          }
           crack(p, { hop: true });
           ctx.later(() => {
             cheep();
@@ -393,6 +526,7 @@
           ctx.later(() => pods.forEach((x) => { if (x !== p) crack(x, { dim: true }); }), 550);
         } else {
           ctx.lose();
+          ctx.later(() => hen.classList.add("sick"), 250);
           crack(p, { rotten: true });
           ctx.later(fart, 200);
           ctx.later(() => {
@@ -401,6 +535,22 @@
             ctx.say(prompt);
           }, 750);
         }
+      }
+
+      function nextRound() {
+        if (ctx.ended) return;
+        const old = pods;
+        old.forEach((x) => x.el.classList.add("gone"));
+        ctx.later(() => {
+          old.forEach((x) => x.el.remove());
+          ({ target, prompt } = rounds[round]);
+          phase = "watch";
+          hen.classList.remove("flap");
+          pods = lay(rounds[round].options);
+          pods.forEach(place);
+          showCard();
+          watch();
+        }, 260);
       }
 
       ctx.onTimeout(() => {
@@ -445,12 +595,13 @@
 
       // ---------- Sound effects ----------
       const thud = () => { sweep(180, 55, 0.18, "sine", 0.4); noise(0.12, "lowpass", 900, 120, 0.35); };
-      const whoosh = () => noise(Math.max(0.12, swapMs / 1000 * 0.8), "bandpass", 500, 2200, 0.12);
+      const whoosh = () => noise(Math.max(0.12, swapMs() / 1000 * 0.8), "bandpass", 500, 2200, 0.12);
       const crackSound = () => {
         noise(0.04, "highpass", 2500, 6000, 0.6);
         noise(0.05, "highpass", 1800, 5000, 0.5, 0.07);
         tone(1400, 0.03, "square", 0.05, 0.03);
       };
+      const bawk = () => { [0, 0.1, 0.2].forEach((d) => sweep(520, 420, 0.06, "square", 0.06, d)); sweep(500, 980, 0.2, "square", 0.08, 0.32); };
       const cheep = () => [0, 0.14].forEach((d) => { sweep(2200, 3200, 0.07, "sine", 0.15, d); sweep(3000, 2400, 0.05, "sine", 0.1, d + 0.07); });
       const fart = () => {
         sweep(140, 70, 0.55, "sawtooth", 0.14);
@@ -470,11 +621,16 @@
 
 
       // Tutorial: point at the card, ride along on the target's egg through the shuffle, then tap it.
-      ctx.tutorial(target, async (f) => {
-        const tp = pods.find((p) => p.item === target);
-        await f.point(card, 800);
-        await f.follow(tp.el, () => phase === "choose", 15000);
-        await f.tap(tp.el);
+      ctx.tutorial(rounds.map((q) => q.target), async (f) => {
+        for (let k = 0; k < ROUNDS; k++) {
+          await f.until(() => round === k && phase !== "done", 6000);
+          const tp = pods.find((p) => p.item === target);
+          await f.point(card, 800);
+          await f.follow(tp.el, () => phase === "choose", 15000);
+          await f.tap(tp.el);
+          await f.until(() => round > k, 3000);
+          await f.step();
+        }
       });
 
       return function cleanup() {

@@ -88,9 +88,9 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
   - [x] **Balloon Pop: 3 rounds instead of 1** (you, 2026-12-27: over in 2 or 3 seconds, too micro; built the same day: a new target each round, one slime splat allowed, the last balloons all burst; try it on the iPad)
   - [x] Batch 1: made 14-20 Nov, looked at 2026-12-27 (from screenshots of the start of each game, and the code). Verdicts, worst first; not picked yet:
     - **Redraw + 3 rounds** (just the blue stripes behind it, and over after one answer):
-      - [ ] Egg Shuffle: nothing but three eggs. A farmyard or nest, and a silly hen who does the shuffling
-      - [ ] Find My Baby: a see-through box on stripes. A playground or nursery; bring three babies home
-      - [ ] Stop the Sneeze: a good monster in an empty place. A classroom or bus; the sneezes get bigger
+      - [x] Egg Shuffle: nothing but three eggs. A farmyard or nest, and a silly hen who does the shuffling (done 2026-12-27: farmyard, a silly hen, 2 rounds; try it on the iPad)
+      - [x] Find My Baby: a see-through box on stripes. A playground or nursery; bring three babies home (done 2026-12-27: playground, 3 families; try it on the iPad)
+      - [x] Stop the Sneeze: a good monster in an empty place. A classroom or bus; the sneezes get bigger (done 2026-12-27: classroom, 3 bigger sneezes; try it on the iPad)
       - [ ] Mouse Trap: half a kitchen (a floor but no wall). Finish it; catch three mice
       - [ ] Feed Me: funny face, no place. A dinner table; three bites, fatter each time
       - [ ] Train Builder: the train is small, the screen mostly empty. Countryside and a station, a bigger train. (Already several taps, so one train may be enough)
@@ -107,7 +107,7 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [ ] Gone Fishing: weed and rocks, and the monster is tiny
       - [ ] Pizza Chef: a kitchen behind it, bigger pizza boxes to tap
       - [ ] Froggy Hop: reeds, ripples, bigger lily pads
-    - **Looks fine, but over after one answer** (3 rounds?): Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal
+    - **Looks fine, but over after one answer** Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal. Agreed 2026-12-27: leave them at one, they have their own build-up; tap-and-done games get 3
     - **Fine:** Clean the Room, Shuriken Toss, Whack-a-Mole
   - [ ] Batch 2: made 21-24 Nov (34): Archery, Hoop Shot, Maze Run, Monster Boxing, Monster Golf, Penalty Kick, Strength Test, Treasure Dig, Dance Off, Baseball Bash, Bongo Bash, Chicken Choir, Lake Leap, Polly Crackers, Shield Breaker, Tug Of War, Belly Flop, Bridge Builder, Bubblegum Blow, Burger Stack, Chicken Banana, Conga Line, Cookie Cutter, Dangerous Dentist, Doorbell Dash, Fossil Dig, Robot Repair, Rocket Fix, Scratch Sniff, Shopping Sweep, Six Seven Seesaw, Smelly Socks, Tickle Tummy, Yarn Chase
   - [ ] Batch 3: made 25-28 Nov (27): Alien Twins, Cartoon Saw, Chicken Flap, Egg Catcher, Flying Kites, Gem Miner, Glove Hunt, Ice Sculptor, Laser Rescue, Lunch Lady, Magic Hats, Ninja Rooftops, Party Cake, Peekaboo Park, Penguin Slide, Plug It In, Post Office, Recycling Robot, Skateboard Dash, Spaghetti Slurp, Spider Swing, Dolphin Dive, Beam Knight, Dragon Quest, Go Kart, Space Blitz, Sneaky Thief
