@@ -338,6 +338,7 @@
       const up = () => { last = null; feather.classList.remove("on"); patches.forEach((p) => p.el.classList.remove("rub")); };
       stage.addEventListener("pointerup", up);
       stage.addEventListener("pointercancel", up);
+      const hint = window.WordKit.rubTeach(ctx, { stage, tool: "tt-feather on", inside: "🪶", spot: (x, y) => { const p = !done && !busy && !grumpy && patchAt(x, y); return p ? { x: p.x, y: p.y + pr * 0.6, w: pr * 2.1 } : null; } });
       function moveFeather(p) { feather.style.transform = `translate(${p.x}px, ${p.y}px)`; }
 
       function rub(p, d) {
@@ -356,7 +357,7 @@
         } else if (now - lastGig > 200) { lastGig = now; tone(200, 0.05, "square", 0.05); } // hmm…
       }
       function tickled(p) {
-        busy = true; ctx.pauseTimer(6000);
+        busy = true; hint.hide(); ctx.pauseTimer(6000);
         const final = hits + 1 >= GOAL;
         if (final) ctx.freezeTimer();
         mon.classList.add("giggle");
@@ -381,7 +382,7 @@
         ctx.later(next, 650);
       }
       function scratch(p, wasGrumpy) {
-        busy = true; ctx.pauseTimer(6000);
+        busy = true; hint.hide(); ctx.pauseTimer(6000);
         const final = scratches + 1 >= MISSES;
         if (final) ctx.freezeTimer();
         up();
@@ -447,7 +448,7 @@
         ctx.later(() => {
           if (done || ctx.ended) return;
           if (busy) { grumpLoop(false); return; }
-          grumpy = true;
+          grumpy = true; hint.hide();
           mon.classList.add("grumpy"); stage.classList.add("grumpy");
           tone(150, 0.25, "sawtooth", 0.08); tone(140, 0.25, "sawtooth", 0.08, 0.2); // grrr
           word(TEXT.grumpy, true, cx + hz * 0.6, cy - bh * 0.8);
@@ -470,7 +471,7 @@
       }
       function replay() { if (!done) ctx.say(C.prompt); }
 
-      ctx.onTimeout(() => { done = true; up(); mon.classList.remove("giggle", "grumpy"); stage.classList.remove("grumpy"); mon.classList.add("sad"); word(TEXT.hmph, true, cx, cy - bh * 0.6); showRight(); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; up(); hint.hide(); mon.classList.remove("giggle", "grumpy"); stage.classList.remove("grumpy"); mon.classList.add("sad"); word(TEXT.hmph, true, cx, cy - bh * 0.6); showRight(); ctx.say(C.answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < patches.length && !busy && !done) { e.preventDefault(); rub(patches[i], pr * 1.2); }

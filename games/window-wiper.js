@@ -389,6 +389,10 @@
       };
       glass.addEventListener("pointerup", end);
       glass.addEventListener("pointercancel", end);
+      const hint = window.WordKit.rubTeach(ctx, { stage: glass, tool: "wp-cloth on", spot: (x, y) => {
+        const p = !done && panes.find((q) => q.state === "dirty" && x >= q.r.x && x <= q.r.x + q.r.w && y >= q.r.y && y <= q.r.y + q.r.h);
+        return p ? { x: p.r.x + p.r.w / 2, y: p.r.y + p.r.h * 0.45, w: Math.min(p.r.w * 0.8, 260) } : null;
+      } });
       function moveCloth(p, on) {
         cloth.classList.toggle("on", !!on && !done);
         if (p) { cloth.style.left = `${p.x}px`; cloth.style.top = `${p.y}px`; }
@@ -420,6 +424,7 @@
       }
 
       function reveal(p) {
+        hint.hide();
         if (p.tag.right) { win(p); return; }
         p.state = "gone";
         // "Not me!" — then it runs off the side of the window.
@@ -473,6 +478,7 @@
       }
 
       ctx.onTimeout(() => {
+        hint.hide();
         done = true;
         canvas.classList.add("gone");
         moveCloth(null, false);

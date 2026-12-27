@@ -32,6 +32,7 @@
   .wk-rub { position:absolute; display:none; height:0; transform:translateX(-50%); z-index:19; pointer-events:none; }
   .wk-rub .arr { position:absolute; left:0; right:0; top:-26px; height:52px; background:#111; clip-path:polygon(0 50%, 18% 0, 18% 30%, 82% 30%, 82% 0, 100% 50%, 82% 100%, 82% 70%, 18% 70%, 18% 100%); } .wk-rub .arr::after { content:""; position:absolute; inset:7px 9px; background:#ffe95c; clip-path:inherit; }
   .wk-rub .mv { position:absolute; left:50%; top:0; animation:wk-rub .45s ease-in-out infinite alternate; } .wk-rub .mv > div { visibility:visible !important; }
+  .wk-rub > b { position:absolute; left:50%; top:30px; transform:translateX(-50%); padding:1px .5em; background:#ffe95c; color:#111; border:4px solid #111; border-radius:12px; font-size:22px; line-height:1.2; white-space:nowrap; }
   .wk-tap { position:absolute; left:0; right:0; z-index:19; text-align:center; pointer-events:none; } .wk-tap i { display:block; font-style:normal; font-size:calc(var(--tz) * .34); line-height:1; animation:wk-tap .16s ease-in infinite alternate; } .wk-tap b { display:inline-block; margin:0 -20%; padding:2px .5em; background:#ffe95c; color:#111; border:4px solid #111; border-radius:12px; font-size:clamp(12px, calc(var(--tz) * .13), 30px); white-space:nowrap; animation:wk-pulse .32s ease-in-out infinite alternate; }
   @keyframes wk-tap { from { transform:translateY(22%); } to { transform:translateY(-6%) scale(.92); } } @keyframes wk-pulse { to { transform:scale(1.1); } }
   @keyframes wk-rub { from { left:24%; } to { left:76%; } }
@@ -182,9 +183,27 @@
 
   // "RUB me" (you, 2026-12-26: some kids only tap): the game's own tool sliding side to side over a big double arrow.
   // show(x, y, w): there, w px wide; hide(). `tool`: the tool's class.
-  function rubHint(k, tool) {
-    const el = mk("wk-rub", k.stage, `<div class="arr"></div><div class="mv"><div class="${tool}"></div></div>`);
+  function rubHint(k, tool, inside = "") {
+    const el = mk("wk-rub", k.stage, `<div class="arr"></div><div class="mv"><div class="${tool}">${inside}</div></div>`);
     return { show(x, y, w) { el.style.cssText = `display:block;left:${x}px;top:${y}px;width:${w}px`; }, hide() { el.style.display = "none"; } };
+  }
+
+  // The same hint for the older rubbing games, which have their own touch code (your idea, 2026-12-27): it only watches. A tap that
+  // isn't a rub shows the tool sliding on that thing, RUB! and "Rub, rub, rub!"; it goes once they really rub.
+  // o: { stage, tool (its class), inside (its emoji), spot(x, y) -> { x, y, w } or null }. Call hide() when a thing is finished.
+  function rubTeach(ctx, o) {
+    css("wk-css", CSS); const h = rubHint(o, o.tool, o.inside), el = o.stage.lastChild; let c = null, said = -9999;
+    el.insertAdjacentHTML("beforeend", "<b>RUB!</b>"); if (ctx.demo) return h;
+    const xy = (e) => { const r = o.stage.getBoundingClientRect(); return [e.clientX - r.left - o.stage.clientLeft, e.clientY - r.top - o.stage.clientTop]; };
+    o.stage.addEventListener("pointerdown", (e) => { const [x, y] = xy(e); if (!c) c = { id: e.pointerId, x, y, far: 0 }; });
+    o.stage.addEventListener("pointermove", (e) => { if (!c || e.pointerId !== c.id) return; const [x, y] = xy(e); c.far += Math.hypot(x - c.x, y - c.y); c.x = x; c.y = y; if (c.far > 45) h.hide(); });
+    o.stage.addEventListener("pointercancel", (e) => { if (c && e.pointerId === c.id) c = null; });
+    o.stage.addEventListener("pointerup", (e) => {
+      if (!c || e.pointerId !== c.id) return; const t = c; c = null; if (t.far > 14 || ctx.ended) return;
+      const p = o.spot(t.x, t.y); if (!p) return; h.show(p.x, p.y, p.w);
+      if (performance.now() - said > 2500) { said = performance.now(); ctx.say("Rub, rub, rub!"); }
+    });
+    return h;
   }
 
   // list: [{ el, say }]. Each gets .hey while it speaks. ok(): still wanted? Calls then() at the end. Returns the ms.
@@ -231,5 +250,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, slicer, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, rubTeach, slicer, sayInTurn, spell, mk, EYES };
 })();

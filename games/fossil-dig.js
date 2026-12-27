@@ -229,6 +229,7 @@
       const up = () => { last = null; brush.classList.remove("on"); slots.forEach((s) => s.el.classList.remove("dig")); };
       site.addEventListener("pointerup", up);
       site.addEventListener("pointercancel", up);
+      const hint = window.WordKit.rubTeach(ctx, { stage: site, tool: "fd-brushcur on", inside: "🖌️", spot: (x, y) => { const s = !done && slotAt({ x, y }); return s ? { x: s.x, y: s.y + sh * 0.2, w: sw * 1.05 } : null; } });
       function moveBrush(p) { brush.style.transform = `translate(${p.x}px, ${p.y}px)`; }
 
       function dig(s, d) {
@@ -258,7 +259,7 @@
         }
       }
       function dugOut(s) {
-        s.done = true;
+        s.done = true; hint.hide();
         s.el.classList.remove("dig");
         if (s.o.right) {
           done = true;
@@ -321,7 +322,7 @@
         });
       }
       ctx.onTimeout(() => {
-        done = true; up();
+        done = true; up(); hint.hide();
         slots.forEach((s) => { if (s.o.right) { s.el.classList.add("answer"); s.el.style.setProperty("--d", 0.75); } });
         word(TEXT.hmm, true, W / 2, H * 0.2);
         ctx.say(C.answer);

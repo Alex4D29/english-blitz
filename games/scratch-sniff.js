@@ -175,6 +175,7 @@
       const up = () => { last = null; nail.classList.remove("on"); stickers.forEach((s) => s.el.classList.remove("rub")); };
       sheet.addEventListener("pointerup", up);
       sheet.addEventListener("pointercancel", up);
+      const hint = window.WordKit.rubTeach(ctx, { stage: sheet, tool: "snf-nail on", inside: "☝️", spot: (x, y) => { const s = !done && stickerAt({ x, y }); return s ? { x: s.x, y: s.y + sz * 0.3, w: sz * 1.05 } : null; } });
       function moveNail(p) { nail.style.transform = `translate(${p.x - 12}px, ${p.y - 30}px) rotate(${Math.sin(performance.now() / 40) * 10}deg)`; }
 
       function rub(s, d) {
@@ -188,7 +189,7 @@
       const nose = () => { const r = mon.querySelector(".snf-nose").getBoundingClientRect(), w = wrap.getBoundingClientRect(); return { x: r.left - w.left + r.width / 2, y: r.top - w.top + r.height / 2 }; };
       const at = (s) => { const r = s.el.getBoundingClientRect(), w = wrap.getBoundingClientRect(); return { x: r.left - w.left + r.width / 2, y: r.top - w.top + r.height / 2 }; };
       function sniff(s) {
-        s.done = true;
+        s.done = true; hint.hide();
         s.el.classList.remove("rub");
         const a = at(s), n = nose();
         if (s.o.right) {
@@ -245,7 +246,7 @@
       }
       function replay() { if (!done) ctx.say(C.prompt); }
 
-      ctx.onTimeout(() => { done = true; up(); stickers.forEach((s) => { if (s.o.right) { s.el.classList.add("right"); s.el.style.setProperty("--p", 0.7); } }); ctx.say(C.answer); });
+      ctx.onTimeout(() => { done = true; up(); hint.hide(); stickers.forEach((s) => { if (s.o.right) { s.el.classList.add("right"); s.el.style.setProperty("--p", 0.7); } }); ctx.say(C.answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < stickers.length && !done && !stickers[i].done) { e.preventDefault(); rub(stickers[i], sz * 3); }
