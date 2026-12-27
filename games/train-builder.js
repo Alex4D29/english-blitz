@@ -13,6 +13,8 @@
 // Wrong carriage: it shakes and flashes grey, the empty slot bumps, and play
 // goes on (no penalty). Out of time: the right carriages roll into place.
 // Tap the engine to hear the prompt again.
+// Redrawn 2026-12-27: a bigger train in the countryside, and a silly passenger pops up in every carriage
+// you hook on. (Still one train: it's already three or more taps.)
 // Faster speeds add look-alike carriages to the tray (1 at 1.5×, 2 at 2.25×).
 (function () {
   const TEXT = {
@@ -67,18 +69,36 @@
   };
 
   const CAR_COLORS = ["#1e6bff", "#ff8a00", "#1fd65f", "#b04dff", "#ff2e88", "#00b5d8"];
+  const LAND = '<svg class="tb-land" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="600" fill="#9be3ff"/>' +
+    '<circle cx="860" cy="85" r="46" fill="#ffe14d" stroke="#111" stroke-width="5"/><g fill="#fff"><ellipse cx="200" cy="80" rx="72" ry="24"/><ellipse cx="232" cy="62" rx="40" ry="26"/><ellipse cx="610" cy="60" rx="56" ry="18"/></g>' +
+    '<g stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M-10 330 L150 150 L270 285 L400 170 L560 340 Z" fill="#a99be0"/><path d="M150 150 L117 188 L142 200 L158 186 L184 188 Z M400 170 L370 197 L395 208 L412 194 L430 202 Z" fill="#fff"/>' +
+    '<path d="M-10 330 Q220 230 470 315 T1010 260 V610 H-10 Z" fill="#a6e06a"/>' +
+    '<path d="M760 300 V235 H850 V300 Z" fill="#fff"/><path d="M745 240 L805 190 L865 240 Z" fill="#e8173c"/><rect x="792" y="262" width="26" height="38" fill="#b9793f"/>' +
+    '<path d="M640 305 V270 M930 290 V252 M60 322 V286" stroke-width="12"/><circle cx="640" cy="245" r="32" fill="#4fbf4a"/><circle cx="930" cy="225" r="36" fill="#4fbf4a"/><circle cx="60" cy="258" r="34" fill="#4fbf4a"/>' +
+    '<ellipse cx="300" cy="322" rx="26" ry="16" fill="#fff"/><circle cx="272" cy="312" r="11" fill="#fff"/><path d="M288 337 V348 M312 337 V348"/></g><g><ellipse cx="294" cy="318" rx="8" ry="6"/><ellipse cx="311" cy="326" rx="7" ry="5"/><circle cx="269" cy="310" r="2.5"/></g></svg>';
+  const FOLK = ["#ff8fb0", "#8fd6ff", "#ffd45c", "#b8ef7a", "#d9a8ff"];
   const RUN = 3;      // carriages to add after the engine letter
   const MAX_WORD = 5; // longest word that fits on one track
 
   const CSS = `
-  .tb { position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden; }
-  .tb-scene { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  .tb { position:absolute; inset:0; display:flex; flex-direction:column; overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; }
+  .tb-land { position:absolute; inset:0; width:100%; height:100%; }
+  /* the passenger who pops up in a carriage */
+  .tb-folk { position:absolute; left:22%; width:56%; height:calc(var(--u) * .52); top:calc(var(--u) * -.36); z-index:-1; box-sizing:border-box; background:var(--pc); border:4px solid #111; border-radius:50% 50% 20% 20%;
+    animation:tb-up .4s cubic-bezier(.2,1.8,.4,1) both, tb-nod .5s .4s ease-in-out infinite alternate; }
+  .tb-folk::before { content:""; position:absolute; left:30%; right:30%; top:62%; height:16%; background:#5a0f1e; border-radius:0 0 99px 99px; }
+  .tb-folk i { position:absolute; top:14%; width:40%; height:42%; box-sizing:border-box; background:radial-gradient(circle at 60% 58%, #111 0 32%, #fff 36%); border:3px solid #111; border-radius:50%; }
+  .tb-folk i:first-child { left:8%; } .tb-folk i:last-child { right:10%; width:34%; height:36%; }
+  .tb-train .tb-car { z-index:0; } .tb-box { z-index:1; }
+  @keyframes tb-up { from { transform:translateY(90%); } }
+  @keyframes tb-nod { to { transform:translateY(-10%) rotate(5deg); } }
+  .tb-scene { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:3%;
     container-type:inline-size; }
-  .tb-train { --u:min(calc((100vw - 32px) / (var(--n) * 1.14 + 1.8)), 120px);
+  .tb-train { --u:min(calc((100vw - 32px) / (var(--n) * 1.14 + 1.8)), 190px, 25vh);
     position:relative; z-index:1; display:flex; align-items:flex-end; gap:calc(var(--u) * .14); }
-  @supports (width:1cqw) { .tb-train { --u:min(calc((100cqw - 24px) / (var(--n) * 1.14 + 1.8)), 120px); } }
-  .tb-track { width:100%; height:18px; margin-top:-4px; border-top:6px solid #111;
-    background:repeating-linear-gradient(90deg, #6b3a12 0 14px, transparent 14px 34px); }
+  @supports (width:1cqw) { .tb-train { --u:min(calc((100cqw - 24px) / (var(--n) * 1.14 + 1.8)), 190px, 25vh); } }
+  .tb-track { position:relative; width:100%; height:26px; margin-top:-4px; border-top:7px solid #111; box-sizing:border-box;
+    background:repeating-linear-gradient(90deg, #6b3a12 0 16px, #c9b79a 16px 38px); border-bottom:4px solid #8d7a5c; }
 
   /* engine: faces left, so the letters read left to right from the front */
   .tb-engine { position:relative; flex:none; width:calc(var(--u) * 1.6); height:calc(var(--u) * 1.25); cursor:pointer; touch-action:manipulation; }
@@ -136,8 +156,8 @@
   .tb-car.answer .tb-box { box-shadow:0 0 0 5px #fff, 0 0 0 9px #111; animation:tb-pulse .3s ease-in-out 4; }
 
   .tb-tray { flex:none; position:relative; z-index:2; display:flex; flex-wrap:wrap; justify-content:center; gap:12px 14px;
-    padding:8px 8px 6px; --t:clamp(68px, 24vw, 112px); }
-  .tb-tray.many { --t:clamp(58px, 19vw, 96px); gap:10px; }
+    padding:14px 8px 14px; background:repeating-linear-gradient(90deg, #e3cfa8 0 78px, #cdb78c 78px 82px); border-top:6px solid #111; /* the platform */ --t:clamp(68px, min(24vw, 17vh), 140px); }
+  .tb-tray.many { --t:clamp(58px, min(19vw, 16vh), 130px); gap:10px; }
   .tb-tile { --u:var(--t); padding:0; margin:0; border:0; background:none; font:inherit; cursor:pointer; touch-action:manipulation;
     transition:transform .08s; }
   .tb-tile:active:not(:disabled) { transform:translateY(4px); }
@@ -159,7 +179,7 @@
   @keyframes tb-bump  { 30% { transform:translateY(-8%) rotate(-5deg); } 60% { transform:translateY(0) rotate(4deg); } }
   @keyframes tb-shake { 20%,60% { transform:translateX(-10px) rotate(-6deg); } 40%,80% { transform:translateX(10px) rotate(6deg); } }
   @media (prefers-reduced-motion: reduce) {
-    .tb-smoke, .tb-car.next .tb-box, .tb-car.answer .tb-box, .tb.go .tb-wheel, .tb-tile.wrong, .tb-car.bump { animation:none !important; }
+    .tb-folk, .tb-smoke, .tb-car.next .tb-box, .tb-car.answer .tb-box, .tb.go .tb-wheel, .tb-tile.wrong, .tb-car.bump { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -187,7 +207,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 7000, // three or more taps, so a little longer than the others
+    duration: 9000, // three or more taps, so a little longer than the others
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
 
@@ -256,7 +276,7 @@
       // ---------- DOM ----------
       const wrap = document.createElement("div");
       wrap.className = "tb" + (isPhonics ? " pics" : "");
-      wrap.innerHTML = `
+      wrap.innerHTML = `${LAND}
         <div class="tb-scene">
           <div class="tb-train" style="--n:${needed.length}">
             <div class="tb-engine" role="button" tabindex="0">
@@ -391,6 +411,14 @@
       function attach(slot, text, color, fromTile) {
         slot.classList.remove("empty", "next");
         slot.querySelector(".tb-box").textContent = text;
+        if (fromTile) { // (not when time ran out)
+          const p = document.createElement("div");
+          p.className = "tb-folk";
+          p.style.setProperty("--pc", FOLK[slots.indexOf(slot) % FOLK.length]);
+          p.innerHTML = "<i></i><i></i>";
+          slot.appendChild(p);
+          sweep(400, 1000, 0.12, "sine", 0.08);
+        }
         slot.style.setProperty("--c", color);
         clunkSound(false);
         if (reduceMotion) return;

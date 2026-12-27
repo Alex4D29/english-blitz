@@ -92,9 +92,9 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] Egg Shuffle: nothing but three eggs. A farmyard or nest, and a silly hen who does the shuffling (done 2026-12-27: farmyard, a silly hen, 2 rounds; try it on the iPad)
       - [x] Find My Baby: a see-through box on stripes. A playground or nursery; bring three babies home (done 2026-12-27: playground, 3 families; try it on the iPad)
       - [x] Stop the Sneeze: a good monster in an empty place. A classroom or bus; the sneezes get bigger (done 2026-12-27: classroom, 3 bigger sneezes; try it on the iPad)
-      - [ ] Mouse Trap: half a kitchen (a floor but no wall). Finish it; catch three mice
-      - [ ] Feed Me: funny face, no place. A dinner table; three bites, fatter each time
-      - [ ] Train Builder: the train is small, the screen mostly empty. Countryside and a station, a bigger train. (Already several taps, so one train may be enough)
+      - [x] (2026-12-27: a kitchen, three mice) Mouse Trap: half a kitchen (a floor but no wall). Finish it; catch three mice
+      - [x] (2026-12-27: a dinner table, three guests who get fat and stay) Feed Me: funny face, no place. A dinner table; three bites, fatter each time
+      - [x] (2026-12-27: countryside, bigger train, passengers pop up; still one train) Train Builder: the train is small, the screen mostly empty. Countryside and a station, a bigger train. (Already several taps, so one train may be enough)
     - **Redraw only** (already long enough):
       - [ ] Samurai Slice: a see-through oval on stripes. A dojo or bamboo forest
       - [ ] Spot the Imposter: plain boxes with eyes on stripes. A street, and sillier walkers (hats, moustaches). Maybe 3 imposters too

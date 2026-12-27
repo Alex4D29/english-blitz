@@ -7,6 +7,9 @@
 // out. Dropping anywhere else just springs the tile back (no penalty).
 // Tapping a tile without dragging wiggles it and the mouth says "AHH" as a hint.
 // Tapping the creature repeats the voice prompt.
+// Three guests at a dinner table (2026-12-27: one was over after a single drag): each one is a new picture,
+// gets fat when it's fed, and stays at the table while the next one pops up. The first wrong tile only costs
+// a ✕ (that tile is gone), the second loses. The clock stops while you can't drag.
 // Faster speeds add a 4th tile, then the creature starts swaying side to side.
 (function () {
   const TEXT = {
@@ -17,13 +20,13 @@
       steps: [
         ["👂", "A hungry picture says its name, like \"apple\"."],
         ["🔤", list.type === "phonics" ? "Which letter does it start with? Apple starts with A!" : "Find the word that matches the picture."],
-        ["👆", "Drag that tile into its mouth. Yum!"],
+        ["👆", "Drag that plate into its mouth. Yum! Feed 3 guests."],
       ],
       tips: [
         "Tap the picture to hear it again.",
-        "Feed it the wrong tile and it spits it out, then the voice tells you the answer.",
-        "Dropping a tile somewhere else is OK. It just bounces back.",
-        "When the game speeds up, there are more tiles and the picture sways.",
+        "Feed it the wrong plate and it spits it out. Two of those and you lose.",
+        "Dropping a plate somewhere else is OK. It just bounces back.",
+        "When the game speeds up, there are more plates and the picture sways.",
       ],
     } }),
     instruction: { en: "FEED ME!" },
@@ -34,13 +37,43 @@
     tileLabel: (spoken) => `Feed ${spoken}`,
   };
 
+  const ROUNDS = 3, MISSES = 2;
+  const DINER = '<svg class="fm-room" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="600" fill="#ffb3a0"/>' +
+    '<g fill="#ff9d87">' + [...Array(13)].map((_, i) => `<rect x="${i * 80}" width="40" height="600"/>`).join("") + '</g>' +
+    '<g stroke="#111" stroke-width="6" stroke-linejoin="round"><rect x="60" y="90" width="150" height="170" fill="#7d5cff"/><rect x="78" y="108" width="114" height="134" fill="#fff3c4"/>' +
+    '<rect x="790" y="90" width="150" height="170" fill="#00a88f"/><rect x="808" y="108" width="114" height="134" fill="#d6f5ff"/>' +
+    '<path d="M500 0 V40 M400 78 Q500 -8 600 78 Z" fill="#ffd400"/></g>' +
+    '<g stroke="#111" stroke-width="5"><circle cx="135" cy="170" r="36" fill="#ff8a00"/><circle cx="122" cy="160" r="11" fill="#fff"/><circle cx="148" cy="161" r="9" fill="#fff"/><path d="M118 186 q17 14 34 0" fill="none"/>' +
+    '<rect x="832" y="140" width="66" height="66" rx="16" fill="#ff4fb3"/><circle cx="851" cy="163" r="10" fill="#fff"/><circle cx="878" cy="163" r="12" fill="#fff"/><path d="M850 188 h32" /></g>' +
+    '<g><circle cx="125" cy="162" r="4"/><circle cx="146" cy="163" r="4"/><circle cx="853" cy="165" r="4"/><circle cx="876" cy="165" r="5"/></g></svg>';
   const TILE_COLORS = ["#ff2e3b", "#1e6bff", "#1fd65f", "#b04dff", "#ff8a00"];
 
   const CSS = `
-  .fm { position:absolute; inset:0; display:flex; flex-direction:column; }
+  .fm { position:absolute; inset:0; display:flex; flex-direction:column; border:5px solid #111; border-radius:18px; box-sizing:border-box; overflow:hidden; }
+  .fm-room { position:absolute; inset:0; width:100%; height:100%; }
+  .fm-pips { position:absolute; left:10px; top:10px; z-index:4; display:flex; flex-direction:column; gap:5px; }
+  .fm-pips div { display:flex; gap:5px; }
+  .fm-pip { width:32px; height:32px; box-sizing:border-box; border:3px dashed rgba(0,0,0,.45); border-radius:50%; background:rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; color:#fff; }
+  .fm-pip.on { background:#ffe14d; border:3px solid #111; } .fm-pip.miss { background:#e8173c; border:3px solid #111; }
+  /* guests who've eaten: fat, sleepy and happy, one on each side */
+  .fm-guest { position:absolute; bottom:-3%; z-index:1; width:min(23cqw, 42cqh); height:min(23cqw, 42cqh); font-size:min(23cqw, 42cqh); animation:fm-seat .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .fm-guest.g0 { left:3cqw; } .fm-guest.g1 { right:3cqw; }
+  .fm-guest .fm-body { transform:scale(1.22, 1); }
+  .fm-guest .fm-mouth { animation:none; transform:scale(.8, .5); }
+  .fm-guest .fm-emoji { animation-duration:1.4s; }
+  .fm-area { z-index:1; }
+  .fm.fat .fm-creature:not(.leave) { scale:1.16 1.04; transition:scale .3s cubic-bezier(.2,1.8,.4,1); }
+  .fm-creature.leave { transition:transform .25s ease-in; transform:translateY(130%); }
+  .fm-creature.pop { animation:fm-seat .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .fm-tile.spat { visibility:hidden; }
+  .fm-tile.in { animation:fm-deal .35s cubic-bezier(.2,1.6,.4,1) both; }
+  .fm-burp { position:absolute; left:50%; top:8%; z-index:7; font-size:clamp(2.2rem, 9vmin, 4.4rem); line-height:1; color:#9be22d; -webkit-text-stroke:7px #111; paint-order:stroke fill; pointer-events:none; animation:fm-burp 1.1s ease-out both; }
+  @keyframes fm-seat { from { transform:translateY(120%); } }
+  @keyframes fm-deal { from { translate:0 140%; } }
+  @keyframes fm-burp { 0% { transform:translateX(-50%) scale(.2) rotate(-10deg); } 30%, 80% { transform:translateX(-50%) scale(1) rotate(-5deg); opacity:1; } 100% { transform:translateX(-50%) scale(1.2); opacity:0; } }
   .fm-area { position:relative; flex:1; min-height:0; display:flex; align-items:center; justify-content:center; container-type:size; }
   .fm-creature { --s:min(80vw, 40vh); position:relative; width:var(--s); height:var(--s); font-size:var(--s); cursor:pointer; touch-action:manipulation; }
-  @supports (width:1cqw) { .fm-creature { --s:min(86cqw, 96cqh); } }
+  @supports (width:1cqw) { .fm-creature { --s:min(70cqw, 84cqh); } }
   .fm-body { position:absolute; inset:0; }
   .fm.sway .fm-body { animation:fm-sway var(--fm-sway, 1.6s) ease-in-out infinite alternate; }
   .fm-emoji { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -67,7 +100,9 @@
   .fm.near .fm-mouth { animation:none; transform:scale(1.25, 1.35); }
   .fm.near .fm-eye { transform:scale(1.2); }
   .fm.chomp .fm-mouth { animation:fm-chomp .45s ease-in-out; }
-  .fm.happy .fm-eye { transform:scaleY(.25); }
+  /* full up: happy closed eyes (^ ^) */
+  .fm.happy .fm-eye, .fm-guest .fm-eye { height:.13em; margin-top:.05em; background:none; border-color:#111 transparent transparent; border-width:.04em .02em 0; box-shadow:none; }
+  .fm.happy .fm-look, .fm-guest .fm-look { display:none; }
   .fm.happy .fm-emoji { animation:fm-bounce .5s cubic-bezier(.2,1.8,.4,1) 2; }
   .fm.sick .fm-emoji { filter:drop-shadow(0 .03em 0 #111) hue-rotate(80deg) saturate(1.6); }
   .fm.sick .fm-look { animation:fm-spin .5s linear infinite; transform:translate(22%, 0); }
@@ -75,15 +110,16 @@
   .fm.shake .fm-area { animation:fm-shake .4s linear; }
   .fm.ahh .fm-mouth { animation:fm-ahh .5s ease-in-out; }
 
-  .fm-tray { flex:none; position:relative; z-index:2; display:flex; justify-content:center; gap:12px; padding:6px 0 4px;
-    --t:clamp(72px, 26vw, 120px); }
-  .fm-tray.n4 { --t:clamp(62px, 20vw, 100px); gap:10px; }
+  .fm-tray { flex:none; position:relative; z-index:2; display:flex; justify-content:center; gap:14px; padding:12px 0 14px; border-top:6px solid #111;
+    background:repeating-conic-gradient(#fff 0 25%, #ff6b6b 0 50%) 0 0 / 44px 44px; /* the tablecloth */
+    --t:clamp(72px, min(26vw, 19vh), 150px); }
+  .fm-tray.n4 { --t:clamp(62px, min(20vw, 18vh), 140px); gap:10px; }
   .fm-tile { position:relative; width:var(--t); height:var(--t); padding:0; font:inherit; cursor:grab;
-    background:#fff; border:5px solid currentColor; border-radius:20px; box-shadow:0 7px 0 #111;
+    background:#fff; border:5px solid #111; border-radius:50%; box-shadow:inset 0 0 0 5px #fff, inset 0 0 0 9px currentColor, 0 6px 0 #111;
     font-size:calc(var(--t) * .62); line-height:1; display:flex; align-items:center; justify-content:center;
     -webkit-text-stroke:2px #111; paint-order:stroke fill; touch-action:none; }
   .fm-tile.word { font-size:calc(var(--t) * .34); }
-  .fm-tile.lifted { z-index:5; cursor:grabbing; box-shadow:0 14px 0 rgba(0,0,0,.35); }
+  .fm-tile.lifted { z-index:5; cursor:grabbing; box-shadow:inset 0 0 0 5px #fff, inset 0 0 0 9px currentColor, 0 14px 0 rgba(0,0,0,.35); }
   .fm-tile.wiggle { animation:fm-wiggle .4s ease-in-out; }
   .fm-tile.answer { background:#1fd65f; animation:fm-pulse .3s ease-in-out 4; }
   .fm-tile:disabled { cursor:default; }
@@ -101,7 +137,7 @@
   @keyframes fm-wiggle { 25% { transform:rotate(-12deg); } 75% { transform:rotate(12deg); } }
   @keyframes fm-pulse  { 50% { transform:scale(1.12); } }
   @media (prefers-reduced-motion: reduce) {
-    .fm-emoji, .fm-pupil, .fm-mouth, .fm.sway .fm-body, .fm.sick .fm-look, .fm.shake .fm-area { animation:none !important; }
+    .fm-guest, .fm-creature.pop, .fm-tile.in, .fm-burp, .fm-emoji, .fm-pupil, .fm-mouth, .fm.sway .fm-body, .fm.sick .fm-look, .fm.shake .fm-area { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -379,7 +415,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["phonics", "cvc", "sounds", "vocab"], // needs a picture for every item
     bossContentTypes: ["letter", "phonics", "cvc", "hfw"], // (Baby Boss's dinner works with anything)
-    duration: 6000,
+    duration: 16000,      // 3 guests (the bits where you can't drag don't count)
     bossDuration: 14000,  // Baby Boss's dinner: 3 spoonfuls
     input: "drag",
     tutorial: true, // has a ctx.tutorial script
@@ -397,12 +433,18 @@
       const isWord = ctx.list.type !== "phonics";
       // For letters, the word must start with that letter ("X for fox" can't be found from "fox").
       const fits = (it) => it.emoji && (isWord || (it.word || "").charAt(0).toUpperCase() === it.text.toUpperCase());
-      const target = ctx.items.find(fits) || ctx.items.find((it) => it.emoji) || ctx.items[0];
-      const n = Math.min(speed >= 1.5 ? 4 : 3, ctx.items.length);
-      const options = ctx.pickOptions(target, n);
       const spoken = (it) => it.say || it.text;
-      const prompt = isWord ? spoken(target) : target.word || spoken(target); // just the word: "zebra"
-      const answer = isWord ? spoken(target) : TEXT.answer(spoken(target), target.word);
+      // Every round is made now, so the two halves of Versus get the same ones.
+      const n = Math.min(speed >= 1.5 ? 4 : 3, ctx.items.length);
+      const guests = ctx.choiceSteps(ROUNDS, 2).map((s) => s.target).filter(fits);
+      for (const it of [...ctx.items.filter(fits), ...ctx.items.filter((x) => x.emoji), ...ctx.items]) if (guests.length < ROUNDS && !guests.includes(it)) guests.push(it);
+      const rounds = guests.map((target) => ({
+        target, options: ctx.pickOptions(target, n),
+        prompt: isWord ? spoken(target) : target.word || spoken(target), // just the word: "zebra"
+        answer: isWord ? spoken(target) : TEXT.answer(spoken(target), target.word),
+      }));
+      let round = 0, misses = 0, busy = false;
+      let { target, prompt, answer } = rounds[0];
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
@@ -411,7 +453,8 @@
         wrap.classList.add("sway");
         wrap.style.setProperty("--fm-sway", `${1.8 / speed}s`);
       }
-      wrap.innerHTML = `
+      wrap.innerHTML = `${DINER}
+        <div class="fm-pips"><div>${'<span class="fm-pip"></span>'.repeat(ROUNDS)}</div><div>${'<span class="fm-pip"></span>'.repeat(MISSES)}</div></div>
         <div class="fm-area">
           <div class="fm-creature" role="button" tabindex="0">
             <div class="fm-body">
@@ -427,8 +470,12 @@
       const body = wrap.querySelector(".fm-body");
       const tray = wrap.querySelector(".fm-tray");
       const looks = [...wrap.querySelectorAll(".fm-look")];
-      wrap.querySelector(".fm-emoji").textContent = target.emoji || target.text;
-      creature.setAttribute("aria-label", TEXT.creatureLabel(target.word || target.text));
+      const area = wrap.querySelector(".fm-area"), pips = wrap.querySelector(".fm-pips");
+      function showGuest() {
+        creature.querySelector(".fm-emoji").textContent = target.emoji || target.text;
+        creature.setAttribute("aria-label", TEXT.creatureLabel(target.word || target.text));
+      }
+      showGuest();
       ctx.root.appendChild(wrap);
       // 👆 a small finger that starts in the middle just above the tiles (never on one) and slides up to the mouth.
       ctx.later(() => {
@@ -437,7 +484,7 @@
           { scale: 0.6, noWord: true, center: true });
       }, 80);
 
-      const tiles = options.map((item, i) => {
+      const deal = (options) => options.map((item, i) => {
         const b = document.createElement("button");
         b.className = "fm-tile" + (isWord ? " word" : "");
         b.textContent = item.text;
@@ -454,10 +501,11 @@
         b.addEventListener("pointercancel", cancel);
         b.addEventListener("lostpointercapture", cancel);
         // Keyboard / assistive tech: activating a tile feeds it straight in.
-        b.addEventListener("click", (e) => { if (e.detail === 0 && !done) feed(b, 0, 0); });
+        b.addEventListener("click", (e) => { if (e.detail === 0) feed(b, 0, 0); });
         tray.appendChild(b);
         return b;
       });
+      let tiles = deal(rounds[0].options);
 
       const replay = (e) => { if (e) e.preventDefault(); if (!done) ctx.say(prompt); };
       creature.addEventListener("pointerdown", replay);
@@ -492,7 +540,7 @@
       // ---------- Dragging ----------
       function grab(e, tile) {
         e.preventDefault();
-        if (done || drag || ctx.ended) return;
+        if (done || busy || drag || ctx.ended || tile.disabled) return;
         try { tile.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
         drag = { tile, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, moved: false };
         tile.getAnimations().forEach((a) => a.cancel());
@@ -552,8 +600,9 @@
 
       // ---------- Eating ----------
       function feed(tile, dx, dy) {
-        if (done || ctx.ended) return;
-        done = true;
+        if (done || busy || ctx.ended || tile.disabled) return;
+        busy = true;
+        ctx.pauseTimer(6000); // the clock stops until you can drag again
         tiles.forEach((t) => { t.disabled = true; });
         lookReset();
         const right = tile.fmItem === target;
@@ -570,10 +619,26 @@
         crumbs(m, tile.style.color);
 
         if (right) {
-          ctx.win();
-          later(() => { wrap.classList.add("happy"); yumSound(); ctx.say(TEXT.yum); }, 250);
+          const k = round, last = k === ROUNDS - 1, pip = pips.children[0].children[k];
+          pip.classList.add("on");
+          pip.textContent = "😋";
+          if (last) { done = true; ctx.win(); }
+          later(() => { wrap.classList.add("happy", "fat"); yumSound(); ctx.say(isWord ? TEXT.yum : answer); }, 250);
+          if (last) later(() => {
+            const b = document.createElement("div");
+            b.className = "fm-burp";
+            b.textContent = "BURP!";
+            wrap.appendChild(b);
+            sweep(150, 80, 0.45, "sawtooth", 0.16);
+            const at = mouthCenter(), box = wrap.getBoundingClientRect();
+            ctx.confetti(wrap, at.x - box.left, at.y - box.top);
+          }, 480);
+          else later(nextGuest, isWord ? 1250 : 1500);
         } else {
-          ctx.lose();
+          const pip = pips.children[1].children[misses++];
+          pip.classList.add("miss");
+          pip.textContent = "✕";
+          if (misses >= MISSES) { done = true; ctx.lose(); }
           later(() => {
             wrap.classList.add("sick", "shake");
             blehSound();
@@ -589,11 +654,49 @@
             } else {
               tile.style.visibility = "hidden";
             }
-            const answer = tiles.find((x) => x.fmItem === target);
-            answer.classList.add("answer");
-            ctx.say(`${TEXT.yuck} ${answer}!`);
+            if (done) {
+              tiles.find((x) => x.fmItem === target).classList.add("answer");
+              ctx.say(`${TEXT.yuck} ${answer}!`);
+              return;
+            }
+            // One more chance, without that plate.
+            ctx.say(TEXT.yuck);
+            later(() => {
+              tile.classList.remove("lifted");
+              tile.classList.add("spat");
+              tiles.forEach((t) => { t.disabled = t === tile; });
+              wrap.classList.remove("sick", "shake", "chomp");
+              busy = false;
+              ctx.pauseTimer(0);
+              ctx.say(prompt);
+            }, 950);
           }, 450);
         }
+      }
+
+      // The fed guest shuffles along to a seat at the side, and the next one pops up from under the table.
+      function nextGuest() {
+        if (done) return;
+        const g = document.createElement("div");
+        g.className = `fm-guest g${round}`;
+        g.appendChild(body.cloneNode(true));
+        creature.classList.add("leave");
+        tiles.forEach((t) => { t.style.visibility = "hidden"; });
+        later(() => {
+          area.insertBefore(g, creature);
+          tiles.forEach((t) => t.remove());
+          round++;
+          ({ target, prompt, answer } = rounds[round]);
+          wrap.classList.remove("happy", "fat", "chomp");
+          creature.classList.remove("leave");
+          showGuest();
+          restartClass(creature, "pop");
+          tiles = deal(rounds[round].options);
+          tiles.forEach((t, i) => { restartClass(t, "in"); t.style.animationDelay = `${i * 0.06}s`; });
+          sweep(300, 700, 0.15, "square", 0.06);
+          ctx.say(prompt);
+          later(() => { busy = false; ctx.pauseTimer(0); }, 480);
+        }, 260);
       }
 
       // Out of time: drop whatever is held and show the tile it wanted.
@@ -638,12 +741,17 @@
       const blehSound = () => { sweep(280, 70, 0.5, "sawtooth", 0.18); noise(0.25, "highpass", 1500, 5000, 0.4, 0.15); };
 
       // Tutorial: point at the hungry picture, then drag the right tile into its mouth.
-      ctx.tutorial(target, async (f) => {
-        await f.point(wrap.querySelector(".fm-emoji"));
-        await f.drag(tiles.find((t) => t.fmItem === target), () => {
-          const m = mouthCenter(), g = ctx.root.getBoundingClientRect();
-          return { x: m.x - g.left, y: m.y - g.top };
-        }, 1100);
+      ctx.tutorial(rounds.map((q) => q.target), async (f) => {
+        for (let k = 0; k < ROUNDS && !done; k++) {
+          await f.until(() => !busy && round === k, 5000);
+          await f.point(creature.querySelector(".fm-emoji"), k ? 600 : undefined);
+          await f.drag(tiles.find((t) => t.fmItem === target), () => {
+            const m = mouthCenter(), g = ctx.root.getBoundingClientRect();
+            return { x: m.x - g.left, y: m.y - g.top };
+          }, 1100);
+          await f.until(() => round > k || done, 3000);
+          await f.step();
+        }
       });
 
       return function cleanup() {

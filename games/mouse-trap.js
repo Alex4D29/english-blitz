@@ -5,6 +5,10 @@
 // confetti, cheering. Catch a wrong one: it cries in the cage and the round is lost. Slam on nothing:
 // the cage lifts back up (it only costs time). The order repeats (reshuffled) until time runs out, so
 // a missed target comes round again; it's never the very first mouse.
+// Three mice to catch (2026-12-27: one was over quickly), each with a new target; a caught one goes into a
+// little cage by the card. The first wrong mouse only costs a ✕ (it runs off crying), the second loses. The
+// clock stops while a mouse is being dealt with. The right mouse comes within the first 2 or 3, so there's
+// not much waiting. It all happens in a kitchen.
 //
 // Letter list: the signs are letters (look-alikes). Phonics: the card is a letter, the signs are
 // pictures, one starts with it. CVC: the card is a word, the signs are pictures. HFW: the card is 🔊,
@@ -24,11 +28,11 @@
         steps: [
           ["🧀", "Mice come one by one to eat the cheese."],
           what,
-          ["🔴", "When it's eating the cheese, press the red button to catch it!"],
+          ["🔴", "When it's eating the cheese, press the red button to catch it! Catch 3."],
         ],
         tips: [
           "Tap the card to hear it again.",
-          "Catch the wrong mouse and it's game over for this round. If the trap catches nothing, it opens again.",
+          "Catch two wrong mice and you lose. If the trap catches nothing, it opens again.",
           "Missed it? It will come back!",
           "When the game speeds up, the mice are faster.",
         ],
@@ -41,6 +45,17 @@
     buttonLabel: "Drop the trap",
   };
 
+  const ROUNDS = 3, MISSES = 2;
+  const KITCHEN = '<svg class="mt-room" viewBox="0 0 1000 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1000" height="430" fill="#ffe7a8"/>' +
+    '<g stroke="#f6d27c" stroke-width="3">' + [...Array(20)].map((_, i) => `<path d="M${i * 54} 0 V430"/>`).join("") + [...Array(8)].map((_, i) => `<path d="M0 ${i * 54 + 20} H1000"/>`).join("") + '</g>' +
+    '<g stroke="#111" stroke-width="6" stroke-linejoin="round"><rect x="70" y="120" width="150" height="320" rx="14" fill="#bfeaf5"/><path d="M70 230 H220 M92 165 V205 M92 260 V320" fill="none" stroke-linecap="round"/>' +
+    '<rect x="235" y="300" width="190" height="140" fill="#4fb3a5"/><path d="M330 300 V440" /><rect x="225" y="284" width="210" height="18" fill="#fff"/><circle cx="314" cy="350" r="5"/><circle cx="346" cy="350" r="5"/>' +
+    '<rect x="585" y="300" width="190" height="140" fill="#f4f4f4"/><rect x="605" y="345" width="150" height="70" rx="8" fill="#444"/><rect x="575" y="284" width="210" height="18" fill="#888"/><circle cx="625" cy="323" r="7" fill="#e8173c"/><circle cx="655" cy="323" r="7" fill="#e8173c"/><circle cx="735" cy="323" r="7" fill="#e8173c"/>' +
+    '<rect x="640" y="236" width="90" height="48" rx="6" fill="#ff7043"/><path d="M632 236 H738 M685 236 V224 M622 255 H640 M730 255 H748" stroke-width="9" stroke-linecap="round"/>' +
+    '<g transform="translate(0 62)"><rect x="250" y="60" width="150" height="120" rx="6" fill="#9be3ff"/><path d="M325 60 V180 M250 120 H400"/><path d="M240 56 H410 V80 Q396 98 382 80 Q368 98 354 80 Q340 98 325 80 Q311 98 297 80 Q283 98 268 80 Q254 98 240 80 Z" fill="#ff8fb0"/>' +
+    '<rect x="600" y="60" width="170" height="100" fill="#4fb3a5"/><path d="M685 60 V160"/><circle cx="672" cy="112" r="5"/><circle cx="698" cy="112" r="5"/></g>' +
+    '<rect x="810" y="205" width="150" height="12" fill="#b9793f"/><rect x="825" y="165" width="34" height="40" rx="5" fill="#ff8a00"/><rect x="868" y="155" width="34" height="50" rx="5" fill="#8a2be2"/><rect x="911" y="172" width="34" height="33" rx="5" fill="#1fd65f"/></g>' +
+    '<g fill="#fff" stroke="#111" stroke-width="3"><circle cx="838" cy="180" r="6"/><circle cx="850" cy="181" r="5"/><circle cx="880" cy="174" r="6"/><circle cx="893" cy="175" r="5"/></g></svg>';
   const MOUSE_TINTS = ["#b9b9c4", "#c9a98b", "#9fa6b2", "#d6c3b0", "#a99c8d"];
 
   const CSS = `
@@ -49,7 +64,20 @@
     background:#fff; color:#111; border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px;
     cursor:pointer; touch-action:manipulation; animation:mt-in .3s cubic-bezier(.2,1.8,.4,1) both; }
   .mt-card .spk { font-size:1.3rem; opacity:.6; }
-  .mt-scene { position:relative; flex:1; min-height:0; width:100%; overflow:hidden; cursor:pointer; touch-action:manipulation; }
+  .mt-top { flex:none; display:flex; align-items:center; gap:14px; }
+  .mt-pips { display:flex; gap:6px; align-items:center; }
+  /* little cages: each fills with the mouse you caught */
+  .mt-jail { position:relative; width:58px; height:52px; box-sizing:border-box; border:4px dashed rgba(0,0,0,.45); border-radius:12px 12px 4px 4px; background:rgba(255,255,255,.4); --ms:44px; }
+  .mt-jail.on { border:4px solid #111; background:#ffe7a8; animation:mt-in .35s cubic-bezier(.2,1.8,.4,1); }
+  .mt-jail.on::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 9px, #5d6875 9px 12px); }
+  .mt-jail .mt-body { inset:auto auto 1px 3px; width:36px; height:32px; }
+  .mt-jail .mt-body * { border-width:2px !important; }
+  .mt-miss { width:30px; height:30px; box-sizing:border-box; border:3px dashed rgba(0,0,0,.45); border-radius:50%; background:rgba(255,255,255,.4); color:#fff; font-size:17px; line-height:1; display:flex; align-items:center; justify-content:center; }
+  .mt-miss.on { background:#e8173c; border:3px solid #111; }
+  .mt-card.next { animation:mt-next .45s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes mt-next { 0% { transform:scale(.4); } 60% { transform:scale(1.25); } 100% { transform:none; } }
+  .mt-room { position:absolute; left:0; top:0; width:100%; height:72%; }
+  .mt-scene { border:5px solid #111; border-radius:18px; box-sizing:border-box; position:relative; flex:1; min-height:0; width:100%; overflow:hidden; cursor:pointer; touch-action:manipulation; }
   .mt-floor { position:absolute; left:0; right:0; bottom:0; height:28%; background:repeating-linear-gradient(90deg, #b5773e 0 64px, #a86c36 64px 68px);
     border-top:6px solid #111; }
   .mt-hole { position:absolute; bottom:28%; width:12%; aspect-ratio:1/1.1; background:#2a1a10; border:5px solid #111; border-bottom:0;
@@ -118,7 +146,7 @@
   @keyframes mt-scurry-l { from { transform:scaleX(-1) translateY(0) rotate(-3deg); } to { transform:scaleX(-1) translateY(-6%) rotate(3deg); } }
   @keyframes mt-nibble-l { from { transform:scaleX(-1) rotate(0); } to { transform:scaleX(-1) rotate(6deg) translateY(4%); } }
   @media (prefers-reduced-motion: reduce) {
-    .mt-card, .mt-btn, .mt-m .mt-body, .mt-tear, .mt-pop { animation:none !important; }
+    .mt-jail.on, .mt-card.next, .mt-card, .mt-btn, .mt-m .mt-body, .mt-tear, .mt-pop { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -136,7 +164,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 11000,
+    duration: 24000,      // 3 mice (the bits after each catch don't count)
+    hardBonusMs: 4000,    // the mice have to come round, however fast they run
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
 
@@ -150,9 +179,11 @@
       const { tone, sweep, noise } = ctx.sfx;
 
       // ---------- Content ----------
-      let cardText, prompt, answer, signs, answerItem; // answerItem: the list item the round is about (tutorial)
+      function makeRound(first) { // answerItem: the list item it's about (tutorial)
+      const items = [first, ...ctx.items.filter((it) => it !== first)];
+      let cardText, prompt, answer, signs, answerItem;
       if (type === "phonics") {
-        const letter = ctx.items.find((it) => ctx.phonics.pics(it).length) || ctx.items[0];
+        const letter = items.find((it) => ctx.phonics.pics(it).length) || items[0];
         answerItem = letter;
         const set = ctx.phonics.set(letter, 1, nWrong);
         const right = set.right[0];
@@ -161,7 +192,7 @@
         answer = TEXT.answer(letterName(letter), right.word);
         signs = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right }));
       } else if (type === "cvc") {
-        const pool = ctx.items.filter((it) => it.emoji);
+        const pool = items.filter((it) => it.emoji);
         const target = pool[0];
         answerItem = target;
         const picks = [];
@@ -173,14 +204,14 @@
         prompt = answer = target.say || target.text;
         signs = [target, ...picks].map((o) => ({ text: o.emoji, kind: "pic", right: o === target }));
       } else if (type === "hfw") {
-        const target = ctx.items[0];
+        const target = items[0];
         answerItem = target;
         cardText = ctx.canSpeak ? TEXT.listen : target.text;
         prompt = answer = target.say || target.text;
         const others = ctx.pickOptions(target, nWrong + 2).filter((o) => o !== target).slice(0, nWrong);
         signs = [target, ...others].map((o) => ({ text: o.text, kind: "word", right: o === target }));
       } else {
-        const target = ctx.items[0];
+        const target = items[0];
         answerItem = target;
         cardText = target.text;
         prompt = letterName(target);
@@ -188,6 +219,12 @@
         const others = ctx.pickOptions(target, nWrong + 2).filter((o) => o !== target && o.text !== target.text).slice(0, nWrong);
         signs = [target, ...others].map((o) => ({ text: o.text, kind: "letter", right: o === target }));
       }
+      return { cardText, prompt, answer, signs, answerItem };
+      }
+      // Every round is made now, so the two halves of Versus get the same ones.
+      const rounds = ctx.choiceSteps(ROUNDS, 2).map((s) => makeRound(s.target));
+      let round = 0, misses = 0;
+      let { cardText, prompt, answer, signs } = rounds[0];
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
@@ -195,14 +232,23 @@
       const card = document.createElement("button");
       card.className = "mt-card";
       card.setAttribute("aria-label", TEXT.cardLabel);
-      card.innerHTML = '<span class="ct"></span>';
-      card.firstChild.textContent = cardText;
-      if (ctx.canSpeak && cardText !== TEXT.listen) card.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
+      function showCard() {
+        card.innerHTML = '<span class="ct"></span>';
+        card.firstChild.textContent = cardText;
+        if (ctx.canSpeak && cardText !== TEXT.listen) card.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
+      }
+      showCard();
+      const top = document.createElement("div");
+      top.className = "mt-top";
+      const pips = document.createElement("div");
+      pips.className = "mt-pips";
+      pips.innerHTML = '<div class="mt-jail"></div>'.repeat(ROUNDS) + '<div class="mt-miss"></div>'.repeat(MISSES);
+      top.append(card, pips);
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       card.addEventListener("click", (e) => { if (e.detail === 0) replay(); });
       const scene = document.createElement("div");
       scene.className = "mt-scene";
-      scene.innerHTML = '<div class="mt-floor"></div><div class="mt-hole l"></div><div class="mt-hole r"></div><div class="mt-cheese">🧀</div>' +
+      scene.innerHTML = KITCHEN + '<div class="mt-floor"></div><div class="mt-hole l"></div><div class="mt-hole r"></div><div class="mt-cheese">🧀</div>' +
         '<div class="mt-rope"></div><div class="mt-cage"><div class="mt-bars"></div></div><div class="mt-fx"></div>';
       const cage = scene.querySelector(".mt-cage");
       const rope = scene.querySelector(".mt-rope");
@@ -214,7 +260,7 @@
       btn.addEventListener("pointerdown", (e) => { e.preventDefault(); snap(); });
       btn.addEventListener("click", (e) => { if (e.detail === 0) snap(); });
       scene.addEventListener("pointerdown", (e) => { e.preventDefault(); snap(); }); // tapping the trap works too
-      wrap.append(card, scene, btn);
+      wrap.append(top, scene, btn);
       ctx.root.appendChild(wrap);
 
       // ---------- Layout ----------
@@ -259,12 +305,16 @@
         return m;
       }
       // The order: the target is never first, and the list reshuffles when it runs out.
+      // The first time round it comes 2nd or 3rd, later 1st or 2nd (3 rounds: nobody wants to wait long).
+      // (Made now, not as the mice come, so the two halves of Versus get them in the same order.)
+      const order = (q, k, n) => {
+        const wrong = ctx.shuffle(q.signs.filter((s) => !s.right)), at = (!k && !n ? 1 : 0) + (Math.random() < 0.5 ? 0 : 1);
+        return [...wrong.slice(0, at), q.signs.find((s) => s.right), ...wrong.slice(at)];
+      };
+      const orders = rounds.map((q, k) => [0, 1, 2, 3, 4, 5].map((n) => order(q, k, n)));
       let queue = [];
       function nextSign() {
-        if (!queue.length) {
-          queue = ctx.shuffle(signs.slice());
-          if (!mice.length && queue[0].right) queue.push(queue.shift());
-        }
+        if (!queue.length) queue = orders[round].shift() || order(rounds[round], round, 1);
         return queue.shift();
       }
       const edge = () => -ms * 0.8, far = () => W + ms * 0.8;
@@ -278,10 +328,10 @@
       }
 
       // ---------- Loop ----------
-      let done = false, cageDown = false, busyUntil = 0, nextSpawn = performance.now() + 250;
+      let done = false, busy = false, cageDown = false, busyUntil = 0, nextSpawn = performance.now() + 250;
       layout();
       function frame(now) {
-        if (!done && now >= nextSpawn) {
+        if (!done && !busy && now >= nextSpawn) {
           makeMouse(nextSign());
           nextSpawn = now + (walkS + nibbleS) * 1000; // the next one comes in as this one leaves
         }
@@ -306,7 +356,7 @@
 
       // ---------- The trap ----------
       function snap() {
-        if (done || ctx.ended || cageDown || performance.now() < busyUntil) return;
+        if (done || busy || ctx.ended || cageDown || performance.now() < busyUntil) return;
         cageDown = true;
         btn.classList.add("press");
         cage.classList.remove("up");
@@ -333,7 +383,8 @@
       }
 
       function caught(m) {
-        done = true;
+        busy = true;
+        ctx.pauseTimer(8000); // the clock stops until the next mouse can come
         m.caught = true;
         m.x = W / 2;
         m.el.style.transform = `translateX(${m.x}px)`;
@@ -341,17 +392,30 @@
         m.el.classList.add("caught");
         btn.disabled = true;
         // Everyone else scatters.
-        mice.forEach((o) => { if (o !== m && o.phase !== "gone") { o.el.classList.add("walk"); o.el.style.transition = "transform .5s ease-in"; o.el.style.transform = `translateX(${o.x < W / 2 ? edge() : far()}px)`; } });
+        mice.forEach((o) => { if (o !== m && o.phase !== "gone") { o.el.classList.add("walk"); o.el.style.transition = "transform .5s ease-in"; o.el.style.transform = `translateX(${o.x < W / 2 ? edge() : far()}px)`; o.phase = "gone"; ctx.later(() => o.el.remove(), 520); } });
         if (m.sign.right) {
           m.el.classList.add("right");
-          ctx.win();
+          const k = round, last = k === ROUNDS - 1;
+          if (last) { done = true; ctx.win(); }
+          // It goes into its little cage by the card.
+          ctx.later(() => {
+            const j = pips.querySelectorAll(".mt-jail")[k];
+            j.style.setProperty("--mc", m.el.style.getPropertyValue("--mc"));
+            j.appendChild(m.el.querySelector(".mt-body").cloneNode(true));
+            j.classList.add("on");
+            tone(700, 0.06, "square", 0.08); tone(1050, 0.08, "square", 0.08, 0.07);
+          }, last ? 350 : 800);
+          if (!last) ctx.later(() => { m.el.remove(); nextRound(); }, 1300);
           popText("GOTCHA!", W / 2, cageDownY - 14);
           [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.1, "triangle", 0.12, i * 0.07));
           ctx.confetti(fx, W / 2, cageDownY + chh * 0.4);
           ctx.say(answer);
         } else {
           m.el.classList.add("wrong");
-          ctx.lose();
+          const pip = pips.querySelectorAll(".mt-miss")[misses++];
+          pip.classList.add("on");
+          pip.textContent = "✕";
+          if (misses >= MISSES) { done = true; ctx.lose(); }
           [0.1, 0.4].forEach((d) => sweep(900, 600, 0.25, "sine", 0.08, d)); // sad squeaks
           ["💧", "💧"].forEach((s, i) => {
             const t = document.createElement("div");
@@ -362,8 +426,48 @@
             t.style.animationDelay = `${i * 0.3}s`;
             fx.appendChild(t);
           });
-          ctx.later(() => { showRight(); ctx.say(answer); }, 500);
+          if (done) { ctx.later(() => { showRight(); ctx.say(answer); }, 500); return; }
+          // One more chance: the cage opens and it runs off crying.
+          ctx.later(() => {
+            fx.textContent = "";
+            openCage();
+            m.el.classList.add("walk");
+            m.el.style.transition = "transform .6s ease-in";
+            m.el.style.transform = `translateX(${m.fromLeft ? far() : edge()}px)`;
+            sweep(1400, 700, 0.5, "sine", 0.06);
+            ctx.later(() => { m.el.remove(); m.phase = "gone"; }, 620);
+            again();
+          }, 1000);
         }
+      }
+
+      function again() {
+        queue = [];
+        ctx.say(prompt);
+        nextSpawn = performance.now() + 500;
+        busy = false;
+        btn.disabled = false;
+        ctx.pauseTimer(0);
+      }
+      function nextRound() {
+        if (done) return;
+        round++;
+        ({ cardText, prompt, answer, signs } = rounds[round]);
+        fx.textContent = "";
+        openCage();
+        showCard();
+        card.classList.remove("next");
+        void card.offsetWidth;
+        card.classList.add("next");
+        again();
+      }
+      function openCage() {
+        cageDown = false;
+        btn.classList.remove("press");
+        cage.classList.add("up");
+        cage.style.transform = `translateY(${cageUpY}px)`;
+        rope.style.height = `${Math.max(0, cageUpY - 20)}px`;
+        sweep(200, 500, 0.3, "sine", 0.06);
       }
 
       function empty() {
@@ -371,13 +475,7 @@
         sweep(300, 200, 0.15, "triangle", 0.1);
         busyUntil = performance.now() + 750;
         ctx.later(() => {
-          if (done) return;
-          cageDown = false;
-          btn.classList.remove("press");
-          cage.classList.add("up");
-          cage.style.transform = `translateY(${cageUpY}px)`;
-          rope.style.height = `${Math.max(0, cageUpY - 20)}px`;
-          sweep(200, 500, 0.3, "sine", 0.06);
+          if (!done) openCage();
         }, 450);
       }
 
@@ -417,14 +515,17 @@
 
 
       // Tutorial: point at the card, wait by the button, and press it when the right mouse is under the cage.
-      ctx.tutorial(answerItem, async (f) => {
+      ctx.tutorial(rounds.map((q) => q.answerItem), async (f) => {
         await f.point(card);
         await f.move(btn, 500);
-        const under = () => mice.find((m) => !m.caught && m.phase !== "gone" && m.sign.right && Math.abs(m.x - W / 2) < cw * 0.12);
-        for (let n = 0; n < 3 && !done; n++) {
-          if (!(await f.until(under, 12000))) break;
-          await f.tapNow(btn);
-          await f.wait(900);
+        const under = () => !busy && !cageDown && mice.find((m) => !m.caught && m.phase !== "gone" && m.sign.right && Math.abs(m.x - W / 2) < cw * 0.12);
+        for (let k = 0; k < ROUNDS && !done; k++) {
+          for (let n = 0; n < 3 && round === k && !done; n++) {
+            if (!(await f.until(under, 12000))) break;
+            await f.tapNow(btn);
+            await f.until(() => round > k || done, 1800);
+          }
+          await f.step();
         }
       });
 
