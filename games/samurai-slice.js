@@ -50,11 +50,29 @@
   const SAMURAI_COLORS = ["#1e6bff", "#b04dff", "#00b37a", "#ff8a00"];
   const FOE_COLORS = ["#ff2e3b", "#1e9bff", "#1fd65f", "#ff8a00", "#b04dff", "#ff4fb3"];
   const SLICE_MIN = 22; // px a finger must travel before it counts as a slice, not a tap
+  // A bamboo forest at sunset with stone lanterns, round a sand garden (2026-12-27: it was a see-through oval on stripes).
+  const cane = (x, w, c) => `<g><rect x="${x}" y="-10" width="${w}" height="330" fill="${c}"/>` + [40, 110, 180, 250].map((y) => `<path d="M${x - 3} ${y + (x % 23)} h${w + 6}"/>`).join("") + "</g>";
+  const leaf = (x, y, d) => `<path d="M${x} ${y} q${d * 26} -20 ${d * 54} 4 q${d * -28} 12 ${d * -54} -4 Z" fill="#5fbf4a"/>`;
+  const FOREST = '<div class="ss-room"><svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="700" fill="#ffd9a0"/><circle cx="500" cy="150" r="105" fill="#ff8a5c"/>' +
+    '<g fill="#c5dd93">' + [30, 130, 215, 330, 420, 560, 655, 760, 850, 950].map((x) => `<rect x="${x}" width="16" height="320"/>`).join("") + '</g>' +
+    '<g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' +
+    [[14, 24, "#4fa83d"], [78, 30, "#6cc24f"], [168, 26, "#4fa83d"], [262, 28, "#6cc24f"], [700, 28, "#6cc24f"], [792, 26, "#4fa83d"], [884, 30, "#6cc24f"], [958, 24, "#4fa83d"]].map((a) => cane(...a)).join("") +
+    [[104, 70, 1], [80, 150, -1], [190, 210, 1], [288, 100, 1], [264, 190, -1], [702, 110, -1], [726, 200, 1], [794, 60, -1], [886, 140, -1], [912, 220, 1]].map((a) => leaf(...a)).join("") +
+    '<path d="M-10 300 Q250 284 500 298 T1010 296 V710 H-10 Z" fill="#8fc75a"/>' +
+    '<g fill="#a9b0b8" transform="translate(0 262)"><path d="M60 330 h44 v-26 h-44 Z M52 304 L82 280 L112 304 Z M70 330 v34 h24 v-34"/><path d="M896 330 h44 v-26 h-44 Z M888 304 L918 280 L948 304 Z M906 330 v34 h24 v-34"/></g></g>' +
+    '<g fill="#ffe066" transform="translate(0 262)"><rect x="72" y="309" width="20" height="16"/><rect x="908" y="309" width="20" height="16"/></g></svg></div>';
   const NEED = 3;     // right slices to win (each brings a fresh wave of bandits)
 
   const CSS = `
   .ss { position:absolute; inset:0; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
-  .ss-ring { position:absolute; border-radius:50%; background:rgba(255,255,255,.2); border:4px dashed rgba(17,17,17,.22); pointer-events:none; }
+  .ss-room { position:absolute; inset:0; overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; pointer-events:none; }
+  .ss-room svg { position:absolute; inset:0; width:100%; height:100%; }
+  /* the sand garden, raked in rings */
+  .ss-ring { position:absolute; border-radius:50%; box-sizing:border-box; border:5px solid #111; pointer-events:none;
+    background:repeating-radial-gradient(ellipse closest-side, #f6e4b8 0 7%, #e8cf96 7% 8.4%); }
+  /* the bandits' black headscarves, knotted at the side */
+  .ss-bod::before, .ss-bod::after { content:""; position:absolute; left:82%; top:2%; width:.4em; height:.15em; background:#2b2b3a; border:.035em solid #111; border-radius:.02em .1em .1em .02em; transform-origin:0 50%; transform:rotate(-30deg); z-index:-1; }
+  .ss-bod::after { width:.32em; transform:rotate(12deg); }
 
   /* The samurai: font-size is its size, everything inside is in em */
   .ss-sam { position:absolute; width:1em; height:1em; margin:-.5em 0 0 -.5em; font-size:var(--S); z-index:4; cursor:pointer; }
@@ -107,6 +125,7 @@
   .ss-feye::after { content:""; position:absolute; left:26%; top:34%; width:48%; height:48%; background:#111; border-radius:50%; transition:top .2s; }
   .ss-feye::before { content:""; position:absolute; left:-18%; right:-18%; top:-32%; height:26%; background:#111; border-radius:99px; z-index:1; transition:transform .2s; }
   .ss-feye.l::before { transform:rotate(24deg); } .ss-feye.r::before { transform:rotate(-24deg); }
+  .ss-foe.clone .ss-bod::before, .ss-foe.clone .ss-bod::after { display:none; }
   .ss-ftear { position:absolute; left:14%; top:16%; font-size:.26em; opacity:0; z-index:3; }
   .ss-foe.sad { z-index:6; }
   .ss-foe.sad .ss-bod { animation:ss-sad .6s ease-out forwards; }
@@ -125,7 +144,7 @@
 
   .ss-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
   /* 3 to slice: ⭐ pips in the top-left corner; the rest of a wave run away before the next rushes in */
-  .ss-pips { position:absolute; left:8px; top:8px; display:flex; gap:5px; z-index:7; pointer-events:none; }
+  .ss-pips { position:absolute; left:14px; top:14px; display:flex; gap:5px; z-index:7; pointer-events:none; }
   .ss-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; box-shadow:0 3px 0 #111; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; }
   .ss-pip.on { background:#ffd400; } .ss-pip.on::after { content:"⭐"; }
   .ss-foe.flee { transition:opacity .35s ease-in; opacity:0; }
@@ -280,6 +299,7 @@
         '<path fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<path fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
       const trailPaths = [...trailSvg.querySelectorAll("path")];
+      wrap.innerHTML = FOREST;
       wrap.append(ring, sam);
 
       const pips = document.createElement("div");
@@ -316,6 +336,7 @@
         // fall apart with the boss in them).
         let boss = null;
         if (bossId) {
+          el.classList.add("clone"); // (no headscarf on a boss)
           el.querySelector(".ss-feyes").remove();
           el.querySelector(".ss-ftear").remove();
           boss = window.Boss.carrier(bossId, "1.3em");
@@ -331,7 +352,7 @@
 
       // ---------- Layout: samurai in the middle, bandits on an ellipse around it ----------
       let W = 0, H = 0, cx = 0, cy = 0, E = 80, S = 120, rx = 100, ry = 100;
-      const base = -Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+      let base = -Math.PI / 2 + (Math.random() - 0.5) * 0.6;
       function measure() {
         const r = wrap.getBoundingClientRect();
         W = r.width; H = r.height;
@@ -369,6 +390,9 @@
       measure();
       const ro = new ResizeObserver(measure);
       ro.observe(wrap);
+
+      // 4 wide word bandits on a narrow screen stand in the corners: beside the samurai they'd be cut off.
+      if (items[0].kind === "word" && n === 4 && W < H) base = -Math.PI / 4 + (base + Math.PI / 2) * 0.3;
 
       let t0 = performance.now(); // (reset for each wave, so it rushes in)
       function place(now) {

@@ -44,11 +44,30 @@
     answer: (letter, word) => `${letter} for ${word}`,
   };
 
+  // A street of shops behind the policeman; the lanes are pavements and roads. Everyone wears a random silly hat
+  // (2026-12-27: they were plain boxes on stripes). Hats are random for the imposter too, so only the sign tells you.
+  const shop = (x, w, h, wall, awn, sign) => `<g><rect x="${x}" y="${200 - h}" width="${w}" height="${h}" fill="${wall}"/><rect x="${x + 14}" y="${214 - h}" width="${w - 28}" height="24" rx="5" fill="${sign}"/>` +
+    `<rect x="${x + 14}" y="134" width="${w * 0.5}" height="46" fill="#bfeaf5"/><rect x="${x + w * 0.5 + 26}" y="134" width="${w * 0.5 - 42}" height="66" fill="#8a5a33"/>` +
+    `<path d="M${x + 6} 112 H${x + w - 6} L${x + w} 134 H${x} Z" fill="${awn}"/></g>`;
+  const STREET = '<svg class="sp-street" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1000" height="200" fill="#9be3ff"/><g fill="#fff"><ellipse cx="330" cy="34" rx="52" ry="14"/><ellipse cx="690" cy="26" rx="60" ry="15"/></g>' +
+    '<g stroke="#111" stroke-width="4" stroke-linejoin="round">' + shop(-20, 170, 170, "#ffb3c8", "#e8173c", "#fff") + shop(150, 150, 150, "#ffe08a", "#00a88f", "#fff") + shop(300, 170, 168, "#c9b6ff", "#ff8a00", "#fff") +
+    shop(530, 170, 152, "#ffc59b", "#1e6bff", "#fff") + shop(700, 150, 172, "#b8efb0", "#ff2e88", "#fff") + shop(850, 170, 156, "#ffb3c8", "#8a2be2", "#fff") + '</g></svg>';
+  const HATS = [
+    '<path d="M4 23 H36 M10 22 V3 H30 V22 Z" fill="#333"/><path d="M10 16 H30" stroke="#e8173c" stroke-width="4"/>',
+    '<path d="M7 23 Q7 5 21 5 Q33 5 33 23 Z" fill="#e8173c"/><path d="M4 23 H38"/>',
+    '<path d="M8 23 L20 1 L32 23 Z" fill="#ffd400"/><circle cx="20" cy="3" r="3" fill="#ff2e88"/><path d="M12 17 L28 14" stroke="#00a88f"/>',
+    '<path d="M20 14 L5 5 V23 Z M20 14 L35 5 V23 Z" fill="#ff8fc4"/><circle cx="20" cy="14" r="4" fill="#ff2e88"/>',
+    '<path d="M8 23 Q8 9 20 9 Q32 9 32 23 Z" fill="#1fd65f"/><path d="M20 9 V4 M9 4 H31" stroke-width="3"/>',
+    '<path d="M2 22 H38 M9 21 Q9 7 20 7 Q31 7 31 21 Z" fill="#e2b765"/><path d="M9 17 H31" stroke="#7a4d29" stroke-width="3"/>',
+  ];
   const WALKER_COLORS =["#ff8a00", "#8a2be2", "#00b86b", "#ff2e88", "#1e6bff", "#e8173c"];
 
   const CSS = `
-  .sp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; overflow:hidden; }
-  .sp-top { flex:none; display:flex; align-items:flex-end; justify-content:center; gap:10px; padding-top:4px; cursor:pointer; touch-action:manipulation; }
+  .sp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; }
+  .sp-street { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+  .sp-hat { position:absolute; left:18%; width:64%; bottom:92%; overflow:visible; }
+  .sp-w.word .sp-hat { left:32%; width:36%; }
+  .sp-top { flex:none; display:flex; align-items:flex-end; justify-content:center; gap:10px; width:100%; box-sizing:border-box; padding-top:24px; border-bottom:5px solid #111; cursor:pointer; touch-action:manipulation; }
   .sp-cop { --C:clamp(68px, 20vw, 96px); position:relative; width:var(--C); height:calc(var(--C) * 1.12); font-size:var(--C); }
   .sp-cop-body { position:absolute; left:.1em; right:.1em; top:.55em; bottom:0; background:linear-gradient(90deg, #26346b, #3a4c9a 45%, #26346b); border:.04em solid #111; border-radius:40% 40% 22% 22%; }
   .sp-cop-body::before { content:""; position:absolute; left:58%; top:30%; width:.07em; aspect-ratio:1; background:#ffd23f; border:.015em solid #111; border-radius:50%; box-shadow:0 .1em 0 #ffd23f; }
@@ -86,7 +105,9 @@
     border-radius:99px; box-shadow:0 4px 0 #111; font-size:1.2rem; white-space:nowrap; animation:sp-pop2 .25s cubic-bezier(.2,1.8,.4,1); }
 
   .sp-field { position:relative; flex:1; min-height:0; width:100%; overflow:hidden; touch-action:manipulation; cursor:pointer;
-    background:repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 2px, transparent 2px var(--lane, 100px)); }
+    --L:var(--lane, 100px); /* pavement, road, pavement, road */
+    background:repeating-linear-gradient(180deg, #e6dcc6 0 calc(var(--L) - 10px), #a89c84 calc(var(--L) - 10px) calc(var(--L) - 4px), #111 calc(var(--L) - 4px) var(--L),
+      #7d8794 var(--L) calc(var(--L) * 2 - 4px), #111 calc(var(--L) * 2 - 4px) calc(var(--L) * 2)); }
   .sp-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:5; }
   .sp-w { position:absolute; left:0; top:0; width:var(--ww); height:calc(var(--wh) * 1.18); will-change:transform; pointer-events:none; }
   .sp-w.word { width:calc(var(--ww) * 1.6); }
@@ -254,7 +275,7 @@
       top.setAttribute("aria-label", TEXT.copLabel);
       // Just the policeman and a WANTED poster of the imposter. (A green "allowed" sign was tried and
       // confused players, so it's gone.)
-      top.innerHTML = '<div class="sp-cop"><div class="sp-cop-body"></div><div class="sp-cop-face"></div><div class="sp-cop-hat"></div>' +
+      top.innerHTML = STREET + '<div class="sp-cop"><div class="sp-cop-body"></div><div class="sp-cop-face"></div><div class="sp-cop-hat"></div>' +
         '<div class="sp-cop-brim"></div><div class="sp-cop-eye l"></div><div class="sp-cop-eye r"></div><div class="sp-cop-nose"></div><div class="sp-cop-stache"></div>' +
         '<div class="sp-bubble"></div></div>' +
         `<div class="sp-sign bad"><span class="sp-wanted">${TEXT.wanted}</span><span class="sp-st"></span><span class="sp-x">✕</span></div>`;
@@ -281,7 +302,8 @@
         const el = document.createElement("div");
         el.className = "sp-w" + (isWord ? " word" : "");
         el.style.setProperty("--c", WALKER_COLORS[i % WALKER_COLORS.length]);
-        el.innerHTML = '<div class="sp-wi"><div class="sp-wbody"><div class="sp-weye l"></div><div class="sp-weye r"></div>' +
+        el.innerHTML = `<div class="sp-wi"><div class="sp-wbody"><svg class="sp-hat" viewBox="0 0 40 24" stroke="#111" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${ctx.pick(HATS)}</svg>` +
+          '<div class="sp-weye l"></div><div class="sp-weye r"></div>' +
           '<div class="sp-brow l"></div><div class="sp-brow r"></div><div class="sp-wtag"></div></div>' +
           '<div class="sp-leg l"></div><div class="sp-leg r"></div></div>';
         const tag = el.querySelector(".sp-wtag");
@@ -301,7 +323,7 @@
         const r = field.getBoundingClientRect();
         W = r.width; H = r.height;
         laneH = H / rows;
-        wh = Math.max(36, Math.min(laneH * 0.72, W * (isWord ? 0.14 : 0.2)));
+        wh = Math.max(36, Math.min(laneH * 0.66, W * (isWord ? 0.14 : 0.2)));
         ww = wh;
         wwide = isWord ? ww * 1.6 : ww;
         loop = W + wwide * 1.4;
@@ -326,7 +348,7 @@
           p = ((p % loop) + loop) % loop;
           x.x = p - wwide * 0.7 + wwide / 2;          // centre x
           x.y = (x.row + 0.5) * laneH;                // centre y
-          x.el.style.transform = `translate(${(x.x - wwide / 2).toFixed(1)}px, ${(x.y - wh * 0.62).toFixed(1)}px)` + (dir < 0 ? "" : "");
+          x.el.style.transform = `translate(${(x.x - wwide / 2).toFixed(1)}px, ${(x.y - wh * 0.52).toFixed(1)}px)` + (dir < 0 ? "" : "");
         });
       }
       function frame(ts) {
@@ -401,7 +423,7 @@
         if (odd.x < m || odd.x > W - m) {
           odd.stopped = true;
           odd.x = Math.min(W - m, Math.max(m, odd.x));
-          odd.el.style.transform = `translate(${(odd.x - wwide / 2).toFixed(1)}px, ${(odd.y - wh * 0.62).toFixed(1)}px)`;
+          odd.el.style.transform = `translate(${(odd.x - wwide / 2).toFixed(1)}px, ${(odd.y - wh * 0.52).toFixed(1)}px)`;
         }
         const lb = document.createElement("div");
         lb.className = "sp-laugh";

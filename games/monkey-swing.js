@@ -26,7 +26,22 @@
     vineLabel: (t) => `Grab ${t}`,
   };
 
+  // Deep jungle: far trees, two giant trunks, big leaves, a waterfall and someone peeping out (2026-12-27: it was a green gradient)
+  const frond = (x, y, a, c) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0 Q50 -46 130 -6 Q60 34 0 0 Z M0 0 Q60 -6 118 -6" fill="${c}"/>`;
+  const JUNGLE = '<svg class="mk-bg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="560" fill="#bdf0c8"/><circle cx="500" cy="120" r="150" fill="#f3ffd0"/>' +
+    '<g fill="#93d99a">' + [130, 250, 330, 640, 730, 860].map((x, i) => `<rect x="${x}" width="${26 + (i % 3) * 8}" height="560"/>`).join("") + '<ellipse cx="240" cy="70" rx="190" ry="70"/><ellipse cx="780" cy="60" rx="200" ry="72"/></g>' +
+    '<path d="M392 560 V250 Q440 226 488 250 V560 Z" fill="#8fdcf5"/><g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"><path d="M412 290 V390 M438 270 V350 M464 300 V420 M424 430 V500 M452 450 V520"/></g>' +
+    '<g stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M-10 560 V0 H64 Q48 200 66 380 Q74 480 110 560 Z" fill="#8a5a33"/><path d="M1010 560 V0 H936 Q952 200 934 380 Q926 480 890 560 Z" fill="#8a5a33"/>' +
+    '<ellipse cx="24" cy="250" rx="20" ry="28" fill="#3d2513"/><path d="M-10 470 Q200 420 420 480 T1010 460 V570 H-10 Z" fill="#5cb84d"/>' +
+    [[70, 130, 20, "#3f9d3c"], [66, 190, -14, "#5cc055"], [84, 470, -40, "#3f9d3c"], [100, 500, -8, "#5cc055"], [930, 150, 164, "#3f9d3c"], [936, 220, 192, "#5cc055"], [914, 470, 220, "#3f9d3c"], [900, 505, 188, "#5cc055"]].map((a) => frond(...a)).join("") + '</g>' +
+    '<g stroke="#111" stroke-width="3"><circle cx="17" cy="246" r="8" fill="#fff"/><circle cx="35" cy="248" r="6.5" fill="#fff"/>' +
+    [[150, 520, "#ff5c8a"], [250, 500, "#ffd400"], [740, 512, "#ff5c8a"], [830, 530, "#ff8a00"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="11" fill="${c}"/><circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join("") + '</g><circle cx="18" cy="247" r="3.5"/><circle cx="35" cy="249" r="3"/></svg>';
+
   const CSS = `
+  .mk-bg { position:absolute; inset:0; width:100%; height:100%; }
+  .mk-tail { position:absolute; left:64%; top:52%; width:44%; height:40%; border:calc(var(--mz) * .055) solid #6d4420; border-left-color:transparent; border-top-color:transparent; border-radius:50%; transform:rotate(-20deg); animation:mk-tail .9s ease-in-out infinite alternate; transform-origin:0 80%; }
+  .mk-foot { position:absolute; bottom:-5%; width:22%; height:13%; background:#f2c99a; border:3px solid #111; border-radius:50%; } .mk-foot.l { left:24%; } .mk-foot.r { right:24%; }
+  @keyframes mk-tail { to { transform:rotate(8deg); } }
   .mk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .mk-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
@@ -93,7 +108,7 @@
   @keyframes mk-live { from { transform:translate(-50%, 0) scale(1); } to { transform:translate(-50%, 0) scale(1.07); } }
   @keyframes mk-fall { to { transform:translateY(240px) rotate(40deg); opacity:0; } }
   @keyframes mk-spin { from { transform:translateX(-50%) rotate(0); } to { transform:translateX(-50%) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .mk-banana, .mk-vine.live .mk-sign, .mk-stars, .mk-eye::after { animation:none !important; } }`;
+  @media (prefers-reduced-motion: reduce) { .mk-tail, .mk-banana, .mk-vine.live .mk-sign, .mk-stars, .mk-eye::after { animation:none !important; } }`;
 
   function injectCss() {
     if (document.getElementById("mk-css")) return;
@@ -143,7 +158,7 @@
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const jungle = document.createElement("div");
       jungle.className = "mk-jungle";
-      jungle.innerHTML = '<div class="mk-leaves"></div><div class="mk-top"></div><div class="mk-banana">🍌</div><div class="mk-bush"></div><div class="mk-fx"></div>';
+      jungle.innerHTML = JUNGLE + '<div class="mk-leaves"></div><div class="mk-top"></div><div class="mk-banana">🍌</div><div class="mk-bush"></div><div class="mk-fx"></div>';
       const topBar = jungle.querySelector(".mk-top"), banana = jungle.querySelector(".mk-banana"), fx = jungle.querySelector(".mk-fx");
       wrap.append(card, jungle);
       ctx.root.appendChild(wrap);
@@ -166,7 +181,7 @@
       let vines = makeVines(C.rows);
       const monkey = document.createElement("div");
       monkey.className = "mk-monkey";
-      monkey.innerHTML = '<div class="mk-arm l"></div><div class="mk-arm r"></div><div class="mk-body"></div><div class="mk-head"><div class="mk-ear l"></div><div class="mk-ear r"></div>' +
+      monkey.innerHTML = '<div class="mk-tail"></div><div class="mk-foot l"></div><div class="mk-foot r"></div><div class="mk-arm l"></div><div class="mk-arm r"></div><div class="mk-body"></div><div class="mk-head"><div class="mk-ear l"></div><div class="mk-ear r"></div>' +
         '<div class="mk-face"></div><div class="mk-eye l"></div><div class="mk-eye r"></div><div class="mk-mouth"></div></div>';
       jungle.appendChild(monkey);
 
@@ -198,11 +213,11 @@
         // The monkey starts in its own space at the bottom, below the lowest vines, so it never
         // covers an option.
         const sz0 = Math.max(44, Math.min(W / (N + 0.8), 86));
-        groundY = H - (sz0 * 1.4 + 10);
+        groundY = H - (sz0 * 1.5 + 10);
         const gap = (groundY - topY) / (R + 0.3);
         sz = Math.max(42, Math.min(sz0, gap * 0.56));
         jungle.style.setProperty("--sz", `${sz}px`);
-        jungle.style.setProperty("--mz", `${sz * 1.35}px`);
+        jungle.style.setProperty("--mz", `${sz * 1.9}px`);
         jungle.style.setProperty("--bn", `${Math.min(W * 0.22, topY * 1.05, 96)}px`); // big, but not so big it crowds the jungle (the teacher found 55% of the width too much)
         topBar.style.top = `${topY}px`;
         if (rv) {
@@ -324,7 +339,7 @@
           ctx.later(() => {
             onVine = null;
             sweep(300, 900, 0.2, "square", 0.07);
-            jump = { from: { ...pos }, to: () => ({ x: W / 2 - sz * 0.9, y: topY - sz * 0.6 }), t0: performance.now(), ms: 380, then: sec < SECT - 1 ? nextSection : win };
+            jump = { from: { ...pos }, to: () => ({ x: W / 2 - sz * 1.4, y: topY - sz * 0.8 }), t0: performance.now(), ms: 380, then: sec < SECT - 1 ? nextSection : win };
           }, 180);
         }
         setLive();
@@ -381,7 +396,7 @@
         noise(0.06, "highpass", 2000, 4000, 0.4); // snap
         // The monkey drops into the bush.
         const from = { ...pos };
-        jump = { from, to: () => ({ x: from.x, y: H - 56 }), t0: performance.now(), ms: 420, then: () => {
+        jump = { from, to: () => ({ x: from.x, y: H - sz * 1.5 }), t0: performance.now(), ms: 420, then: () => {
           monkey.classList.add("dizzy");
           noise(0.15, "lowpass", 800, 200, 0.6);
           tone(180, 0.12, "square", 0.1); // BONK

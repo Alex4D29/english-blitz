@@ -49,11 +49,29 @@
     ["#######", "#.....#", "#.###.#", "#.....#", "#.#.#.#", "#.....#", "#.###.#", "#.....#", "#######"],
     ["#######", "#.....#", "#.#.#.#", "#.....#", "#..#..#", "#.....#", "#.#.#.#", "#.....#", "#######"],
   ];
+  // On a wide stage (the iPad) the maze is wide too, 9 × 5 inside, so it fills the screen (2026-12-27); in between, 7 × 5.
+  const WIDE = [
+    ["###########", "#.........#", "#.##.#.##.#", "#.........#", "#.##.#.##.#", "#.........#", "###########"],
+    ["###########", "#.........#", "#.#.###.#.#", "#.........#", "#.#.###.#.#", "#.........#", "###########"],
+    ["###########", "#.........#", "#.#.#.#.#.#", "#.........#", "#.##.#.##.#", "#.........#", "###########"],
+  ];
+  const MID = [
+    ["#########", "#.......#", "#.##.##.#", "#.......#", "#.##.##.#", "#.......#", "#########"],
+    ["#########", "#.......#", "#.#.#.#.#", "#.......#", "#.##.##.#", "#.......#", "#########"],
+  ];
+  const bay = (x, y, bits) => `<path d="M${x} ${y} h230" stroke-width="12" stroke="#e8173c"/>` + bits.map(([dx, w, h, c]) => `<rect x="${x + dx}" y="${y - h - 6}" width="${w}" height="${h}" fill="${c}"/><path d="M${x + dx + w / 2} ${y - h - 6} v${h}" stroke="#f0d3a4" stroke-width="7"/>`).join("");
+  const STORE = '<svg class="sk-store" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="620" fill="#a9bccb"/><g fill="#9cafbf">' + [...Array(10)].map((_, i) => `<rect x="${i * 100}" width="50" height="620"/>`).join("") + '</g>' +
+    '<g stroke="#111" stroke-width="4" stroke-linejoin="round">' + [-60, 180, 590, 830].map((x, k) => [110, 230, 350, 470, 590].map((y, i) => bay(x, y, (i + k) % 2 ? [[14, 70, 62, "#d39b5f"], [92, 54, 44, "#c98d50"], [156, 60, 74, "#d39b5f"]] : [[10, 56, 48, "#c98d50"], [74, 80, 70, "#d39b5f"], [162, 52, 40, "#e0ad73"]])).join("") +
+      `<path d="M${x} 0 V620 M${x + 230} 0 V620" stroke="#2f5d8a" stroke-width="12"/>`).join("") + '</g></svg>';
   const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
   const OPP = { left: "right", right: "left", up: "down", down: "up" };
 
   const CSS = `
-  .sk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; touch-action:none; }
+  .sk-store { position:absolute; inset:0; width:100%; height:100%; }
+  .sk-top, .sk-stage { z-index:1; } .sk-top { position:relative; padding-top:8px; }
+  /* some boxes have someone hiding inside, peeping out */
+  .sk-wall.peep i::before { content:""; position:absolute; z-index:1; left:18%; right:18%; top:34%; height:26%; background:radial-gradient(circle at 32% 55%, #111 0 9%, #fff 10% 22%, transparent 23%), radial-gradient(circle at 70% 55%, #111 0 9%, #fff 10% 22%, transparent 23%), #3d2513; border:3px solid #111; border-radius:99px; }
+  .sk { overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; touch-action:none; }
   .sk-top { flex:none; display:flex; align-items:center; gap:12px; }
   .sk-card { position:relative; min-width:78px; height:68px; padding:0 16px; border-radius:16px; font:inherit; font-size:2.4rem; line-height:1;
     background:#fff; color:#111; border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:6px;
@@ -66,8 +84,8 @@
   .sk-pip.on { border-style:solid; background:#ffe066; animation:sk-in .3s cubic-bezier(.2,1.8,.4,1); }
   .sk-pip.on::after { content:"✔"; position:absolute; right:1px; bottom:-1px; font-size:.9rem; color:#00a05a; }
   .sk-stage { position:relative; flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
-  .sk-board { position:relative; background:#fff3d6; border:5px solid #111; border-radius:12px; box-shadow:0 7px 0 #111; overflow:hidden;
-    background-image:radial-gradient(circle, rgba(201,145,90,.25) 1.5px, transparent 2px); background-size:var(--ts) var(--ts); }
+  .sk-board { position:relative; background:#e4e7ea; border:5px solid #111; border-radius:12px; box-shadow:0 7px 0 #111; overflow:hidden;
+    background-image:linear-gradient(#cfd4d9 3px, transparent 3px), linear-gradient(90deg, #cfd4d9 3px, transparent 3px); background-size:var(--ts) var(--ts); }
   .sk-wall { position:absolute; width:var(--ts); height:var(--ts); padding:2px; }
   .sk-wall i { display:block; width:100%; height:100%; background:#d39b5f; border:3px solid #111; border-radius:6px;
     box-shadow:inset 0 -4px 0 rgba(0,0,0,.15); position:relative; }
@@ -107,7 +125,7 @@
   .sk-sack.sad .sk-mouth, .sk-sack.cut .sk-mouth { border-radius:99px 99px 0 0; height:9%; top:70%; animation:none; }
   .sk-sack.sad .sk-bag, .sk-sack.sad .sk-neck { background:#a8b86b; }
   .sk-sack.sad .sk-in { animation:sk-shake .15s linear 3; }
-  .sk-in { position:absolute; inset:0; }
+  .sk-in { position:absolute; inset:-9%; }
   .sk-tear { position:absolute; font-size:calc(var(--ts) * .3); animation:sk-tear .6s ease-in infinite; z-index:4; }
 
   .sk-snip { display:flex; align-items:center; justify-content:center; font-size:calc(var(--ts) * .8); line-height:1; z-index:4; }
@@ -205,7 +223,9 @@
       }
 
       // ---------- Maze ----------
-      const maze = ctx.pick(MAZES);
+      // Tall, in-between or wide, whichever fits this space (each half of Versus is the same shape, so they match).
+      const box = ctx.root.getBoundingClientRect(), shape = box.width / Math.max(1, box.height - 95);
+      const maze = ctx.pick(shape > 1.55 ? WIDE : shape > 1.05 ? MID : MAZES);
       const ROWS = maze.length, COLS = maze[0].length;
       const open = (c, r) => r >= 0 && r < ROWS && c >= 0 && c < COLS && maze[r][c] !== "#";
       const key = (c, r) => r * COLS + c;
@@ -228,7 +248,7 @@
       const floor = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (open(c, r)) floor.push([c, r]);
       // The sack starts near the bottom middle; the scissors at the farthest tile from it.
-      const start = floor.slice().sort((a, b) => Math.hypot(a[0] - 3, a[1] - 7) - Math.hypot(b[0] - 3, b[1] - 7))[0];
+      const start = floor.slice().sort((a, b) => Math.hypot(a[0] - (COLS - 1) / 2, a[1] - ROWS + 2) - Math.hypot(b[0] - (COLS - 1) / 2, b[1] - ROWS + 2))[0];
       const fromStart = bfs(start[0], start[1]);
       const snipStart = floor.slice().sort((a, b) => fromStart[key(b[0], b[1])] - fromStart[key(a[0], a[1])])[0];
       const fromSnip = bfs(snipStart[0], snipStart[1]);
@@ -282,6 +302,7 @@
       const board = document.createElement("div");
       board.className = "sk-board";
       stage.appendChild(board);
+      wrap.innerHTML = STORE;
       wrap.append(top, stage);
       ctx.root.appendChild(wrap);
 
@@ -290,7 +311,7 @@
         // The outer border is the board's own edge; only inner boxes are drawn.
         if (r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1) continue;
         const w = document.createElement("div");
-        w.className = "sk-wall";
+        w.className = "sk-wall" + ((r * 5 + c * 3) % 4 === 1 ? " peep" : "");
         w.style.left = `calc(var(--ts) * ${c - 1})`;
         w.style.top = `calc(var(--ts) * ${r - 1})`;
         w.innerHTML = "<i></i>";

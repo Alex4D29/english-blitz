@@ -101,10 +101,10 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-27: a dinner table, three guests who get fat and stay) Feed Me: funny face, no place. A dinner table; three bites, fatter each time
       - [x] (2026-12-27: countryside, bigger train, passengers pop up; still one train) Train Builder: the train is small, the screen mostly empty. Countryside and a station, a bigger train. (Already several taps, so one train may be enough)
     - **Redraw only** (already long enough):
-      - [ ] Samurai Slice: a see-through oval on stripes. A dojo or bamboo forest
-      - [ ] Spot the Imposter: plain boxes with eyes on stripes. A street, and sillier walkers (hats, moustaches). Maybe 3 imposters too
-      - [ ] Monkey Swing: a very bare jungle, and a tiny monkey. Leaves, trunks, a bigger monkey
-      - [ ] Sack Man: small on the iPad and plain cream. A warehouse floor, a wide maze that fills the screen
+      - [x] (2026-12-27: a bamboo forest and a raked sand garden, bandits in headscarves) Samurai Slice: a see-through oval on stripes. A dojo or bamboo forest
+      - [x] (2026-12-27: a street of shops, everyone in silly hats; still one imposter, ask about 3) Spot the Imposter: plain boxes with eyes on stripes. A street, and sillier walkers (hats, moustaches). Maybe 3 imposters too
+      - [x] (2026-12-27: trunks, big leaves, a waterfall, a bigger monkey with a tail) Monkey Swing: a very bare jungle, and a tiny monkey. Leaves, trunks, a bigger monkey
+      - [x] (2026-12-27: a warehouse, wide mazes on the iPad, someone peeping out of some boxes) Sack Man: small on the iPad and plain cream. A warehouse floor, a wide maze that fills the screen
     - **Small touch-up:**
       - [ ] Balloon Pop: a real sky (clouds, rooftops far below)
       - [ ] Snowman: an empty field. Trees, a house, hills
