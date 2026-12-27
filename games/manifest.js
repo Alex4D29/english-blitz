@@ -138,4 +138,9 @@ window.GAME_FILES = [
   "sumo-smash",
   "fire-rescue",
   "vacuum-monster",
+  "yeti-haircut",
+  "sleeping-giant",
+  "choo-choo-letters",
+  "firework-fuse",
+  "cake-squirt",
 ];

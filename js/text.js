@@ -53,7 +53,7 @@ window.TEXT = {
   pickGame: "Tap a game to play it!",
   bossSection: "👑 BOSS BATTLE",
   // PICK A GAME / TUTORIALS groups (what you DO in the game)
-  gameGroups: { shoot: "SHOOT & HIT", sports: "SPORTS", slice: "SLICE & CUT", trace: "TRACE & RUB", run: "RUN & FLY",
+  gameGroups: { shoot: "SHOOT & HIT", sports: "SPORTS", slice: "SLICE & CUT", write: "WRITE LETTERS", rub: "RUB & DIG", run: "RUN & FLY",
     hop: "HOP & EXPLORE", rhythm: "MUSIC & DANCE", build: "BUILD & FIX", rhyme: "RHYMING", spell: "SPELLING", match: "MATCH & SORT", find: "FIND & REMEMBER", more: "MORE GAMES" },       // PICK A GAME: a section with one card per boss (its final battle)
   whatToPlay: "WHAT TO PLAY?",
   pickContent: "Tap to pick one or more!",

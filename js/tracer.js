@@ -1,0 +1,182 @@
+// TRACER (2026-12-27): the shared engine for the letter tracing games (Yeti Haircut, Sleeping Giant, Choo-Choo Letters,
+// Firework Fuse, Cake Squirt, Pumpkin Carver). ONE giant letter at a time, 3 a game; whatever the finger does is silly, and
+// every letter gets a payoff (the clock waits for it). A green arrow shows where to start and which way, but any way round
+// counts: the only way to lose is the clock. A child who stops sees a finger trace the next line.
+//   Tracer.start(ctx, id, css, (a) => skin)
+// a (the kit): ctx, k (WordKit's shell), host (a full-stage layer that holds the letter; put the thing you draw on in it, and
+//   animate it to move both), face(parent, cls), bit({...}) a flying crumb, word(text, x, y, bad), anim(ms, fn, end), route()
+//   (the strokes in stage px, in writing order), box (the letter's middle and size in px), draw(), cur (the letter now)
+// skin: layout(W, H) → { x, y, w, h } where the letter goes · w: the line's width (letter units: the box is 100) ·
+//   layers(): the painted line, a list of { c, w, dash, off, butt, o } · guide: [wide colour, dash colour] · tool: html, its tip at 0,0 ·
+//   paint(x, y, progress): as the line grows · next(n): the next one arrives, returns ms · done(n, last): the payoff, returns ms · timeout()
+(function () {
+  const GOAL = 3, STEP = 5, DONE = 0.86;
+  const CSS = `
+  .trc .wk-card { font-size:46px; min-width:76px; justify-content:center; line-height:1.1; }
+  .trc-host, .trc-svg { position:absolute; inset:0; width:100%; height:100%; } .trc-host { z-index:2; } .trc-svg { overflow:visible; z-index:4; pointer-events:none; }
+  .trc-svg path { fill:none; stroke-linejoin:round; }
+  .trc-mark { transform-box:fill-box; transform-origin:center; animation:trc-mark .5s ease-in-out infinite alternate; }
+  .trc-tool { position:absolute; left:0; top:0; width:0; height:0; z-index:12; visibility:hidden; pointer-events:none; font-size:56px; line-height:1; }
+  .trc-ghost { position:absolute; left:0; top:0; z-index:13; margin:-4px 0 0 -22px; font-size:56px; line-height:1; pointer-events:none; filter:drop-shadow(0 3px 0 #0006); }
+  .trc-bit { position:absolute; left:0; top:0; z-index:8; pointer-events:none; }
+  .trc-face { position:absolute; left:0; top:0; width:var(--fw); height:calc(var(--fw) * .66); margin:calc(var(--fw) * -.33) 0 0 calc(var(--fw) * -.5); z-index:3; pointer-events:none; }
+  .trc-face .wk-eye.l { left:7%; top:4%; width:39%; } .trc-face .wk-eye.r { right:5%; top:0; width:44%; }
+  .trc-face .mo { position:absolute; left:26%; top:70%; width:48%; height:30%; box-sizing:border-box; overflow:hidden; background:#5a1020; border:4px solid #111; border-radius:12% 12% 50% 50%; transition:all .15s; } .trc-face .mo::after { content:""; position:absolute; left:20%; right:20%; bottom:-20%; height:60%; background:#ff7d95; border-radius:50%; }
+  .trc-face.scream .mo { left:27%; width:46%; top:64%; height:72%; border-radius:50%; } .trc-face.scream .wk-eye { transform:scale(1.18); } .trc-face.scream .wk-eye i { transform:scale(.5); animation:none; }
+  .trc-face.sleep .wk-eye, .trc-face.happy .wk-eye { background:none; border-color:transparent transparent #111; border-width:6px; } .trc-face.happy .wk-eye { border-color:#111 transparent transparent; transform:translateY(18%); } .trc-face.sleep .wk-eye { transform:translateY(-14%); } .trc-face:is(.sleep, .happy) .wk-eye i { display:none; }
+  .trc-face.angry .wk-eye::before { content:""; position:absolute; left:-18%; top:-14%; width:136%; height:30%; background:#111; border-radius:6px; transform:rotate(18deg); } .trc-face.angry .wk-eye.r::before { transform:rotate(-18deg); }
+  .trc-say { position:absolute; z-index:30; transform:translate(-50%, -50%); pointer-events:none; white-space:nowrap; font-size:clamp(1.7rem, 7vw, 3.6rem); color:#ffe95c; -webkit-text-stroke:3px #111; paint-order:stroke fill; text-shadow:0 5px 0 #111; animation:trc-say 1.2s ease-out forwards; } .trc-say.bad { color:#ff8a8a; }
+  @keyframes trc-mark { to { transform:scale(1.25); } }
+  @keyframes trc-say { from { transform:translate(-50%, -50%) scale(.3) rotate(-6deg); } 20% { transform:translate(-50%, -50%) scale(1.15) rotate(-6deg); opacity:1; } 80% { opacity:1; } to { transform:translate(-50%, -80%) rotate(-6deg); opacity:0; } }
+  `;
+  // A stroke's dots: every corner of the drawing, and enough points between them.
+  function dotsOf(st) {
+    const out = [st[0]];
+    for (let i = 1; i < st.length; i++) {
+      const [x0, y0] = st[i - 1], [x1, y1] = st[i], d = Math.hypot(x1 - x0, y1 - y0); if (d < 0.5) continue;
+      const n = Math.ceil(d / STEP); for (let j = 1; j <= n; j++) out.push([x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n]);
+    }
+    return out;
+  }
+  const f1 = (v) => Math.round(v * 10) / 10;
+  const line = (pts) => (pts.length === 1 ? `M${f1(pts[0][0])} ${f1(pts[0][1])}h.1` : "M" + pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L"));
+  // The same line, d px to one side (a railway's two rails)
+  const aside = (pts, d) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [p[0] - dy / l * d, p[1] + dx / l * d]; });
+
+  function start(ctx, id, css, make) {
+    const { mk, shell, EYES } = window.WordKit, LET = window.Core.letterShapes, speed = ctx.speed || 1;
+    if (!document.getElementById("trc-css")) { const s = document.createElement("style"); s.id = "trc-css"; s.textContent = CSS; document.head.appendChild(s); }
+    const picks = [];
+    for (const it of ctx.items) {
+      const t = String(it.text), up = t.toUpperCase(); if (picks.length >= GOAL) break;
+      if (!LET[up] || picks.some((p) => p.key.toUpperCase() === up)) continue;
+      picks.push({ it, key: (t === t.toLowerCase() || Math.random() < 0.5) ? t.toLowerCase() : up, name: it.say || up });
+    }
+    if (!picks.length) throw new Error("no traceable letter in list");
+    const k = shell(ctx, { id, css, need: picks.length, misses: 0 }); k.wrap.classList.add("trc");
+    const host = mk("trc-host", k.stage);
+    let n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null;
+    const a = {
+      ctx, k, host, mk, speed, cur: null, box: { x: 0, y: 0, w: 0, h: 0, s: 1 }, total: picks.length,
+      face(parent, cls = "") { return mk(`trc-face ${cls}`, parent, `${EYES}<div class="mo"></div>`); },
+      word(text, x, y, bad) { const e = mk("trc-say" + (bad ? " bad" : ""), k.stage); e.textContent = text; const m = Math.min(k.W / 2, text.length * 17 + 20); e.style.left = `${Math.max(m, Math.min(k.W - m, x))}px`; e.style.top = `${Math.max(34, Math.min(k.H - 30, y))}px`; ctx.later(() => e.remove(), 1200); },
+      // A crumb that flies off in an arc: x, y, size, css (its look), text, dx, dy (up is minus), fall, ms
+      bit(o) {
+        if (bits > 60) return; bits++;
+        const e = mk("trc-bit", o.parent || k.stage), r = (Math.random() - 0.5) * 900, z = o.size || 14; if (o.text) { e.textContent = o.text; e.style.cssText = `font-size:${z}px;line-height:1;`; } else e.style.cssText = `width:${z}px;height:${z * (o.tall || 1)}px;${o.css || ""}`;
+        const at = (dx, dy, rot, s) => `translate(${o.x + dx - z / 2}px, ${o.y + dy - z / 2}px) rotate(${rot}deg) scale(${s})`;
+        e.animate([{ transform: at(0, 0, 0, 1) }, { transform: at(o.dx * 0.6, o.dy, r * 0.5, 1.1), offset: 0.4, easing: "ease-in" }, { transform: at(o.dx, o.dy + (o.fall || 160), r, 0.8), opacity: o.keep ? 1 : 0.2 }], { duration: o.ms || 700, easing: "ease-out", fill: "forwards" });
+        ctx.later(() => { bits--; e.remove(); }, o.ms || 700);
+      },
+      anim(ms, fn, end) { const t0 = performance.now(); (function go() { const t = Math.min(1, (performance.now() - t0) / ms); fn(t); if (t < 1) ctx.raf(go); else if (end) end(); })(); },
+      route: () => a.cur.strokes.map((st) => st.dots.map((o) => px(o.p))),
+      draw,
+    };
+    const skin = make(a), W0 = skin.w || 17;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "trc-svg"); svg.innerHTML = '<g class="g"></g><g class="i"></g><g class="m"></g>'; (skin.mount || host).appendChild(svg);
+    const [gG, gI, gM] = svg.children; a.guideEl = gG; a.inkEl = gI;
+    const tool = mk("trc-tool", k.stage, skin.tool);
+    const px = (p) => [a.box.x + (p[0] - a.cur.mx) * a.box.s, a.box.y + (p[1] - a.cur.my) * a.box.s];
+    const isDone = (st) => st.done;
+
+    // ---------- Drawing ----------
+    function fit() {
+      if (!a.cur) return; const b = skin.layout(k.W, k.H), s = Math.min(b.w / (a.cur.w + W0), b.h / (a.cur.h + W0)); svg.setAttribute("viewBox", `0 0 ${k.W} ${k.H}`);
+      a.box = { x: b.x, y: b.y, s, w: a.cur.w * s, h: a.cur.h * s }; draw();
+    }
+    const paths = (list, L) => list.map((l) => { const s = a.box.s; return `<path d="${l.map((r) => line(L.off ? aside(r, L.off * s) : r)).join("")}" stroke="${L.c}" stroke-width="${f1(L.w * s)}" stroke-linecap="${L.butt ? "butt" : "round"}"${L.dash ? ` stroke-dasharray="${L.dash.map((v) => f1(v * s)).join(" ")}"` : ""}${L.o ? ` opacity="${L.o}"` : ""}/>`; }).join("");
+    function draw() {
+      const cur = a.cur; if (!cur) return;
+      const whole = [cur.strokes.map((st) => st.dots.map((o) => px(o.p)))], runs = [];
+      cur.strokes.forEach((st) => { let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) runs.push(r = []); r.push(px(o.p)); } else r = null; }); });
+      gG.innerHTML = skin.guide ? paths(whole, { c: skin.guide[0], w: W0 }) + paths(whole, { c: skin.guide[1], w: 2.4, dash: [0.1, 6.5] }) : "";
+      gI.innerHTML = runs.length ? skin.layers().map((L) => paths([runs], L)).join("") : "";
+      mark();
+    }
+    // The green arrow: where the next line starts, and which way it goes (hidden while the finger is drawing that line)
+    function mark() {
+      const st = a.cur.strokes.find((s) => !s.done), i = st ? st.dots.findIndex((o) => !o.lit) : -1;
+      if (busy || over || i < 0 || (c && c.st === st)) { gM.innerHTML = ""; return; }
+      const [x, y] = px(st.dots[i].p), q = px(st.dots[Math.min(st.dots.length - 1, i + 2)].p), r = Math.max(15, Math.min(30, a.box.s * W0 * 0.58)), an = st.dots.length < 4 ? null : Math.atan2(q[1] - y, q[0] - x) * 180 / Math.PI;
+      gM.innerHTML = `<g transform="translate(${f1(x)} ${f1(y)})"><g class="trc-mark"><circle r="${f1(r)}" fill="#19c25b" stroke="#fff" stroke-width="4"/>${an === null ? `<circle r="${f1(r * 0.35)}" fill="#fff"/>` : `<path transform="rotate(${f1(an)}) scale(${f1(r / 20 * 10) / 10})" d="M-9 0H8M1 -8L9 0L1 8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}</g></g>`;
+    }
+
+    // ---------- The finger ----------
+    function touch(x, y) {
+      const s = a.box.s, tol = Math.min(20, Math.max(speed >= 1.75 ? 11.5 : 14, 24 / s)), r2 = (tol * s) ** 2; let any = false;
+      a.cur.strokes.forEach((st) => {
+        if (st.done) return; let hit = false;
+        st.dots.forEach((o) => { if (o.lit) return; const [dx, dy] = px(o.p); if ((dx - x) ** 2 + (dy - y) ** 2 < r2) { o.lit = hit = true; } });
+        if (!hit) return; any = true;
+        st.dots.forEach((o, i) => { if (!o.lit && i && st.dots[i + 1] && st.dots[i - 1].lit && st.dots[i + 1].lit) o.lit = true; });
+        if (c && st.dots.filter((o) => o.lit).length > 2 && (!c.st || c.st.done)) c.st = st;
+        if (st.dots.filter((o) => o.lit).length >= st.dots.length * DONE) { st.done = true; st.dots.forEach((o) => { o.lit = true; }); ctx.sfx.tone(620 + a.cur.strokes.filter(isDone).length * 130, 0.1, "triangle", 0.1); }
+      });
+      return any;
+    }
+    const progress = () => { const all = a.cur.strokes.flatMap((s) => s.dots); return all.filter((o) => o.lit).length / all.length; };
+    function go(x, y) {
+      let any = false; const d = Math.hypot(x - c.x, y - c.y), m = Math.max(1, Math.ceil(d / 6)), x0 = c.x, y0 = c.y;
+      for (let i = 1; i <= m; i++) if (touch(x0 + (x - x0) * i / m, y0 + (y - y0) * i / m)) any = true;
+      c.x = x; c.y = y; tool.style.transform = `translate(${x}px, ${y}px)`; idle = performance.now();
+      if (!any) return; draw(); skin.paint(x, y, progress());
+      if (a.cur.strokes.every(isDone)) finish();
+    }
+    k.stage.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); if (c || busy || over || ctx.ended) return; hush();
+      const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, st: null }; tool.style.visibility = "visible"; tool.classList.add("on");
+      try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
+      go(p.x, p.y);
+    });
+    k.stage.addEventListener("pointermove", (e) => {
+      if (!c || e.pointerId !== c.id) return; const l = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const q of l.length ? l : [e]) { if (!c || busy) return; const p = k.xy(q.clientX, q.clientY); go(p.x, p.y); }
+    });
+    function lift() { c = null; tool.style.visibility = "hidden"; tool.classList.remove("on"); idle = performance.now(); }
+    const up = (e) => { if (c && e.pointerId === c.id) { lift(); if (!busy) mark(); } };
+    k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
+
+    // ---------- Stuck? A finger traces the next line ----------
+    function hush() { if (ghost) { ghost.remove(); ghost = null; } }
+    (function watch() {
+      ctx.later(watch, 300); if (ctx.demo || busy || over || c || ghost || !a.cur || performance.now() - idle < (n || progress() ? 3500 : 700)) return;
+      const st = a.cur.strokes.find((s) => !s.done); if (!st) return;
+      const pts = st.dots.slice(Math.max(0, st.dots.findIndex((o) => !o.lit))).map((o) => px(o.p)), g = ghost = mk("trc-ghost", k.stage, "👆");
+      a.anim(500 + pts.length * 45, (t) => { if (ghost !== g) return; const p = pts[Math.min(pts.length - 1, Math.floor(t * pts.length))]; g.style.transform = `translate(${p[0]}px, ${p[1]}px)`; }, () => { if (ghost === g) { hush(); idle = performance.now(); } });
+    })();
+
+    // ---------- Letter by letter ----------
+    function next() {
+      n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })), all = strokes.flatMap((s) => s.dots.map((o) => o.p));
+      const x = all.map((q) => q[0]), y = all.map((q) => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y);
+      a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; a.done = false; a.n = n;
+      k.card.textContent = p.key; k.card.setAttribute("aria-label", p.name); gG.style.display = "";
+      const ms = skin.next(n); fit(); ctx.say(p.name);
+      ctx.later(() => { if (over) return; busy = false; idle = performance.now(); mark(); if (n) ctx.pauseTimer(0); }, ms);
+    }
+    function finish() {
+      busy = true; lift(); hush(); a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();
+      const it = a.cur.it; ctx.say(it.word ? `${a.cur.name} for ${it.word}` : a.cur.name);
+      const ms = skin.done(n, last); if (last) { over = true; ctx.later(() => k.party(), ms * 0.55); k.win(ms); } ctx.later(() => { paid++; if (!last && !ctx.ended) next(); }, ms);
+    }
+    ctx.onTimeout(() => { over = busy = true; lift(); hush(); if (a.cur) { gM.innerHTML = ""; if (skin.timeout) skin.timeout(); } });
+    k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!over) ctx.say(a.cur.name); });
+    const stop = k.fit(() => { if (a.cur) fit(); }); next();
+
+    ctx.tutorial(picks.map((p) => p.it), async (f) => {
+      for (let i = 0; i < picks.length; i++) {
+        await f.until(() => !busy && n === i, 5000);
+        for (let j = 0; j < a.cur.strokes.length; j++) {
+          const st = a.cur.strokes[j]; if (st.done || n !== i) continue;
+          await f.path(st.dots.filter((_, m, l) => m % 3 === 0 || m === l.length - 1).map((o) => () => { const [x, y] = px(o.p), g = k.stage.getBoundingClientRect(), r = ctx.root.getBoundingClientRect(); return { x: g.left + k.stage.clientLeft - r.left + x, y: g.top + k.stage.clientTop - r.top + y }; }), 70);
+        }
+        await f.until(() => paid > i || ctx.ended, 6000); await f.step();
+      }
+    });
+    return () => { over = true; stop(); };
+  }
+  // What every tracing game's registration shares
+  const base = { contentTypes: ["letter"], duration: 30000, hardBonusMs: 5000, input: "drag", tutorial: true, tutorialSteps: 1 };
+  const tips = ["Start at the green arrow. (Any way round still counts!)", "Stuck? Wait a moment and a finger shows you.", "Tap the card to hear the letter again."];
+  window.Tracer = { start, base, tips };
+})();

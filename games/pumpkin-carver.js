@@ -1,249 +1,53 @@
-// PUMPKIN CARVER — a tracing game (the teacher's idea: "more uses of tracing"; ABC only: it's handwriting practice).
-// A big pumpkin whose face is three dotted letters (the teacher: "like we are carving 2 eyes and a nose"): a left eye,
-// a right eye and a nose, each a different letter (capital or lowercase; the shapes are shared with Trace Monster:
-// `Core.letterShapes`), and a ready-carved grin. Carve along every stroke with the spoon: the dots light up as you go,
-// a finished stroke glows, a finished letter lights up and is said. All three: the candle lights inside and the whole
-// face glows (SPOOKY!). (No wrong answers: only the clock.)
+// PUMPKIN CARVER (rebuilt 2026-12-27; it was three small letters for the eyes and nose, which looked awkward): a letter tracing
+// game (js/tracer.js). One giant letter is the pumpkin's MOUTH, under its googly eyes. Carve it: orange goop flies out. Then
+// it lights up, cackles, and rolls away, and the next pumpkin rolls in. 3 pumpkins.
 (function () {
   const TEXT = {
-    name: { en: "Pumpkin Carver" },
-    icon: "🎃",
-    howTo: { en: {
-      steps: [
-        ["🎃", "The pumpkin's eyes and nose are dotted letters."],
-        ["🥄", "Carve them: drag along every line until all the dots light up."],
-        ["🕯️", "Carve both eyes and the nose and the pumpkin glows!"],
-      ],
-      tips: ["Start anywhere: every line needs carving.", "Tap a letter to hear it.", "When the game speeds up, you have to stay closer to the dots."],
-    } },
-    instruction: { en: "CARVE THE\nLETTER!" },
-    spooky: ["SPOOKY!", "GLOWING!", "BOO!"],
-    win: "HAPPY HALLOWEEN!",
+    name: { en: "Pumpkin Carver" }, icon: "🎃", instruction: { en: "CARVE THE\nMOUTH!" },
+    howTo: { en: { steps: [["🎃", "The pumpkin has eyes, but no mouth. Its mouth is a letter!"], ["👆", "Carve it: drag along the dotted lines. SPLOOSH!"], ["🕯️", "Finish the letter and the pumpkin lights up and laughs. Carve 3!"]], tips: window.Tracer.tips } },
+    laugh: ["MWAHAHA!", "HEE HEE HEE!", "BOO!!"], win: "HAPPY HALLOWEEN!",
   };
-  const GOAL = 3, SPACING = 7, STROKE_DONE = 0.88;
-
   const CSS = `
-  .pmk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
-  .pmk-pips { flex:none; display:flex; gap:6px; min-height:30px; align-items:center; }
-  .pmk-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; }
-  .pmk-pip.on { background:#ff8a1f; } .pmk-pip.on::after { content:"🎃"; }
-  .pmk-night { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
-    background:radial-gradient(circle at 85% 15%, #fff6c9 0 5%, transparent 5.5%), radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 50px 44px, linear-gradient(180deg, #1b1446, #3a2a6e 70%, #2a5a2a 70%); }
-  /* The pumpkin (--kz): orange ribs, a stalk, a carved face (dark until it's lit) */
-  .pmk-pump { position:absolute; left:50%; top:52%; width:var(--kz); height:calc(var(--kz) * .86); transform:translate(-50%, -50%); }
-  .pmk-pump.roll { animation:pmk-roll .6s cubic-bezier(.2,1.4,.4,1); }
-  .pmk-body { position:absolute; inset:0; border:5px solid #111; border-radius:46% 46% 42% 42%;
-    background:radial-gradient(ellipse 22% 50% at 50% 50%, #ff9a2e 0 98%, transparent 100%), radial-gradient(ellipse 30% 48% at 28% 52%, #ff8a1f 0 98%, transparent 100%),
-      radial-gradient(ellipse 30% 48% at 72% 52%, #ff8a1f 0 98%, transparent 100%), #f07a10; }
-  .pmk-stalk { position:absolute; left:46%; top:-10%; width:9%; height:14%; background:#4f7a2a; border:4px solid #111; border-radius:4px 10px 2px 2px; transform:rotate(8deg); }
-  .pmk-face { position:absolute; inset:0; }
-  .pmk-face i { position:absolute; background:#3a1a05; border:3px solid #111; }
-  .pmk-face .e1, .pmk-face .e2 { display:none; }   /* (the letters are the eyes now) */
-  .pmk-face .e1 { left:24%; top:22%; width:13%; height:11%; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
-  .pmk-face .e2 { right:24%; top:22%; width:13%; height:11%; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
-  .pmk-face .m { left:30%; right:30%; bottom:5%; height:9%; clip-path:polygon(0 0, 15% 40%, 30% 0, 45% 40%, 60% 0, 75% 40%, 100% 0, 85% 100%, 15% 100%); }
-  .pmk-pump.lit .pmk-face i { background:#ffe066; box-shadow:0 0 18px 6px #ffb000; }
-  .pmk-pump.lit .pmk-body { box-shadow:0 0 50px 14px rgba(255,170,40,.7); }
-  /* (no touches on the drawing: it's redrawn as you carve, and a touch that started on a dot that got redrawn would
-     lose all its moves; the night sky underneath gets them instead) */
-  .pmk-svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; z-index:2; pointer-events:none; }
-  .pmk-pump > * { pointer-events:none; }
-  .pmk-svg .guide { fill:none; stroke:rgba(58,26,5,.35); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 5; }
-  .pmk-svg .dot { fill:#3a1a05; }
-  .pmk-svg .dot.lit { fill:#ffe066; }
-  .pmk-svg .carved.whole { stroke:#fff6b0; stroke-width:9; }
-  .pmk-svg .carved { fill:none; stroke:#ffe066; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 4px #ffb000); }
-  .pmk-tool { position:absolute; left:0; top:0; z-index:6; font-size:2.2rem; line-height:1; pointer-events:none; opacity:0; }
-  .pmk-tool.on { opacity:1; }
-  .pmk-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
-  .pmk-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#ffb000; -webkit-text-stroke:2px #111; paint-order:stroke fill;
-    text-shadow:0 4px 0 #111; white-space:nowrap; animation:pmk-word 1s ease-out forwards; }
-  @keyframes pmk-roll { from { translate:-140% 0; rotate:-90deg; } }
-  @keyframes pmk-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .pmk-pump.roll, .pmk-word { animation:none !important; } }
+  .pmk .wk-stage { background:radial-gradient(circle at 88% 14%, #fff6c9 0 6%, #0000 6.4%), radial-gradient(circle, #fff 0 1px, #0000 2px) 0 0 / 50px 44px, linear-gradient(180deg, #1b1446, #3a2a6e 74%, #2a5a2a 74%); }
+  .pmk-in { position:absolute; inset:0; } .pmk-in > svg.pu { position:absolute; inset:0; width:100%; height:100%; overflow:visible; } .pmk-in .glow { opacity:0; transition:opacity .2s; } .pmk-in.lit .glow { opacity:1; }
+  .pmk-in.lit { animation:pmk-ha .11s ease-in-out infinite alternate; transform-origin:50% 95%; } .pmk-in.dig { animation:pmk-dig .07s linear infinite alternate; }
+  .pmk .trc-face .mo { display:none; } .pmk-in.lit .wk-eye { background:#ffe066; box-shadow:0 0 26px 8px #ffb000; }
+  .pmk-knife { position:absolute; width:34px; height:118px; margin:-2px 0 0 -17px; transform:rotate(-30deg); transform-origin:50% 2px; }
+  @keyframes pmk-ha { from { transform:scale(1.03, .96); } to { transform:scale(.98, 1.04); } } @keyframes pmk-dig { from { transform:translateX(-1.5px); } to { transform:translateX(1.5px); } }
   `;
-  function injectCss() { if (document.getElementById("pmk-css")) return; const s = document.createElement("style"); s.id = "pmk-css"; s.textContent = CSS; document.head.appendChild(s); }
-
+  const KNIFE = '<svg viewBox="0 0 34 118"><g stroke="#111" stroke-width="4" stroke-linejoin="round"><path d="M17 2 L25 14 L20 20 L25 27 L20 34 L25 41 V54 H9 V12Z" fill="#dfe6ea"/><rect x="7" y="52" width="20" height="62" rx="9" fill="#ff8a1f"/></g></svg>';
   registerMicrogame({
-    id: "pumpkin-carver",
-    name: TEXT.name,
-    icon: TEXT.icon,
-    howTo: TEXT.howTo,
-    instruction: TEXT.instruction,
-    contentTypes: ["letter"],
-    duration: 26000,
-    input: "drag",
-    tutorial: true,
-    tutorialSteps: 1, // (one answer is enough: each one is a long animation)
-
+    id: "pumpkin-carver", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction, ...window.Tracer.base,
     start(ctx) {
-      injectCss();
-      const speed = ctx.speed || 1;
-      const { tone, noise, sweep } = ctx.sfx;
-      const LET = window.Core.letterShapes;
-      const TOL = speed >= 1.75 ? 10 : 13;   // how close (in letter units: the box is 100) the finger must pass
-      // Three letters: the left eye, the right eye and the nose. A list item in lowercase stays lowercase, else a coin flip.
-      const picks = [];
-      for (const it of ctx.items) {
-        if (picks.length >= GOAL) break;
-        const lower = it.text === it.text.toLowerCase() && it.text !== it.text.toUpperCase() ? true : Math.random() < 0.5;
-        const key = lower ? it.text.toLowerCase() : it.text.toUpperCase();
-        if (LET[key] && !picks.some((p) => p.key.toUpperCase() === key.toUpperCase())) picks.push({ it, key, lower });
-      }
-      for (const k of ["O", "X", "V"]) if (picks.length < GOAL && !picks.some((p) => p.key.toUpperCase() === k)) picks.push({ it: { text: k }, key: k, lower: false });
-      const sayOf = (p) => p.it.say || p.it.text.toUpperCase();
-      // Where each goes on the face (fractions of the pumpkin's width and height), and how big its box is.
-      const SLOTS = [{ cx: 0.29, cy: 0.33, w: 0.3, h: 0.32 }, { cx: 0.71, cy: 0.33, w: 0.3, h: 0.32 }, { cx: 0.5, cy: 0.66, w: 0.26, h: 0.26 }];
-
-      const wrap = document.createElement("div");
-      wrap.className = "pmk";
-      wrap.innerHTML = `<div class="pmk-pips">${'<span class="pmk-pip"></span>'.repeat(GOAL)}</div>`;
-      const night = document.createElement("div");
-      night.className = "pmk-night";
-      const pump = document.createElement("div");
-      pump.className = "pmk-pump roll";
-      pump.innerHTML = '<div class="pmk-stalk"></div><div class="pmk-body"></div><div class="pmk-face"><i class="m"></i></div>';
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("class", "pmk-svg");
-      pump.appendChild(svg);
-      const tool = document.createElement("div");
-      tool.className = "pmk-tool"; tool.textContent = "🥄";
-      const fx = document.createElement("div");
-      fx.className = "pmk-fx";
-      night.append(pump, tool, fx);
-      wrap.appendChild(night);
-      ctx.root.appendChild(wrap);
-      if (window.DrawHint) window.DrawHint.zigzag(ctx, wrap); // 👆 how to draw
-      const pips = wrap.querySelector(".pmk-pips").children;
-
-      function sample(stroke) {
-        const out = [stroke[0]];
-        let carry = 0;
-        for (let i = 1; i < stroke.length; i++) {
-          const [x0, y0] = stroke[i - 1], [x1, y1] = stroke[i], len = Math.hypot(x1 - x0, y1 - y0);
-          if (!len) continue;
-          let d = SPACING - carry;
-          while (d <= len) { out.push([x0 + (x1 - x0) * d / len, y0 + (y1 - y0) * d / len]); d += SPACING; }
-          carry = len - (d - SPACING);
-        }
-        out.push(stroke[stroke.length - 1]);
-        return out;
-      }
-      const slots = picks.map((p, i) => ({ p, at: SLOTS[i], box: { x: 0, y: 0, s: 1 }, done: false,
-        strokes: LET[p.key].map((st) => ({ pts: st, dots: sample(st).map((q) => ({ p: q, lit: false })), done: false })) }));
-
-      // ---------- Layout: each letter fitted (by its own outline) into its spot on the face ----------
-      let W = 0, H = 0, kz = 300;
-      function layout() {
-        W = night.clientWidth; H = night.clientHeight;
-        kz = Math.max(220, Math.min(W * 0.86, H * 0.94 / 0.86, 500));
-        night.style.setProperty("--kz", `${kz}px`);
-        const h = kz * 0.86;
-        slots.forEach((sl) => {
-          const all = LET[sl.p.key].flat();
-          const x0 = Math.min(...all.map((q) => q[0])), x1 = Math.max(...all.map((q) => q[0]));
-          const y0 = Math.min(...all.map((q) => q[1])), y1 = Math.max(...all.map((q) => q[1]));
-          const s = Math.min((kz * sl.at.w) / Math.max(30, x1 - x0), (h * sl.at.h) / Math.max(30, y1 - y0));
-          sl.box = { x: kz * sl.at.cx - ((x0 + x1) / 2) * s, y: h * sl.at.cy - ((y0 + y1) / 2) * s, s };
-        });
-        svg.setAttribute("viewBox", `0 0 ${kz} ${h}`);
-        draw();
-      }
-      const px = (sl, [x, y]) => [sl.box.x + x * sl.box.s, sl.box.y + y * sl.box.s];
-      function draw() {
-        let html = "";
-        slots.forEach((sl) => sl.strokes.forEach((st) => {
-          const d = st.pts.map((q, i) => `${i ? "L" : "M"}${px(sl, q).map((v) => v.toFixed(1)).join(" ")}`).join(" ");
-          html += `<path class="${st.done ? "carved" + (sl.done ? " whole" : "") : "guide"}" d="${d}"/>`;
-          if (!st.done) st.dots.forEach((o) => { const [x, y] = px(sl, o.p); html += `<circle class="dot${o.lit ? " lit" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(3, sl.box.s * 3.4).toFixed(1)}"/>`; });
-        }));
-        svg.innerHTML = html;
-      }
-
-      // ---------- Carving ----------
-      let done = false, busy = true, carved = 0, last = null, lastSnd = 0;
-      const local = (e) => { const r = pump.getBoundingClientRect(), nr = night.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, nx: e.clientX - nr.left, ny: e.clientY - nr.top }; };
-      night.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); last = local(e); tool.classList.add("on"); moveTool(last); carveAt(last);
-        // a tap near a letter that isn't started yet says it
-        const sl = slots.find((x) => !x.done && Math.hypot(last.x - kz * x.at.cx, last.y - kz * 0.86 * x.at.cy) < kz * 0.15);
-        if (sl && !done && sl.strokes.every((st) => !st.dots.some((o) => o.lit))) ctx.say(sayOf(sl.p));
+      return window.Tracer.start(ctx, "pmk", CSS, (a) => {
+        const { mk, host, k } = a, { tone, sweep, noise } = ctx.sfx; let last = 0, stop = 0;
+        const inn = mk("pmk-in", host, '<svg class="pu"></svg>'), pu = inn.firstChild, face = a.face(inn);
+        return {
+          mount: inn, w: 17, tool: `<div class="pmk-knife">${KNIFE}</div>`, guide: ["#a3480033", "#5a2400"],
+          layers: () => (a.done ? [{ c: "#ffb000", w: 30, o: 0.35 }, { c: "#7a3200", w: 21 }, { c: "#ffd23f", w: 17 }, { c: "#fff6b8", w: 8 }] : [{ c: "#ffc27a", w: 23 }, { c: "#7a3200", w: 19 }, { c: "#2e1200", w: 15 }]),
+          layout(W, H) {
+            const cx = W / 2, cy = H * 0.545, ry = H * 0.435, rx = Math.min(W * 0.49, H * 0.74), S = 'stroke="#111" stroke-width="6"', E = (x, r, f, s = 'stroke="#c65a00" stroke-width="5"') => `<ellipse cx="${cx + x * rx}" cy="${cy}" rx="${rx * r}" ry="${ry * (1 - Math.abs(x) * 0.12)}" fill="${f}" ${s}/>`;
+            pu.setAttribute("viewBox", `0 0 ${W} ${H}`); const lobes = (st) => [[-0.6, 0.4], [0.6, 0.4], [-0.33, 0.42], [0.33, 0.42], [0, 0.4]].map(([x, r]) => E(x, r, "#ff8a1f", st)).join("");
+            pu.innerHTML = `<defs><radialGradient id="pmkG"><stop offset=".72" stop-color="#ffb000" stop-opacity=".75"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient></defs><ellipse class="glow" cx="${cx}" cy="${cy}" rx="${rx * 1.2}" ry="${ry * 1.2}" fill="url(#pmkG)"/><path d="M${cx - 16} ${cy - ry + 14} Q${cx - 12} ${H * 0.05} ${cx - 34} ${H * 0.02} L${cx + 6} ${H * 0.005} Q${cx + 26} ${H * 0.06} ${cx + 22} ${cy - ry + 14}Z" fill="#4f8a2a" ${S}/>${lobes('stroke="#111" stroke-width="12"')}${lobes()}<g class="glow">${E(0, 0.6, "#ffc04d66", "")}</g>`;
+            const fw = Math.min(rx * 0.82, H * 0.31); face.style.setProperty("--fw", `${fw}px`); face.style.transform = `translate(${cx}px, ${H * 0.245}px)`;
+            return { x: cx, y: H * 0.645, w: rx * 1.5, h: H * 0.6 };
+          },
+          paint(x, y) {
+            const t = performance.now(); if (t - last < 55) return; last = t; noise(0.07, "bandpass", 1500 + Math.random() * 500, 600, 0.28); tone(130 + Math.random() * 50, 0.05, "sine", 0.12); inn.classList.add("dig"); clearTimeout(stop); stop = ctx.later(() => inn.classList.remove("dig"), 120);
+            const seed = Math.random() < 0.35; a.bit({ x, y, size: seed ? 10 : 14 + Math.random() * 14, tall: seed ? 1.6 : 1, css: seed ? "background:#fff3cf;border:2px solid #b98a3a;border-radius:50% 50% 50% 50% / 70% 70% 30% 30%;" : "background:#ffae45;border:2px solid #d96a00;border-radius:50% 60% 40% 70%;", dx: (Math.random() - 0.5) * 300, dy: -50 - Math.random() * 100, fall: 260, ms: 780 });
+          },
+          next(n) {
+            inn.className = "pmk-in"; host.getAnimations().forEach((q) => q.cancel()); host.style.transformOrigin = "50% 54%";
+            host.animate([{ transform: `translateX(${-k.W * 1.05}px) rotate(-400deg)` }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.2,.9,.4,1)" }); if (n) noise(0.5, "lowpass", 260, 120, 0.4); return 630;
+          },
+          done(n, end) {
+            const { W, H } = k; inn.classList.remove("dig"); sweep(200, 700, 0.3, "sine", 0.12);
+            ctx.later(() => { inn.classList.add("lit"); a.word(TEXT.laugh[n % 3], W / 2, H * 0.12); [0, 1, 2, 3, 4, 5].forEach((i) => tone(420 - i * 34, 0.1, "square", 0.11, i * 0.13)); }, 260);
+            if (end) { ctx.later(() => a.word(TEXT.win, W / 2, H * 0.5), 1350); return 2600; }
+            ctx.later(() => { host.animate([{ transform: "none" }, { transform: `translateX(${W * 1.1}px) rotate(420deg)` }], { duration: 560, easing: "ease-in", fill: "forwards" }); noise(0.5, "lowpass", 160, 300, 0.4); }, 1450); return 2020;
+          },
+        };
       });
-      night.addEventListener("pointermove", (e) => { if (!last) return; const p = local(e); moveTool(p); carveSeg(last, p); last = p; });
-      const up = () => { last = null; tool.classList.remove("on"); };
-      night.addEventListener("pointerup", up);
-      night.addEventListener("pointercancel", up);
-      function moveTool(p) { tool.style.transform = `translate(${p.nx - 10}px, ${p.ny - 30}px) rotate(-30deg)`; }
-      function carveSeg(a, b) { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 5)); for (let k = 1; k <= n; k++) carveAt({ x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n }); }
-      function carveAt(p) {
-        if (done || busy || ctx.ended) return;
-        let any = false;
-        for (const sl of slots) {
-          if (sl.done) continue;
-          const lx = (p.x - sl.box.x) / sl.box.s, ly = (p.y - sl.box.y) / sl.box.s;   // (back into letter units)
-          for (const st of sl.strokes) {
-            if (st.done) continue;
-            for (const o of st.dots) if (!o.lit && Math.hypot(o.p[0] - lx, o.p[1] - ly) < TOL) { o.lit = true; any = true; }
-            if (st.dots.filter((o) => o.lit).length >= st.dots.length * STROKE_DONE) { st.done = true; tone(660 + sl.strokes.filter((x) => x.done).length * 120, 0.08, "triangle", 0.08); }
-          }
-          if (sl.strokes.every((st) => st.done)) letterDone(sl);
-        }
-        if (!any) return;
-        const now = performance.now();
-        if (now - lastSnd > 80) { lastSnd = now; noise(0.05, "bandpass", 1800, 900, 0.15); }   // scrape scrape
-        draw();
-      }
-      function letterDone(sl) {
-        sl.done = true;
-        pips[carved].classList.add("on");
-        carved++;
-        [523, 659, 784].forEach((f, k) => tone(f, 0.08, "triangle", 0.08, k * 0.06));
-        ctx.say(sayOf(sl.p));
-        draw();
-        if (carved >= slots.length) glow();
-      }
-      function glow() {
-        busy = true; done = true;
-        up();
-        pump.classList.add("lit");
-        sweep(200, 600, 0.5, "sine", 0.08);
-        word(TEXT.spooky[0], W / 2, H * 0.12);
-        ctx.win();
-        ctx.later(() => { word(TEXT.win, W / 2, H * 0.12); ctx.confetti(fx, W / 2, H * 0.4, { count: 90 }); }, 900);
-      }
-      function word(text, x, y) {
-        const w = document.createElement("div");
-        w.className = "pmk-word"; w.textContent = text;
-        w.style.left = `${Math.max(110, Math.min(W - 110, x))}px`; w.style.top = `${Math.max(28, y)}px`;
-        fx.appendChild(w);
-        ctx.later(() => w.remove(), 1000);
-      }
-
-      ctx.onTimeout(() => { done = true; up(); slots.forEach((sl) => { sl.done = true; sl.strokes.forEach((st) => (st.done = true)); }); draw(); pump.classList.add("lit"); });
-
-      layout();
-      const ro = new ResizeObserver(layout);
-      ro.observe(night);
-      ctx.say(slots.map((sl) => sayOf(sl.p)).join(", "));
-      ctx.later(() => { busy = false; }, 600);
-
-      // Tutorial: trace every stroke of each letter in turn (the eyes, then the nose).
-      ctx.tutorial(picks.map((p) => p.it), async (f) => {
-        await f.until(() => !busy, 3000);
-        for (const sl of slots) {
-          for (const st of sl.strokes) {
-            if (done || st.done) continue;
-            const pts = sample(st.pts).filter((_, i, a) => i % 4 === 0 || i === a.length - 1).map((q) => () => {
-              const rr = ctx.root.getBoundingClientRect(), pr = pump.getBoundingClientRect(), [x, y] = px(sl, q);
-              return { x: pr.left - rr.left + x, y: pr.top - rr.top + y };
-            });
-            await f.path(pts, 50);
-          }
-          await f.step();
-        }
-        await f.until(() => done, 2000);
-      });
-      return () => { done = true; ro.disconnect(); };
     },
   });
 })();
