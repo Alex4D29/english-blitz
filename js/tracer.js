@@ -2,7 +2,11 @@
 // Firework Fuse, Cake Squirt, Pumpkin Carver). ONE giant letter at a time, 3 a game; whatever the finger does is silly, and
 // every letter gets a payoff (the clock waits for it). A green arrow shows where to start and which way, but any way round
 // counts: the only way to lose is the clock. A child who stops sees a finger trace the next line.
-//   Tracer.start(ctx, id, css, (a) => skin)
+//   Tracer.start(ctx, id, css, (a) => skin, opts)
+//   opts: use(item) → can it be asked for? · first(item) → these letters come first (not with MY WORDS on) · size: "big" | "little" (always that
+//   one) · eg: the letters the opening example may use.   skin.card(p, label, watching) → html: a card that doesn't give the answer away.
+//   skin.hear(p): the card was tapped. skin.name(p): what's said when it's right. skin.check(strokes, p) → like Scribble.check (key: the
+//   letter it turned out to be, when either size will do).
 //   "part" (a line is missing: an A with no bar) → the drawing stays and only the missing line gets dots. skin.asks(big, name, letter, i) the
 //   new letter, skin.helps("part" | "dots") when the dots come. skin.intro(): what happens after the opening example's drawing, returns ms.
 // a (the kit): ctx, k (WordKit's shell), host (a full-stage layer that holds the letter; put the thing you draw on in it, and
@@ -52,14 +56,15 @@
   // The same line, d px to one side (a railway's two rails)
   const aside = (pts, d) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [p[0] - dy / l * d, p[1] + dx / l * d]; });
 
-  function start(ctx, id, css, make) {
+  function start(ctx, id, css, make, opts = {}) {
     const { mk, shell, EYES } = window.WordKit, LET = window.Core.letterShapes, speed = ctx.speed || 1;
     if (!document.getElementById("trc-css")) { const s = document.createElement("style"); s.id = "trc-css"; s.textContent = CSS; document.head.appendChild(s); }
     const picks = [];
-    for (const it of ctx.items) {
+    const pool = opts.use ? ctx.items.filter(opts.use) : ctx.items, order = opts.first && !window.Core.focus ? [...pool.filter(opts.first), ...pool.filter((it) => !opts.first(it))] : pool;
+    for (const it of order) {
       const t = String(it.text), up = t.toUpperCase(); if (picks.length >= GOAL) break;
       if (!LET[up] || picks.some((p) => p.key.toUpperCase() === up)) continue;
-      picks.push({ it, key: (t === t.toLowerCase() || Math.random() < 0.5) ? t.toLowerCase() : up, name: it.say || up });
+      picks.push({ it, key: (opts.size ? opts.size === "little" : t === t.toLowerCase() || Math.random() < 0.5) ? t.toLowerCase() : up, name: it.say || up });
     }
     if (!picks.length) throw new Error("no traceable letter in list");
     picks.forEach((p) => { p.big = p.key !== p.key.toLowerCase(); p.name = `${p.big ? "Big" : "little"} ${p.sound = p.name}`; });
@@ -153,7 +158,8 @@
 
     // ---------- Freehand: is it the letter? ----------
     function judge() {
-      wipe.hidden = false; const v = window.Scribble.check(own, a.cur.key), dot = "ij".includes(a.cur.key) && own.length < 2; // (an i that's still waiting for its dot)
+      wipe.hidden = false; const v = skin.check ? skin.check(own, a.cur) : window.Scribble.check(own, a.cur.key); if (v.key && v.key !== a.cur.key) { load({ ...a.cur, key: v.key }, LET[v.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) }))); fit(); }
+      const dot = "ij".includes(a.cur.key) && own.length < 2; // (an i that's still waiting for its dot)
       look = ctx.later(() => {
         if (busy || over || c || !a.free) return; if (v.say === "yes") { finish(); return; } if (v.say === "part") { finishIt(v.miss); return; } if (v.say === "unsure") { help(); return; }
         busy = true; wipe.hidden = true; ctx.pauseTimer(8000); ctx.later(() => { if (!over) { busy = false; ctx.pauseTimer(0); help(); } }, skin.wrong(v.other));
@@ -182,12 +188,12 @@
     })();
 
     // ---------- Letter by letter ----------
-    function card(p, text) { k.card.innerHTML = `<small>${text}</small><span>${p.key}</span>`; k.card.dataset.key = p.key; k.card.setAttribute("aria-label", p.name); }
+    function card(p, text) { k.card.innerHTML = skin.card ? skin.card(p, text, text === "WATCH!") : `<small>${text}</small><span>${p.key}</span>`; k.card.dataset.key = p.key; k.card.setAttribute("aria-label", skin.card ? "Hear it again" : p.name); }
     const load = (p, strokes) => { const all = strokes.flatMap((s) => s.dots.map((o) => o.p)), x = all.map((q) => q[0]), y = all.map((q) => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y); a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
     // Freehand games open with an example, like the rhyming games: the crayon draws a letter (never one of this round's) by itself, and
     // the skin shows what happens. The clock waits. (Not in the tutorial: that shows it with the ghost finger.)
     function intro() {
-      const key = ["T", "o", "L", "c", "V", "x"].find((q) => !picks.some((p) => p.key.toUpperCase() === q.toUpperCase())), p = { key, it: { text: key }, big: key !== key.toLowerCase(), name: key };
+      const key = (opts.eg || ["T", "o", "L", "c", "V", "x"]).find((q) => !picks.some((p) => p.key.toUpperCase() === q.toUpperCase())), p = { key, it: ctx.items.find((q) => String(q.text).toUpperCase() === key.toUpperCase()) || { text: key }, big: key !== key.toLowerCase(), name: key };
       ctx.pauseTimer(15000); load(p, LET[key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) }))); a.free = true; own = []; card(p, "WATCH!"); k.card.classList.add("watch"); const wait = skin.next(0, true); fit(); if (skin.asks) skin.asks(p.big, p.name, key, -1);
       const R = a.route(), total = R.reduce((t, l) => t + l.length, 0), finger = mk("trc-ghost", k.stage, "👆"); finger.style.visibility = "hidden";
       ctx.later(() => {
@@ -204,11 +210,11 @@
     }
     function finish() {
       busy = true; lift(); hush(); wipe.hidden = true; a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();
-      const it = a.cur.it; ctx.say(it.word ? `${a.cur.sound} for ${it.word}` : a.cur.name);
+      const it = a.cur.it; ctx.say(skin.name ? skin.name(a.cur) : it.word ? `${a.cur.sound} for ${it.word}` : a.cur.name);
       const ms = skin.done(n, last); if (last) { over = true; ctx.later(() => k.party(), ms * 0.55); k.win(ms); } ctx.later(() => { paid++; if (!last && !ctx.ended) next(); }, ms);
     }
     ctx.onTimeout(() => { over = busy = true; lift(); hush(); wipe.hidden = true; if (a.cur) { gM.innerHTML = ""; if (skin.timeout) skin.timeout(); } });
-    k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!over) ctx.say(a.cur.name); });
+    k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (over || !a.cur) return; if (skin.hear) skin.hear(a.cur); else ctx.say(a.cur.name); });
     const stop = k.fit(() => { if (a.cur) fit(); }); if (skin.free && !ctx.demo) intro(); else next();
 
     ctx.tutorial(picks.map((p) => p.it), async (f) => {

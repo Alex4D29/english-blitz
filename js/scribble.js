@@ -68,5 +68,14 @@
     let miss = null; for (const q of list) { if (!q.mine || q.v > Math.max(d * 1.3, TUNE.near)) continue; const m = missing([c, ...tilted], q.t); if (!m.length) return { say, other, d, o }; if (q.t.key === key && q.t === letters().find((t) => t.key === key)) miss = m; }
     return miss && miss.length < window.Core.letterShapes[key].length ? { say: "part", miss, d, o } : { say: "unsure", other, d, o };
   }
-  window.Scribble = { check, TUNE };
+  // The same, but the SIZE matters (Lower Case Lovers, Captain Capital): asked for "a", an "A" is "other". Letters whose two sizes are one
+  // drawing (c, o, s…) still pass for each other, and an i with no dot is still an i with no dot.
+  const swap = (k) => (k === k.toLowerCase() ? k.toUpperCase() : k.toLowerCase());
+  function sized(strokes, key) {
+    const v = check(strokes, key), o = swap(key); if (v.say === "part" || (TWINS[key] && TWINS[key].has(o)) || "iIlLjJ".includes(key)) return v;
+    const w = check(strokes, o); return w.say === "yes" && (v.say !== "yes" || w.d < v.d * 0.7) ? { ...w, say: "other", other: o } : v;
+  }
+  // Either size will do: the better one, and which it was (`key`)
+  function either(strokes, key) { const o = swap(key), v = check(strokes, key), w = check(strokes, o), rank = { yes: 3, part: 2, unsure: 1, other: 0 }, b = rank[w.say] > rank[v.say] || (w.say === v.say && (w.d || 9) < (v.d || 9)) ? w : v; return b.say === "yes" || b.say === "part" ? { ...b, key: b === w ? o : key } : v.say === "other" && w.say === "other" ? v : { ...v, say: "unsure" }; }
+  window.Scribble = { check, sized, either, TUNE };
 })();

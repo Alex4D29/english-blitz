@@ -5,22 +5,22 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 const require = createRequire("C:/Users/user/warioware-tools/package.json"), { chromium } = require("playwright");
-const args = process.argv.slice(2), games = args[0].split(","), phone = args.includes("--phone"), idle = args.includes("--timeout");
+const args = process.argv.slice(2), games = args[0].split(","), phone = args.includes("--phone"), idle = args.includes("--timeout"), speed = (args.find((x) => x.startsWith("--speed=")) || "=").split("=")[1];
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "shots"), tag = phone ? "phone" : "wide";
 const browser = await chromium.launch({ channel: "msedge", args: ["--autoplay-policy=no-user-gesture-required"] });
 await Promise.all(games.map(async (game) => {
   const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1180, height: 820 } }), page = await ctx.newPage(), logs = [], base = "http://localhost:8765/index.html";
   page.on("pageerror", (e) => logs.push("EXC " + e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load/.test(m.text())) logs.push(m.text().slice(0, 200)); });
-  await page.goto(base); await page.evaluate(() => { localStorage.clear(); localStorage.setItem("wwe.char", '"blitz"'); localStorage.setItem("wwe.tutorial", "false"); localStorage.setItem("wwe.style", '"challenge"'); });
-  await page.goto(`${base}?game=${game}&list=letters-az`);
+  await page.goto(base); await page.evaluate((sp) => { localStorage.clear(); localStorage.setItem("wwe.char", '"blitz"'); if (sp) localStorage.setItem("wwe.practice.speed", sp); localStorage.setItem("wwe.tutorial", "false"); localStorage.setItem("wwe.style", '"challenge"'); }, speed);
+  await page.goto(`${base}?game=${game}&list=${game === "police-sketch" ? "phonics-az" : "letters-az"}`);
   await page.evaluate(() => { // (the same buttons as drive.mjs)
     const want = [(b) => b.id === "watchNo", (b) => /JUST PLAY/.test(b.textContent), (b) => b.classList.contains("ms-go") || /LET'S GO/.test(b.textContent), (b) => b.id === "styleChalBtn", (b) => b.id === "funBtn"];
     setInterval(() => { const q = document.querySelector("#quitBtn"); if (q && q.offsetParent) return; const bs = [...document.querySelectorAll("button")].filter((b) => b.offsetParent && !b.disabled); for (const t of want) { const b = bs.find(t); if (b) { b.click(); break; } } }, 200);
   });
-  await page.waitForSelector(".trc .g path", { state: "attached", timeout: 10000 }).catch(async (e) => { await page.screenshot({ path: path.join(OUT, `tc-${game}-${tag}-stuck.png`) }); throw e; }); const t0 = Date.now(), shot = (n) => page.screenshot({ path: path.join(OUT, `tc-${game}-${tag}-${n}.png`) }), done = [];
-  if (idle) { await page.waitForTimeout(3000); await shot("idle"); await page.waitForFunction(() => /flash|over|lose/.test(document.body.className) || !document.querySelector(".trc"), null, { timeout: 45000 }).catch(() => logs.push("no timeout seen")); await shot("timeout"); console.log(game, "timeout at", Date.now() - t0, logs.join(" | ") || "no errors"); return; }
+  await page.waitForSelector(idle ? ".trc .wk-card:not(:empty)" : ".trc .g path", { state: "attached", timeout: 10000 }).catch(async (e) => { await page.screenshot({ path: path.join(OUT, `tc-${game}-${tag}-stuck.png`) }); throw e; }); const t0 = Date.now(), shot = (n) => page.screenshot({ path: path.join(OUT, `tc-${game}-${tag}-${n}.png`) }), done = [];
+  if (idle) { await page.waitForTimeout(3000); await shot("idle"); await page.waitForFunction(() => /flash|over|lose/.test(document.body.className) || !document.querySelector(".trc"), null, { timeout: 60000 }).catch(() => logs.push("no timeout seen")); await shot("timeout"); console.log(game, "speed", await page.evaluate(() => (window.FrameAPI && window.FrameAPI.state || {}).speed), "timeout at", Date.now() - t0, logs.join(" | ") || "no errors"); return; }
   for (let i = 0; i < 3; i++) {
-    await page.waitForSelector(".trc-mark", { state: "attached", timeout: 9000 }).catch(() => logs.push(`letter ${i}: never ready`));
+    await page.waitForSelector(".trc-mark", { state: "attached", timeout: 9000 }).catch(() => logs.push(`letter ${i}: never ready`)); if (!i) await page.waitForTimeout(300); // (the screen is still sliding in: a person is never that quick)
     const L = await page.evaluate(() => { const s = document.querySelector(".trc .wk-stage"), r = s.getBoundingClientRect(), p = document.querySelector(".trc .g path"); return { key: document.querySelector(".trc .wk-card").dataset.key, st: p.getAttribute("d").split("M").filter(Boolean).map((l) => l.split("L").map((q) => { const [x, y] = q.split(" ").map(Number); return [x + r.left + s.clientLeft, y + r.top + s.clientTop]; })) }; });
     if (!i) await shot("start");
     for (const [j, st] of L.st.entries()) {

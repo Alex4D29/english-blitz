@@ -144,4 +144,8 @@ window.GAME_FILES = [
   "firework-fuse",
   "cake-squirt",
   "monster-maker",
+  "puzzle-runes",
+  "police-sketch",
+  "lower-case-lovers",
+  "captain-capital",
 ];

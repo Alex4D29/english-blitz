@@ -1906,7 +1906,7 @@
     { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko", "snowball-fight", "seagull-snatch", "fire-rescue"] },
     { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war", "tennis-rally", "bowling", "sumo-smash"] },
     { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
-    { id: "write", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "yeti-haircut", "sleeping-giant", "choo-choo-letters", "firework-fuse", "cake-squirt", "monster-maker"] },
+    { id: "write", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "yeti-haircut", "sleeping-giant", "choo-choo-letters", "firework-fuse", "cake-squirt", "monster-maker", "puzzle-runes", "police-sketch", "lower-case-lovers", "captain-capital"] },
     { id: "rub", ico: "🧽", color: "#0fa3a3", games: ["window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
     { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart", "surfs-up"] },
     { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep", "snake-snack"] },

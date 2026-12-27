@@ -1,5 +1,5 @@
 // How good is the freehand checker (js/scribble.js)? Fakes wobbly children's letters (tilted, stretched, shaky, lines that miss
-// each other or stop short) and counts what it says.   node tools/scribble-check.mjs [how many each, default 40] [neat | normal | messy | very | missing | other: only that part]
+// each other or stop short) and counts what it says.   node tools/scribble-check.mjs [how many each, default 40] [neat | normal | messy | very | missing | size | other: only that part]
 import { readFileSync } from "node:fs"; 
 const root = new URL("../", import.meta.url), core = readFileSync(new URL("js/core.js", root), "utf8"), win = {};
 const a = core.indexOf("  function arc("), b = core.indexOf("  };", core.indexOf("const LETTER_SHAPES")) + 4;
@@ -24,6 +24,10 @@ for (const [name, mess] of [["neat", 0.3], ["normal", 0.7], ["messy", 1], ["very
 }
 if (!part || part === "missing") { // one line left out (an A with no bar): how often does it still pass?
   const out = []; for (const k of keys) { const L = Core.letterShapes[k]; if (L.length < 2) continue; L.forEach((_, j) => { let y = 0; for (let i = 0; i < M; i++) if (Scribble.check(child(k, 0.7).filter((_, q) => q !== j), k).say === "yes") y++; if (y) out.push(`${k} without line ${j + 1}: ${pc(y, M)}`); }); } console.log("A LINE MISSING, still passes:", out.join(", ") || "never");
+}
+if (!part || part === "size") { // the size matters: is the asked size kept, and is the other size spotted? (and with `either`, both pass)
+  const D = "abdefghmnqrt".split(""), t = {}; for (const k of [...D, ...D.map((q) => q.toUpperCase())]) { const o = k === k.toLowerCase() ? k.toUpperCase() : k.toLowerCase(); let ok = 0, no = 0, hit = 0, slip = 0, both = 0; for (let i = 0; i < M; i++) { const v = Scribble.sized(child(k, 0.7), k); if (v.say === "yes") ok++; if (v.say === "other") no++; const w = Scribble.sized(child(o, 0.7), k); if (w.say === "other" && w.other === o) hit++; if (w.say === "yes") slip++; if (Scribble.either(child(o, 0.7), k).say === "yes") both++; } t[k] = [ok, no, hit, slip, both]; }
+  const sum = (i) => pc(Object.values(t).reduce((q, v) => q + v[i], 0), Object.keys(t).length * M), worst = (i, f) => Object.keys(t).filter((k) => f(t[k][i] / M)).map((k) => `${k} ${pc(t[k][i], M)}`).join(", "); console.log(`SIZE MATTERS: right size yes ${sum(0)}, called the wrong size/letter ${sum(1)} (${worst(1, (v) => v > 0)}); wrong size spotted ${sum(2)}, let through ${sum(3)} (${worst(3, (v) => v > 0.1)}); either size: yes ${sum(4)}`);
 }
 if (part && part !== "other") process.exit();
 console.log("DIFFERENT letter drawn (asked > drawn), messiness 0.7:"); const ask = "bd db bp pb pq qp hn nh uv vu un nu mn nm ao oa ec ce gq qg ft tf ij MW WM EF FE OQ QO CG GC PR RP BD DB VY YV LI KX FP PF rf fr nD Ll LI xK aQ ad aq da AH HA aA Aa bB gG eE rR dD Oa Sz".split(" ");
