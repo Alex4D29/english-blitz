@@ -9,6 +9,9 @@
 // skin: layout(W, H) → { x, y, w, h } where the letter goes · w: the line's width (letter units: the box is 100) ·
 //   layers(): the painted line, a list of { c, w, dash, off, butt, o } · guide: [wide colour, dash colour] · tool: html, its tip at 0,0 ·
 //   paint(x, y, progress): as the line grows · next(n): the next one arrives, returns ms · done(n, last): the payoff, returns ms · timeout()
+// FREEHAND (skin.free): no dots at first, the child draws the letter alone. js/scribble.js looks at it each time the finger lifts:
+//   good enough → done; can't tell (or nothing drawn for a while) → the drawing fades and the dots appear, then it's a tracing game;
+//   SURE it's another letter → skin.wrong(that letter), returns ms, then the dots. Never a loss. a.drawing(): the finished lines in px.
 (function () {
   const GOAL = 3, STEP = 5, DONE = 0.86;
   const CSS = `
@@ -26,6 +29,9 @@
   .trc-face.sleep .wk-eye, .trc-face.happy .wk-eye { background:none; border-color:transparent transparent #111; border-width:6px; } .trc-face.happy .wk-eye { border-color:#111 transparent transparent; transform:translateY(18%); } .trc-face.sleep .wk-eye { transform:translateY(-14%); } .trc-face:is(.sleep, .happy) .wk-eye i { display:none; }
   .trc-face.angry .wk-eye::before { content:""; position:absolute; left:-18%; top:-14%; width:136%; height:30%; background:#111; border-radius:6px; transform:rotate(18deg); } .trc-face.angry .wk-eye.r::before { transform:rotate(-18deg); }
   .trc-say { position:absolute; z-index:30; transform:translate(-50%, -50%); pointer-events:none; white-space:nowrap; font-size:clamp(1.7rem, 7vw, 3.6rem); color:#ffe95c; -webkit-text-stroke:3px #111; paint-order:stroke fill; text-shadow:0 5px 0 #111; animation:trc-say 1.2s ease-out forwards; } .trc-say.bad { color:#ff8a8a; }
+  .trc-wipe { position:absolute; right:10px; top:10px; z-index:15; width:64px; height:64px; border:4px solid #111; border-radius:50%; background:#fff; box-shadow:0 4px 0 #111; font-size:32px; line-height:1; padding:0; touch-action:manipulation; } .trc-wipe[hidden] { display:none; }
+  .trc-help { animation:trc-help .9s ease-out; }
+  @keyframes trc-help { from { opacity:0; } }
   @keyframes trc-mark { to { transform:scale(1.25); } }
   @keyframes trc-say { from { transform:translate(-50%, -50%) scale(.3) rotate(-6deg); } 20% { transform:translate(-50%, -50%) scale(1.15) rotate(-6deg); opacity:1; } 80% { opacity:1; } to { transform:translate(-50%, -80%) rotate(-6deg); opacity:0; } }
   `;
@@ -55,7 +61,7 @@
     if (!picks.length) throw new Error("no traceable letter in list");
     const k = shell(ctx, { id, css, need: picks.length, misses: 0 }); k.wrap.classList.add("trc");
     const host = mk("trc-host", k.stage);
-    let n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null;
+    let own = [], look = 0, shown = 0, n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null;
     const a = {
       ctx, k, host, mk, speed, cur: null, box: { x: 0, y: 0, w: 0, h: 0, s: 1 }, total: picks.length,
       face(parent, cls = "") { return mk(`trc-face ${cls}`, parent, `${EYES}<div class="mo"></div>`); },
@@ -70,6 +76,7 @@
       },
       anim(ms, fn, end) { const t0 = performance.now(); (function go() { const t = Math.min(1, (performance.now() - t0) / ms); fn(t); if (t < 1) ctx.raf(go); else if (end) end(); })(); },
       route: () => a.cur.strokes.map((st) => st.dots.map((o) => px(o.p))),
+      drawing: () => (own.length && a.free ? own.map((s) => s.slice()) : a.route()),
       draw,
     };
     const skin = make(a), W0 = skin.w || 17;
@@ -78,6 +85,8 @@
     const tool = mk("trc-tool", k.stage, skin.tool);
     const px = (p) => [a.box.x + (p[0] - a.cur.mx) * a.box.s, a.box.y + (p[1] - a.cur.my) * a.box.s];
     const isDone = (st) => st.done;
+    const wipe = mk("", null, '<button class="trc-wipe" aria-label="Start again" hidden>🧽</button>').firstChild; if (skin.free) k.stage.appendChild(wipe);
+    wipe.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); if (busy || over || !a.free) return; clearTimeout(look); own = []; wipe.hidden = true; idle = performance.now(); ctx.sfx.noise(0.2, "bandpass", 1500, 700, 0.2); draw(); });
 
     // ---------- Drawing ----------
     function fit() {
@@ -87,6 +96,7 @@
     const paths = (list, L) => list.map((l) => { const s = a.box.s; return `<path d="${l.map((r) => line(L.off ? aside(r, L.off * s) : r)).join("")}" stroke="${L.c}" stroke-width="${f1(L.w * s)}" stroke-linecap="${L.butt ? "butt" : "round"}"${L.dash ? ` stroke-dasharray="${L.dash.map((v) => f1(v * s)).join(" ")}"` : ""}${L.o ? ` opacity="${L.o}"` : ""}/>`; }).join("");
     function draw() {
       const cur = a.cur; if (!cur) return;
+      if (a.free) { gG.innerHTML = gM.innerHTML = ""; gI.innerHTML = own.length ? skin.layers().map((L) => paths([own], L)).join("") : ""; return; }
       const whole = [cur.strokes.map((st) => st.dots.map((o) => px(o.p)))], runs = [];
       cur.strokes.forEach((st) => { let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) runs.push(r = []); r.push(px(o.p)); } else r = null; }); });
       gG.innerHTML = skin.guide ? paths(whole, { c: skin.guide[0], w: W0 }) + paths(whole, { c: skin.guide[1], w: 2.4, dash: [0.1, 6.5] }) : "";
@@ -96,7 +106,7 @@
     // The green arrow: where the next line starts, and which way it goes (hidden while the finger is drawing that line)
     function mark() {
       const st = a.cur.strokes.find((s) => !s.done), i = st ? st.dots.findIndex((o) => !o.lit) : -1;
-      if (busy || over || i < 0 || (c && c.st === st)) { gM.innerHTML = ""; return; }
+      if (a.free || busy || over || i < 0 || (c && c.st === st)) { gM.innerHTML = ""; return; }
       const [x, y] = px(st.dots[i].p), q = px(st.dots[Math.min(st.dots.length - 1, i + 2)].p), r = Math.max(15, Math.min(30, a.box.s * W0 * 0.58)), an = st.dots.length < 4 ? null : Math.atan2(q[1] - y, q[0] - x) * 180 / Math.PI;
       gM.innerHTML = `<g transform="translate(${f1(x)} ${f1(y)})"><g class="trc-mark"><circle r="${f1(r)}" fill="#19c25b" stroke="#fff" stroke-width="4"/>${an === null ? `<circle r="${f1(r * 0.35)}" fill="#fff"/>` : `<path transform="rotate(${f1(an)}) scale(${f1(r / 20 * 10) / 10})" d="M-9 0H8M1 -8L9 0L1 8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}</g></g>`;
     }
@@ -116,6 +126,7 @@
     }
     const progress = () => { const all = a.cur.strokes.flatMap((s) => s.dots); return all.filter((o) => o.lit).length / all.length; };
     function go(x, y) {
+      if (a.free) { const l = own[own.length - 1]; if (!l.length || Math.hypot(x - c.x, y - c.y) > 2) { l.push([x, y]); c.x = x; c.y = y; draw(); skin.paint(x, y, 0.5); } tool.style.transform = `translate(${x}px, ${y}px)`; idle = performance.now(); return; }
       let any = false; const d = Math.hypot(x - c.x, y - c.y), m = Math.max(1, Math.ceil(d / 6)), x0 = c.x, y0 = c.y;
       for (let i = 1; i <= m; i++) if (touch(x0 + (x - x0) * i / m, y0 + (y - y0) * i / m)) any = true;
       c.x = x; c.y = y; tool.style.transform = `translate(${x}px, ${y}px)`; idle = performance.now();
@@ -124,7 +135,7 @@
     }
     k.stage.addEventListener("pointerdown", (e) => {
       e.preventDefault(); if (c || busy || over || ctx.ended) return; hush();
-      const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, st: null }; tool.style.visibility = "visible"; tool.classList.add("on");
+      const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, st: null }; tool.style.visibility = "visible"; tool.classList.add("on"); if (a.free) { clearTimeout(look); own.push([]); }
       try { k.stage.setPointerCapture(e.pointerId); } catch (err) { /* the tutorial's finger isn't a real pointer */ }
       go(p.x, p.y);
     });
@@ -133,13 +144,27 @@
       for (const q of l.length ? l : [e]) { if (!c || busy) return; const p = k.xy(q.clientX, q.clientY); go(p.x, p.y); }
     });
     function lift() { c = null; tool.style.visibility = "hidden"; tool.classList.remove("on"); idle = performance.now(); }
-    const up = (e) => { if (c && e.pointerId === c.id) { lift(); if (!busy) mark(); } };
+    const up = (e) => { if (c && e.pointerId === c.id) { lift(); if (busy) return; if (a.free) judge(); else mark(); } };
     k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
+
+    // ---------- Freehand: is it the letter? ----------
+    function judge() {
+      wipe.hidden = false; const v = window.Scribble.check(own, a.cur.key), dot = "ij".includes(a.cur.key) && own.length < 2; // (an i that's still waiting for its dot)
+      look = ctx.later(() => {
+        if (busy || over || c || !a.free) return; if (v.say === "yes") { finish(); return; } if (v.say === "unsure") { help(); return; }
+        busy = true; wipe.hidden = true; ctx.pauseTimer(8000); ctx.later(() => { if (!over) { busy = false; ctx.pauseTimer(0); help(); } }, skin.wrong(v.other));
+      }, v.say === "yes" ? (dot ? 1300 : 700) : v.say === "other" ? 1700 : 2300);
+    }
+    function help() {
+      const old = own.length ? `<g opacity=".16">${paths([own], { c: "#111", w: W0 * 0.7 })}</g>` : ""; a.free = false; own = []; wipe.hidden = true; draw(); gG.insertAdjacentHTML("afterbegin", old); gG.classList.add("trc-help"); ctx.later(() => gG.classList.remove("trc-help"), 1000);
+      ctx.say(a.cur.name); ctx.sfx.sweep(500, 900, 0.25, "sine", 0.1); idle = performance.now() - 2600;
+    }
 
     // ---------- Stuck? A finger traces the next line ----------
     function hush() { if (ghost) { ghost.remove(); ghost = null; } }
     (function watch() {
-      ctx.later(watch, 300); if (ctx.demo || busy || over || c || ghost || !a.cur || performance.now() - idle < (n || progress() ? 3500 : 700)) return;
+      ctx.later(watch, 300); if (ctx.demo || busy || over || c || ghost || !a.cur || performance.now() - idle < (a.free ? 5000 : n || progress() || skin.free ? 3500 : 700)) return;
+      if (a.free && (own.length || shown++ > 0)) { if (!own.length) help(); return; } // (freehand: the finger shows it once in the air, then the dots come)
       const st = a.cur.strokes.find((s) => !s.done); if (!st) return;
       const pts = st.dots.slice(Math.max(0, st.dots.findIndex((o) => !o.lit))).map((o) => px(o.p)), g = ghost = mk("trc-ghost", k.stage, "👆");
       a.anim(500 + pts.length * 45, (t) => { if (ghost !== g) return; const p = pts[Math.min(pts.length - 1, Math.floor(t * pts.length))]; g.style.transform = `translate(${p[0]}px, ${p[1]}px)`; }, () => { if (ghost === g) { hush(); idle = performance.now(); } });
@@ -149,17 +174,17 @@
     function next() {
       n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })), all = strokes.flatMap((s) => s.dots.map((o) => o.p));
       const x = all.map((q) => q[0]), y = all.map((q) => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y);
-      a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; a.done = false; a.n = n;
+      a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
       k.card.textContent = p.key; k.card.setAttribute("aria-label", p.name); gG.style.display = "";
       const ms = skin.next(n); fit(); ctx.say(p.name);
       ctx.later(() => { if (over) return; busy = false; idle = performance.now(); mark(); if (n) ctx.pauseTimer(0); }, ms);
     }
     function finish() {
-      busy = true; lift(); hush(); a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();
+      busy = true; lift(); hush(); wipe.hidden = true; a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();
       const it = a.cur.it; ctx.say(it.word ? `${a.cur.name} for ${it.word}` : a.cur.name);
       const ms = skin.done(n, last); if (last) { over = true; ctx.later(() => k.party(), ms * 0.55); k.win(ms); } ctx.later(() => { paid++; if (!last && !ctx.ended) next(); }, ms);
     }
-    ctx.onTimeout(() => { over = busy = true; lift(); hush(); if (a.cur) { gM.innerHTML = ""; if (skin.timeout) skin.timeout(); } });
+    ctx.onTimeout(() => { over = busy = true; lift(); hush(); wipe.hidden = true; if (a.cur) { gM.innerHTML = ""; if (skin.timeout) skin.timeout(); } });
     k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!over) ctx.say(a.cur.name); });
     const stop = k.fit(() => { if (a.cur) fit(); }); next();
 

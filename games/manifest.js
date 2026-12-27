@@ -143,4 +143,5 @@ window.GAME_FILES = [
   "choo-choo-letters",
   "firework-fuse",
   "cake-squirt",
+  "monster-maker",
 ];

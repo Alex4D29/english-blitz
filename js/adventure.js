@@ -35,7 +35,7 @@
     { id: "space", name: "SPACE STATION", icon: "🚀", boss: "alien", bg: ["#6b5bd6", "#1c1452"], art: "img/maps/space.webp", deco: ["🪐", "⭐", "🛸", "🌙", "☄️", "🛰️"],
       games: ["space-blitz", "alien-twins", "rocket-fix", "robot-repair", "laser-rescue", "spot-imposter", "beam-knight",
         "recycling-robot", "plug-it-in", "track-switch", "pachinko", "claw-catch",
-        "laser-spy", "copy-me", "trace-monster", "star-path"] },
+        "laser-spy", "copy-me", "trace-monster", "monster-maker", "star-path"] },
     { id: "frosty", name: "FROSTY PEAKS", icon: "🏔️", boss: "snowman", bg: ["#f0fbff", "#8cc8ee"], art: "img/maps/frosty.webp", deco: ["❄️", "🌲", "🐧", "⛷️", "🧣", "☃️"],
       games: ["snowman", "penguin-slide", "ice-sculptor", "rail-grind", "glove-hunt", "skateboard-dash", "stop-sneeze",
         "flying-kites", "gem-miner", "go-kart", "monster-golf", "archery",

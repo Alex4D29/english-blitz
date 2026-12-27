@@ -26,7 +26,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## START HERE: letter tracing and writing (agreed 2026-12-27, to build next session)
 The rule: ONE giant letter at a time, something silly happening under the finger, a payoff after each letter. A "start here" dot, but never fail a child for going the wrong way.
-(The six tracing games were built 2026-12-27 on js/tracer.js: try them on the iPad.)
+(The six tracing games and Monster Maker were built 2026-12-27: try them on the iPad. The next four writing games wait for that.)
 - [x] **Letter shapes first** (`LETTER_SHAPES` in js/core.js): some strokes run the wrong way for handwriting (M and N start at the bottom, so does the stem of P; check them all). Trace Monster and Pumpkin Carver share them, so test both after.
 - [x] **Yeti Haircut:** shave the letter into a huge fluffy yeti with buzzing clippers, fur flies, a bald pink letter is left; he looks in the mirror and loves it or screams.
 - [x] **Sleeping Giant:** draw the letter on a snoring giant's belly with a marker; he giggles and twitches, wakes up, sees his tummy, and you run away.
@@ -36,8 +36,8 @@ The rule: ONE giant letter at a time, something silly happening under the finger
 - [x] **Pumpkin Carver again:** one big letter as the MOUTH, googly eyes already there, orange goop flies out, it lights up and cackles, the next pumpkin rolls in (3 quick pumpkins).
 - [x] **Trace Monster:** leave it as it is (fast, simple and funny between rounds).
 - [x] **A letter tracing / writing group of its own** in PICK A GAME (`GAME_GROUPS` in js/frame.js; today's "TRACE & RUB" mixes in the rubbing games, which need a home).
-- [ ] **Freehand letter checker** (shared by all the writing games below; agreed 2026-12-27): draw the letter with no dots. The game knows which letter it asked for, so it only checks "is this close enough?". Ignore size and position (so c/C and s/S both pass), be generous with wobbles. If it can't tell, never "wrong": the dotted letter fades in to trace. Only when it is SURE it's a different letter (b/d, n/h, u/v...) does it count as a mistake.
-- [ ] **Monster Maker** (agreed 2026-12-27; the first freehand game, build it before the other writing games): the letter the child draws comes alive (googly eyes, legs, a grin), says its sound and dances off; after 3, a monster party.
+- [x] **Freehand letter checker** (shared by all the writing games below; agreed 2026-12-27): draw the letter with no dots. The game knows which letter it asked for, so it only checks "is this close enough?". Ignore size and position (so c/C and s/S both pass), be generous with wobbles. If it can't tell, never "wrong": the dotted letter fades in to trace. Only when it is SURE it's a different letter (b/d, n/h, u/v...) does it count as a mistake.
+- [x] **Monster Maker** (agreed 2026-12-27; the first freehand game, build it before the other writing games): the letter the child draws comes alive (googly eyes, legs, a grin), says its sound and dances off; after 3, a monster party.
 - [ ] **STOP: try Monster Maker on the iPad with real children's writing**, and adjust the checker, before building the next four.
 - [ ] **Puzzle Runes** (ABC): a temple with rune slabs in alphabet order and one blank, the gap in different places (A B C _, A B _ D). Write the missing letter and the door opens to the treasure. Surely a different letter: a silly booby trap (a bucket of custard). Just messy: the slab glows and the dots appear.
 - [ ] **Police Sketch** (PHONICS): a crying victim describes the culprit by SOUND ("He stole my sandwich! He starts with /g/, like goat!"); draw it on the sketch artist's easel. It goes on the WANTED poster, and the culprit strolls past looking exactly like the child's drawing plus a moustache, and is caught. Out of time: he runs away. Reuse the policeman and poster from Spot the Imposter.
