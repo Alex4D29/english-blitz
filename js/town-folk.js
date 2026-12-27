@@ -97,6 +97,18 @@
       <path d="M24 34Q26 14 50 14Q74 14 76 34Z" fill="#e53935"/><path d="M50 34H86Q84 40 72 38H50Z" fill="#c62828"/>
       <rect x="30" y="64" width="40" height="28" rx="2" fill="#c8935a"/><path d="M50 64V92M30 74H70" stroke="#f3e0b0" stroke-width="4"/><circle cx="26" cy="74" r="7" fill="#26c6da"/><circle cx="74" cy="74" r="7" fill="#26c6da"/>`),
       lines: ["Ding dong! Delivery!", "A parcel for you!"], bub: ["DING DONG!", "PARCEL!"], burst: "📦", sfx: "dingdong" },
+    // 🪢 a kid with a skipping rope (ABC Town's playground, 2026-12-25)
+    skipper: { art: () => S(`<path d="M18 62Q-6 112 50 104Q106 112 82 62" fill="none" stroke="#e53935" stroke-width="3.5"/>${legs("#ffcc99", "#1e88e5")}
+      <rect x="29" y="48" width="42" height="36" rx="12" fill="#fdd835"/><path d="M30 70H70V84H30Z" fill="#1e88e5"/><path d="M30 56L18 62M70 56L82 62" stroke="#ffcc99" stroke-width="7"/>
+      <circle cx="50" cy="32" r="21" fill="#ffcc99"/><path d="M28 32Q26 6 50 7Q74 6 72 32Q64 18 50 20Q36 18 28 32Z" fill="#5d4037"/>${eyes(42, 33, 7, 59, 32, 8)}${grin(50, 43, 18, 5)}`),
+      lines: ["Skip, skip, skip!", "Come and play!"], bub: ["SKIP!", "PLAY!"], burst: "⭐" },
+    // 🤡 a clown (ABC Town's funfair, 2026-12-25): orange hair, a red nose, a spotty suit, a tiny hat
+    clown: { art: () => S(`${legs("#29b6f6", "#e53935")}
+      <rect x="26" y="50" width="48" height="36" rx="15" fill="#fff176"/><g stroke="none"><circle cx="38" cy="64" r="4" fill="#e53935"/><circle cx="60" cy="62" r="4" fill="#1e88e5"/><circle cx="49" cy="76" r="4" fill="#43a047"/></g>
+      <circle cx="19" cy="64" r="7" fill="#fff"/><circle cx="81" cy="64" r="7" fill="#fff"/><path d="M32 52L38 60L44 53L50 61L56 53L62 60L68 52Z" fill="#ec407a"/>
+      <circle cx="26" cy="28" r="11" fill="#fb8c00"/><circle cx="74" cy="28" r="11" fill="#fb8c00"/><circle cx="50" cy="32" r="21" fill="#ffe0cc"/>${eyes(41, 26, 7, 59, 25, 8)}
+      ${grin(50, 41, 24, 5)}<circle cx="50" cy="35" r="6" fill="#e53935"/><g class="hat"><path d="M40 13L50 -5L60 13Z" fill="#8e24aa"/><circle cx="50" cy="-3" r="3.5" fill="#fdd835"/></g>`),
+      lines: ["Honk honk!", "Welcome to the funfair!"], bub: ["HONK!", "WELCOME!"], burst: "🎈" },
     // 🦴 the Fossil Dig archaeologist: green, round glasses, a bushy moustache, a khaki explorer's hat
     digger: { art: () => S(`${legs("#8d6e3f")}
       <ellipse cx="50" cy="58" rx="28" ry="29" fill="#66bb6a"/><circle cx="22" cy="68" r="7" fill="#66bb6a"/><circle cx="78" cy="66" r="7" fill="#66bb6a"/><path d="M80 64L92 50" stroke="#8d6e63" stroke-width="4"/><path d="M90 46L96 52L92 56Z" fill="#ffca28"/>

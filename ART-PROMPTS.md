@@ -33,12 +33,12 @@ Keep everything the same, but make the road perfectly straight and level from th
 
 # ABC Town
 
-- [x] Park (in the game, not pushed yet)
-- [ ] Market
-- [ ] Farm
-- [ ] Beach
-- [ ] City
-- [ ] Woods
+- [x] Park (in the game)
+- [x] Market (in the game)
+- [x] Playground (in the game)
+- [x] Funfair (in the game)
+- [x] Town square (in the game)
+- [x] Woods (in the game)
 
 The houses, letters, characters and things you can tap are still drawn by the game on top, so they are left out of the paintings.
 
@@ -84,67 +84,67 @@ Keep the ground between the top strip and the road open and plain, and the groun
 Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, wooden crates, shopping trolleys, balloons, stalls anywhere except the top strip.
 ```
 
-## 3. Farm (K to N)
+## 3. Playground (K to N)
 
-Attach: `3-farm-layout.png`  
-Save as: `farm`
+Attach: `3-playground-layout.png`  
+Save as: `playground`
 
 ```text
 Use the attached picture as the exact layout. Repaint it as a finished background for a children's game, keeping the road, the paths and the top strip in exactly the same places and at the same sizes. Keep the same 4:3 landscape shape.
 
-Scene: a sunny farm with yellow-green grass.
-Top quarter of the picture: striped crop fields, a red barn in the distance on the left, and a wooden fence along the bottom of the strip.
-Main road: a brown dirt farm road with faint wheel tracks. It runs perfectly straight and level from the left edge to the right edge, about two thirds of the way down.
-Paths: light brown dirt paths. Short paths branch off the road and the bottom footpath, ending in open ground where houses will stand; a round plaza sits in the middle below the road.
-Small details: a few sunflowers and wheat stalks at the far left and right edges.
+Scene: a sunny town playground with fresh green grass.
+Top quarter of the picture: a row of playground equipment in front of a round green hedge and a pale blue sky: a blue ladder with a red slide, a purple climbing frame, orange swings and a yellow seesaw.
+Main road: a soft, smooth, coral-orange playground path with neat edges. It runs perfectly straight and level from the left edge to the right edge, about two thirds of the way down.
+Paths: soft pale yellow playground paths. Short paths branch off the road and the bottom footpath, ending in open ground where houses will stand; a round plaza sits in the middle below the road.
+Small details: one leafy tree at the far right edge above the road, a few daisies and tulips at the far left and right edges.
 
 Style: flat 2D cartoon, clean dark outlines, bright cheerful colours, soft simple shading, storybook look for 5-year-olds. The ground is seen from above, and things standing on it are seen from the front.
 
 Keep the ground between the top strip and the road open and plain, and the ground below the road too, because the game puts big houses and characters there. Small details go only near the left and right edges. The ground should be a little softer and paler than the details, so characters stand out.
 
-Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, cows, chickens, scarecrows, haystacks, wells.
+Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, sandpits, teddy bears, balls, skipping ropes, benches, playground equipment anywhere except the top strip.
 ```
 
-## 4. Beach (O to R)
+## 4. Funfair (O to R)
 
-Attach: `4-beach-layout.png`  
-Save as: `beach`
+Attach: `4-funfair-layout.png`  
+Save as: `funfair`
 
 ```text
 Use the attached picture as the exact layout. Repaint it as a finished background for a children's game, keeping the road, the paths and the top strip in exactly the same places and at the same sizes. Keep the same 4:3 landscape shape.
 
-Scene: a sunny beach with pale golden sand.
-Top quarter of the picture: bright blue sea with gentle waves, white foam where it meets the sand, a strip of light blue sky and one tiny sailing boat far away.
-Main road: a wooden plank boardwalk. It runs perfectly straight and level from the left edge to the right edge, about two thirds of the way down.
-Paths: wooden plank paths. The wide path in the middle goes up from the road to the sea and carries on as a wooden pier to the top edge. Short paths branch off the road and the bottom footpath, ending in open ground where houses will stand; a round plaza sits in the middle below the road.
-Small details: one palm tree at the far right edge above the road, one striped beach umbrella at the far left edge below the road, a few shells.
+Scene: a cheerful daytime funfair on soft green grass.
+Top quarter of the picture: a big wheel on the left, striped tents in red, blue, purple and orange, and a yellow helter-skelter with a red spiral slide on the right, under strings of coloured lights and a pale blue sky. Leave a gap in the middle for the path.
+Main road: a smooth, soft lilac-purple path with neat edges. It runs perfectly straight and level from the left edge to the right edge, about two thirds of the way down.
+Paths: very pale pink paths. The wide path in the middle goes up from the road and passes between the tents to the top edge. Short paths branch off the road and the bottom footpath, ending in open ground where houses will stand; a round plaza sits in the middle below the road.
+Small details: a few small flowers and some colourful bunting on short posts at the far left and right edges.
 
 Style: flat 2D cartoon, clean dark outlines, bright cheerful colours, soft simple shading, storybook look for 5-year-olds. The ground is seen from above, and things standing on it are seen from the front.
 
 Keep the ground between the top strip and the road open and plain, and the ground below the road too, because the game puts big houses and characters there. Small details go only near the left and right edges. The ground should be a little softer and paler than the details, so characters stand out.
 
-Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, crabs, sandcastles, treasure, X marks.
+Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, clowns, popcorn carts, presents, balloons, ice creams, lollipops, carousel horses, rides or tents anywhere except the top strip.
 ```
 
-## 5. City (S to V)
+## 5. Town square (S to V)
 
-Attach: `5-city-layout.png`  
-Save as: `city`
+Attach: `5-town-square-layout.png`  
+Save as: `town-square`
 
 ```text
 Use the attached picture as the exact layout. Repaint it as a finished background for a children's game, keeping the road, the paths and the top strip in exactly the same places and at the same sizes. Keep the same 4:3 landscape shape.
 
-Scene: a clean, friendly city street with pale grey pavement.
-Top quarter of the picture: a row of colourful city buildings with lit yellow windows, with a gap in the middle for the path.
-Main road: a dark grey road with a dashed white line along the middle. It runs perfectly straight and level from the left edge to the right edge, about two thirds of the way down.
-Paths: very pale pavement paths. The wide path in the middle goes up from the road and passes between the buildings to the top edge. Short paths branch off the road and the bottom footpath, ending in open ground where houses will stand; a round plaza sits in the middle below the road.
+Scene: a friendly, old-fashioned town square with pale cream paving stones.
+Top quarter of the picture: a row of small colourful town buildings with pointed roofs and striped awnings: a toy shop, a bakery with bread in the window, a town hall, and a tall clock tower just left of the middle. The clock face has hands but no numbers. Pale blue sky behind. Leave a gap in the middle for the path.
+Main road: a warm red brick road with neat edges. It runs perfectly straight and level from the left edge to the right edge, about two thirds of the way down.
+Paths: very pale cream stone paths. The wide path in the middle goes up from the road and passes between the buildings to the top edge. Short paths branch off the road and the bottom footpath, ending in open ground where houses will stand; a round plaza sits in the middle below the road.
 Small details: two neat green lawns, one at the far left and one at the far right above the road, with a few tulips.
 
 Style: flat 2D cartoon, clean dark outlines, bright cheerful colours, soft simple shading, storybook look for 5-year-olds. The ground is seen from above, and things standing on it are seen from the front.
 
 Keep the ground between the top strip and the road open and plain, and the ground below the road too, because the game puts big houses and characters there. Small details go only near the left and right edges. The ground should be a little softer and paler than the details, so characters stand out.
 
-Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, cars, buses, postboxes, rubbish bins, street lamps, shop names.
+Do not include: people, animals, faces, houses on the open ground, text, letters, numbers, signs, borders or frames, tall modern buildings, cars, buses, postboxes, rubbish bins, street lamps, fountains, statues, shop names.
 ```
 
 ## 6. Woods (W to Z)

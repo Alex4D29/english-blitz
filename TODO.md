@@ -46,9 +46,9 @@ The rule: ONE giant letter at a time, something silly happening under the finger
 - [x] Reuse the A to Z letter characters (`Mascot.el`, as in Alphabet Parade) for the victims, the lovers and the small letters in trouble.
 
 ## Next up (added 2026-12-25)
-- [ ] **ABC Town paintings into the game.** Market, Playground, Funfair and Town square are painted (`Pictures/English Dash pictures/backgrounds/abc-town`). Run `tools/make-bg.py`, add them to `ART` in js/explore.js, and check the road, houses and characters line up on each screen.
-- [ ] **Woods painting (W to Z).** Not in the folder yet on 2026-12-25; the prompt is in ART-PROMPTS.md.
-- [ ] **Push the new ABC Town** (Playground, Funfair, Town square: built and tested on the PC 2026-12-25, not committed yet), then try it on the iPad.
+- [x] **ABC Town paintings into the game.** (done 2026-12-27; try it on the iPad) Market, Playground, Funfair and Town square are painted (`Pictures/English Dash pictures/backgrounds/abc-town`). Run `tools/make-bg.py`, add them to `ART` in js/explore.js, and check the road, houses and characters line up on each screen.
+- [x] **Woods painting (W to Z).** (done 2026-12-27; try it on the iPad) Not in the folder yet on 2026-12-25; the prompt is in ART-PROMPTS.md.
+- [x] **Push the new ABC Town** (done 2026-12-27; try it on the iPad) (Playground, Funfair, Town square: built and tested on the PC 2026-12-25, not committed yet), then try it on the iPad.
 - [x] **5 more rhyming games** (ideas picked together 2026-12-26):
   - [x] Muddy Pups: rub the pup that rhymes until it's clean (built 2026-12-26, try it on the iPad)
   - [x] Rhyme Smoothie: slice the flying fruits that rhyme, into a blender; a wrong one squirts the screen (built 2026-12-26, try it on the iPad)

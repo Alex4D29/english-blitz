@@ -333,8 +333,8 @@
 #explore .ex-spot.act .sp{animation:exShake .5s}
 #explore .ex-bal{position:absolute;left:58%;top:-2%;font-size:.5em}
 #explore .st1.found .ex-bal{display:none}
-#explore .st2.act .bucket,#explore .st2.act .rope{animation:exBucket .6s}
-#explore .st3.found svg path{opacity:.25}
+#explore .st2.act .heap,#explore .st3.act .pops{animation:exBucket .6s}
+#explore .st2.found .heap{opacity:0}
 @keyframes exGlint{0%,70%,100%{opacity:0;transform:scale(.3) rotate(0)}80%{opacity:1;transform:scale(1.2) rotate(40deg)}90%{opacity:0;transform:scale(.6) rotate(80deg)}}
 @keyframes exShake{20%{transform:rotate(-8deg) scale(1.06)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
 @keyframes exBucket{50%{transform:translateY(-12px)}}
@@ -348,7 +348,7 @@
 #explore .fo .sword{transform-box:fill-box;transform-origin:0% 100%}
 #explore .fo.act .sword{animation:foSlash .5s}
 #explore .fo .hat{transform-box:fill-box;transform-origin:50% 100%}
-#explore .fo-cowboy.act .hat{animation:foHat .8s}
+#explore .fo-cowboy.act .hat,#explore .fo-clown.act .hat{animation:foHat .8s}
 #explore .fo.patrol{animation:foPatrol var(--t) linear infinite}
 #explore .fo.patrol .fo-face{animation:foTurn var(--t) linear infinite;animation-delay:inherit}
 #explore .fo.patrol .fo-in{animation:foStep .35s ease-in-out infinite alternate}
@@ -510,9 +510,9 @@
   const THEMES = [
     { name: "PARK", ico: "🌳", grass: "#8bd46a", road: "#d7b98a", edge: "#c4a274", path: "#ead7ae" },
     { name: "MARKET", ico: "🍎", grass: "#9bd977", road: "#cfc6b8", edge: "#a99f90", path: "#e6ddcc" },
-    { name: "FARM", ico: "🌾", grass: "#b5d66a", road: "#c49a6c", edge: "#a57c4f", path: "#dcc08f" },
-    { name: "BEACH", ico: "🏖️", grass: "#f2d98f", road: "#c8a26b", edge: "#9c7845", path: "#c8a26b" },
-    { name: "CITY", ico: "🏙️", grass: "#c3cad3", road: "#5b5f66", edge: "#3d4046", path: "#e3e6ea" },
+    { name: "PLAYGROUND", ico: "⚽", grass: "#a3dc8c", road: "#f0a27c", edge: "#cf7b55", path: "#ffdf94" },
+    { name: "FUNFAIR", ico: "🎡", grass: "#b4dfa4", road: "#cbb0e2", edge: "#a283c0", path: "#fbe3ea" },
+    { name: "TOWN SQUARE", ico: "🕰️", grass: "#e9dfcd", road: "#cd8568", edge: "#a05c44", path: "#f8f1e2" },
     { name: "WOODS", ico: "🌲", grass: "#7fbf63", road: "#b48a5a", edge: "#8d6a40", path: "#c9a679" },
   ];
   const flags = () => [...Array(20).keys()].map((k) => { const x = 2.5 + k * 5, u = (x % 50) / 50, y = 6 + 16 * u * (1 - u);
@@ -520,14 +520,23 @@
   const BACK = [
     () => `<path d="M0 0H100V17Q88 23 76 17T52 18T28 16T0 19Z" fill="#a6e08a"/><path d="M0 19Q12 13 28 16T52 18T76 17T100 17V23Q80 27 60 23T20 24T0 25Z" fill="#5fae45"/>`,
     () => `<path d="M0 6Q25 14 50 6T100 6" fill="none" stroke="#555" stroke-width=".5"/>${flags()}<rect x="0" y="20" width="100" height="5" fill="#e6ddcc"/><rect x="0" y="24.4" width="100" height=".6" fill="#a99f90"/>`,
-    () => [...Array(8).keys()].map((k) => `<rect x="0" y="${k * 3.2}" width="100" height="3.2" fill="${k % 2 ? "#a5c95a" : "#8fb447"}"/>`).join("") +
-      `<rect x="0" y="25" width="100" height="1" fill="#8d6e63"/>${[...Array(21).keys()].map((k) => `<rect x="${k * 5}" y="22.5" width=".7" height="4" fill="#8d6e63"/>`).join("")}`,
-    () => `<rect x="0" y="0" width="100" height="25" fill="#4fc3f7"/><rect x="0" y="0" width="100" height="9" fill="#81d4fa"/><path d="M0 25${[...Array(10).keys()].map((k) => `Q${k * 10 + 5} 28.5 ${k * 10 + 10} 25`).join("")}V25Z" fill="#fff"/>
-      <path d="M8 14Q12 12 16 14M48 9Q52 7 56 9M70 17Q74 15 78 17" fill="none" stroke="#fff" stroke-width=".6"/><rect x="0" y="27" width="100" height="3" fill="#e6c979"/>`,
-    () => [[0, 12, 18], [11, 10, 12], [20, 14, 22], [33, 9, 15], [41, 13, 20], [53, 11, 13], [63, 14, 21], [76, 10, 16], [85, 15, 19]].map(([x, w, h], k) =>
-      `<rect x="${x}" y="${25 - h}" width="${w}" height="${h}" fill="${["#90a4ae", "#78909c", "#a7b6be"][k % 3]}"/>` +
-      [...Array(Math.floor(h / 4)).keys()].map((j) => `<rect x="${x + 2}" y="${27 - h + j * 4}" width="${w - 4}" height="1.4" fill="${(j + k) % 3 ? "#fff59d" : "#607d8b"}"/>`).join("")).join("") +
-      `<rect x="0" y="24" width="100" height="3" fill="#e3e6ea"/>`,
+    // 🛝 playground: a slide, a climbing frame, swings and a seesaw in front of a hedge
+    () => `<rect width="100" height="25" fill="#bfe8f7"/><path d="M0 14Q5 9 10 14T20 14T30 14T40 14T50 14T60 14T70 14T80 14T90 14T100 14V25H0Z" fill="#6dbb58"/><rect x="0" y="24" width="100" height="3" fill="#ffdf94"/>
+      <g fill="none" stroke-width="1"><path d="M9 25V8M14 25V8M9 13H14M9 17H14M9 21H14" stroke="#1e88e5"/><path d="M14 9Q20 11 23 19Q25 24 30 24" stroke="#e53935" stroke-width="2.4"/>
+      <path d="M36 25V12Q41 2 46 12V25M41 25V7M36 13H46M36 19H46" stroke="#8e24aa"/>
+      <path d="M56 25L59 6L62 25M75 25L78 6L81 25M59 6H78" stroke="#fb8c00"/><path d="M64 6V18M67 6V18M71 6V18M74 6V18" stroke="#607d8b" stroke-width=".4"/><path d="M63.4 18H67.6M70.4 18H74.6" stroke="#e53935" stroke-width="1.4"/>
+      <path d="M85 17L98 22" stroke="#fdd835" stroke-width="1.6"/></g><polygon points="89.5,25 91.5,19.5 93.5,25" fill="#1e88e5"/>`,
+    // 🎡 funfair: a big wheel, a helter-skelter, striped tents, strings of lights (a gap in the middle for the path)
+    () => `<rect width="100" height="25" fill="#cfe6fb"/><path d="M0 4Q25 11 50 4T100 4" fill="none" stroke="#555" stroke-width=".3"/>${[...Array(20).keys()].map((k) => { const x = 2.5 + k * 5, u = (x % 50) / 50; return `<ellipse cx="${x}" cy="${x < 50 ? 4 + 14 * u * (1 - u) : 4 - 14 * u * (1 - u) + 0.6}" rx=".7" ry=".95" fill="${["#ffeb3b", "#ff7043", "#ec407a", "#29b6f6"][k % 4]}"/>`; }).join("")}
+      <path d="M13 13L8 25M13 13L18 25" stroke="#7e57c2" stroke-width="1"/><ellipse cx="13" cy="13" rx="8.2" ry="10.5" fill="none" stroke="#7e57c2" stroke-width=".9"/>
+      ${[...Array(8).keys()].map((k) => { const a = (k * Math.PI) / 4, x = 13 + 8.2 * Math.cos(a), y = 13 + 10.5 * Math.sin(a); return `<path d="M13 13L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#b39ddb" stroke-width=".4"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.5" ry="1.8" fill="${["#e53935", "#fdd835", "#1e88e5", "#43a047"][k % 4]}"/>`; }).join("")}
+      ${[[25, "#e53935"], [36, "#1e88e5"], [58, "#8e24aa"], [86, "#fb8c00"]].map(([x, c]) => `<path d="M${x} 25V16L${x + 5} 8L${x + 10} 16V25Z" fill="#fff"/><path d="M${x} 25V16L${x + 5} 8L${x + 2.5} 16V25ZM${x + 5} 8L${x + 7.5} 16V25H${x + 5}V16ZM${x + 10} 16V25H${x + 9}V16L${x + 5} 8Z" fill="${c}"/>`).join("")}
+      <path d="M73 25L75.5 8H79.5L82 25Z" fill="#fdd835"/><path d="M75 7.5L77.5 2L80 7.5Z" fill="#e53935"/><path d="M75 11Q80 12 80.6 15M74.5 16Q81 17 81.4 20M73.6 21Q80 22 84 25" fill="none" stroke="#e53935" stroke-width="1.3"/><rect x="0" y="24" width="100" height="3" fill="#fbe3ea"/>`,
+    // 🕰️ town square: shops, a bakery and a town hall, a clock tower (a gap in the middle for the path)
+    () => `<rect width="100" height="25" fill="#cfe9f7"/>${[[0, 11, 13, "#f48fb1"], [11, 12, 16, "#ffcc80"], [23, 11, 12, "#90caf9"], [64, 13, 14, "#fff3c4"], [77, 11, 12, "#a5d6a7"], [88, 12, 15, "#ffab91"]].map(([x, w, h, c], k) => `<rect x="${x}" y="${25 - h}" width="${w}" height="${h}" fill="${c}"/><polygon points="${x - 0.4},${25 - h} ${x + w / 2},${20 - h} ${x + w + 0.4},${25 - h}" fill="${["#a1503a", "#8d6e63", "#5c6bc0"][k % 3]}"/>
+        <rect x="${x + 1.5}" y="${27 - h}" width="2.4" height="3" fill="#fffde7"/><rect x="${x + w - 3.9}" y="${27 - h}" width="2.4" height="3" fill="#fffde7"/><rect x="${x + 1}" y="19" width="${w - 2}" height="2" fill="${k % 2 ? "#e53935" : "#1e88e5"}"/><rect x="${x + w / 2 - 1.2}" y="21" width="2.4" height="4" fill="#6d4c41"/>`).join("")}
+      <rect x="35.5" y="8" width="8" height="17" fill="#d7a77a"/><polygon points="34.8,8 39.5,1 44.2,8" fill="#5c6bc0"/><ellipse cx="39.5" cy="12" rx="2.6" ry="3.4" fill="#fff" stroke="#5d4037" stroke-width=".4"/><path d="M39.5 12V9.6M39.5 12H41" stroke="#333" stroke-width=".5"/><rect x="38" y="20" width="3" height="5" fill="#6d4c41"/>
+      <path d="M56 25V14H63V25Z" fill="#ce93d8"/><polygon points="55.6,14 59.5,9 63.4,14" fill="#8d6e63"/><rect x="58.2" y="16" width="2.6" height="3" fill="#fffde7"/><rect x="58.2" y="21" width="2.6" height="4" fill="#6d4c41"/><rect x="0" y="24" width="100" height="3" fill="#f8f1e2"/>`,
     () => [...Array(14).keys()].map((k) => `<polygon points="${k * 7.5 - 4},${24} ${k * 7.5 + 1},${k % 2 ? 4 : 8} ${k * 7.5 + 6},24" fill="${k % 2 ? "#2e7d32" : "#388e3c"}"/>`).join("") +
       `<rect x="0" y="22" width="100" height="5" fill="#33691e"/>`,
   ];
@@ -535,7 +544,7 @@
     `<ellipse cx="10" cy="87" rx="9" ry="7" fill="#64b5f6" stroke="#4a8fc4" stroke-width=".6"/><ellipse cx="8" cy="85" rx="3" ry="1.2" fill="#bbdefb"/>`,
     ``,
     ``,
-    [...Array(40).keys()].map((k) => `<circle cx="${(k * 37) % 100}" cy="${30 + ((k * 53) % 70)}" r=".35" fill="#d8b86a"/>`).join(""),
+    ``,
     `<rect x="2" y="30" width="22" height="16" rx="3" fill="#a9d18e"/><rect x="76" y="30" width="22" height="16" rx="3" fill="#a9d18e"/>`,
     [...Array(30).keys()].map((k) => `<circle cx="${(k * 41) % 100}" cy="${30 + ((k * 29) % 70)}" r=".6" fill="${k % 2 ? "#e0802a" : "#c9a227"}"/>`).join(""),
   ];
@@ -543,8 +552,8 @@
     ``,
     [...Array(34).keys()].map((k) => `<circle cx="${k * 3 + 1.5}" cy="${65 + (k % 3) * 2.5}" r=".7" fill="#b9af9f"/>`).join(""),
     ``,
-    [...Array(50).keys()].map((k) => `<rect x="${k * 2}" y="63" width=".25" height="9" fill="#9c7845"/>`).join(""),
-    `<path d="M0 67.5H100" stroke="#fff" stroke-width=".7" stroke-dasharray="4 3"/>`,
+    ``,
+    `<path d="M0 66H100M0 69H100${[...Array(20).keys()].map((k) => `M${k * 5} 64V66M${k * 5 + 2.5} 66V69M${k * 5} 69V71`).join("")}" fill="none" stroke="#a05c44" stroke-width=".25"/>`,
     ``,
   ];
   function ground(i, s) {
@@ -563,12 +572,12 @@
     stall: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><path d="M12 30V86M88 30V86" stroke="#6d4c41" stroke-width="5"/><rect x="6" y="56" width="88" height="30" fill="#a1683a"/>
       <path d="M2 30L12 6H88L98 30Z" fill="#fff"/><path d="M12 6L18 30H34L30 6ZM48 6L52 30H68L66 6ZM84 6H88L98 30H86Z" fill="#e53935" stroke="none"/><path d="M2 30L12 6H88L98 30Z" fill="none"/></g>
       <text x="50" y="58" font-size="22" text-anchor="middle">🍎🍊🍌</text></svg>`,
-    barn: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><path d="M8 88V36L50 6L92 36V88Z" fill="#d32f2f"/><path d="M8 36L50 6L92 36" fill="none" stroke="#fff" stroke-width="4"/>
-      <rect x="32" y="50" width="36" height="38" fill="#fff"/><path d="M32 50L68 88M68 50L32 88" stroke="#d32f2f" stroke-width="4"/><rect x="42" y="24" width="16" height="14" fill="#fff59d"/></g></svg>`,
-    well: `<svg viewBox="0 0 100 100"><g stroke="#333" stroke-width="3"><path d="M22 36V70M78 36V70" stroke="#6d4c41" stroke-width="5"/><path d="M10 38L50 8L90 38Z" fill="#8d6e63"/><path d="M22 46H78" stroke="#6d4c41" stroke-width="3"/>
-      <path class="rope" d="M50 46V58" fill="none" stroke-width="2"/><rect class="bucket" x="42" y="56" width="16" height="12" rx="2" fill="#90a4ae"/>
-      <path d="M14 70Q14 62 50 62Q86 62 86 70V90Q86 98 50 98Q14 98 14 90Z" fill="#b0bec5"/><ellipse cx="50" cy="68" rx="34" ry="6" fill="#263238"/>
-      <path d="M14 80H86M30 70V98M50 74V98M70 70V98" fill="none" stroke="#78909c" stroke-width="2"/></g></svg>`,
+    sandpit: `<svg viewBox="0 0 100 62"><g stroke="#333" stroke-width="3" stroke-linejoin="round"><path d="M6 24L20 8H80L94 24V52H6Z" fill="#fb8c00"/><path d="M14 26L25 14H75L86 26V40H14Z" fill="#f6dc94"/><path class="heap" d="M28 36Q40 12 54 36Z" fill="#e6c26a"/><path d="M6 40H94V56H6Z" fill="#fdd835"/>
+      <path d="M62 18H78L75 34H65Z" fill="#e53935"/><path d="M62 18Q70 6 78 18" fill="none"/><path d="M46 28L56 8" stroke="#1e88e5" stroke-width="5"/></g></svg>`,
+    popcorn: `<svg viewBox="0 0 100 110"><g stroke="#333" stroke-width="3" stroke-linejoin="round"><path d="M16 34V84M84 34V84" stroke="#c62828" stroke-width="5"/><rect x="18" y="36" width="64" height="32" fill="#e1f5fe"/>
+      <g class="pops" fill="#fff8d6" stroke-width="2"><circle cx="28" cy="60" r="8"/><circle cx="42" cy="58" r="9"/><circle cx="57" cy="60" r="9"/><circle cx="72" cy="59" r="8"/><circle cx="50" cy="48" r="8"/></g>
+      <rect x="10" y="66" width="80" height="26" rx="4" fill="#e53935"/><path d="M26 67V91M50 67V91M74 67V91" stroke="#fff" stroke-width="7"/><path d="M4 34L16 10H84L96 34Z" fill="#fff"/><path d="M16 10L4 34H27L33 10ZM50 10V34H73L67 10Z" fill="#e53935" stroke="none"/><path d="M4 34L16 10H84L96 34Z" fill="none"/>
+      <circle cx="28" cy="97" r="10" fill="#fdd835"/><circle cx="72" cy="97" r="10" fill="#fdd835"/></g></svg>`,
     hay: `<svg viewBox="0 0 100 80"><g stroke="#8d6e00" stroke-width="3"><path d="M6 76Q6 10 50 8Q94 10 94 76Z" fill="#ffd54f"/><path d="M20 70Q20 30 34 20M40 74Q40 30 50 14M60 74Q60 30 66 16M80 70Q80 36 70 20" fill="none" stroke-width="2"/></g></svg>`,
     xmark: `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="34" rx="46" ry="22" fill="#e6c979"/><g stroke="#d32f2f" stroke-width="10" stroke-linecap="round"><path d="M28 18L72 50M72 18L28 50"/></g></svg>`,
     lamp: `<svg viewBox="0 0 40 100"><g stroke="#333" stroke-width="3"><path d="M20 98V24" stroke="#37474f" stroke-width="5"/><rect x="12" y="94" width="16" height="5" fill="#37474f"/><path d="M8 24H32L28 8H12Z" fill="#fff59d"/><path d="M10 8H30" stroke-width="4"/></g></svg>`,
@@ -580,20 +589,20 @@
   const DECOR = [
     [["🌳", 5, 40, 1.8], ["🌳", 66, 52, 1.6], ["🦆", 9, 88, 0.9], ["🌷", 95, 40, 1], ["🌼", 18, 99, 0.7], ["🌷", 82, 99, 0.7]],
     [["stall", 10, 93, 2], ["🛒", 66, 52, 1.1], ["🌷🌼🌷", 50, 85, 0.8], ["🌷", 5, 40, 1], ["🌷", 95, 40, 1], ["🌼", 57, 98, 0.6]],
-    [["barn", 9, 30, 2.3], ["🐄", 60, 52, 1.3], ["🌻", 95, 42, 1], ["🌾", 92, 99, 0.8], ["🌻", 47, 52, 0.8]],
-    [["🌴", 66, 52, 1.9], ["⛱️", 15, 85, 1.4], ["🦀", 84, 99, 0.8], ["🐚", 57, 98, 0.6], ["⛵", 24, 15, 1.1]],
+    [["🌳", 95, 42, 1.6], ["🌼", 47, 52, 0.7], ["🌷", 92, 99, 0.8]],
+    [["🍦", 60, 46, 1.2], ["🎠", 15, 85, 1.4], ["🍭", 84, 99, 0.8], ["🎟️", 57, 98, 0.6]],
     [["lamp", 43, 52, 1], ["lamp", 57, 52, 1], /* (either side of the path, clear of the hiding babies) */ ["🌳", 50, 85, 1.6], ["🌷", 13, 44, 0.8], ["🌷", 87, 44, 0.8]],
     [["🌲", 66, 52, 1.9], ["🌲", 5, 42, 1.7], ["🌲", 95, 42, 1.7], ["🦔", 80, 99, 0.8], ["🍂", 22, 99, 0.7]],
   ];
   // 🎁 One secret item spot per screen: tap it for an item (it's back after you try a CHALLENGE).
-  const LOOT = [["⛲", 50, 86, 1.8], ["crate", 34, 52, 1.1], ["hay", 91, 91, 1.6], ["🏰", 50, 86, 1.5], ["📮", 8, 94, 1.4], ["🍄", 50, 86, 1.5]];
+  const LOOT = [["⛲", 50, 86, 1.8], ["crate", 34, 52, 1.1], ["🧸", 91, 91, 1.2], ["🎁", 50, 86, 1.2], ["📮", 8, 94, 1.4], ["🍄", 50, 86, 1.5]];
   const LOOT_IDS = ["time", "slow", "fifty", "reroll", "shield", "glow"]; // (no ❤️/🔄: those are Endless things)
   // 🌟 One hidden SUPER STAR per screen (found once, for good). Find all 6 for the SUPER STAR character.
   const STARS = [
     { p: "bush", x: 34, y: 52, s: 1.4, word: "RUSTLE!" },
     { p: "balloon", x: 92, y: 93, s: 1.8, word: "POP!" },
-    { p: "well", x: 50, y: 86, s: 1.4, word: "SPLASH!" },
-    { p: "xmark", x: 91, y: 95, s: 1.3, word: "DIG!", taps: 3 },
+    { p: "sandpit", x: 50, y: 86, s: 1.6, word: "DIG!", taps: 3 },
+    { p: "popcorn", x: 91, y: 95, s: 1.3, word: "POP!" },
     { p: "🗑️", x: 92, y: 94, s: 1.3, word: "CLANG!" },
     { p: "🪵", x: 91, y: 94, s: 1.6, word: "BONK!" },
   ];
@@ -601,17 +610,17 @@
   const FOLKS = [
     { id: "spider", s: 0, x: 5.5, y: 39, hang: 13 } /* (hangs from the park tree's branches) */, { id: "gorilla", s: 0, x: 90, y: 99 },
     { id: "delivery", s: 1, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 86, y: 99, x2: 14, t: 20 },
-    { id: "cowboy", s: 2, x: 42, y: 52 }, { id: "farmer", s: 2, x: 9, y: 99 }, { id: "chicken", s: 2, x: 19, y: 99, z: 0.7 },
-    { id: "pirate", s: 3, x: 34, y: 52 }, { id: "digger", s: 3, x: 9, y: 99 },
+    { id: "skipper", s: 2, x: 42, y: 52 }, { id: "digger", s: 2, x: 9, y: 99 },
+    { id: "clown", s: 3, x: 39, y: 53 }, { id: "cowboy", s: 3, x: 9, y: 99 },
     { id: "police", s: 4, x: 8, y: 70, x2: 92, t: 18 }, { id: "police", s: 4, x: 90, y: 99, x2: 10, t: 22 }, { id: "ninja", s: 4, roofs: true },
     { id: "knight", s: 5, x: 9, y: 99 }, { id: "samurai", s: 5, x: 47, y: 52 } /* (by the path, clear of the babies hiding behind W) */,
   ];
 
   // 🖼️ Painted backgrounds (your Gemini art, prompts in ART-PROMPTS.md), one per screen: put the file's path here
-  // (img/bg/abc-park.webp, made by tools/make-bg.py) and the painting covers the drawn ground, and that screen's
+  // (made by tools/make-bg.py) and the painting covers the drawn ground, and that screen's
   // DECOR emojis go (the painting has its own trees). It is stretched to fit, so its road stays under your feet.
   // If the file can't load, the drawn ground and the emojis are still there. null = not painted yet.
-  const ART = ["img/bg/abc-park.webp", null, null, null, null, null];
+  const ART = ["park", "market", "playground", "funfair", "townsquare", "woods"].map((n) => `img/bg/abc-${n}.webp`);
 
   PLACES.abc = {
     id: "abc", name: "ABC TOWN", ico: "🏘️", cols: 3, rows: 2,
