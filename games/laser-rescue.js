@@ -27,7 +27,7 @@
 
   const CSS = `
   .lzr-stage { background:radial-gradient(circle at 88% 12%, #fff6c9 0 4%, transparent 4.5%), radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 50px 44px,
-    linear-gradient(180deg, #1b1446, #4a2a6e 70%, #6a3a5e); --cut:#ff3d6d; }
+    linear-gradient(180deg, #1b1446, #4a2a6e 70%, #6a3a5e); }
   /* The crab (behind everything), all in % of the stage */
   .lzr-crab { position:absolute; inset:0; z-index:0; pointer-events:none; animation:lzr-stomp 1.1s ease-in-out infinite alternate; }
   .lzr-crab > * { position:absolute; box-sizing:border-box; }
@@ -129,7 +129,7 @@
       let crab = null, flash = null, hero = null, beam = null, dmg = 0;
       const mood = (m, ms) => { hero.classList.remove("yay", "zapped"); void hero.offsetWidth; hero.classList.add(m); ctx.later(() => hero.classList.remove(m), ms); };
       const api = window.CarveOut.start(ctx, {
-        cls: "lzr", tool: "✨", sound: "laser", text: TEXT,
+        cls: "lzr", tool: "✨", teach: '✨<span style="position:absolute;left:4px;top:26px">👆</span>', sound: "laser", text: TEXT,
         scene: (stage) => {
           crab = document.createElement("div");
           crab.className = "lzr-crab";

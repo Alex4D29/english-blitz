@@ -27,7 +27,7 @@
   .saw-stage { background:linear-gradient(180deg, #f6e2b8 0 24%, #c98a4b 24%); }
   .saw-stage::before { content:""; position:absolute; left:0; right:0; top:24%; bottom:0; background:repeating-linear-gradient(90deg, transparent 0 58px, rgba(0,0,0,.25) 58px 61px),
     repeating-linear-gradient(0deg, transparent 0 34px, rgba(0,0,0,.12) 34px 36px); border-top:5px solid #111; }
-  .saw-door { position:absolute; inset:0; border-radius:50%; background:repeating-linear-gradient(90deg, #d9a066 0 20%, #c08850 20% 22%); border:4px dashed rgba(0,0,0,.35); }
+  .saw-door { position:absolute; inset:0; border-radius:50%; background:repeating-linear-gradient(90deg, #d9a066 0 20%, #c08850 20% 22%); border:4px solid rgba(0,0,0,.35); }
   .saw-hole { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, #000 0 55%, #2a1a10 70%); border:4px solid #111; opacity:0; }
   /* The right one, once cut, stays in place (cut all round, wobbling, a coin on it) until he steps on it: then it springs */
   .saw-piece.sprung .saw-hole, .saw-piece.dud .saw-hole { opacity:1; }

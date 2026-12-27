@@ -28,6 +28,8 @@
   ];
   const GEMS = ["#ff4f6d", "#4dd3ff", "#4dd36b", "#c38bff", "#ffd400", "#ff8a1f"];
 
+  // (drawn: the ⛏️ emoji is the word "dig", so js/pics.js turns it into the digging boy)
+  const PICK = '<svg viewBox="0 0 40 40" style="display:block;width:1.15em;height:1.15em;overflow:visible"><path d="M31 35L13 13" stroke="#111" stroke-width="9" stroke-linecap="round"/><path d="M31 35L13 13" stroke="#b5763a" stroke-width="4.5" stroke-linecap="round"/><path d="M3 32Q1 13 12 8Q20 1 34 5Q22 8 16 15Q8 20 3 32Z" fill="#b9c2d0" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg>';
   const CSS = `
   .gem-stage { background:radial-gradient(circle at 20% 30%, #8a7766 0 8%, transparent 9%), radial-gradient(circle at 70% 60%, #7a6858 0 10%, transparent 11%),
     radial-gradient(circle at 45% 85%, #8a7766 0 7%, transparent 8%), linear-gradient(180deg, #5a4a3e, #6e5c4e); }
@@ -100,7 +102,7 @@
       const last = () => ++found >= 3;   // (the carve engine's GOAL)
       const mood = (m, ms) => { miner.classList.remove("yay", "cough"); void miner.offsetWidth; miner.classList.add(m); ctx.later(() => miner.classList.remove(m), ms); };
       const api = window.CarveOut.start(ctx, {
-        cls: "gem", tool: "⛏️", sound: "drill", text: TEXT,
+        cls: "gem", tool: PICK, sound: "drill", text: TEXT,
         scene: (stage) => {
           cart = document.createElement("div"); cart.className = "gem-cart"; stage.appendChild(cart);
           miner = document.createElement("div"); miner.className = "gem-miner";

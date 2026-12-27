@@ -2,7 +2,7 @@
 // monster's order and give them the right cake"). A hungry party monster (a party hat, googly eyes, a big open mouth)
 // orders something in a speech bubble (a new target each customer: `ctx.choiceSteps(3, 6)`); a big round cake seen
 // from above has 6 slices, each piped with an option. Dotted cut lines run from the middle out to the edge between the
-// slices: trace along them with the knife (the dots light up, 80% and the line is cut). A slice comes free once both of
+// slices: trace along them with the knife (the dashes turn yellow, 80% and the line is cut). A slice comes free once both of
 // its lines are cut, and flies to the monster: the right one, CHOMP! YUM!, and the customer skips off happy; then the
 // next customer and a fresh cake (the beat). The wrong one: BLEH!, it's spat out, ✕ (the cake stays: keep cutting);
 // 3 wrong slices lose. Feed 3 customers to win.
@@ -24,7 +24,7 @@
     bleh: "BLEH!",
     win: "PARTY TIME!",
   };
-  const GOAL = 3, MISSES = 3, SLICES = 6, DOTS = 9, LINE_DONE = 0.8;
+  const GOAL = 3, MISSES = 3, SLICES = 6, DOTS = 7, LINE_DONE = 0.8;
   const MONS = ["#ff8a1f", "#c04dd9", "#2ec4b6", "#4dd36b", "#3d8bfd"];
   const ICING = ["#ff8fb8", "#ffe066", "#a8e6ff", "#c9a2ff"];
 
@@ -67,8 +67,7 @@
   .pck-lbl { position:absolute; transform:translate(-50%, -50%); padding:0 5px; background:rgba(255,255,255,.9); border:3px solid #111; border-radius:9px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; }
   .pck-sl.right .pck-lbl { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
   .pck-lines { position:absolute; left:0; top:0; width:calc(var(--cr) * 2); height:calc(var(--cr) * 2); z-index:3; pointer-events:none; overflow:visible; }
-  .pck-lines .dot { fill:#fff; stroke:#111; stroke-width:2; }
-  .pck-lines .dot.lit { fill:#ffd400; }
+  .pck-lines .edge { stroke:#111; stroke-width:11; } .pck-lines .dash { stroke:#fff; stroke-width:7; } .pck-lines .dash.lit { stroke:#ffd400; }
   .pck-lines .cut { stroke:#5a3a1a; stroke-width:5; stroke-linecap:round; }
   .pck-knife { position:absolute; left:0; top:0; z-index:7; font-size:2.2rem; line-height:1; pointer-events:none; opacity:0; }
   .pck-knife.on { opacity:1; }
@@ -119,7 +118,7 @@
       room.append(knife, fx);
       wrap.appendChild(room);
       ctx.root.appendChild(wrap);
-      if (window.DrawHint) window.DrawHint.zigzag(ctx, room); // 👆 how to draw
+      if (window.DrawHint) window.DrawHint.line(ctx, room); // 👆 how to draw
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
 
       let W = 0, H = 0, cr = 100, cx = 0, cy = 0, mz = 100, mx = 0, my = 0;
@@ -152,8 +151,7 @@
           // a sprinkle or two on each slice, in a random colour
           const sp = [...Array(3)].map(() => { const a = a0 + (a1 - a0) * (0.2 + Math.random() * 0.6), d = 30 + Math.random() * 16;
             return `<rect x="${(50 + Math.cos(a) * d).toFixed(1)}" y="${(50 + Math.sin(a) * d).toFixed(1)}" width="3" height="1.2" rx=".6" fill="${["#ff4f6d", "#3d8bfd", "#4dd36b", "#ffd400"][Math.floor(Math.random() * 4)]}" transform="rotate(${Math.floor(Math.random() * 180)} ${(50 + Math.cos(a) * d).toFixed(1)} ${(50 + Math.sin(a) * d).toFixed(1)})"/>`; }).join("");
-          el.innerHTML = `<svg viewBox="0 0 100 100"><path class="w" d="M50 50 L${p(a0)} A50 50 0 0 1 ${p(a1)} Z" fill="${icing}" vector-effect="non-scaling-stroke"/>` +
-            `<path d="M50 50 L${p(a0)} A50 50 0 0 1 ${p(a1)} Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 3" opacity=".7" transform="scale(.9) translate(5.5 5.5)"/>${sp}</svg><span class="pck-lbl"></span>`;
+          el.innerHTML = `<svg viewBox="0 0 100 100"><path class="w" d="M50 50 L${p(a0)} A50 50 0 0 1 ${p(a1)} Z" fill="${icing}" vector-effect="non-scaling-stroke"/>${sp}</svg><span class="pck-lbl"></span>`;
           el.querySelector(".pck-lbl").textContent = o.text;
           room.insertBefore(el, knife);
           return { el, o, k, free: false };
@@ -161,7 +159,7 @@
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("class", "pck-lines");
         room.insertBefore(svg, knife);
-        const lines = [...Array(SLICES)].map((_, j) => ({ j, dots: [...Array(DOTS)].map((_, d) => ({ f: 0.12 + (0.88 * d) / (DOTS - 1), lit: false })), cut: false }));
+        const lines = [...Array(SLICES)].map((_, j) => ({ j, dots: [...Array(DOTS)].map((_, d) => ({ f: 0.12 + (0.82 * d) / (DOTS - 1), lit: false })), cut: false }));
         cake = { plate, slices, lines, svg };
         placeCake();
       }
@@ -182,7 +180,9 @@
         let h = "";
         cake.lines.forEach((l) => {
           if (l.cut) { const [x0, y0] = dotAt(l.j, 0), [x1, y1] = dotAt(l.j, 1); h += `<line class="cut" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; return; }
-          l.dots.forEach((d) => { const [x, y] = dotAt(l.j, d.f); h += `<circle class="dot${d.lit ? " lit" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(3.5, cr * 0.035).toFixed(1)}"/>`; });
+          const seg = (d, c, pad) => { const [x0, y0] = dotAt(l.j, d.f - 0.042), [x1, y1] = dotAt(l.j, d.f + 0.042), q = pad / (0.084 * cr), X = (x1 - x0) * q, Y = (y1 - y0) * q;
+            return `<line class="${c}" x1="${(x0 - X).toFixed(1)}" y1="${(y0 - Y).toFixed(1)}" x2="${(x1 + X).toFixed(1)}" y2="${(y1 + Y).toFixed(1)}"/>`; };
+          l.dots.forEach((d) => { h += seg(d, "edge", 2) + seg(d, `dash${d.lit ? " lit" : ""}`, 0); });
         });
         cake.svg.innerHTML = h;
       }
@@ -250,9 +250,19 @@
         if (s) serve(s);
       }
 
+      // TRACE!: a child who only taps sees the knife go along both sides of the slice they touched (js/helper.js)
+      const teach = window.DrawHint.teach(ctx, { stage: room, tool: "🔪", count: () => (cake ? cake.lines.reduce((n, l) => n + l.dots.filter((d) => d.lit).length, 0) : 0), spot(x, y) {
+        if (done || busy || !cake || Math.hypot(x - cx, y - cy) > cr * 1.2) return null;
+        const full = 2 * Math.PI, turn = (((Math.atan2(y - cy, x - cx) - angOf(0)) % full) + full) % full, k = Math.min(SLICES - 1, Math.floor(turn / (full / SLICES))), k2 = (k + 1) % SLICES;
+        if (cake.slices[k].free) return null;
+        const at = (j, f) => { const [px, py] = dotAt(j, f); return [cx - cr + px, cy - cr + py]; }, a = (angOf(k) + angOf(k + 1)) / 2;
+        const pts = [...(cake.lines[k].cut ? [] : [at(k, 1), at(k, 0.05)]), ...(cake.lines[k2].cut ? [] : [at(k2, 0.05), at(k2, 1)])];
+        return { pts, ms: pts.length > 2 ? 2000 : 1100, ...(cr < 130 ? { x: cx, y: cy - cr * 1.12 - 22 } : { x: cx + Math.cos(a) * cr * 1.12, y: cy + Math.sin(a) * cr * 1.06 }) };
+      } });
+
       // ---------- Serving ----------
       function serve(s) {
-        s.free = true; busy = true; ctx.pauseTimer(6000); up();
+        s.free = true; busy = true; ctx.pauseTimer(6000); up(); teach.hide();
         const tx = mx - cr, ty = my - cr - mz * 0.1;
         s.el.style.zIndex = 6;
         const a = s.el.animate([{ transform: s.el.style.transform }, { transform: `translate(${tx}px, ${ty - cr * 0.5}px) scale(.55) rotate(-30deg)`, offset: 0.6 }, { transform: `translate(${tx}px, ${ty}px) scale(.3) rotate(-50deg)` }],
@@ -305,7 +315,7 @@
         ctx.later(() => w.remove(), 1000);
       }
 
-      ctx.onTimeout(() => { done = true; up(); showRight(); });
+      ctx.onTimeout(() => { done = true; up(); teach.hide(); showRight(); });
 
       layout();
       const ro = new ResizeObserver(layout);

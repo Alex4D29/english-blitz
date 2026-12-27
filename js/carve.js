@@ -7,10 +7,11 @@
 //
 //   CarveOut.start(ctx, skin) → api
 //   skin = {
-//     cls, tool,               // CSS prefix; the cutting tool that follows the finger (an emoji: 🪚 ⛏️ …)
+//     cls, tool,               // CSS prefix; the cutting tool that follows the finger (an emoji, or html)
 //     scene(stage, api),       // draw the background (optional)
 //     piece(i),                // the HTML inside a piece (the frozen animal, the gem, the trapdoor, the hatch)
 //     spots(n, W, H),          // optional: piece centres [{x, y}] (default: a row, or 2×2)
+//     teach,                   // optional: the html of the TRACE! hint's tool (default: the tool)
 //     onCut(p, api),           // optional: each bit of cutting (sounds are the engine's)
 //     onRight(p, api), onWrong(p, api), onWin(api), onStep(api),   // what happens
 //     text: { cut: [...], nope: "…", win: "…" }, sound: "saw" | "drill" | "laser"
@@ -36,9 +37,9 @@
   .co-in { position:absolute; inset:8%; border-radius:50%; overflow:visible; }
   .co-lbl { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:4; padding:2px 8px; background:#fff; border:4px solid #111; border-radius:12px;
     box-shadow:0 4px 0 #111; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; }
-  .co-dash { position:absolute; left:50%; top:50%; width:calc(var(--pr) * .16); height:5px; margin:-2.5px 0 0 calc(var(--pr) * -.08); border-radius:3px; z-index:5;
-    background:rgba(255,255,255,.95); box-shadow:0 0 0 2px #111; }
-  .co-dash.cut { background:var(--cut, #ffd400); box-shadow:0 0 0 2px #111, 0 0 8px 2px var(--cut, #ffd400); }
+  .co-dash { position:absolute; left:50%; top:50%; width:calc(var(--pr) * .2); height:7px; margin:-3.5px 0 0 calc(var(--pr) * -.1); border-radius:3px; z-index:5;
+    background:#fff; box-shadow:0 0 0 2px #111; }
+  .co-dash.cut { background:#ffd400; box-shadow:0 0 0 2px #111, 0 0 8px 3px #ffd400; }
   .co-piece.free { z-index:6; }
   .co-piece.free .co-dash, .co-piece.dud .co-dash { opacity:0; transition:opacity .2s; }
   .co-piece.dud { filter:grayscale(.8) brightness(.8); }
@@ -83,7 +84,7 @@
     const fx = document.createElement("div");
     fx.className = "co-fx";
     const tool = document.createElement("div");
-    tool.className = "co-tool"; tool.textContent = skin.tool || "🪚";
+    tool.className = "co-tool"; tool.innerHTML = skin.tool || "🪚";
     const api = { stage, fx, pieces: [], W: 0, H: 0, R: 50, word, pop };
     if (skin.scene) skin.scene(stage, api);
     stage.append(tool, fx);
@@ -116,7 +117,7 @@
         const el = document.createElement("div");
         el.className = `co-piece ${skin.cls}-piece`;
         el.innerHTML = `<div class="co-in">${skin.piece(i)}</div><span class="co-lbl"></span>` +
-          [...Array(BUCKETS)].map((_, k) => `<i class="co-dash" style="transform:rotate(${k * (360 / BUCKETS) + 5}deg) translateX(var(--pr)) rotate(90deg)"></i>`).join("");
+          [...Array(BUCKETS / 2)].map((_, k) => `<i class="co-dash" style="transform:rotate(${(k + 0.5) * (720 / BUCKETS)}deg) translateX(var(--pr)) rotate(90deg)"></i>`).join("");
         el.querySelector(".co-lbl").textContent = o.text;
         stage.insertBefore(el, tool);
         return { el, o, i, x: 0, y: 0, cut: new Set(), lastB: null, state: "whole" };
@@ -124,6 +125,14 @@
       if (api.W) layout();
       if (skin.onStep) skin.onStep(api);
     }
+
+    // TRACE!: a child who only taps sees the tool go round the ring they touched (js/helper.js)
+    const teach = window.DrawHint.teach(ctx, { stage, tool: skin.teach || skin.tool || "🪚", count: () => api.pieces.reduce((n, p) => n + p.cut.size, 0), spot(x, y) {
+      if (done || busy) return null;
+      const far = (p) => Math.hypot(p.x - x, p.y - y), p = api.pieces.filter((q) => q.state === "whole" && far(q) < api.R * 1.8).sort((a, b) => far(a) - far(b))[0];
+      if (!p || p.cut.size > BUCKETS / 2) return null; // (more than half done: they know)
+      return { x: p.x, y: p.y + (api.R > 80 ? api.R * 0.66 : api.R + 22), ms: 1900, pts: [...Array(25)].map((_, k) => { const a = (k / 24) * Math.PI * 2 - Math.PI / 2; return [p.x + Math.cos(a) * api.R, p.y + Math.sin(a) * api.R]; }) };
+    } });
 
     // ---------- Cutting ----------
     let done = false, busy = true, hits = 0, missN = 0, last = null, lastSnd = 0;
@@ -143,7 +152,7 @@
         let a = Math.atan2(pt.y - p.y, pt.x - p.x) * 180 / Math.PI;
         if (a < 0) a += 360;
         const b = Math.floor(a / (360 / BUCKETS)) % BUCKETS;
-        const mark = (k) => { if (!p.cut.has(k)) { p.cut.add(k); p.el.querySelectorAll(".co-dash")[k].classList.add("cut"); } };
+        const mark = (k) => { if (!p.cut.has(k)) { p.cut.add(k); p.el.querySelectorAll(".co-dash")[k >> 1].classList.add("cut"); } };
         // Fill in the dashes between this one and the last (a quick drag can skip a few), the short way round.
         if (p.lastB != null && p.lastB !== b) {
           let diff = (b - p.lastB + BUCKETS) % BUCKETS, dir = 1;
@@ -167,7 +176,7 @@
     }
     function free(p) {
       busy = true; ctx.pauseTimer(6000);
-      up();
+      up(); teach.hide();
       if (p.o.right) {
         p.state = "free";
         p.el.classList.add("free");
@@ -228,7 +237,7 @@
       ctx.later(() => el.remove(), ms + 20);
     }
 
-    ctx.onTimeout(() => { done = true; up(); showAnswer(); });
+    ctx.onTimeout(() => { done = true; up(); teach.hide(); showAnswer(); });
 
     deal();
     layout();
