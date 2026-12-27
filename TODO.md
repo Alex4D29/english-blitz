@@ -56,10 +56,11 @@ The rule: ONE giant letter at a time, something silly happening under the finger
   - [x] Hungry Frog: tap the flies that rhyme; a wrong one is a wasp and his tongue swells up (built 2026-12-26, try it on the iPad)
   - [x] Dino Twins: open two eggs at a time, a rhyming pair hatches twins (3 pairs, show the pictures first) (built 2026-12-26, try it on the iPad)
 - [x] **Rub hint in the older rubbing games** (done 2026-12-27: Window Wiper, Scratch and Sniff, Fossil Dig, Tickle Tummy; try it on the iPad) (you, 2026-12-26: it "worked perfectly" in Genie Lamp): if a child only taps, show the tool sliding over the arrow and say "Rub, rub, rub!" (`WordKit.rubHint` in js/wordkit.js).
-  - [ ] Window Wiper
-  - [ ] Scratch and Sniff
-  - [ ] Fossil Dig
-  - [ ] Tickle Tummy
+  - [x] Window Wiper
+  - [x] Scratch and Sniff
+  - [x] Fossil Dig
+  - [x] Tickle Tummy
+  - [ ] Try all four on the iPad: tap instead of rubbing. Also Tickle Tummy on HARD (no hint while the monster is grumpy; not played on the PC).
 - [x] **5 more spelling games** (ideas picked together 2026-12-26):
   - [x] Sausage Chop: chop the extra letters off the word (built 2026-12-26, try it on the iPad)
   - [x] Pie Fight: throw pies at the clowns in spelling order (built 2026-12-26, try it on the iPad)
