@@ -77,3 +77,40 @@ The rule: ONE giant letter at a time, something silly happening under the finger
   - [ ] Sight City (4 screens)
   - [ ] Sound Sands (6 screens)
   - [ ] Vocabulary Village (6 screens)
+
+## Polish the older games (you, 2026-12-27)
+Some games were made long ago or in a hurry. Play and screenshot every game, oldest first, and ask of each one:
+1. **Too boring to look at?** Does it need a redraw? If there is no background, does that help the game (clear, easy to read) or just look lazy? Are any characters badly drawn?
+2. **An obvious way to make it more fun?**
+
+- [ ] **Look first, change nothing:** give each game a verdict (fine / small touch-up / redraw / more fun idea) and write it here, worst ones at the top. Then pick together what to fix.
+
+  - [x] **Balloon Pop: 3 rounds instead of 1** (you, 2026-12-27: over in 2 or 3 seconds, too micro; built the same day: a new target each round, one slime splat allowed, the last balloons all burst; try it on the iPad)
+  - [x] Batch 1: made 14-20 Nov, looked at 2026-12-27 (from screenshots of the start of each game, and the code). Verdicts, worst first; not picked yet:
+    - **Redraw + 3 rounds** (just the blue stripes behind it, and over after one answer):
+      - [ ] Egg Shuffle: nothing but three eggs. A farmyard or nest, and a silly hen who does the shuffling
+      - [ ] Find My Baby: a see-through box on stripes. A playground or nursery; bring three babies home
+      - [ ] Stop the Sneeze: a good monster in an empty place. A classroom or bus; the sneezes get bigger
+      - [ ] Mouse Trap: half a kitchen (a floor but no wall). Finish it; catch three mice
+      - [ ] Feed Me: funny face, no place. A dinner table; three bites, fatter each time
+      - [ ] Train Builder: the train is small, the screen mostly empty. Countryside and a station, a bigger train. (Already several taps, so one train may be enough)
+    - **Redraw only** (already long enough):
+      - [ ] Samurai Slice: a see-through oval on stripes. A dojo or bamboo forest
+      - [ ] Spot the Imposter: plain boxes with eyes on stripes. A street, and sillier walkers (hats, moustaches). Maybe 3 imposters too
+      - [ ] Monkey Swing: a very bare jungle, and a tiny monkey. Leaves, trunks, a bigger monkey
+      - [ ] Sack Man: small on the iPad and plain cream. A warehouse floor, a wide maze that fills the screen
+    - **Small touch-up:**
+      - [ ] Balloon Pop: a real sky (clouds, rooftops far below)
+      - [ ] Snowman: an empty field. Trees, a house, hills
+      - [ ] Train Tracks: plain green. Trees, cows, a pond
+      - [ ] Bunny Burrow: plain brown. Roots, worms, bones, a bigger bunny
+      - [ ] Gone Fishing: weed and rocks, and the monster is tiny
+      - [ ] Pizza Chef: a kitchen behind it, bigger pizza boxes to tap
+      - [ ] Froggy Hop: reeds, ripples, bigger lily pads
+    - **Looks fine, but over after one answer** (3 rounds?): Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal
+    - **Fine:** Clean the Room, Shuriken Toss, Whack-a-Mole
+  - [ ] Batch 2: made 21-24 Nov (34): Archery, Hoop Shot, Maze Run, Monster Boxing, Monster Golf, Penalty Kick, Strength Test, Treasure Dig, Dance Off, Baseball Bash, Bongo Bash, Chicken Choir, Lake Leap, Polly Crackers, Shield Breaker, Tug Of War, Belly Flop, Bridge Builder, Bubblegum Blow, Burger Stack, Chicken Banana, Conga Line, Cookie Cutter, Dangerous Dentist, Doorbell Dash, Fossil Dig, Robot Repair, Rocket Fix, Scratch Sniff, Shopping Sweep, Six Seven Seesaw, Smelly Socks, Tickle Tummy, Yarn Chase
+  - [ ] Batch 3: made 25-28 Nov (27): Alien Twins, Cartoon Saw, Chicken Flap, Egg Catcher, Flying Kites, Gem Miner, Glove Hunt, Ice Sculptor, Laser Rescue, Lunch Lady, Magic Hats, Ninja Rooftops, Party Cake, Peekaboo Park, Penguin Slide, Plug It In, Post Office, Recycling Robot, Skateboard Dash, Spaghetti Slurp, Spider Swing, Dolphin Dive, Beam Knight, Dragon Quest, Go Kart, Space Blitz, Sneaky Thief
+  - [ ] Batch 4: made 2-14 Dec (11): Copy Me, Peel Away, Statue, Stop Spinner, Box Sneak, Laser Spy, Jungle Run, Rail Grind, Sling Smash, Snake Snack, Light Up Night
+  - [ ] Batch 5: a quick look at the newer 46 (made since 21 Dec)
+  - Skipped, already redone or decided: Cowboy Shoot (saloon), Pumpkin Carver, Trace Monster (leave as it is), Wire Cut (reworked several times, you say it's fine now)

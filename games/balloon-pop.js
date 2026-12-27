@@ -2,9 +2,11 @@
 // Letter balloons drift around the sky and bounce off each other; pop the
 // right one. Tap 🔊 to hear it again (without speech it shows the picture).
 //
-// Right pop: confetti, and the other balloons float away.
-// Wrong pop: that balloon was full of green slime — SPLAT, drips — then the
-// right balloon wiggles so the player sees the answer.
+// Three rounds, each with a new target (one was over in 2 or 3 seconds). The clock stops between them.
+// Right pop: confetti, the other balloons float away and new ones rise up. After the third, the rest
+// burst one after another.
+// Wrong pop: that balloon was full of green slime — SPLAT, drips. The first one only costs a ✕ (same
+// target, that balloon is gone); the second loses, and the right balloon wiggles.
 // Phonics list: the button at the top shows the letter (B) and the voice says it. One balloon
 // carries a picture that starts with B, the rest carry pictures from other letters (look-alikes
 // first). After the pop the voice says "B for ball".
@@ -20,11 +22,11 @@
         steps: [
           ["👀", "Look at the letter at the top and listen, like \"B\"."],
           ["🎈", "Find the balloon with a picture that starts with B. Ball… bee… banana!"],
-          ["👆", "Tap it to pop it!"],
+          ["👆", "Tap it to pop it! Pop the right one 3 times to win."],
         ],
         tips: [
           "Tap the letter at the top to hear it again.",
-          "Only one picture starts with the letter. A wrong balloon bursts into slime, then the right one wiggles.",
+          "Only one picture starts with the letter. A wrong balloon bursts into slime. Two of those and you lose.",
           "When the game speeds up, the balloons move faster and there are more of them.",
         ],
       } };
@@ -32,11 +34,11 @@
         steps: [
           ["👂", letter ? "Listen. The voice says a letter, like \"B for ball\"." : "Listen. The voice says a word, like \"cat\"."],
           ["🎈", letter ? "Find the balloon with that letter." : "Find the balloon with that word."],
-          ["👆", "Tap it to pop it!"],
+          ["👆", "Tap it to pop it! Pop the right one 3 times to win."],
         ],
         tips: [
           "Tap 🔊 at the top to hear it again.",
-          "A wrong balloon bursts into slime, then the right one wiggles.",
+          "A wrong balloon bursts into slime. Two of those and you lose.",
           "When the game speeds up, the balloons move faster and there are more of them.",
         ],
       } };
@@ -49,10 +51,20 @@
 
   const COLORS = ["#ff2e88", "#1e6bff", "#8a2be2", "#ff8a00", "#00b86b", "#e8173c"];
   const SLIME = "#8ee000";
+  const ROUNDS = 3, MISSES = 2;
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   const CSS = `
   .bp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .bp-top { flex:none; position:relative; z-index:4; display:flex; align-items:center; gap:14px; }
+  .bp-pips { display:flex; flex-direction:column; gap:4px; }
+  .bp-pips div { display:flex; gap:4px; }
+  .bp-pip { width:32px; height:32px; border:3px dashed rgba(0,0,0,.45); border-radius:50%; background:rgba(255,255,255,.45);
+    display:flex; align-items:center; justify-content:center; font-size:18px; line-height:1; color:#fff; }
+  .bp-pip.on { background:#ffe14d; border:3px solid #111; animation:bp-next .4s; }
+  .bp-pip.miss { background:#e8173c; border:3px solid #111; animation:bp-next .4s; }
+  .bp-speaker.next { animation:bp-next .45s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes bp-next { 0% { transform:scale(.4); } 60% { transform:scale(1.25); } 100% { transform:none; } }
   .bp-speaker { flex:none; position:relative; z-index:2; min-width:64px; height:64px; padding:0 14px; border-radius:999px; font:inherit;
     font-size:2rem; line-height:1; background:#fff; border:5px solid #111; box-shadow:0 6px 0 #111;
     display:flex; align-items:center; justify-content:center; touch-action:manipulation; animation:bp-in .3s cubic-bezier(.2,1.8,.4,1) both; }
@@ -92,7 +104,9 @@
   .bp-balloon.popped .bp-string { animation:bp-fall .7s ease-in forwards; }
   .bp-balloon.popped::after { animation:bp-ring .3s ease-out; }
   .bp-balloon.answer .bp-bob { animation:bp-wiggle .35s ease-in-out infinite; }
-  .bp-balloon.answer .bp-body { box-shadow:0 0 0 7px #fff, 0 0 0 12px #111; }
+  /* a shape of its own, not a box-shadow: Safari draws that as a square here */
+  .bp-balloon.answer .bp-body::after { content:""; position:absolute; inset:-17px; z-index:-1; background:#fff; border:5px solid #111; border-radius:inherit; }
+  .bp-balloon.answer .bp-body { box-shadow:none; }
   .bp-balloon.dim { opacity:.4; }
 
   .bp-splat { position:absolute; overflow:visible; animation:bp-splat .35s cubic-bezier(.2,1.7,.4,1) both; }
@@ -109,7 +123,7 @@
   @keyframes bp-splat  { from { transform:scale(.15); } }
   @keyframes bp-drip   { from { transform:scaleY(0); } }
   @media (prefers-reduced-motion: reduce) {
-    .bp-speaker, .bp-bob, .bp-balloon.answer .bp-bob, .bp-splat, .bp-drip, .bp-balloon.popped::after { animation:none; }
+    .bp-speaker, .bp-speaker.next, .bp-pip, .bp-bob, .bp-balloon.answer .bp-bob, .bp-splat, .bp-drip, .bp-balloon.popped::after { animation:none; }
   }`;
 
   function injectCss() {
@@ -127,7 +141,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 6000,
+    duration: 14000,      // 3 rounds (the beats between them don't count)
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
 
@@ -139,23 +153,22 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const n = Math.min(speed >= 2 ? 6 : 4, ctx.items.length);
       const spoken = (it) => it.say || it.text;
-      let target, options, prompt, answerLine, letterItem = null;
-      if (isPhonics) {
-        // One balloon carries a picture that starts with the letter, the rest carry pictures that don't.
-        // The balloons hold picture "items" ({ text: emoji, say: word }), so the popping code is the same.
-        const letter = letterItem = ctx.items.find((it) => ctx.phonics.pics(it).length) || ctx.items[0];
-        const set = ctx.phonics.set(letter, 1, n - 1);
-        const asItem = (p) => ({ text: p.emoji, say: p.word });
-        target = asItem(set.right[0]);
-        options = ctx.shuffle([target, ...set.wrong.map(asItem)]);
-        prompt = spoken(letter);
-        answerLine = TEXT.prompt(spoken(letter), target.say); // "B for ball"
-      } else {
-        target = ctx.items[0];
-        options = ctx.pickOptions(target, n);
-        prompt = isLetter ? TEXT.prompt(spoken(target), target.word) : spoken(target);
-        answerLine = prompt;
-      }
+      // Every round is made now, not later, so both halves of Versus get the same ones.
+      const rounds = ctx.choiceSteps(ROUNDS, 2).map(({ target: item }) => {
+        if (isPhonics) {
+          // One balloon carries a picture that starts with the letter, the rest carry pictures that don't.
+          // The balloons hold picture "items" ({ text: emoji, say: word }), so the popping code is the same.
+          const set = ctx.phonics.set(item, 1, n - 1);
+          const asItem = (p) => ({ text: p.emoji, say: p.word });
+          const target = asItem(set.right[0]);
+          return { item, target, options: ctx.shuffle([target, ...set.wrong.map(asItem)]), prompt: spoken(item),
+            answerLine: TEXT.prompt(spoken(item), target.say) }; // "B for ball"
+        }
+        const prompt = isLetter ? TEXT.prompt(spoken(item), item.word) : spoken(item);
+        return { item, target: item, options: ctx.pickOptions(item, n), prompt, answerLine: prompt };
+      });
+      let round = 0, misses = 0, busy = false, paused = false;
+      let { target, prompt, answerLine } = rounds[0];
       const { noise, sweep } = ctx.sfx;
       let done = false;
       let moving = !reduceMotion;
@@ -166,7 +179,8 @@
       wrap.className = "bp";
       const speaker = document.createElement("button");
       speaker.className = "bp-speaker" + (ctx.canSpeak ? "" : " cue");
-      speaker.textContent = isPhonics ? (ctx.canSpeak ? `${letterItem.text} 🔊` : letterItem.text) : ctx.canSpeak ? "🔊" : target.emoji || target.text;
+      const cue = ({ item }) => (isPhonics ? (ctx.canSpeak ? `${item.text} 🔊` : item.text) : ctx.canSpeak ? "🔊" : item.emoji || item.text);
+      speaker.textContent = cue(rounds[0]);
       speaker.setAttribute("aria-label", TEXT.replayLabel);
       speaker.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       speaker.addEventListener("click", (e) => { if (e.detail === 0) replay(); });
@@ -174,9 +188,15 @@
       sky.className = "bp-sky";
       const fx = document.createElement("div");
       fx.className = "bp-fx";
-      wrap.append(speaker, sky, fx);
+      const top = document.createElement("div");
+      top.className = "bp-top";
+      const pips = document.createElement("div");
+      pips.className = "bp-pips";
+      pips.innerHTML = `<div>${'<span class="bp-pip"></span>'.repeat(ROUNDS)}</div><div>${'<span class="bp-pip"></span>'.repeat(MISSES)}</div>`;
+      top.append(speaker, pips);
+      wrap.append(top, sky, fx);
       ctx.root.appendChild(wrap);
-      const balloons = options.map((item, i) => {
+      const blowUp = (options) => options.map((item, i) => {
         const el = document.createElement("button");
         el.className = "bp-balloon" + (isPhonics ? " pic" : isLetter ? "" : " word");
         el.style.setProperty("--c", COLORS[i % COLORS.length]);
@@ -198,6 +218,7 @@
         sky.appendChild(el);
         return b;
       });
+      let balloons = blowUp(rounds[0].options);
 
       // ---------- Layout + drifting ----------
       let w = 0, h = 0, bw = 0;
@@ -214,18 +235,21 @@
 
       measure();
       // Start in a jittered grid so nothing overlaps, drifting in a random direction.
-      const order = ctx.shuffle(balloons.map((_, i) => i));
-      const v0 = bw * (0.35 + 0.45 * (speed - 1)); // px per second
-      balloons.forEach((b, i) => {
-        const cell = order[i];
-        const cw = w / cols, ch = h / rows;
-        const cx = (cell % cols + 0.5) * cw, cy = (Math.floor(cell / cols) + 0.5) * ch;
-        b.x = Math.min(maxX(), Math.max(0, cx - bw / 2 + (Math.random() - 0.5) * cw * 0.2));
-        b.y = Math.min(maxY(), Math.max(0, cy - bw * 0.6 + (Math.random() - 0.5) * ch * 0.2));
-        const ang = Math.random() * Math.PI * 2;
-        b.vx = Math.cos(ang) * v0;
-        b.vy = Math.sin(ang) * v0;
-      });
+      function scatter() {
+        const order = ctx.shuffle(balloons.map((_, i) => i));
+        const v0 = bw * (0.35 + 0.45 * (speed - 1)); // px per second
+        balloons.forEach((b, i) => {
+          const cell = order[i];
+          const cw = w / cols, ch = h / rows;
+          const cx = (cell % cols + 0.5) * cw, cy = (Math.floor(cell / cols) + 0.5) * ch;
+          b.x = Math.min(maxX(), Math.max(0, cx - bw / 2 + (Math.random() - 0.5) * cw * 0.2));
+          b.y = Math.min(maxY(), Math.max(0, cy - bw * 0.6 + (Math.random() - 0.5) * ch * 0.2));
+          const ang = Math.random() * Math.PI * 2;
+          b.vx = Math.cos(ang) * v0;
+          b.vy = Math.sin(ang) * v0;
+        });
+      }
+      scatter();
 
       function render() {
         balloons.forEach((b) => { b.el.style.transform = `translate(${b.x}px, ${b.y}px)`; });
@@ -269,9 +293,9 @@
         if (!moving) return;
         const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
         last = ts;
-        step(dt);
+        if (!paused) step(dt);
         render();
-        if (flyAway && balloons.every((b) => b.popped || b.y < -bw * 2)) return;
+        if (done && flyAway && balloons.every((b) => b.popped || b.y < -bw * 2)) return;
         ctx.raf(frame);
       }
       render();
@@ -308,35 +332,97 @@
       }
 
       function pop(b) {
-        if (done || ctx.ended || b.popped) return;
-        done = true;
-        b.popped = true;
-        b.el.classList.add("popped");
-        lockAll();
-        popSound();
+        if (done || busy || ctx.ended || b.popped) return;
+        busy = true;
+        ctx.pauseTimer(6000); // the clock stops until you can tap again
+        burst(b);
         const at = centerOf(b);
 
         if (b.item === target) {
-          ctx.win();
-          if (isPhonics) ctx.say(answerLine); // "B for ball"
+          const pip = pips.children[0].children[round];
+          pip.classList.add("on");
+          pip.textContent = "🎈";
           ctx.confetti(fx, at.x, at.y);
-          // Everyone else floats off into the sky.
+          round++;
+          if (round >= ROUNDS) {
+            done = true;
+            lockAll();
+            ctx.win();
+            if (isPhonics) ctx.say(answerLine); // "B for ball"
+            // The big finish: the rest burst one after another.
+            balloons.filter((x) => !x.popped).forEach((x, i) => ctx.later(() => {
+              burst(x);
+              const c = centerOf(x);
+              ctx.confetti(fx, c.x, c.y);
+            }, 260 + i * 150));
+            return;
+          }
+          if (isPhonics) ctx.say(answerLine);
+          // Everyone else floats off into the sky, and new balloons come up.
           flyAway = true;
           balloons.forEach((x) => {
             if (x.popped) return;
             x.vx *= 0.3;
-            x.vy = -(h * 0.9 + Math.random() * h * 0.5);
+            x.vy = -(h * 1.3 + Math.random() * h * 0.5);
           });
           if (!moving) balloons.forEach((x) => { if (!x.popped) x.el.classList.add("dim"); });
+          ctx.later(nextRound, isPhonics ? 1300 : 900);
         } else {
-          ctx.lose();
-          moving = false;
+          paused = true;
+          const pip = pips.children[1].children[misses++];
+          pip.classList.add("miss");
+          pip.textContent = "✕";
           splat(at);
+          if (misses >= MISSES) {
+            done = true;
+            lockAll();
+            ctx.lose();
+            ctx.later(() => {
+              revealAnswer();
+              ctx.say(answerLine);
+            }, 500);
+            return;
+          }
+          // One more chance: the slime fades and the same balloons drift on.
+          ctx.later(() => [...fx.querySelectorAll(".bp-splat, .bp-drip, .bp-goo")].forEach((e) => {
+            e.style.transition = "opacity .35s";
+            e.style.opacity = "0";
+            ctx.later(() => e.remove(), 360);
+          }), 850);
           ctx.later(() => {
-            revealAnswer();
-            ctx.say(answerLine);
-          }, 500);
+            paused = false;
+            busy = false;
+            ctx.pauseTimer(0);
+            ctx.say(prompt);
+          }, 1200);
         }
+      }
+
+      function burst(b) {
+        b.popped = true;
+        b.el.classList.add("popped");
+        b.el.disabled = true;
+        popSound();
+      }
+
+      function nextRound() {
+        if (done) return;
+        balloons.forEach((b) => b.el.remove());
+        ({ target, prompt, answerLine } = rounds[round]);
+        flyAway = false;
+        balloons = blowUp(rounds[round].options);
+        measure();
+        scatter();
+        render();
+        if (!reduceMotion) balloons.forEach((b, i) => b.el.animate(
+          [{ translate: `0 ${h}px` }, { translate: "0 0" }],
+          { duration: 480, delay: i * 50, easing: "cubic-bezier(.2,.8,.4,1)", fill: "backwards" }));
+        speaker.textContent = cue(rounds[round]);
+        speaker.classList.remove("next");
+        void speaker.offsetWidth;
+        speaker.classList.add("next");
+        ctx.say(prompt);
+        ctx.later(() => { busy = false; ctx.pauseTimer(0); }, 500);
       }
 
       ctx.onTimeout(() => {
@@ -431,9 +517,14 @@
       if (isPhonics || !ctx.canSpeak) ctx.reveal(speaker);
 
       // Tutorial: point at the 🔊 card, then pop the right balloon (the finger follows it as it drifts).
-      ctx.tutorial(isPhonics ? letterItem : target, async (f) => {
-        await f.point(speaker);
-        await f.tap(() => balloons.find((b) => b.item === target).el.querySelector(".bp-body"));
+      ctx.tutorial(rounds.map((q) => q.item), async (f) => {
+        for (let k = 0; k < ROUNDS && !done; k++) {
+          await f.until(() => !busy && round === k, 5000);
+          await f.point(speaker, k ? 500 : 800);
+          await f.tap(() => balloons.find((b) => b.item === target).el.querySelector(".bp-body"));
+          await f.until(() => round > k || done, 3000);
+          await f.step();
+        }
       });
 
       return function cleanup() {
