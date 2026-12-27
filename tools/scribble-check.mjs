@@ -1,5 +1,5 @@
 // How good is the freehand checker (js/scribble.js)? Fakes wobbly children's letters (tilted, stretched, shaky, lines that miss
-// each other or stop short) and counts what it says.   node tools/scribble-check.mjs [how many each, default 40] [neat | normal | messy | very | other: only that part]
+// each other or stop short) and counts what it says.   node tools/scribble-check.mjs [how many each, default 40] [neat | normal | messy | very | missing | other: only that part]
 import { readFileSync } from "node:fs"; 
 const root = new URL("../", import.meta.url), core = readFileSync(new URL("js/core.js", root), "utf8"), win = {};
 const a = core.indexOf("  function arc("), b = core.indexOf("  };", core.indexOf("const LETTER_SHAPES")) + 4;
@@ -21,6 +21,9 @@ for (const [name, mess] of [["neat", 0.3], ["normal", 0.7], ["messy", 1], ["very
   if (part && part !== name) continue;
   const c = { yes: 0, unsure: 0, other: 0 }, bad = {}, low = {}, mix = {}; keys.forEach((k) => { let y = 0; for (let i = 0; i < M; i++) { const v = Scribble.check(child(k, mess), k); c[v.say]++; if (v.say === "yes") y++; else if (part) (mix[k] = mix[k] || {})[v.other] = (mix[k][v.other] || 0) + 1; if (v.say === "other") bad[`${k}>${v.other}`] = (bad[`${k}>${v.other}`] || 0) + 1; } if (y < M * 0.75) low[k] = pc(y, M); }); const t = keys.length * M;
   console.log(`RIGHT letter, ${name}: yes ${pc(c.yes, t)}  dots ${pc(c.unsure, t)}  CALLED WRONG ${pc(c.other, t)}`, JSON.stringify(bad), "weak:", JSON.stringify(low), part ? "looked more like: " + Object.keys(low).map((k) => `${k}:${JSON.stringify(mix[k])}`).join(" ") : "");
+}
+if (!part || part === "missing") { // one line left out (an A with no bar): how often does it still pass?
+  const out = []; for (const k of keys) { const L = Core.letterShapes[k]; if (L.length < 2) continue; L.forEach((_, j) => { let y = 0; for (let i = 0; i < M; i++) if (Scribble.check(child(k, 0.7).filter((_, q) => q !== j), k).say === "yes") y++; if (y) out.push(`${k} without line ${j + 1}: ${pc(y, M)}`); }); } console.log("A LINE MISSING, still passes:", out.join(", ") || "never");
 }
 if (part && part !== "other") process.exit();
 console.log("DIFFERENT letter drawn (asked > drawn), messiness 0.7:"); const ask = "bd db bp pb pq qp hn nh uv vu un nu mn nm ao oa ec ce gq qg ft tf ij MW WM EF FE OQ QO CG GC PR RP BD DB VY YV LI KX FP PF rf fr nD Ll LI xK aQ ad aq da AH HA aA Aa bB gG eE rR dD Oa Sz".split(" ");

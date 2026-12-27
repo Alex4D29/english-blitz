@@ -21,7 +21,7 @@ await Promise.all(games.map(async (game) => {
   if (idle) { await page.waitForTimeout(3000); await shot("idle"); await page.waitForFunction(() => /flash|over|lose/.test(document.body.className) || !document.querySelector(".trc"), null, { timeout: 45000 }).catch(() => logs.push("no timeout seen")); await shot("timeout"); console.log(game, "timeout at", Date.now() - t0, logs.join(" | ") || "no errors"); return; }
   for (let i = 0; i < 3; i++) {
     await page.waitForSelector(".trc-mark", { state: "attached", timeout: 9000 }).catch(() => logs.push(`letter ${i}: never ready`));
-    const L = await page.evaluate(() => { const s = document.querySelector(".trc .wk-stage"), r = s.getBoundingClientRect(), p = document.querySelector(".trc .g path"); return { key: document.querySelector(".trc .wk-card").textContent, st: p.getAttribute("d").split("M").filter(Boolean).map((l) => l.split("L").map((q) => { const [x, y] = q.split(" ").map(Number); return [x + r.left + s.clientLeft, y + r.top + s.clientTop]; })) }; });
+    const L = await page.evaluate(() => { const s = document.querySelector(".trc .wk-stage"), r = s.getBoundingClientRect(), p = document.querySelector(".trc .g path"); return { key: document.querySelector(".trc .wk-card").dataset.key, st: p.getAttribute("d").split("M").filter(Boolean).map((l) => l.split("L").map((q) => { const [x, y] = q.split(" ").map(Number); return [x + r.left + s.clientLeft, y + r.top + s.clientTop]; })) }; });
     if (!i) await shot("start");
     for (const [j, st] of L.st.entries()) {
       const pts = i === 1 ? st.slice().reverse() : st, wob = () => (Math.random() - 0.5) * 16; // (the second letter is drawn backwards: that must count too)

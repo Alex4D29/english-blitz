@@ -1,6 +1,7 @@
 // SCRIBBLE (2026-12-27): "is this close enough to the letter I asked for?", for the freehand writing games.
-//   Scribble.check(strokes, key) → { say: "yes" | "unsure" | "other", other, d, o }     strokes: [[[x, y], …], …], any size, any place
-// "yes": good enough. "other": SURE it's a different letter (b for d). Anything else is "unsure", which is never "wrong": the
+//   Scribble.check(strokes, key) → { say: "yes" | "part" | "unsure" | "other", other, miss, d, o }     strokes: [[[x, y], …], …], any size, any place
+// "yes": good enough. "part": good so far, but whole lines are missing (an A with no bar, an i with no dot): `miss` = which ones.
+// "other": SURE it's a different letter (b for d). Anything else is "unsure", which is never "wrong": the
 // game fades the dotted letter in. Size and place don't matter (so c / C pass for each other), nor do the order and direction
 // of the lines. How: the drawing and each letter become 48 dots spread along their lines, in a box of size 1; the score is how
 // far each dot (and the way its line runs) is from the nearest one in the other. Tune it with: node tools/scribble-check.mjs
@@ -17,10 +18,11 @@
     E: [[[80, 4], [40, 0], [22, 14], [26, 40], [56, 48], [24, 58], [18, 84], [40, 100], [82, 96]]], a: [[[72, 48], [48, 40], [22, 54], [20, 82], [40, 100], [64, 92], [72, 70]], [[73, 40], [73, 92], [86, 100]]],
   };
   // Letters that are the same drawing when size doesn't count: never told apart
-  const TWINS = ["cC", "oO", "sS", "vV", "wW", "xX", "zZ", "kK", "pP", "uU", "yY", "jJ", "lI", "iI", "il", "iJ", "mM", "tT", "fF", "nN"].reduce((m, [a, b]) => { (m[a] = m[a] || new Set()).add(b); (m[b] = m[b] || new Set()).add(a); return m; }, {});
+  const TWINS = ["cC", "oO", "sS", "vV", "wW", "xX", "zZ", "kK", "pP", "uU", "yY", "jJ", "lI"].reduce((m, [a, b]) => { (m[a] = m[a] || new Set()).add(b); (m[b] = m[b] || new Set()).add(a); return m; }, {});
 
   // Asked for the first, a messy one can look like these, but nobody writes them by mistake: don't hold it against the child
-  const NEVER = { a: "QDgdqb", r: "fyKp", n: "DpqOMA", m: "DgqNaw", F: "pq", E: "GSfBI", K: "Xxf", k: "Xf", x: "KkWY", X: "Kk", L: "l", T: "YJ", A: "RH" };
+  // (or the other size of the same letter: only the dots can show the difference)
+  const NEVER = { i: "IlJjT", I: "iJT", l: "iJ", j: "iJI", J: "ji", N: "nM", M: "mN", t: "T", f: "F", a: "QDgdqb", r: "fyKp", n: "DpqOMAN", m: "DgqNawM", F: "pqf", E: "GSfBI", K: "Xxf", k: "Xf", x: "KkWY", X: "Kk", L: "l", T: "YJt", A: "RH" };
 
   // 48 dots spread evenly along the lines, each with the way its line runs (0..π), in a box of size 1
   function cloud(strokes) {
@@ -40,10 +42,15 @@
     if (c.w > 0.12 * c.h && t.w > 0.12 && c.h > 0.12 * c.w) { const sx = t.w / c.w, sy = t.h / c.h, r = Math.max(sx / sy, sy / sx); if (r < 2) best = Math.min(best, fit(sx, sy) + (r - 1) * 0.02); }
     return best;
   }
+  // Which of a letter's lines did the child leave out? (More than half of it has no ink near it that runs the same way.)
+  function missing(clouds, t) {
+    let best = 9, ink = null; clouds.forEach((c) => { const s = 1 / Math.max(c.w, c.h), fits = [[s, s]]; if (c.w > 0.12 * c.h && t.w > 0.12 && c.h > 0.12 * c.w) fits.push([t.w / c.w, t.h / c.h]); fits.forEach(([sx, sy]) => { if (Math.max(sx / sy, sy / sx) > 1.55) return; const A = boxed(c, sx, sy), v = Math.max(one(A, t.box), one(t.box, A)); if (v < best) { best = v; ink = A; } }); });
+    return t.lines.map((L, i) => { const dot = Math.hypot(L[0][0] - L[L.length - 1][0], L[0][1] - L[L.length - 1][1]) < 0.06 && L.every((p) => Math.hypot(p[0] - L[0][0], p[1] - L[0][1]) < 0.06); return L.filter((p) => ink.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < (dot ? 0.22 : 0.13) && (dot || Math.abs(p[2] * q[3] - p[3] * q[2]) < 0.6))).length < L.length * 0.5 ? i : -1; }).filter((i) => i >= 0);
+  }
   let T = null;
   function letters() {
     if (T) return T; T = [];
-    const add = (key, strokes) => { const c = cloud(strokes), s = 1 / Math.max(c.w, c.h); T.push({ key, w: c.w * s, h: c.h * s, box: boxed(c, s, s) }); };
+    const add = (key, strokes) => { const c = cloud(strokes), s = 1 / Math.max(c.w, c.h); T.push({ key, w: c.w * s, h: c.h * s, box: boxed(c, s, s), lines: strokes.map((st) => boxed({ ...c, pts: cloud([st]).pts.filter((_, i) => i % 5 === 2) }, s, s)) }); };
     for (const [k, v] of Object.entries(window.Core.letterShapes)) add(k, v); for (const [k, v] of Object.entries(MORE)) add(k, v); return T;
   }
   function check(strokes, key) {
@@ -54,7 +61,12 @@
     const tilted = TILT.map((a) => cloud(strokes.map((s) => s.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)])))); let rest = 5;
     list.forEach((q) => { if (q.mine ? q.v < 0.4 : !never.includes(q.t.key) && rest-- > 0) tilted.forEach((k, i) => { q.v = Math.min(q.v, dist(k, q.t) + Math.abs(TILT[i]) * 0.05); }); if (q.mine) d = Math.min(d, q.v); else if (q.v < o && !never.includes(q.t.key)) { o = q.v; other = q.t.key; } });
     const say = (d < TUNE.near && d < o * 1.1) || (d < TUNE.yes && d <= o) || (d < TUNE.clear && d < o * 0.88) ? "yes" : o < TUNE.other && o < d * TUNE.sure && d > TUNE.far && other.toLowerCase() !== key.toLowerCase() ? "other" : "unsure";
-    return { say, other, d, o };
+    if (say !== "yes") return { say, other, d, o };
+    if (key === "i" || key === "j") { const twin = key === "i" ? "j" : "i", v = Math.min(...list.filter((q) => q.t.key === twin).map((q) => q.v)); if (v < d * 0.85) return { say: "unsure", other: twin, d, o }; } // only the hook tells them apart
+    // Close enough, but is it all there?
+    if ((key === "i" || key === "j") && strokes.filter((s) => s.length).length < 2) return { say: "part", miss: [1], d, o };
+    let miss = null; for (const q of list) { if (!q.mine || q.v > Math.max(d * 1.3, TUNE.near)) continue; const m = missing([c, ...tilted], q.t); if (!m.length) return { say, other, d, o }; if (q.t.key === key && q.t === letters().find((t) => t.key === key)) miss = m; }
+    return miss && miss.length < window.Core.letterShapes[key].length ? { say: "part", miss, d, o } : { say: "unsure", other, d, o };
   }
   window.Scribble = { check, TUNE };
 })();

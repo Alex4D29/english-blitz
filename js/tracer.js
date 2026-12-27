@@ -3,6 +3,8 @@
 // every letter gets a payoff (the clock waits for it). A green arrow shows where to start and which way, but any way round
 // counts: the only way to lose is the clock. A child who stops sees a finger trace the next line.
 //   Tracer.start(ctx, id, css, (a) => skin)
+//   "part" (a line is missing: an A with no bar) → the drawing stays and only the missing line gets dots. skin.asks(big, name, letter, i) the
+//   new letter, skin.helps("part" | "dots") when the dots come. skin.intro(): what happens after the opening example's drawing, returns ms.
 // a (the kit): ctx, k (WordKit's shell), host (a full-stage layer that holds the letter; put the thing you draw on in it, and
 //   animate it to move both), face(parent, cls), bit({...}) a flying crumb, word(text, x, y, bad), anim(ms, fn, end), route()
 //   (the strokes in stage px, in writing order), box (the letter's middle and size in px), draw(), cur (the letter now)
@@ -30,6 +32,7 @@
   .trc-face.angry .wk-eye::before { content:""; position:absolute; left:-18%; top:-14%; width:136%; height:30%; background:#111; border-radius:6px; transform:rotate(18deg); } .trc-face.angry .wk-eye.r::before { transform:rotate(-18deg); }
   .trc-say { position:absolute; z-index:30; transform:translate(-50%, -50%); pointer-events:none; white-space:nowrap; font-size:clamp(1.7rem, 7vw, 3.6rem); color:#ffe95c; -webkit-text-stroke:3px #111; paint-order:stroke fill; text-shadow:0 5px 0 #111; animation:trc-say 1.2s ease-out forwards; } .trc-say.bad { color:#ff8a8a; }
   .trc-wipe { position:absolute; right:10px; top:10px; z-index:15; width:64px; height:64px; border:4px solid #111; border-radius:50%; background:#fff; box-shadow:0 4px 0 #111; font-size:32px; line-height:1; padding:0; touch-action:manipulation; } .trc-wipe[hidden] { display:none; }
+  .trc .wk-card { display:flex; flex-direction:column; gap:0; padding:3px 14px 4px; } .trc .wk-card small { font-size:15px; line-height:1; color:#e8173c; letter-spacing:.5px; } .trc .wk-card.watch small { color:#1e6bff; }
   .trc-help { animation:trc-help .9s ease-out; }
   @keyframes trc-help { from { opacity:0; } }
   @keyframes trc-mark { to { transform:scale(1.25); } }
@@ -59,6 +62,7 @@
       picks.push({ it, key: (t === t.toLowerCase() || Math.random() < 0.5) ? t.toLowerCase() : up, name: it.say || up });
     }
     if (!picks.length) throw new Error("no traceable letter in list");
+    picks.forEach((p) => { p.big = p.key !== p.key.toLowerCase(); p.name = `${p.big ? "Big" : "little"} ${p.sound = p.name}`; });
     const k = shell(ctx, { id, css, need: picks.length, misses: 0 }); k.wrap.classList.add("trc");
     const host = mk("trc-host", k.stage);
     let own = [], look = 0, shown = 0, n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null;
@@ -76,7 +80,7 @@
       },
       anim(ms, fn, end) { const t0 = performance.now(); (function go() { const t = Math.min(1, (performance.now() - t0) / ms); fn(t); if (t < 1) ctx.raf(go); else if (end) end(); })(); },
       route: () => a.cur.strokes.map((st) => st.dots.map((o) => px(o.p))),
-      drawing: () => (own.length && a.free ? own.map((s) => s.slice()) : a.route()),
+      drawing: () => (a.keep ? [...a.keep, ...a.cur.strokes.filter((s) => !s.mine).map((st) => st.dots.map((o) => px(o.p)))] : own.length && a.free ? own.map((s) => s.slice()) : a.route()),
       draw,
     };
     const skin = make(a), W0 = skin.w || 17;
@@ -97,8 +101,8 @@
     function draw() {
       const cur = a.cur; if (!cur) return;
       if (a.free) { gG.innerHTML = gM.innerHTML = ""; gI.innerHTML = own.length ? skin.layers().map((L) => paths([own], L)).join("") : ""; return; }
-      const whole = [cur.strokes.map((st) => st.dots.map((o) => px(o.p)))], runs = [];
-      cur.strokes.forEach((st) => { let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) runs.push(r = []); r.push(px(o.p)); } else r = null; }); });
+      const whole = [cur.strokes.filter((st) => !st.mine).map((st) => st.dots.map((o) => px(o.p)))], runs = a.keep ? a.keep.slice() : [];
+      cur.strokes.forEach((st) => { if (st.mine) return; let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) runs.push(r = []); r.push(px(o.p)); } else r = null; }); });
       gG.innerHTML = skin.guide ? paths(whole, { c: skin.guide[0], w: W0 }) + paths(whole, { c: skin.guide[1], w: 2.4, dash: [0.1, 6.5] }) : "";
       gI.innerHTML = runs.length ? skin.layers().map((L) => paths([runs], L)).join("") : "";
       mark();
@@ -124,7 +128,7 @@
       });
       return any;
     }
-    const progress = () => { const all = a.cur.strokes.flatMap((s) => s.dots); return all.filter((o) => o.lit).length / all.length; };
+    const progress = () => { const all = a.cur.strokes.filter((s) => !s.mine).flatMap((s) => s.dots); return all.filter((o) => o.lit).length / all.length; };
     function go(x, y) {
       if (a.free) { const l = own[own.length - 1]; if (!l.length || Math.hypot(x - c.x, y - c.y) > 2) { l.push([x, y]); c.x = x; c.y = y; draw(); skin.paint(x, y, 0.5); } tool.style.transform = `translate(${x}px, ${y}px)`; idle = performance.now(); return; }
       let any = false; const d = Math.hypot(x - c.x, y - c.y), m = Math.max(1, Math.ceil(d / 6)), x0 = c.x, y0 = c.y;
@@ -151,13 +155,20 @@
     function judge() {
       wipe.hidden = false; const v = window.Scribble.check(own, a.cur.key), dot = "ij".includes(a.cur.key) && own.length < 2; // (an i that's still waiting for its dot)
       look = ctx.later(() => {
-        if (busy || over || c || !a.free) return; if (v.say === "yes") { finish(); return; } if (v.say === "unsure") { help(); return; }
+        if (busy || over || c || !a.free) return; if (v.say === "yes") { finish(); return; } if (v.say === "part") { finishIt(v.miss); return; } if (v.say === "unsure") { help(); return; }
         busy = true; wipe.hidden = true; ctx.pauseTimer(8000); ctx.later(() => { if (!over) { busy = false; ctx.pauseTimer(0); help(); } }, skin.wrong(v.other));
       }, v.say === "yes" ? (dot ? 1300 : 700) : v.say === "other" ? 1700 : 2300);
     }
+    // A line is missing: the drawing stays, the letter's dots are fitted onto it, and only the missing line is left to trace
+    function finishIt(miss) {
+      const st = a.cur.strokes, B = (P) => { const x = P.map((p) => p[0]), y = P.map((p) => p[1]), x0 = Math.min(...x), y0 = Math.min(...y); return { x: x0, y: y0, w: Math.max(...x) - x0, h: Math.max(...y) - y0 }; }, from = B(st.flatMap((s, i) => (miss.includes(i) ? [] : s.dots.map((o) => o.p)))), to = B(own.flat());
+      let sx = from.w > 8 ? to.w / from.w : 0, sy = from.h > 8 ? to.h / from.h : 0; sx = sx || sy; sy = sy || sx; const cx = to.x + to.w / 2, cy = to.y + to.h / 2, s = a.box.s; if (!sx) { help(); return; }
+      st.forEach((q, i) => { q.dots.forEach((o) => { const X = cx + (o.p[0] - from.x - from.w / 2) * sx, Y = cy + (o.p[1] - from.y - from.h / 2) * sy; o.p = [(X - a.box.x) / s + a.cur.mx, (Y - a.box.y) / s + a.cur.my]; }); if (!miss.includes(i)) { q.done = q.mine = true; q.dots.forEach((o) => { o.lit = true; }); } });
+      a.keep = own; a.free = false; wipe.hidden = true; draw(); mark(); gG.classList.add("trc-help"); ctx.later(() => gG.classList.remove("trc-help"), 1000); ctx.sfx.sweep(500, 900, 0.25, "sine", 0.1); idle = performance.now() - 2000; if (skin.helps) skin.helps("part"); own = [];
+    }
     function help() {
       const old = own.length ? `<g opacity=".16">${paths([own], { c: "#111", w: W0 * 0.7 })}</g>` : ""; a.free = false; own = []; wipe.hidden = true; draw(); gG.insertAdjacentHTML("afterbegin", old); gG.classList.add("trc-help"); ctx.later(() => gG.classList.remove("trc-help"), 1000);
-      ctx.say(a.cur.name); ctx.sfx.sweep(500, 900, 0.25, "sine", 0.1); idle = performance.now() - 2600;
+      if (skin.helps) skin.helps("dots"); else ctx.say(a.cur.name); ctx.sfx.sweep(500, 900, 0.25, "sine", 0.1); idle = performance.now() - 2600;
     }
 
     // ---------- Stuck? A finger traces the next line ----------
@@ -171,22 +182,34 @@
     })();
 
     // ---------- Letter by letter ----------
+    function card(p, text) { k.card.innerHTML = `<small>${text}</small><span>${p.key}</span>`; k.card.dataset.key = p.key; k.card.setAttribute("aria-label", p.name); }
+    const load = (p, strokes) => { const all = strokes.flatMap((s) => s.dots.map((o) => o.p)), x = all.map((q) => q[0]), y = all.map((q) => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y); a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
+    // Freehand games open with an example, like the rhyming games: the crayon draws a letter (never one of this round's) by itself, and
+    // the skin shows what happens. The clock waits. (Not in the tutorial: that shows it with the ghost finger.)
+    function intro() {
+      const key = ["T", "o", "L", "c", "V", "x"].find((q) => !picks.some((p) => p.key.toUpperCase() === q.toUpperCase())), p = { key, it: { text: key }, big: key !== key.toLowerCase(), name: key };
+      ctx.pauseTimer(15000); load(p, LET[key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) }))); a.free = true; own = []; card(p, "WATCH!"); k.card.classList.add("watch"); const wait = skin.next(0, true); fit(); if (skin.asks) skin.asks(p.big, p.name, key, -1);
+      const R = a.route(), total = R.reduce((t, l) => t + l.length, 0), finger = mk("trc-ghost", k.stage, "👆"); finger.style.visibility = "hidden";
+      ctx.later(() => {
+        tool.style.visibility = finger.style.visibility = "visible"; tool.classList.add("on");
+        a.anim(1300, (t) => { if (over) return; let left = Math.max(1, Math.ceil(t * total)); own = []; for (const l of R) { if (left <= 0) break; own.push(l.slice(0, left)); left -= l.length; } const e = own[own.length - 1], [x, y] = e[e.length - 1]; tool.style.transform = finger.style.transform = `translate(${x}px, ${y}px)`; skin.paint(x, y, 0.5); draw(); },
+          () => { finger.remove(); lift(); const ms = skin.intro(); ctx.later(() => { k.card.classList.remove("watch"); own = []; if (!over) next(); }, ms); });
+      }, wait + 700);
+    }
     function next() {
-      n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })), all = strokes.flatMap((s) => s.dots.map((o) => o.p));
-      const x = all.map((q) => q[0]), y = all.map((q) => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y);
-      a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
-      k.card.textContent = p.key; k.card.setAttribute("aria-label", p.name); gG.style.display = "";
-      const ms = skin.next(n); fit(); ctx.say(p.name);
-      ctx.later(() => { if (over) return; busy = false; idle = performance.now(); mark(); if (n) ctx.pauseTimer(0); }, ms);
+      n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })); load(p, strokes); a.keep = null; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
+      card(p, p.big ? "BIG" : "little"); gG.style.display = "";
+      const ms = skin.next(n); fit(); if (skin.asks) skin.asks(p.big, p.name, p.key, n); else ctx.say(p.name);
+      ctx.later(() => { if (over) return; busy = false; idle = performance.now(); mark(); if (n || skin.free) ctx.pauseTimer(0); }, ms);
     }
     function finish() {
       busy = true; lift(); hush(); wipe.hidden = true; a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();
-      const it = a.cur.it; ctx.say(it.word ? `${a.cur.name} for ${it.word}` : a.cur.name);
+      const it = a.cur.it; ctx.say(it.word ? `${a.cur.sound} for ${it.word}` : a.cur.name);
       const ms = skin.done(n, last); if (last) { over = true; ctx.later(() => k.party(), ms * 0.55); k.win(ms); } ctx.later(() => { paid++; if (!last && !ctx.ended) next(); }, ms);
     }
     ctx.onTimeout(() => { over = busy = true; lift(); hush(); wipe.hidden = true; if (a.cur) { gM.innerHTML = ""; if (skin.timeout) skin.timeout(); } });
     k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!over) ctx.say(a.cur.name); });
-    const stop = k.fit(() => { if (a.cur) fit(); }); next();
+    const stop = k.fit(() => { if (a.cur) fit(); }); if (skin.free && !ctx.demo) intro(); else next();
 
     ctx.tutorial(picks.map((p) => p.it), async (f) => {
       for (let i = 0; i < picks.length; i++) {
