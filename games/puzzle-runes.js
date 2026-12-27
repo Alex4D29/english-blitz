@@ -34,7 +34,7 @@
         k.stage.insertBefore(back, host); const [wall, , t1, t2, frame] = back.children, prize = frame.children[1], slabs = [0, 1, 2, 3].map(() => mk("rune-slab", back)), me = mk("rune-me", k.stage), hero = window.Mascot.el("var(--hz)"), dark = mk("rune-dark", k.stage), says = window.Alive.talk(a); me.appendChild(hero);
         let row = [], gap = 1, last = 0, L = null, fast = 0; const mood = (m) => window.Mascot.mood(hero, m);
         // The row: four letters in ABC order round this one, the gap anywhere (first only when it's fast)
-        function deal(key) { const low = key === key.toLowerCase(), c = key.toUpperCase().charCodeAt(0) - 65, can = [0, 1, 2, 3].filter((g) => c - g >= 0 && c - g <= 22 && (g || a.speed >= 1.5 || c === 0)); gap = ctx.pick(can); row = [0, 1, 2, 3].map((i) => { const l = String.fromCharCode(65 + c - gap + i); return low ? l.toLowerCase() : l; }); slabs.forEach((s, i) => { s.className = `rune-slab${i === gap ? " gap" : ""}`; s.textContent = i === gap ? "?" : row[i]; }); }
+        function deal(key, eg) { const low = key === key.toLowerCase(), c = key.toUpperCase().charCodeAt(0) - 65, can = [0, 1, 2, 3].filter((g) => c - g >= 0 && c - g <= 22 && (g || a.speed >= 1.5 || c === 0)); gap = eg ? 3 : ctx.pick(can); row = [0, 1, 2, 3].map((i) => { const l = String.fromCharCode(65 + c - gap + i); return low ? l.toLowerCase() : l; }); slabs.forEach((s, i) => { s.className = `rune-slab${i === gap ? " gap" : ""}`; s.textContent = i === gap ? "?" : row[i]; }); }
         const spoken = (l) => (ctx.items.find((it) => it.text.toUpperCase() === l.toUpperCase()) || {}).say || l.toUpperCase(), read = () => row.map((l, i) => (i === gap ? "hmm" : spoken(l))).join(", ");
         const bub = (t, big) => says(t, L.mx + L.mz / 2, L.my, Math.max(17, Math.min(34, L.mz * (big ? 0.22 : 0.17))));
         return {
@@ -50,7 +50,7 @@
           },
           paint(x, y) { const t = performance.now(); if (t - last < 70) return; last = t; noise(0.06, "bandpass", 900 + Math.random() * 400, 700, 0.14); a.bit({ x, y, size: 9, css: "background:#8d7f68;border-radius:3px;", dx: (Math.random() - 0.5) * 70, dy: -20, fall: 90, ms: 480 }); },
           next(n, eg) {
-            deal(a.cur.key); mood(""); const first = eg || (n === 0 && !fast); fast = 1; wall.style.filter = `hue-rotate(${HUE[n % 3]}deg)`; frame.classList.remove("open"); prize.className = `rune-prize${n % 3 === 2 && !eg ? " gold" : ""}`; prize.firstChild.textContent = `${eg ? "🪙" : PRIZE[n % 3]}\u2060`;
+            deal(a.cur.key, eg); mood(""); const first = eg || (n === 0 && !fast); fast = 1; wall.style.filter = `hue-rotate(${HUE[n % 3]}deg)`; frame.classList.remove("open"); prize.className = `rune-prize${n % 3 === 2 && !eg ? " gold" : ""}`; prize.firstChild.textContent = `${eg ? "🪙" : PRIZE[n % 3]}\u2060`;
             dark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 }); if (!first) { me.animate([{ translate: `${-L.mz * 1.4}px 0` }, { translate: "0 0" }], { duration: 400, easing: "ease-out" }); ctx.later(slam, 60); } return 480;
           },
           // The letter flies up into the gap and the door grinds open
@@ -73,7 +73,7 @@
           },
           timeout() { mood("sad"); slabs[gap].classList.add("in"); slabs[gap].textContent = a.cur.key; says(""); a.word(TEXT.shut, k.W / 2, L.fy + L.fh * 0.86, true); slam(); },
         };
-      }, { eg: ["C", "h", "R", "m", "S"] });
+      }, { first: (it) => it.text.toUpperCase() !== "D", eg: ["D", "E", "F", "G"] /* the example is always A B C _ (you, 2026-12-27: Q _ S was too hard to follow); the others are only for MY WORDS with a D in it */ });
     },
   });
 })();
