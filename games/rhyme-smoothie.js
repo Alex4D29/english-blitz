@@ -9,7 +9,7 @@
       steps: [["👂", "Listen to the word on the card, like \"cat\"."], ["🍓", "Each fruit has a picture. Which one RHYMES? Cat… hat!"], ["🔪", "Swipe right through that fruit to slice it! 3 rhymes make a smoothie!"]],
       tips: ["Tap the card to hear them all again.", "Tapping doesn't slice. Swipe!", "The wrong fruit is rotten! Two and you lose."],
     } },
-    instruction: { en: "SLICE THE\nRHYME!" }, ask: (w) => `What rhymes with ${w}?`, cut: ["SPLOSH!", "JUICY!", "SPLAT!"], swipe: "SWIPE!", rotten: "ROTTEN!", slurp: "SLUUURP!", win: "BUUURP!",
+    instruction: { en: "SLICE THE\nRHYME!" }, ask: (w) => `What rhymes with ${w}?`, cut: ["SPLOSH!", "JUICY!", "SPLAT!"], swipe: "SLICE!", rotten: "ROTTEN!", slurp: "SLUUURP!", win: "BUUURP!",
   };
   const NEED = 3, KIND = [["#ff4d5e", "46% 46% 60% 60% / 40% 40% 70% 70%", "straw"], ["#ff9a1f", "50%", "round"], ["#7a6bff", "50%", "round"], ["#ffd93b", "50% 50% 46% 46% / 62% 62% 40% 40%", "pear"]], JUICE = ["#ff6f91", "#ffa23f", "#c45cff"];
   const GOO = [[-6, -6, 36], [36, 0, 28], [72, -8, 38], [6, 38, 28], [44, 34, 38], [78, 42, 28], [-6, 72, 32], [30, 74, 28], [62, 70, 38]];
@@ -57,7 +57,7 @@
         ctx.later(() => ok() && ctx.say(TEXT.ask(sayOf(s.it))), wait);
         sayInTurn(ctx, fruit.filter((f) => !f.off).map((f) => ({ el: f.el, say: sayOf(f.o) })), { wait: wait + 1500, ok, then: () => { busy = false; } });
       }
-      slicer(k, ctx, { can: () => !busy && !done && !ctx.ended, need: () => fz * 0.5, miss: () => k.word(TEXT.swipe), cut,
+      slicer(k, ctx, { can: () => !busy && !done && !ctx.ended, need: () => fz * 0.5, miss: () => k.word(TEXT.swipe), long: () => fz * 1.15, low: () => fz * 0.6, cut,
         at: (x, y) => fruit.filter((f) => !f.off && Math.hypot(x - f.x, y - f.y) < fz * 0.56).sort((a, b) => Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y))[0] });
       function cut(f, angle) {
         busy = true; token++; ctx.pauseTimer(6000); noise(0.12, "highpass", 3000, 6000, 0.25);

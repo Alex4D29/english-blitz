@@ -11,7 +11,7 @@
       steps: [list.type === "hfw" ? ["👀", "Look at the word on the card."] : ["👂", "Listen to the word, like \"cat\"."], ["🔍", "Find it in the sausages: m-C-A-T-p. Which ones don't belong?"], ["🔪", "Swipe right through those letters to slice them off! Make 3 words to win!"]],
       tips: ["Tap the card to hear the word again.", "Don't slice the word! OUCH! Three and you lose."],
     } }),
-    instruction: { en: "SLICE OFF THE\nEXTRA LETTERS!" }, swipe: "SWIPE!", chop: ["CHOP!", "SNIP!", "WHACK!"], ouch: "OUCH!", yum: ["SIZZLE!", "TASTY!"], win: "SAUSAGE PARTY!",
+    instruction: { en: "SLICE OFF THE\nEXTRA LETTERS!" }, swipe: "SLICE!", chop: ["CHOP!", "SNIP!", "WHACK!"], ouch: "OUCH!", yum: ["SIZZLE!", "TASTY!"], win: "SAUSAGE PARTY!",
   };
   const NEED = 3, EDGE = 0.28; // (EDGE: how far into the word, in sausages, still counts as the extra one next to it)
   const CSS = `
@@ -106,7 +106,7 @@
       }
       function reveal() { spell.show(slots, seq); str.slice(pre, pre + seq.length).forEach((s) => s.el.classList.add("glow")); ctx.later(() => ctx.say(sayOf(S[n])), 500); }
       // (further for a letter of the word, so brushing it is fine)
-      window.WordKit.slicer(k, ctx, { can: () => !busy && !done && !ctx.ended, at: (x, y) => str[which(x, y)], need: (q) => sw * (isWord(str.indexOf(q)) ? 1.1 : 0.7), cut: (q) => chop(str.indexOf(q)), miss: () => k.word(TEXT.swipe) });
+      window.WordKit.slicer(k, ctx, { can: () => !busy && !done && !ctx.ended, at: (x, y) => str[which(x, y)], need: (q) => sw * (isWord(str.indexOf(q)) ? 1.1 : 0.7), cut: (q) => chop(str.indexOf(q)), miss: () => k.word(TEXT.swipe), slant: 90, long: () => sh * 1.3, low: () => sh * 0.62 });
       k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!done) ctx.say(sayOf(S[n])); });
       const stop = k.fit(size);
       ctx.onTimeout(() => { done = true; reveal(); });

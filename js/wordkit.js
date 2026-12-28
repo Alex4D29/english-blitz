@@ -4,7 +4,8 @@
 //   tapHint(ctx, parent, size)             "TAP TAP TAP!" on something that needs more taps
 //   drag(k, el, { can, start, move, end }) dragging, in stage px; end(x, y, moved): not moved = a tap
 //   rub(k, { tool, at, on, … })            rubbing things on the stage
-//   slicer(k, ctx, { at, need, cut, … })   slicing things on the stage
+//   slicer(k, ctx, { at, need, cut, … })   slicing things on the stage (a tap shows SLICE!)
+//   sliceHint(ctx, stage, blade)           SLICE!: a blade swiping across the thing they tapped
 //   sayInTurn(ctx, list, opts)             things say their words one after the other while the clock waits
 //   spell.*                                picking a word to spell, its boxes, and wrong letters
 (function () {
@@ -36,6 +37,14 @@
   .wk-tap { position:absolute; left:0; right:0; z-index:19; text-align:center; pointer-events:none; } .wk-tap i { display:block; font-style:normal; font-size:calc(var(--tz) * .34); line-height:1; animation:wk-tap .16s ease-in infinite alternate; } .wk-tap b { display:inline-block; margin:0 -20%; padding:2px .5em; background:#ffe95c; color:#111; border:4px solid #111; border-radius:12px; font-size:clamp(12px, calc(var(--tz) * .13), 30px); white-space:nowrap; animation:wk-pulse .32s ease-in-out infinite alternate; }
   @keyframes wk-tap { from { transform:translateY(22%); } to { transform:translateY(-6%) scale(.92); } } @keyframes wk-pulse { to { transform:scale(1.1); } }
   @keyframes wk-rub { from { left:24%; } to { left:76%; } }
+  .wk-slc { position:absolute; left:0; top:0; width:0; height:0; z-index:19; pointer-events:none; display:none; }
+  .wk-slc .cut { position:absolute; left:calc(var(--w) * -.5); top:0; width:var(--w); height:0; transform:rotate(var(--a)); }
+  .wk-slc .cut i { position:absolute; left:0; right:0; top:-7px; height:14px; box-sizing:border-box; background:#fff; border:4px solid #111; border-radius:99px; transform-origin:0 50%; animation:wk-slc-l 1.15s linear infinite; }
+  .wk-slc .bl { position:absolute; left:100%; top:0; animation:wk-slc-b 1.15s linear infinite; } .wk-slc .bl > div { position:absolute; transform:translate(-50%, -50%) rotate(calc(var(--a) * -1)); font-size:46px; line-height:1; white-space:nowrap; filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff); }
+  .wk-slc > b { position:absolute; transform:translate(-50%, -50%); padding:1px .5em; background:#ffe95c; color:#111; border:4px solid #111; border-radius:12px; font-size:22px; line-height:1.2; white-space:nowrap; }
+  @keyframes wk-slc-b { 0%, 12% { left:0; opacity:1; } 45%, 72% { left:100%; opacity:1; } 80%, 96% { left:100%; opacity:0; } 97% { left:0; opacity:0; } 100% { left:0; opacity:1; } }
+  @keyframes wk-slc-l { 0%, 12% { transform:scaleX(0); opacity:1; } 45%, 58% { transform:scaleX(1); opacity:1; } 72%, 100% { transform:scaleX(1); opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .wk-slc * { animation:none !important; } }
   .wk-me { position:absolute; pointer-events:none; }
   @media (max-width:480px) { .wk-top { padding-left:42px; gap:8px; } .wk-card { font-size:30px; padding:4px 8px; gap:6px; } .wk-slot { width:34px; height:42px; font-size:28px; } }
   @keyframes wk-now { to { transform:scale(1.08); } }
@@ -159,10 +168,10 @@
   }
 
   // SLICING (you, 2026-12-26: slice the thing itself, any direction). The finger must travel need(thing) px inside ONE thing; one cut
-  // per swipe. at(x, y) → the thing there ({ el }; it gets .touch while the finger's on it), can(), cut(thing, angle), miss(): only a tap,
-  // or stopped halfway. Works in small steps, because a fast swipe jumps.
+  // per swipe. at(x, y) → the thing there ({ el }; it gets .touch while the finger's on it), can(), cut(thing, angle), miss(): only a tap
+  // (or stopped halfway) on nothing; on a thing it shows SLICE! there: slant (its angle), long(thing) (its length), low(thing) (px down to the word). Works in small steps, because a fast swipe jumps.
   function slicer(k, ctx, o) {
-    let c = null;
+    let c = null; const hint = sliceHint(ctx, k.stage, o.blade || "🔪");
     const touch = (t) => { if (c && c.on !== t) { if (c.on) c.on.el.classList.remove("touch"); c.on = t; c.in = 0; if (t) t.el.classList.add("touch"); } };
     k.stage.addEventListener("pointerdown", (e) => {
       e.preventDefault(); if (c) return; const p = k.xy(e.clientX, e.clientY); c = { id: e.pointerId, x: p.x, y: p.y, far: 0, in: 0, on: null, used: false };
@@ -174,10 +183,11 @@
       const t = mk("wk-trail", k.stage); t.style.left = `${p.x}px`; t.style.top = `${p.y}px`; ctx.later(() => t.remove(), 280);
       for (let q = 1; q <= m && !c.used && o.can(); q++) {
         const h = o.at(x0 + (p.x - x0) * q / m, y0 + (p.y - y0) * q / m) || null; touch(h); if (!h) continue;
-        c.in += d / m; if (c.in >= o.need(h)) { c.used = true; touch(null); o.cut(h, Math.atan2(p.y - y0, p.x - x0)); }
+        c.in += d / m; if (c.in >= o.need(h)) { c.used = true; touch(null); hint.hide(); o.cut(h, Math.atan2(p.y - y0, p.x - x0)); }
       }
     });
-    const up = (e) => { if (!c || e.pointerId !== c.id) return; const half = !c.used && (c.far < 14 || c.on); touch(null); c = null; if (half && o.can()) o.miss(); };
+    const up = (e) => { if (!c || e.pointerId !== c.id) return; const half = !c.used && (c.far < 14 || c.on), t = half ? c.on || o.at(c.x, c.y) : null; touch(null); c = null; if (!half || !o.can()) return;
+      if (t) hint.show(() => (o.can() && t.el.isConnected && !t.off ? { x: t.x, y: t.y, low: o.low(t) } : null), o.long(t), o.slant); else o.miss(); };
     k.stage.addEventListener("pointerup", up); k.stage.addEventListener("pointercancel", up);
   }
 
@@ -204,6 +214,25 @@
       if (performance.now() - said > 2500) { said = performance.now(); ctx.say("Rub, rub, rub!"); }
     });
     return h;
+  }
+
+  // SLICE! (your idea, 2026-12-27), like RUB! and TRACE!: a child only tapped, so the game's own blade swipes across the thing they
+  // touched, with SLICE! and a voice, until they really slice. blade: its html. show(at, long, slant): at() → { x, y, low } every frame,
+  // as things move (null: gone, so the hint goes too); long: the swipe's length in px; slant: its angle in degrees. hide().
+  function sliceHint(ctx, stage, blade) {
+    css("wk-css", CSS); const el = mk("wk-slc", stage, `<div class="cut"><i></i><div class="bl"><div>${blade}</div></div></div><b>SLICE!</b>`), b = el.lastChild; let at = null, said = -9999, going = false;
+    el.setAttribute("aria-hidden", "true");
+    const hide = () => { at = null; el.style.display = "none"; };
+    const frame = () => {
+      const p = at && !ctx.ended ? at() : null; if (!p) { going = false; hide(); return; }
+      const m = b.offsetWidth / 2 + 4; el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      b.style.left = `${Math.max(m, Math.min(stage.clientWidth - m, p.x)) - p.x}px`; b.style.top = `${Math.min(stage.clientHeight - 22, p.y + p.low) - p.y}px`; ctx.raf(frame);
+    };
+    return { hide, show(where, long, slant = 50) {
+      if (ctx.demo) return; at = where; el.style.setProperty("--w", `${long}px`); el.style.setProperty("--a", `${slant}deg`); el.style.display = "none"; void el.offsetWidth; el.style.display = "block"; // (from the start of the swipe)
+      if (!going) { going = true; frame(); }
+      if (performance.now() - said > 2500) { said = performance.now(); ctx.say("Slice it!"); }
+    } };
   }
 
   // list: [{ el, say }]. Each gets .hey while it speaks. ok(): still wanted? Calls then() at the end. Returns the ms.
@@ -250,5 +279,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, rubTeach, slicer, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, rubTeach, slicer, sliceHint, sayInTurn, spell, mk, EYES };
 })();

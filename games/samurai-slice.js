@@ -10,7 +10,7 @@
 // Right slice: the bandit splits in two along the swipe, with a confetti explosion.
 // Wrong slice: the sword clangs off, that bandit goes sad (droops, cries) and the right one glows.
 // Slice 3 to win (⭐ pips, top left): the target stays the same and each slice brings a fresh wave of
-// bandits (a wrong slice still loses). A tap doesn't slice: it shows the SLICE! hint again where the finger landed.
+// bandits (a wrong slice still loses). A tap doesn't slice: the sword swipes across the bandit they touched, SLICE! (WordKit.sliceHint).
 // Tap the samurai to hear it again. Faster speeds add bandits (5 at 1.5×, 6 at 2×), and from
 // 1.5× they slowly circle the samurai.
 (function () {
@@ -101,6 +101,7 @@
   .ss-guard { position:absolute; left:-.06em; right:-.06em; top:70%; height:.05em; background:#ffc107; border:.02em solid #111; border-radius:.03em; }
   .ss-hilt { position:absolute; left:.005em; right:.005em; top:75%; bottom:0; border:.02em solid #111; border-radius:.02em;
     background:repeating-linear-gradient(45deg,#2b2b2b 0 .03em,#7a1f1f .03em .06em); }
+  .ss-teach { position:relative; width:.09em; height:.95em; font-size:84px; transform:rotate(-35deg); }
   .ss-sweat { position:absolute; left:-.12em; top:.1em; font-size:.22em; opacity:0; z-index:3; }
   .ss.strike .ss-sam-in { animation:ss-dash .32s cubic-bezier(.2,1.6,.4,1); }
   .ss.strike .ss-sword { animation:ss-swing .32s ease-out; }
@@ -442,7 +443,7 @@
         return segDist({ x: 0, y: 0 }, nrm(a), nrm(b));
       };
       let stroke = null; // { id, last, dist, start, whooshed }
-      let lastTapHint = 0;
+      const teach = window.WordKit.sliceHint(ctx, wrap, '<div class="ss-teach"><div class="ss-blade"></div><div class="ss-guard"></div><div class="ss-hilt"></div></div>');
       wrap.addEventListener("pointerdown", (e) => {
         if (done || ctx.ended) return;
         e.preventDefault();
@@ -474,11 +475,11 @@
         const s = stroke;
         stroke = null;
         if (done || ctx.ended || s.dist >= SLICE_MIN) return;
-        // A tap: on the samurai it replays the prompt; anywhere else it shows how to slice.
+        // A tap: on the samurai it replays the prompt; anywhere else it shows how to slice (the bandit they touched, or just there).
         const p = s.start;
         if (Math.hypot(p.x - cx, p.y - cy) < S * 0.55) { ctx.say(prompt); return; }
-        const now = performance.now();
-        if (now - lastTapHint > 1200) { lastTapHint = now; ctx.hint(p); }
+        const f = items.filter((q) => q.alive && hitDist(q, p, p) <= 1.15).sort((q, r) => hitDist(q, p, p) - hitDist(r, p, p))[0];
+        teach.show(() => (done || (f && !f.alive) ? null : f ? { x: f.x, y: f.y, low: f.hh + 14 } : { ...p, low: 50 }), f ? Math.min(f.hw, f.hh) * 2.5 : 110);
       };
       wrap.addEventListener("pointerup", endStroke);
       wrap.addEventListener("pointercancel", (e) => { if (stroke && e.pointerId === stroke.id) stroke = null; });
@@ -497,7 +498,7 @@
       // ---------- Slicing ----------
       function slice(f, angle) {
         if (done || ctx.ended || !f.alive) return;
-        done = true;
+        done = true; teach.hide();
         wrap.classList.add("strike");
         slashAt(f, angle);
         if (f.right) {
