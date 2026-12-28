@@ -194,7 +194,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 12000, // 3 bandits to slice (it used to be one, which was over too quickly)
+    duration: 18000, // 3 bandits to slice (12 s was too tight, you 2026-12-28; the changeovers don't count)
+    hardBonusMs: 3000,
     input: "slice",
     tutorial: true,
     bossArt: true, // Boss Battle: draws the boss itself when it's fought (ctx.boss, Boss.fighting) // has a ctx.tutorial script
@@ -524,6 +525,7 @@
       }
       // Not the last one yet: a little confetti, the others run away, and a fresh wave rushes in.
       function nextWave(f) {
+        ctx.pauseTimer(8000); // the clock is held until the new wave has rushed in
         ctx.later(() => { ctx.confetti(fx, f.x, f.y, { count: 30 }); popSound(); }, 60);
         if (f.kind === "pic") ctx.say(f.spoken); // "ball!"
         items.forEach((g) => {
@@ -544,6 +546,7 @@
           t0 = performance.now();
           place(t0);
           done = false;
+          ctx.pauseTimer(reduceMotion ? 0 : 400); // (they rush in for 0.4 s; a quick slice is fine meanwhile)
           ctx.say(prompt); // the target again for the new wave (sight words are only heard)
         }, 650);
       }

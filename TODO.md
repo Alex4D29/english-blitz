@@ -115,7 +115,34 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-28) Froggy Hop: reeds, ripples, bigger lily pads
     - **Looks fine, but over after one answer** Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal. Agreed 2026-12-27: leave them at one, they have their own build-up; tap-and-done games get 3
     - **Fine:** Clean the Room, Shuriken Toss, Whack-a-Mole
-  - [ ] Batch 2: made 21-24 Nov (34): Archery, Hoop Shot, Maze Run, Monster Boxing, Monster Golf, Penalty Kick, Strength Test, Treasure Dig, Dance Off, Baseball Bash, Bongo Bash, Chicken Choir, Lake Leap, Polly Crackers, Shield Breaker, Tug Of War, Belly Flop, Bridge Builder, Bubblegum Blow, Burger Stack, Chicken Banana, Conga Line, Cookie Cutter, Dangerous Dentist, Doorbell Dash, Fossil Dig, Robot Repair, Rocket Fix, Scratch Sniff, Shopping Sweep, Six Seven Seesaw, Smelly Socks, Tickle Tummy, Yarn Chase
+  - [x] Samurai Slice: the clock ran during the changeovers and was too tight (you, 2026-12-28; now held, and 18 s instead of 12; try it on the iPad)
+  - [x] Batch 2: made 21-24 Nov (34), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). Verdicts, worst first; not picked yet:
+    - **Redraw** (big empty spaces, small characters):
+      - [ ] Doorbell Dash: more than half the screen is plain grey road. A real street (gardens, cars, a cat), bigger houses
+      - [ ] Burger Stack: a big empty blue block under the counter. A burger van or kitchen, a bigger burger and customer
+      - [ ] Bridge Builder: a plain gap and a tiny character. A canyon or river with a crocodile waiting below
+      - [ ] Cookie Cutter: one cookie on pink stripes, nobody there. A bakery and a silly baker or a hungry cookie monster of our own
+      - [ ] Scratch 'n' Sniff: four stickers on blank paper, the funny nose is tiny at the top. Put the big-nosed monster in the scene; 3 sniffs (it's over after one)
+      - [ ] Polly's Crackers: a small parrot on a bare deck. Mast, sails, cannons, a bigger parrot
+      - [ ] Tug of War: an empty field. A crowd, tents, bunting
+      - [ ] Archery: an empty meadow, small targets on the iPad. A castle, trees, bigger targets
+    - **More rounds** (over after one answer):
+      - [ ] Penalty Kick: one kick. Best of 3, plus a crowd behind the goal
+      - [ ] Monster Golf: one swing. 3 holes, plus trees, a pond, a bunker
+    - **Small touch-up:**
+      - [ ] Rocket Fix: a loose piece overlaps the picture card (a layout bug); planets, a control tower
+      - [ ] Maze Run and Shopping Sweep: small on the iPad, with stripes either side. A wide board, like Sack Man's
+      - [ ] Shield Breaker: a plain wall, your sword is nearly off the screen. Banners, towers, a sword you can see
+      - [ ] Hoop Shot, Baseball Bash: no crowd
+      - [ ] Lake Leap: plain water. Reeds, ducks, fish
+      - [ ] Treasure Dig: palm trees, a ship, a crab
+      - [ ] Robot Repair: a plain grey wall. Tools, gears, other robots
+      - [ ] Six Seven Seesaw: an empty park. Trees, a slide, kids watching
+      - [ ] Smelly Socks: an empty garden. A house, a fence, flowers
+      - [ ] Conga Line: palms, a drinks hut, a band
+      - [ ] Chicken Choir: a barn, a cow in the audience
+      - [ ] Bubblegum Blow: plain pink. A sweet shop
+    - **Fine:** Dangerous Dentist, Dance Off, Chicken Banana, Monster Boxing, Tickle Tummy, Yarn Chase, Bongo Bash, Fossil Dig, Belly Flop, Strength Test (the last three are one answer, but digging and the power bar are their build-up)
   - [ ] Batch 3: made 25-28 Nov (27): Alien Twins, Cartoon Saw, Chicken Flap, Egg Catcher, Flying Kites, Gem Miner, Glove Hunt, Ice Sculptor, Laser Rescue, Lunch Lady, Magic Hats, Ninja Rooftops, Party Cake, Peekaboo Park, Penguin Slide, Plug It In, Post Office, Recycling Robot, Skateboard Dash, Spaghetti Slurp, Spider Swing, Dolphin Dive, Beam Knight, Dragon Quest, Go Kart, Space Blitz, Sneaky Thief
   - [ ] Batch 4: made 2-14 Dec (11): Copy Me, Peel Away, Statue, Stop Spinner, Box Sneak, Laser Spy, Jungle Run, Rail Grind, Sling Smash, Snake Snack, Light Up Night
   - [ ] Batch 5: a quick look at the newer 46 (made since 21 Dec)
