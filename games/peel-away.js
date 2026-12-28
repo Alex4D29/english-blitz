@@ -23,7 +23,29 @@
   };
   const NEED = 3, MISSES = 2, BEAT_MS = 800;
   const PEELS = ["#ffe45e", "#ffd400", "#ffec7a", "#ffcf3a", "#fff08a"];
+  // A banana farm (2026-12-28): banana trees, a volcano, a hut, and a proper big monkey sitting in front of the table
+  const TREE = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${f ? -s : s} ${s})"><path d="M-16 0 Q-8 -120 10 -226 L36 -222 Q20 -110 22 0 Z" fill="#a9743c"/><path d="M-9 -50 Q6 -42 20 -50 M-4 -100 Q10 -92 24 -100 M2 -150 Q16 -142 30 -150" fill="none"/><path d="M24 -226 Q-40 -330 -140 -262 Q-60 -262 24 -226 Z M24 -226 Q-30 -260 -110 -186 Q-40 -200 24 -226 Z" fill="#2f9e44"/><path d="M24 -226 Q60 -340 170 -290 Q90 -270 24 -226 Z M24 -226 Q90 -270 150 -196 Q80 -214 24 -226 Z M24 -226 Q-10 -330 40 -372 Q66 -300 24 -226 Z" fill="#46c25c"/><g fill="#ffd400"><path d="M30 -222 Q34 -170 62 -168 Q48 -192 50 -222 Z M22 -220 Q14 -166 38 -156 Q32 -186 40 -218 Z M12 -220 Q-10 -178 8 -158 Q12 -190 28 -218 Z"/></g></g>`;
+  const FARM = `<svg class="pel-farm" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="1000" height="560" fill="#8fd3ff"/><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="820" cy="76" r="44" fill="#ffd400"/><path d="M330 300 L450 110 Q490 128 530 110 L660 300 Z" fill="#a58bbd"/><path d="M450 110 Q490 128 530 110 L546 134 Q520 176 500 142 Q480 180 462 146 Q444 162 436 132 Z" fill="#ff6b3d"/><g fill="#fff"><path d="M470 80 q-26 -4 -20 -26 q10 -24 38 -14 q20 -24 44 -4 q26 2 18 28 q-6 18 -30 14 q-26 14 -50 2 Z"/><path d="M150 84 q-24 -2 -18 -22 q10 -20 34 -10 q18 -20 40 -2 q24 2 16 22 q-6 14 -26 12 Z"/></g>
+    <path d="M-10 270 Q200 210 420 262 T1010 240 V600 H-10 Z" fill="#7ed56f"/><path d="M-10 318 Q300 280 600 312 T1010 300 V600 H-10 Z" fill="#5bbf5b"/>${TREE(66, 330, 0.95, false)}${TREE(940, 330, 0.95, true)}${TREE(268, 292, 0.55, true)}${TREE(726, 292, 0.55, false)}</g></svg>`;
+  const MONKEY = `<svg viewBox="0 0 320 320" aria-hidden="true"><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M226 292 Q318 300 300 230 Q288 196 264 218" fill="none" stroke-width="24"/><path d="M226 292 Q318 300 300 230 Q288 196 264 218" fill="none" stroke="#8a5a2b" stroke-width="13"/>
+    <path d="M90 330 Q74 206 160 204 Q246 206 230 330 Z" fill="#8a5a2b"/><ellipse cx="160" cy="284" rx="44" ry="50" fill="#f2cf9a"/>
+    <g class="pel-arm l"><path d="M100 246 Q46 250 38 196" fill="none" stroke-width="36"/><path d="M100 246 Q46 250 38 196" fill="none" stroke="#8a5a2b" stroke-width="24"/><circle cx="38" cy="190" r="20" fill="#f2cf9a"/></g><g class="pel-arm r"><path d="M220 246 Q274 250 282 196" fill="none" stroke-width="36"/><path d="M220 246 Q274 250 282 196" fill="none" stroke="#8a5a2b" stroke-width="24"/><circle cx="282" cy="190" r="20" fill="#f2cf9a"/></g>
+    <circle cx="62" cy="106" r="32" fill="#8a5a2b"/><circle cx="62" cy="106" r="17" fill="#f2cf9a"/><circle cx="258" cy="106" r="32" fill="#8a5a2b"/><circle cx="258" cy="106" r="17" fill="#f2cf9a"/><path d="M146 26 Q140 2 124 4 M160 24 Q164 -4 182 0" fill="none"/><ellipse cx="160" cy="116" rx="94" ry="96" fill="#8a5a2b"/><path d="M160 70 Q190 40 222 78 Q242 112 226 140 Q232 200 160 202 Q88 200 94 140 Q78 112 98 78 Q130 40 160 70 Z" fill="#f2cf9a"/>
+    <circle cx="128" cy="102" r="27" fill="#fff"/><circle cx="190" cy="100" r="22" fill="#fff"/><g class="pel-pup" fill="#111" stroke="none"><circle cx="131" cy="98" r="12"/><circle cx="189" cy="96" r="10"/></g><path d="M151 131 h2 M167 131 h2" stroke-width="7"/>
+    <path class="m-grin" d="M112 148 Q160 164 208 148 Q202 190 160 190 Q118 190 112 148 Z" fill="#5a0f1e"/><path class="m-grin" d="M136 184 Q160 164 184 184 Q160 194 136 184 Z" fill="#ff7a9c" stroke-width="3"/><ellipse class="m-open" cx="160" cy="166" rx="38" ry="30" fill="#5a0f1e"/><path class="m-sad" d="M124 180 Q160 146 196 180" fill="none"/></g></svg>`;
+  const CRATE = `<svg class="pel-prop l" viewBox="0 0 260 220" aria-hidden="true"><g stroke="#111" stroke-width="5" stroke-linejoin="round"><g fill="#ffd400"><path d="M40 110 Q30 40 74 26 Q72 70 92 112 Z M84 110 Q86 30 128 18 Q118 66 136 112 Z M130 110 Q140 36 186 32 Q168 72 180 112 Z"/><path d="M168 112 Q196 50 226 62 Q210 84 214 112 Z" fill="#ffe45e"/></g><path d="M20 106 H236 L226 206 H30 Z" fill="#c98a45"/><path d="M23 138 H233 M26 172 H230 M60 106 V206 M196 106 V206" fill="none"/></g></svg>
+    <svg class="pel-prop r" viewBox="0 0 260 220" aria-hidden="true"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M40 206 Q66 160 60 120 M40 206 Q30 150 12 132 M40 206 Q90 176 108 150" fill="none" stroke-width="12"/><path d="M40 206 Q66 160 60 120 M40 206 Q30 150 12 132 M40 206 Q90 176 108 150" fill="none" stroke="#2f9e44" stroke-width="5"/><g fill="#ff5a8a"><circle cx="60" cy="112" r="20"/><circle cx="16" cy="126" r="15"/><circle cx="112" cy="144" r="17"/></g><g fill="#ffd400"><circle cx="60" cy="112" r="7"/><circle cx="16" cy="126" r="5"/><circle cx="112" cy="144" r="6"/></g><path d="M150 200 Q170 160 200 152 L206 140 L218 152 Q240 170 250 206 Q232 184 222 180 Q222 200 210 208 Q206 186 200 180 Q176 186 150 200 Z" fill="#ffd400"/></g></svg>`;
   const CSS = `
+  .pel-prop { position:absolute; bottom:2%; height:30%; z-index:4; pointer-events:none; } .pel-prop.l { left:9%; } .pel-prop.r { right:9%; } .pel-scene.slim .pel-prop { display:none; }
+  .pel-farm { position:absolute; left:0; top:0; width:100%; height:100%; }
+  .pel-legs { position:absolute; left:4%; right:4%; top:62%; bottom:0; } .pel-legs i { position:absolute; top:0; height:52%; background:#8f5a26; border:5px solid #111; box-sizing:border-box; width:26px; } .pel-legs i:last-child { right:0; }
+  .pel-monkey svg { display:block; width:100%; height:100%; overflow:visible; }
+  .pel-monkey .m-open, .pel-monkey .m-sad { opacity:0; }
+  .pel-monkey:is(.chomp, .scared) .m-open { opacity:1; } .pel-monkey.sad .m-sad { opacity:1; } .pel-monkey:is(.chomp, .scared, .sad) .m-grin { opacity:0; }
+  .pel-monkey.sad .m-open { opacity:0; }
+  .pel-monkey .pel-arm { transform-box:fill-box; transition:transform .18s cubic-bezier(.2,1.6,.4,1); } .pel-monkey .pel-arm.l { transform-origin:100% 100%; } .pel-monkey .pel-arm.r { transform-origin:0 100%; }
+  .pel-monkey:is(.chomp, .hop, .scared) .pel-arm.l { transform:rotate(24deg) translateY(-12px); } .pel-monkey:is(.chomp, .hop, .scared) .pel-arm.r { transform:rotate(-24deg) translateY(-12px); }
+  .pel-monkey.sad .pel-pup { transform:translateY(8px); }
   .pel { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0 6px; }
   .pel-top { flex:none; display:flex; align-items:center; gap:12px; min-height:60px; }
   .pel-card { min-width:84px; padding:2px 14px; background:#fff; color:#111; border:5px solid #111; border-radius:14px; box-shadow:0 5px 0 #111; font-size:40px; line-height:1.2; text-align:center; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
@@ -34,10 +56,10 @@
   .pel-pip.on { background:#ffd400; } .pel-pip.on::after { content:"🍌"; }
   .pel-pip.miss { background:#444; } .pel-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   .pel-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(#8fd3ff 0 46%, #5bbf5b 46% 100%); }
+    background:#5bbf5b; }
   .pel-scene.shake { animation:pel-shake .35s linear; }
-  .pel-table { position:absolute; left:0; right:0; top:34%; height:30%; background:#b57a3d; border-top:6px solid #111; border-bottom:6px solid #111; }
-  .pel-row { position:absolute; left:0; right:0; top:0; height:56%; display:flex; justify-content:space-around; align-items:flex-end; z-index:3; }
+  .pel-table { position:absolute; left:1.5%; right:1.5%; top:47%; height:16%; border:5px solid #111; border-radius:12px; background:linear-gradient(#111 0 0) 0 66%/100% 5px no-repeat, linear-gradient(#e0a85e 0 64%, #a86a30 64% 100%); }
+  .pel-row { position:absolute; left:0; right:0; top:0; height:54%; display:flex; justify-content:space-around; align-items:flex-end; z-index:3; }
   .pel-nana { position:relative; width:var(--bw); height:calc(var(--bw) * 1.55); background:none; border:none; padding:0; cursor:pointer; touch-action:manipulation; font:inherit; transform-origin:50% 100%; }
   .pel-nana.in { animation:pel-in .35s cubic-bezier(.2,1.6,.4,1) both; }
   .pel-nana .skin { position:absolute; left:14%; right:14%; top:0; bottom:0; background:var(--pc); border:5px solid #111; border-radius:50% 50% 46% 46% / 34% 34% 66% 66%; z-index:2; }
@@ -71,21 +93,9 @@
   .pel-boom { position:absolute; z-index:8; font-size:calc(var(--bw) * 1.5); line-height:1; transform:translate(-50%, -50%); pointer-events:none; animation:pel-boom .55s ease-out forwards; }
   .pel-flash { position:absolute; inset:0; z-index:7; background:#fff; opacity:0; pointer-events:none; }
   .pel-flash.go { animation:pel-flash .35s ease-out; }
-  .pel-monkey { position:absolute; left:50%; bottom:3%; width:var(--mz); height:var(--mz); margin-left:calc(var(--mz) * -.5); z-index:4; pointer-events:none; }
-  .pel-monkey .head { position:absolute; inset:8% 8% 0 8%; background:#8a5a2b; border:5px solid #111; border-radius:50%; }
-  .pel-monkey .ear { position:absolute; top:22%; width:26%; aspect-ratio:1; background:#8a5a2b; border:5px solid #111; border-radius:50%; }
-  .pel-monkey .ear.l { left:-6%; } .pel-monkey .ear.r { right:-6%; }
-  .pel-monkey .face { position:absolute; left:20%; right:20%; top:34%; bottom:6%; background:#f2cf9a; border:4px solid #111; border-radius:50%; z-index:2; }
-  .pel-monkey .eye { position:absolute; top:28%; width:20%; aspect-ratio:1; background:#fff; border:4px solid #111; border-radius:50%; z-index:3; }
-  .pel-monkey .eye.l { left:28%; } .pel-monkey .eye.r { left:54%; width:17%; top:30%; }
-  .pel-monkey .eye i { position:absolute; left:28%; top:30%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; }
-  .pel-monkey .mouth { position:absolute; left:34%; top:62%; width:32%; height:16%; background:#5a0f1e; border:4px solid #111; border-radius:0 0 99px 99px; z-index:3; transition:height .1s; }
-  .pel-monkey.chomp .mouth { height:26%; }
+  .pel-monkey { position:absolute; left:50%; bottom:-3%; width:var(--mz); height:var(--mz); margin-left:calc(var(--mz) * -.5); z-index:4; pointer-events:none; }
   .pel-monkey.hop { animation:pel-hop .4s cubic-bezier(.2,1.6,.4,1) 3; }
-  .pel-monkey.sad .mouth { border-radius:99px 99px 0 0; height:10%; }
   .pel-monkey.scared { animation:pel-shake .35s linear; }
-  .pel-monkey.scared .mouth { height:24%; border-radius:50%; }
-  .pel-monkey.scared .eye i { left:40%; top:40%; }
   .pel-fx { position:absolute; inset:0; pointer-events:none; z-index:9; }
   .pel-word { position:absolute; left:50%; top:20%; transform:translate(-50%, -50%) rotate(-8deg); font-size:2.3rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill;
     text-shadow:0 4px 0 #111; white-space:nowrap; animation:pel-word 1s ease-out forwards; }
@@ -151,12 +161,13 @@
       row.className = "pel-row";
       const monkey = document.createElement("div");
       monkey.className = "pel-monkey";
-      monkey.innerHTML = '<div class="ear l"></div><div class="ear r"></div><div class="head"></div><div class="face"></div><div class="eye l"><i></i></div><div class="eye r"><i></i></div><div class="mouth"></div>';
+      monkey.innerHTML = MONKEY;
       const flash = document.createElement("div");
       flash.className = "pel-flash";
       const fx = document.createElement("div");
       fx.className = "pel-fx";
       scene.append(table, row, monkey, flash, fx);
+      scene.insertAdjacentHTML("afterbegin", FARM + CRATE + '<div class="pel-legs"><i></i><i></i></div>');
       wrap.append(top, scene);
       ctx.root.appendChild(wrap);
 
@@ -180,7 +191,7 @@
             '<div class="eye l"><i></i></div><div class="eye r"><i></i></div><div class="mouth"></div><div class="plate"></div>';
           const plate = el.querySelector(".plate");
           plate.textContent = o.text;
-          if (o.kind === "word") plate.style.fontSize = `calc(var(--bw) * ${Math.min(0.3, 0.8 / Math.max(2, o.text.length * 0.6))})`;
+          if (o.kind === "word") plate.style.fontSize = `calc(var(--bw) * ${Math.min(0.3, 0.7 / Math.max(2, o.text.length * 0.6))})`;
           el.querySelector(".core").innerHTML = o.right ? "🍌" : BOMB;
           row.appendChild(el);
           const n = { o, el, gone: false, peeled: false };
@@ -191,10 +202,10 @@
 
       let W = 0, H = 0;
       function layout() {
-        W = scene.clientWidth; H = scene.clientHeight;
-        const bw = Math.max(54, Math.min(W / N - 10, H * 0.26, 120));
+        W = scene.clientWidth; H = scene.clientHeight; scene.classList.toggle("slim", W < 640);
+        const bw = Math.max(54, Math.min(W / N - 10, H * 0.31, 190));
         scene.style.setProperty("--bw", `${bw}px`);
-        scene.style.setProperty("--mz", `${Math.max(70, Math.min(W * 0.28, H * 0.3, 140))}px`);
+        scene.style.setProperty("--mz", `${Math.max(80, Math.min(W * 0.44, H * 0.42, 280))}px`);
       }
       layout();
       const ro = new ResizeObserver(layout);
@@ -217,7 +228,7 @@
       function yummy(n) {
         const core = n.el.querySelector(".core");
         const cr = core.getBoundingClientRect(), mr = monkey.getBoundingClientRect();
-        const dx = mr.left + mr.width / 2 - (cr.left + cr.width / 2), dy = mr.top + mr.height * 0.6 - (cr.top + cr.height / 2);
+        const dx = mr.left + mr.width / 2 - (cr.left + cr.width / 2), dy = mr.top + mr.height * 0.52 - (cr.top + cr.height / 2);
         n.el.style.zIndex = 6;
         monkey.classList.add("chomp");
         core.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 20}px) scale(.8) rotate(-20deg)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) scale(.25) rotate(-40deg)`, opacity: 0.2 }],

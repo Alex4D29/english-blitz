@@ -23,7 +23,15 @@
     caught: "CAUGHT!", yay: "YAY!", ew: "EW!", hmm: "…just a box",
   };
   const MISSES = 3;
+  // The yard (2026-12-28): moonlit, with things along its edges (real crates, barrels, a puddle, a cat asleep); it used to be nearly all black
+  const YARD = `<svg class="box-scene" viewBox="0 0 620 640" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><rect width="620" height="640" fill="#5d7f86"/><g fill="#527279"><path d="M0 0 H155 V160 H0 Z M310 0 H465 V160 H310 Z M155 160 H310 V320 H155 Z M465 160 H620 V320 H465 Z M0 320 H155 V480 H0 Z M310 320 H465 V480 H310 Z M155 480 H310 V640 H155 Z M465 480 H620 V640 H465 Z"/></g>
+    <g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M120 470 l24 18 l-8 20 l22 16 M430 110 l-20 14 l10 18" fill="none" stroke="#3f5a60"/><path d="M330 330 Q380 304 436 326 Q476 346 430 364 Q370 380 326 360 Q304 344 330 330 Z" fill="#8fc7e8"/><path d="M356 340 h36" stroke="#fff"/>
+    <g fill="#c99a5c"><path d="M20 24 H104 V104 H20 Z M110 46 H168 V104 H110 Z"/><path d="M516 540 H600 V622 H516 Z"/></g><path d="M20 24 L104 104 M104 24 L20 104 M110 75 H168 M516 540 L600 622 M600 540 L516 622" fill="none"/>
+    <g fill="#d9643a"><path d="M430 566 Q458 554 486 566 V622 Q458 634 430 622 Z"/><path d="M26 550 Q56 538 86 550 V618 Q56 630 26 618 Z" fill="#3f8fd9"/></g><path d="M430 586 Q458 598 486 586 M26 574 Q56 586 86 574" fill="none"/>
+    <g><path d="M108 612 Q104 576 146 578 Q196 576 192 612 Z" fill="#ff9a3c"/><path d="M192 606 Q222 604 206 582" fill="none" stroke-width="12"/><path d="M192 606 Q222 604 206 582" fill="none" stroke="#ff9a3c" stroke-width="5"/><path d="M96 578 L98 556 L112 566 H128 L142 556 L144 582 Q144 606 120 606 Q96 606 96 578 Z" fill="#ff9a3c"/><path d="M106 584 q5 5 10 0 M124 584 q5 5 10 0" fill="none" stroke-width="3"/><path d="M160 580 v14 M174 582 v14" stroke-width="3"/></g></g></svg>`;
   const CSS = `
+  .box-scene { position:absolute; left:0; top:0; width:78%; height:100%; }
+  .box-wall { border-left:6px solid #111; box-sizing:border-box; }
   .box { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0 6px; touch-action:none; user-select:none; }
   .box-top { flex:none; display:flex; align-items:center; gap:12px; min-height:60px; }
   .box-card { min-width:84px; padding:2px 14px; background:#fff; color:#111; border:5px solid #111; border-radius:14px; box-shadow:0 5px 0 #111; font-size:40px; line-height:1.2; text-align:center; cursor:pointer; white-space:nowrap; }
@@ -31,22 +39,20 @@
   .box-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; }
   .box-pip.miss { background:#444; display:flex; align-items:center; justify-content:center; } .box-pip.miss::after { content:"✕"; color:#fff; font-weight:900; font-size:12px; }
   .box-yard { position:relative; flex:1; min-height:0; width:100%; max-width:800px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(90deg, #22351f 0 78%, #4a4f5e 78% 100%); }
-  .box-yard::before { content:""; position:absolute; left:0; right:22%; top:0; bottom:0; pointer-events:none;
-    background:radial-gradient(circle at 20% 40%, rgba(255,255,255,.05) 0 3px, transparent 4px) 0 0/46px 38px, radial-gradient(circle at 70% 70%, rgba(0,0,0,.18) 0 4px, transparent 5px) 0 0/58px 44px; }
+    background:linear-gradient(90deg, #5d7f86 0 78%, #a5566a 78% 100%); }
   .box-wall { position:absolute; right:0; top:0; bottom:0; width:22%; z-index:6; display:flex; flex-direction:column; justify-content:space-around; align-items:flex-start;
     background:repeating-linear-gradient(0deg, transparent 0 36px, rgba(0,0,0,.18) 36px 39px); }
-  .box-door { width:90%; height:var(--dw); background:repeating-linear-gradient(90deg, #8d6a3f 0 10px, #7a5a33 10px 12px); border:5px solid #111; border-left:none; border-radius:0 8px 8px 0;
+  .box-door { width:92%; height:var(--dw); background:repeating-linear-gradient(0deg, #e0a64a 0 13px, #a87224 13px 16px); border:5px solid #111; border-left:none; border-radius:0 8px 8px 0;
     display:flex; align-items:center; justify-content:center; transition:transform .3s; }
   .box-door b { background:#fff; color:#111; border:4px solid #111; border-radius:12px; padding:0 6px; min-width:60%; text-align:center; font-size:calc(var(--dw) * .45); line-height:1.15; white-space:nowrap; max-width:96%; overflow:hidden; }
   .box-door.right b { background:#7dff9a; } .box-door.right { transform:scaleX(.15); transform-origin:100% 50%; }
   .box-door.bad b { background:#ff8a99; }
   .box-door.dim { opacity:.45; }
-  .box-dark { position:absolute; inset:0; z-index:5; pointer-events:none; background:rgba(5,8,25,.55); }
+  .box-dark { position:absolute; inset:0; z-index:5; pointer-events:none; background:rgba(14,20,70,.42); }
   .box-light { position:absolute; left:0; top:0; width:calc(var(--lr) * 2); height:calc(var(--lr) * 2); margin:calc(var(--lr) * -1) 0 0 calc(var(--lr) * -1); border-radius:50%; z-index:7; pointer-events:none;
     background:radial-gradient(circle, rgba(255,250,200,.75) 0 55%, rgba(255,240,150,.35) 72%, transparent 74%); mix-blend-mode:screen; }
   .box-light.hot { background:radial-gradient(circle, rgba(255,120,110,.6) 0 55%, rgba(255,80,80,.25) 72%, transparent 74%); }
-  .box-tower { position:absolute; top:4px; width:46px; height:40px; margin-left:-23px; z-index:8; pointer-events:none; }
+  .box-tower { position:absolute; top:4px; width:46px; height:40px; margin-left:-23px; scale:var(--ts); transform-origin:50% 0; z-index:8; pointer-events:none; }
   .box-tower .lamp { position:absolute; inset:0; background:#555; border:4px solid #111; border-radius:12px 12px 20px 20px; transform-origin:50% 30%; }
   .box-tower .lamp::after { content:""; position:absolute; left:20%; right:20%; bottom:-6px; height:12px; background:#fff6b0; border:3px solid #111; border-radius:0 0 50% 50%; }
   .box-tower .lamp i { position:absolute; top:6px; width:13px; height:13px; background:#fff; border:3px solid #111; border-radius:50%; }
@@ -131,7 +137,6 @@
         el.className = "box-door";
         const b = document.createElement("b");
         b.textContent = o.text;
-        if (o.kind === "word") b.style.fontSize = `calc(var(--dw) * ${Math.min(0.42, 1.3 / Math.max(2, o.text.length * 0.62))})`;
         el.appendChild(b);
         wall.appendChild(el);
         return { o, el };
@@ -152,6 +157,7 @@
       me.innerHTML = '<div class="in"><div class="box-feet"><i></i><i></i></div><div class="box-flap l"></div><div class="box-flap r"></div><div class="box-body"></div><div class="box-hole"><i></i><i></i></div><div class="box-bang">!</div></div>';
       const fx = document.createElement("div");
       fx.className = "box-fx";
+      yard.innerHTML = YARD;
       yard.append(wall, me, dark, ...lights.map((l) => l.el), ...lights.map((l) => l.tower), fx);
       wrap.append(top, yard);
       ctx.root.appendChild(wrap);
@@ -164,11 +170,16 @@
       const laneX = (i) => W * (i === 0 ? 0.28 : 0.56);    // where each searchlight sweeps up and down
       function layout() {
         W = yard.clientWidth; H = yard.clientHeight;
-        mz = Math.max(50, Math.min(W * 0.17, H * 0.13, 82));
+        mz = Math.max(54, Math.min(W * 0.18, H * 0.16, 108));
+        yard.style.setProperty("--ts", Math.max(1, Math.min(1.5, H / 420)));
         lr = Math.max(48, Math.min(W * 0.2, H * 0.15, 110));
         yard.style.setProperty("--mz", `${mz}px`);
         yard.style.setProperty("--lr", `${lr}px`);
-        yard.style.setProperty("--dw", `${Math.max(46, Math.min(H / N - 16, W * 0.2, 90))}px`);
+        yard.style.setProperty("--dw", `${Math.max(46, Math.min(H / N - 20, W * 0.2, 124))}px`);
+        if (doors.some((d) => d.o.kind === "word")) {   // words: one size for every door, measured to fit
+          const fs = Math.min(H / N * 0.4, 44, (doors[0].el.clientWidth * 0.96 - 26) / Math.max(...doors.map((d) => window.Core.textW(d.o.text, d.el))));
+          doors.forEach((d) => { d.el.firstChild.style.fontSize = `${fs}px`; });
+        }
         // the lamp sits on the wall between two doors, never over one
         lights.forEach((l) => { l.tower.style.left = `${laneX(l.i)}px`; });
         if (!pos.x) { pos.x = startX(); pos.y = H / 2; targetY = pos.y; }

@@ -227,6 +227,23 @@
         if (on) ctx.say(st.prompt);
       }
 
+      // Little things drawn on the canvas
+      function eyes(x, y, r) {
+        [[-1.2, 1], [1.2, 0.85]].forEach(([a, k]) => { g.fillStyle = "#fff"; g.strokeStyle = "#111"; g.lineWidth = Math.max(1, r * 0.25); g.beginPath(); g.arc(x + a * r, y, r * k, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#111"; g.beginPath(); g.arc(x + a * r * 0.85, y + r * 0.1, r * k * 0.45, 0, 7); g.fill(); });
+      }
+      function flower(x, y, r, c) {
+        g.fillStyle = c; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.257) * r, y + Math.sin(k * 1.257) * r, r * 0.75, 0, 7); g.fill(); }
+        g.fillStyle = "#ffb000"; g.beginPath(); g.arc(x, y, r * 0.55, 0, 7); g.fill();
+      }
+      function palm(x, y, sc, side) {
+        const u = W * 0.05 * sc, tx = x - side * u * 0.8, ty = y - u * 7;
+        g.strokeStyle = "#111"; g.lineCap = "round"; g.lineWidth = u * 0.95; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + side * u * 0.6, y - u * 4, tx, ty); g.stroke();
+        g.strokeStyle = "#a9743c"; g.lineWidth = u * 0.95 - Math.max(2, 5 * sc); g.stroke();
+        g.lineWidth = Math.max(1, 2.5 * sc); g.strokeStyle = "#111";
+        [[-3.4, 1.2], [3.4, 1.2], [-2.9, -1.1], [2.9, -1.1], [0, -2.4]].forEach(([a, b], k) => { g.fillStyle = k % 2 ? "#2f9e44" : "#46c25c"; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + a * u * 0.45 - b * u * 0.3, ty + b * u * 0.4 - u * 1.5, tx + a * u, ty + b * u); g.quadraticCurveTo(tx + a * u * 0.5 + (a ? 0 : u), ty + b * u * 0.5 + u * 0.15, tx, ty); g.fill(); g.stroke(); });
+        g.fillStyle = "#8a5a2b"; [[-0.35, 0.3], [0.4, 0.35]].forEach(([a, b]) => { g.beginPath(); g.arc(tx + a * u, ty + b * u, u * 0.4, 0, 7); g.fill(); g.stroke(); });
+      }
+
       function draw() {
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         const yEnd = Y(zEnd);
@@ -242,9 +259,13 @@
           g.lineTo(W * 0.68, hy - 20); g.lineTo(W * 0.9, hy - 20); g.lineTo(W, hy + 10); g.lineTo(W, hy + 60); g.lineTo(0, hy + 60); g.fill();
           g.fillStyle = "rgba(223,244,255,.6)"; g.fillRect(0, hy + 10, W, yEnd - hy);
         } else {
-          // distant jungle hills
+          // a volcano, then distant jungle hills
+          g.lineJoin = "round"; g.strokeStyle = "#111"; g.lineWidth = 3;
+          const vx = W * 0.5, vw = H * 0.34, vh = H * 0.26;
+          g.fillStyle = "#a58bbd"; g.beginPath(); g.moveTo(vx - vw, hy); g.lineTo(vx - vw * 0.22, hy - vh); g.lineTo(vx + vw * 0.22, hy - vh); g.lineTo(vx + vw, hy); g.fill(); g.stroke();
+          g.fillStyle = "#ff6b3d"; g.beginPath(); g.moveTo(vx - vw * 0.22, hy - vh); g.lineTo(vx + vw * 0.22, hy - vh); g.lineTo(vx + vw * 0.34, hy - vh * 0.82); g.lineTo(vx + vw * 0.12, hy - vh * 0.68); g.lineTo(vx, hy - vh * 0.84); g.lineTo(vx - vw * 0.16, hy - vh * 0.6); g.lineTo(vx - vw * 0.32, hy - vh * 0.84); g.closePath(); g.fill(); g.stroke();
           g.fillStyle = "#3d9a4f";
-          for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(((i * W) / 5 - s * 2) % (W * 1.4) + (s * 2 > 0 ? W * 0.2 : 0), hy, W * 0.12, Math.PI, 0); g.fill(); }
+          for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(((i * W) / 5 - s * 2) % (W * 1.4) + (s * 2 > 0 ? W * 0.2 : 0), hy, Math.min(W * 0.12, H * 0.13), Math.PI, 0); g.fill(); }
         }
         // jungle floor
         g.fillStyle = "#2f7d3b"; g.fillRect(0, skyB, W, H - skyB);
@@ -283,6 +304,9 @@
           const r = wh * 0.22;
           for (let x = r; x < W + r; x += r * 1.6) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + (k % 2) * r * 0.8, yB - wh + r * (0.6 + k * 1.3), r, 0, 7); g.fill(); }
           g.strokeStyle = "#111"; g.lineWidth = 3; g.strokeRect(-3, yB - wh, W + 6, wh);
+          // flowers on the hedge, and somebody peeping out
+          [0.2, 0.3, 0.68, 0.8].forEach((fx0, i) => flower(W * fx0, yB - wh * (i % 2 ? 0.24 : 0.8), wh * 0.05, ["#ff7ac0", "#ffd400", "#fff", "#ff6b5a"][i]));
+          [0.25, 0.75].forEach((fx0) => { const er = wh * 0.09, ex = W * fx0, ey = yB - wh * 0.5; g.fillStyle = "#123d1a"; g.beginPath(); g.ellipse(ex, ey, er * 3, er * 1.6, 0, 0, 7); g.fill(); eyes(ex, ey, er); });
         }
         // bushes and palms along the path, rushing by
         for (let i = 0; i < 12; i++) {
@@ -291,9 +315,11 @@
           const sc = ZN / z, y = Y(z);
           [-1, 1].forEach((side) => {
             const x = W / 2 + side * (HW(z) + W * 0.08 * sc + 10 * sc);
-            g.fillStyle = i % 3 ? "#3fae4c" : "#56c35c";
-            g.beginPath(); g.arc(x, y - W * 0.06 * sc, W * 0.09 * sc, 0, 7); g.fill();
-            g.strokeStyle = "#111"; g.lineWidth = Math.max(1, 3 * sc); g.stroke();
+            if (i % 3 === 1) { palm(W / 2 + side * (HW(z) + W * 0.17 * sc), y, sc, side); return; }
+            // a leafy bush: every lump in black first, then in green a little smaller, so it has one outline
+            const u = W * 0.05 * sc, lumps = [[-1.2, 0.5, 0.9], [1.2, 0.5, 0.9], [0, -0.3, 1.25], [-0.6, 0.6, 0.9], [0.6, 0.6, 0.9]], ol = Math.max(1, 3 * sc);
+            [["#111", ol], [i % 3 ? "#3fae4c" : "#56c35c", 0]].forEach(([c, o]) => { g.fillStyle = c; lumps.forEach(([a, b, r]) => { g.beginPath(); g.arc(x + a * u, y - u * 1.3 + b * u, r * u + o, 0, 7); g.fill(); }); });
+            if (i % 4 === 0) eyes(x, y - u * 1.2, u * 0.34); else { flower(x - u * 0.9, y - u, u * 0.24, "#ff7ac0"); flower(x + u * 0.7, y - u * 1.7, u * 0.24, "#ffd400"); }
           });
         }
       }

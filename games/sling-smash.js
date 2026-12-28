@@ -32,7 +32,13 @@
   const SHOTS = 3;
   const DT = 1 / 120;
 
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0 V-44 H9 V0 Z" fill="#a8713a"/><path d="M0 -140 Q46 -130 40 -92 Q62 -52 24 -40 H-24 Q-62 -52 -40 -92 Q-46 -130 0 -140 Z" fill="#5cba63"/></g>`;
+  const LAND = `<svg class="sls-land" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 510 V330 L120 210 L230 310 L350 190 L500 330 L640 220 L760 320 L880 210 L1010 320 V510 Z" fill="#b9c8ee"/><path d="M90 238 L120 210 L148 236 L130 246 L118 236 L104 250 Z M318 222 L350 190 L384 222 L362 232 L350 220 L336 236 Z M850 238 L880 210 L910 236 L892 246 L880 234 L866 250 Z" fill="#fff"/>
+    <path d="M-10 510 V380 Q160 310 330 372 T680 368 T1010 360 V510 Z" fill="#a4dd8c"/><g fill="#d9cfe6"><path d="M428 372 V268 H452 V284 H470 V268 H494 V284 H512 V268 H536 V372 Z"/><path d="M404 372 V244 H438 V372 Z M526 372 V244 H560 V372 Z"/></g><path d="M396 246 L421 200 L446 246 Z M518 246 L543 200 L568 246 Z" fill="#ff7a8a"/><path d="M466 372 V334 Q482 312 498 334 V372 Z" fill="#8a5a2b"/><path d="M421 200 V178 L444 186 L421 194 M543 200 V178 L566 186 L543 194" fill="#ffd400"/>
+    <path d="M-10 510 V440 Q240 392 480 432 T1010 420 V510 Z" fill="#86cf6c"/>${tree(300, 440, 0.8)}${tree(620, 436, 0.7)}${tree(950, 440, 0.95)}${tree(30, 452, 0.9)}
+    <g transform="translate(40 92) scale(.8)"><path d="M196 96 Q150 90 150 46 Q152 0 196 -4 Q240 0 242 46 Q242 90 196 96 Z" fill="#ff9a3c"/><path d="M196 96 Q172 60 176 20 Q184 0 196 -4 Q208 0 216 20 Q220 60 196 96 Z" fill="#fff"/><path d="M178 92 L184 118 M214 92 L208 118" /><path d="M180 118 H212 L208 140 H184 Z" fill="#a8713a"/></g></g></svg>`;
   const CSS = `
+  .sls-land { position:absolute; left:0; right:0; bottom:13%; width:100%; height:80%; opacity:.72; pointer-events:none; } .sls-stage.crab .sls-land { display:none; }
   .sls { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .sls-top { flex:none; display:flex; align-items:center; gap:14px; }
   .sls-card { min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
@@ -137,7 +143,7 @@
 
       const stage = document.createElement("div");
       stage.className = "sls-stage";
-      stage.innerHTML = '<div class="sls-cloud" style="left:30%;top:12%"></div><div class="sls-cloud" style="left:68%;top:22%;transform:scale(.7)"></div>';
+      stage.innerHTML = LAND + '<div class="sls-cloud" style="left:30%;top:12%"></div><div class="sls-cloud" style="left:68%;top:22%;transform:scale(.7)"></div>';
       const ground = document.createElement("div"); ground.className = "sls-ground";
       const NS = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "sls-svg");

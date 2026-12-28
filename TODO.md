@@ -26,6 +26,9 @@ Tick one off once you've said how it is.
 - [ ] **Post Office and Recycling Robot:** do they still feel clear with the busier scenes? Is it easy to see where the parcel or junk goes?
 - [ ] **Flying Kites:** are the big kites easier to read while they bob about?
 - [ ] **The 13 touch-ups of batch 3** (Lunch Lady, Party Cake, Ninja Rooftops, Alien Twins, Gem Miner, Ice Sculptor, Beam Knight, Penguin Slide, Egg Catcher, Cartoon Saw, Glove Hunt, Chicken Flap, Dolphin Dive): anything too busy, or hard to read?
+- [ ] **Copy Me, Stop the Spinner, Peel Away** (batch 4, new scenes): do they look good? Is the quiz show host funny, or a distraction?
+- [ ] **Statue, Laser Spy, Box Sneak** (batch 4, new scenes, you're bigger in all three): still fair? Is it too easy to touch a laser now? Can you see the lights well enough in the brighter yard?
+- [ ] **Rail Grind, Sling Smash, Snake Snack, Jungle Run, Light Up the Night** (batch 4 touch-ups): anything too busy? Do Rail Grind and Jungle Run still run smoothly on the iPad?
 - [ ] **Ninja Rooftops, Penguin Slide, Egg Catcher:** you, the lanterns, the fish and the eggs are bigger: are they easier, or too easy?
 - [ ] **Ninja Rooftops, Penguin Slide, Chicken Flap, Dolphin Dive:** is the scenery sliding past smooth on the iPad?
 - [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
@@ -195,6 +198,19 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-28) Glove Hunt: bare snow. Pine trees, a snowman
       - [x] (2026-12-28) Chicken Flap, Dolphin Dive: a little more to fly or swim past
     - **Fine:** Crab Kaiju (laser-rescue), Dragon Quest, Go-Kart Race, Space Blitz, Sneaky Thief, Spider Swing
-  - [ ] Batch 4: made 2-14 Dec (11): Copy Me, Peel Away, Statue, Stop Spinner, Box Sneak, Laser Spy, Jungle Run, Rail Grind, Sling Smash, Snake Snack, Light Up Night
+  - [x] Batch 4: made 2-14 Dec (11), looked at and done 2026-12-28 (screenshots at iPad and phone size). Worst first:
+    - **Redraw:**
+      - [x] (2026-12-28) Copy Me: a small Echo on plain stripes. An echo cave with crystals and bats, everything bigger
+      - [x] (2026-12-28) Stop the Spinner: a wheel on plain stripes. A TV quiz show with a silly host
+      - [x] (2026-12-28) Peel Away: small bananas, a monkey that was only a head. A banana farm, big bananas, a whole monkey
+      - [x] (2026-12-28) Statue: an empty brown hall. A museum; bigger guard, snacks and you; long words fit their cards
+      - [x] (2026-12-28) Laser Spy: an empty dark hall, the spy's shades beside his eyes (a bug). A vault with a sleeping guard, a bigger spy
+      - [x] (2026-12-28) Box Sneak: nearly all black. A moonlit yard you can see, a bigger box and doors
+    - **Small touch-up:**
+      - [x] (2026-12-28) Rail Grind: fans, cones and chalk drawings roll past
+      - [x] (2026-12-28) Sling Smash: mountains, a castle, trees, a balloon
+      - [x] (2026-12-28) Snake Snack: a garden (flower beds, a path, a pond, a picnic)
+      - [x] (2026-12-28) Jungle Run: palms, leafy bushes, eyes in the hedge, a volcano
+      - [x] (2026-12-28) Light Up the Night: real windows on the other buildings, a lamp, a cat, a car
   - [ ] Batch 5: a quick look at the newer 46 (made since 21 Dec)
   - Skipped, already redone or decided: Cowboy Shoot (saloon), Pumpkin Carver, Trace Monster (leave as it is), Wire Cut (reworked several times, you say it's fine now)

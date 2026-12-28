@@ -22,7 +22,17 @@
   };
   const GOAL = 5, STUN = 1000;
 
+  // Along the sides (2026-12-28): skaters watching, cones, plants, a boombox; they roll past with the ground
+  const fan = (c, hat, arm) => `<svg viewBox="0 0 100 100"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M16 60 L4 ${arm} M84 60 L96 ${arm}" stroke-width="10"/><rect x="16" y="22" width="68" height="70" rx="30" fill="${c}"/><path d="M14 40 Q16 8 50 8 Q84 8 86 40 Z" fill="${hat}"/><path d="M10 40 H92" stroke-width="8"/><circle cx="37" cy="56" r="12" fill="#fff"/><circle cx="64" cy="55" r="10" fill="#fff"/><circle cx="39" cy="58" r="5" fill="#111"/><circle cx="62" cy="57" r="4" fill="#111"/><path d="M36 74 Q50 88 66 74 Z" fill="#5a0f1e"/></g></svg>`;
+  const THINGS = [
+    fan("#7ed957", "#e8173c", 30), '<svg viewBox="0 0 100 100"><g stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M10 84 H90 V94 H10 Z" fill="#e8641a"/><path d="M24 84 L42 14 H58 L76 84 Z" fill="#ff8a1f"/><path d="M34 46 H66 L70 62 H30 Z" fill="#fff"/></g></svg>',
+    fan("#b04dff", "#ffd400", 84), '<svg viewBox="0 0 100 100"><g stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M28 28 Q28 10 50 10 Q72 10 72 28" fill="none"/><rect x="6" y="28" width="88" height="54" rx="8" fill="#3d4f8c"/><circle cx="27" cy="58" r="15" fill="#ffd400"/><circle cx="73" cy="58" r="15" fill="#ffd400"/><circle cx="27" cy="58" r="6" fill="#111"/><circle cx="73" cy="58" r="6" fill="#111"/><path d="M42 40 H58 V50 H42 Z" fill="#fff"/></g></svg>',
+    fan("#2fc4ff", "#ff7ac0", 30), '<svg viewBox="0 0 100 100"><g stroke="#111" stroke-width="5" stroke-linejoin="round"><circle cx="34" cy="40" r="22" fill="#46c25c"/><circle cx="64" cy="36" r="24" fill="#2f9e44"/><circle cx="50" cy="24" r="18" fill="#5fdc77"/><path d="M22 56 H78 L70 94 H30 Z" fill="#c8623a"/></g></svg>',
+  ];
+  const CHALK = ['<path d="M50 8 L62 38 L94 40 L69 60 L78 92 L50 74 L22 92 L31 60 L6 40 L38 38 Z"/>', '<circle cx="50" cy="50" r="40"/><path d="M36 34 v12 M64 34 v12 M28 60 Q50 84 72 60"/>', '<path d="M50 10 V90 M50 10 L22 42 M50 10 L78 42"/>'];
   const CSS = `
+  .rgd-side { position:absolute; top:0; width:12%; aspect-ratio:1; pointer-events:none; will-change:transform; } .rgd-side.l { left:1.5%; } .rgd-side.r { right:1.5%; } .rgd-side svg { display:block; width:100%; height:100%; }
+  .rgd-chalk { position:absolute; top:0; width:11%; aspect-ratio:1; margin-left:-5.5%; pointer-events:none; opacity:.55; will-change:transform; } .rgd-chalk svg { display:block; width:100%; height:100%; fill:none; stroke-width:7; stroke-linejoin:round; stroke-linecap:round; }
   .rgd { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .rgd-top { flex:none; display:flex; align-items:center; gap:10px; }
   .rgd-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -128,6 +138,8 @@
       const park = document.createElement("div");
       park.className = "rgd-park";
       park.innerHTML = '<div class="rgd-ground"></div><div class="rgd-edge l"></div><div class="rgd-edge r"></div>' +
+        CHALK.map((c, i) => `<div class="rgd-chalk" style="left:${i % 2 ? 63 : 37}%"><svg viewBox="0 0 100 100" stroke="${["#fff36b", "#8fe3ff", "#ffb3d9"][i]}">${c}</svg></div>`).join("") +
+        THINGS.map((t, i) => `<div class="rgd-side ${i % 2 ? "r" : "l"}">${t}</div>`).join("") +
         [0, 1, 2].map(() => '<div class="rgd-posts"></div><div class="rgd-rail"></div>').join("");
       const bd = document.createElement("div");
       bd.className = "rgd-bd";
@@ -140,6 +152,8 @@
       ctx.root.appendChild(wrap);
       const hitPips = pips.children;
       const rails = park.querySelectorAll(".rgd-rail"), posts = park.querySelectorAll(".rgd-posts");
+      const sides = [...park.querySelectorAll(".rgd-side")], chalks = [...park.querySelectorAll(".rgd-chalk")];
+      const roll = (list, off) => { const sz = W * 0.12, span = H + sz * 2; list.forEach((e, i) => { e.style.transform = `translate3d(0, ${(((i + off) * span) / list.length + scroll) % span - sz * 1.5}px, 0)`; }); };
       const ground = park.querySelector(".rgd-ground"), edges = park.querySelectorAll(".rgd-edge");
 
       let W = 0, H = 0, bz = 80, tz = 70, by = 0, railX = [0, 0, 0];
@@ -210,6 +224,7 @@
         if (started && !done && !stunned && now >= nextAt) { wave(); nextAt = now + gap * 1000; }
         if (started && !done) scroll += v * dt;
         ground.style.backgroundPositionY = `${scroll}px, ${20 + scroll}px, ${scroll % 600}px`;
+        roll(sides, 0); roll(chalks, 0.4);
         edges.forEach((e) => { e.style.backgroundPositionY = `${scroll}px`; });
         posts.forEach((p) => { p.style.backgroundPositionY = `${scroll}px`; });
         const want = railX[rail];

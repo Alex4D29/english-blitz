@@ -42,7 +42,8 @@
   .lun-ground { position:absolute; left:0; right:0; bottom:0; height:7%; background:#263238; border-top:4px solid #111; z-index:2; }
   /* Little buildings either side (dark, a few windows lit) */
   .lun-bg { position:absolute; bottom:7%; width:var(--bw); background:#283593; border:4px solid #111; border-bottom:0; z-index:1;
-    background-image:radial-gradient(circle, var(--lit, #1a1f4d) 0 34%, transparent 36%); background-size:calc(var(--bw) / 3) 26px; background-position:center 8px; }
+    background:linear-gradient(90deg, #3a48b5 24%, transparent 24% 76%, #3a48b5 76%) 0 0/33.34% 40px, linear-gradient(#3a48b5 26%, transparent 26% 80%, #3a48b5 80%) 0 0/100% 40px, var(--lit, #1a1f4d); }
+  .lun-street { position:absolute; bottom:1.5%; height:25%; z-index:4; pointer-events:none; } .lun-street.l { left:3%; } .lun-street.r { right:3%; height:16%; } .lun-sky.slim .lun-street { display:none; }
   .lun-sky.party .lun-bg { --lit:#ffe36e; }
   /* The moon (tap to hear it again) */
   .lun-moon { position:absolute; left:10px; top:10px; width:var(--mz); height:var(--mz); border-radius:50%; background:radial-gradient(circle at 38% 35%, #fffde7, #ffe082 70%); border:4px solid #111;
@@ -139,7 +140,9 @@
       sky.className = "lun-sky";
       sky.innerHTML = [...Array(22)].map((_, k) => `<i class="lun-star" style="left:${(k * 37 + 11) % 100}%;top:${(k * 23 + 7) % 55}%;animation-delay:${(k % 7) * 0.2}s"></i>`).join("")
         + [[2, 0.18, 0.42], [20, 0.12, 0.3], [70, 0.14, 0.36], [84, 0.15, 0.5]].map(([l, w, h]) => `<div class="lun-bg" style="left:${l}%;--bw:${w * 100}%;height:${h * 100}%"></div>`).join("")
-        + '<div class="lun-ground"></div>';
+        + '<div class="lun-ground"></div>'
+        + '<svg class="lun-street l" viewBox="0 0 200 200" aria-hidden="true"><path d="M44 44 L4 196 H112 Z" fill="#ffe36e" opacity=".22"/><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M100 196 V30 Q98 12 76 14 H56" fill="none" stroke-width="13"/><path d="M100 196 V30 Q98 12 76 14 H56" fill="none" stroke="#90a4ae" stroke-width="5"/><path d="M34 34 Q34 12 56 10 Q78 12 78 34 Z" fill="#ffe36e"/><path d="M140 196 Q132 140 164 138 Q194 142 186 196 Z" fill="#ff9a3c"/><path d="M142 118 L140 90 L156 102 H172 L188 90 L186 118 Q186 146 164 146 Q142 146 142 118 Z" fill="#ff9a3c"/><path d="M186 190 Q206 180 194 158" fill="none"/><circle cx="155" cy="118" r="8" fill="#fff"/><circle cx="174" cy="117" r="7" fill="#fff"/><circle cx="156" cy="116" r="4" fill="#111"/><circle cx="173" cy="115" r="3" fill="#111"/></g></svg>'
+        + '<svg class="lun-street r" viewBox="0 0 260 130" aria-hidden="true"><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 104 V70 Q12 54 46 52 L72 16 H166 L200 52 Q248 54 250 78 V104 Z" fill="#e8455a"/><path d="M62 52 L82 26 H116 V52 Z M128 52 V26 H160 L182 52 Z" fill="#8fd3ff"/><circle cx="64" cy="104" r="21" fill="#222"/><circle cx="198" cy="104" r="21" fill="#222"/><circle cx="64" cy="104" r="8" fill="#ddd"/><circle cx="198" cy="104" r="8" fill="#ddd"/><circle cx="20" cy="76" r="9" fill="#ffe36e"/></g></svg>';
       const moon = document.createElement("div");
       moon.className = "lun-moon";
       moon.setAttribute("role", "button");
@@ -168,7 +171,7 @@
 
       let W = 0, H = 0, wz = 60;
       function layout() {
-        W = sky.clientWidth; H = sky.clientHeight;
+        W = sky.clientWidth; H = sky.clientHeight; sky.classList.toggle("slim", W < 640);
         const th = H * 0.76, tw = Math.min(W * 0.66, th * 1.0);
         const gap = Math.max(6, tw * 0.05);
         wz = Math.min((tw - gap * (COLS + 1)) / COLS, (th - gap * (ROWS + 1.2)) / ROWS);

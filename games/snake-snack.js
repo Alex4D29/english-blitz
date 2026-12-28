@@ -24,7 +24,13 @@
     yum: ["GULP!", "YUM!", "SLURP!", "MUNCH!", "BURP!"], bleh: "BLEH!", ouch: "OUCH!", win: "SUPER SNAKE!", eagle: "BYE BYE!",
   };
   const NEED = 5, MISSES = 2, BEAT_MS = 800;
+  const bed = (x, y, f) => `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-10 -10 H168 Q176 44 124 58 Q92 108 38 104 Q30 150 -10 150 Z" fill="#a87a4c"/>${[[24, 24, "#ff7ac0"], [66, 26, "#ffd400"], [108, 20, "#ff6b5a"], [28, 68, "#fff"], [72, 62, "#c77dff"], [16, 110, "#ffd400"], [142, 18, "#fff"]].map(([a, b, c]) => `<g transform="translate(${a} ${b})" stroke-width="3"><g fill="${c}"><circle cy="-10" r="8"/><circle cx="10" cy="-2" r="8"/><circle cx="6" cy="9" r="8"/><circle cx="-6" cy="9" r="8"/><circle cx="-10" cy="-2" r="8"/></g><circle r="6" fill="#ffb000"/></g>`).join("")}</g>`;
+  const GARDEN = `<svg class="snk-garden" viewBox="0 0 900 620" preserveAspectRatio="none" aria-hidden="true"><path d="M430 -10 Q400 130 470 250 T440 630 H540 Q580 470 560 330 T530 -10 Z" fill="#e6d3a0" opacity=".75"/><g fill="#cdb67d" opacity=".8"><ellipse cx="486" cy="60" rx="32" ry="17"/><ellipse cx="478" cy="160" rx="30" ry="16"/><ellipse cx="520" cy="262" rx="32" ry="17"/><ellipse cx="514" cy="372" rx="31" ry="17"/><ellipse cx="500" cy="480" rx="32" ry="17"/><ellipse cx="490" cy="580" rx="32" ry="17"/></g>
+    <g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${bed(0, 0, 1)}${bed(900, 0, -1)}
+    <path d="M-10 500 Q80 470 140 520 Q190 570 160 630 H-10 Z" fill="#7fd0f0"/><path d="M24 556 h44 M70 590 h50" stroke="#fff" fill="none"/><path d="M96 540 a20 13 0 1 0 22 -8 l-8 11 Z" fill="#46c25c"/>
+    <path d="M740 630 L770 506 L910 490 V630 Z" fill="#fff"/><path d="M763 534 L910 520 M755 566 L910 556 M748 598 L910 592 M806 502 L784 630 M842 498 L832 630 M878 494 L876 630" stroke="#ff7a8a" stroke-width="9"/><path d="M740 630 L770 506 L910 490" fill="none"/><path d="M814 588 Q814 552 846 552 Q880 552 880 588 Z" fill="#c98a45"/><path d="M822 560 Q846 520 872 560" fill="none"/></g></svg>`;
   const CSS = `
+  .snk-garden { position:absolute; inset:0; width:100%; height:100%; opacity:.8; pointer-events:none; }
   .snk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0 6px; }
   .snk-top { flex:none; display:flex; align-items:center; gap:12px; min-height:60px; }
   .snk-card { min-width:84px; padding:2px 14px; background:#fff; color:#111; border:5px solid #111; border-radius:14px; box-shadow:0 5px 0 #111; font-size:40px; line-height:1.2; text-align:center; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
@@ -143,10 +149,11 @@
       top.append(card, pips);
       const scene = document.createElement("div");
       scene.className = "snk-scene";
-      ["🌼", "🍄", "🌷", "🪨", "🌱", "🌼"].forEach((d, i) => {
+      scene.innerHTML = GARDEN;
+      ["🍄", "🌷", "🌱"].forEach((d, i) => {
         const e = document.createElement("div");
         e.className = "snk-deco"; e.textContent = d;
-        e.style.left = `${[6, 88, 46, 18, 70, 92][i]}%`; e.style.top = `${[8, 12, 86, 74, 40, 80][i]}%`;
+        e.style.left = `${[24, 34, 74][i]}%`; e.style.top = `${[38, 82, 44][i]}%`;
         scene.appendChild(e);
       });
       const svg = document.createElementNS(SVGNS, "svg");

@@ -23,7 +23,18 @@
     zap: "ZAP!", yay: "YAY!", ew: "EW!", wait: "WAIT!",
   };
   const MISSES = 3;
+  // The vault (2026-12-28): a guard asleep in his chair (a ZAP wakes him up for a moment), a heap of gold, pipes on the wall
+  const GUARD = `<svg class="lsr-prop l" viewBox="0 0 220 240" aria-hidden="true"><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M34 226 V150 M178 226 V150" stroke-width="16"/><path d="M22 80 Q20 50 44 50 H60 V200 H30 Z" fill="#8a5a2b"/><path d="M26 160 H190 V196 H26 Z" fill="#a86a30"/><path d="M58 176 Q46 88 108 86 Q170 90 160 176 Z" fill="#3f74d9"/><path d="M80 174 Q90 206 78 226 M136 174 Q142 204 134 226" fill="none" stroke-width="28"/><path d="M80 174 Q90 206 78 226 M136 174 Q142 204 134 226" fill="none" stroke="#1b2a6b" stroke-width="16"/>
+    <g class="lsr-ghead"><ellipse cx="112" cy="78" rx="52" ry="46" fill="#ffb27a"/><path d="M60 58 Q64 14 112 14 Q160 14 164 58 Z" fill="#1b2a6b"/><path d="M52 60 Q112 44 176 62 Q112 74 52 60 Z" fill="#111"/><circle cx="112" cy="34" r="9" fill="#ffd400"/><g class="lsr-shut"><path d="M78 82 q12 10 24 0 M122 82 q12 10 24 0" fill="none"/><ellipse cx="114" cy="110" rx="9" ry="7" fill="#5a0f1e"/></g><g class="lsr-awake"><circle cx="90" cy="82" r="16" fill="#fff"/><circle cx="134" cy="82" r="14" fill="#fff"/><circle cx="92" cy="82" r="5" fill="#111"/><circle cx="133" cy="82" r="4" fill="#111"/><ellipse cx="113" cy="110" rx="13" ry="12" fill="#5a0f1e"/></g></g><g class="lsr-zzz" fill="#9fe8ff" stroke-width="3" font-family="Arial Black, sans-serif" font-weight="900" paint-order="stroke"><text x="168" y="44" font-size="34">Z</text><text x="192" y="18" font-size="24">z</text></g></g></svg>`;
+  const bar = (x, y) => `<path d="M${x} ${y} l10 -22 h44 l10 22 Z" fill="#ffd400"/><path d="M${x + 14} ${y - 15} h28" stroke="#fff3a0" stroke-width="4"/>`;
+  const GOLD = `<svg class="lsr-prop r" viewBox="0 0 280 200" aria-hidden="true"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${[[20, 180], [90, 180], [160, 180], [55, 154], [125, 154], [90, 128]].map(([x, y]) => bar(x, y)).join("")}<path d="M206 186 Q196 128 226 114 L218 94 H258 L250 114 Q282 128 270 186 Z" fill="#c99a5c"/><path d="M222 114 H254" stroke="#7a4a20" stroke-width="7"/><text x="238" y="164" font-size="42" font-family="Arial Black, sans-serif" font-weight="900" text-anchor="middle" fill="#111" stroke="none">$</text><path d="M112 100 L98 82 L108 68 H136 L146 82 L122 106 Z" fill="#7ef0ff"/><path d="M98 82 H146 M112 82 L122 104 L132 82" fill="none" stroke-width="3"/></g></svg>`;
   const CSS = `
+  .lsr-prop { position:absolute; pointer-events:none; height:27%; top:47%; z-index:1; } .lsr-prop.l { left:3%; } .lsr-prop.r { right:3%; height:21%; top:52%; }
+  .lsr-hall.slim .lsr-prop { display:none; }
+  .lsr-awake { opacity:0; } .lsr-hall.alarm .lsr-awake { opacity:1; } .lsr-hall.alarm :is(.lsr-shut, .lsr-zzz) { opacity:0; }
+  .lsr-hall.alarm .lsr-ghead { transform:translateY(-14px); }
+  .lsr-zzz { animation:lsr-zzz 1.6s steps(3) infinite alternate; } @keyframes lsr-zzz { from { transform:translate(-6px, 8px); } to { transform:translate(4px, -4px); } }
+  .lsr-pipe { position:absolute; left:0; right:0; top:3%; height:12px; background:#8a97b5; border:4px solid #111; border-width:4px 0; }
   .lsr { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0 6px; touch-action:none; user-select:none; }
   .lsr-top { flex:none; display:flex; align-items:center; gap:12px; min-height:60px; }
   .lsr-card { min-width:84px; padding:2px 14px; background:#fff; color:#111; border:5px solid #111; border-radius:14px; box-shadow:0 5px 0 #111; font-size:40px; line-height:1.2; text-align:center; cursor:pointer; white-space:nowrap; }
@@ -31,9 +42,9 @@
   .lsr-pip { width:22px; height:22px; border:3px solid #111; border-radius:50%; background:#fff; }
   .lsr-pip.miss { background:#444; display:flex; align-items:center; justify-content:center; } .lsr-pip.miss::after { content:"✕"; color:#fff; font-weight:900; font-size:12px; }
   .lsr-hall { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(#3b4a6b 0 30%, #1d2540 30% 100%); }
+    background:linear-gradient(#111 0 0) 0 30%/100% 5px no-repeat, repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 4px, transparent 4px 90px) 0 0/100% 30% no-repeat, linear-gradient(#5a6fa3 0 30%, #2f3d6e 30%, #3d4f8c 100%); }
   .lsr-hall::after { content:""; position:absolute; left:0; right:0; top:30%; bottom:0; pointer-events:none;
-    background:repeating-linear-gradient(90deg, transparent 0 58px, rgba(255,255,255,.06) 58px 60px), repeating-linear-gradient(0deg, transparent 0 58px, rgba(255,255,255,.06) 58px 60px); }
+    background:repeating-linear-gradient(90deg, transparent 0 58px, rgba(255,255,255,.1) 58px 61px), repeating-linear-gradient(0deg, transparent 0 58px, rgba(255,255,255,.1) 58px 61px); }
   .lsr-doors { position:absolute; left:0; right:0; top:0; height:30%; z-index:3; display:flex; justify-content:space-around; align-items:flex-end; }
   .lsr-door { position:relative; width:var(--dw); height:92%; background:linear-gradient(90deg, #9aa7bd, #d6dde9 50%, #9aa7bd); border:5px solid #111; border-bottom:none; border-radius:14px 14px 0 0;
     display:flex; align-items:center; justify-content:center; transform-origin:0 50%; transition:transform .5s ease-in; }
@@ -133,13 +144,14 @@
       });
       const me = document.createElement("div");
       me.className = "lsr-me";
-      const mascot = window.Mascot ? window.Mascot.el(84) : document.createElement("div");
+      const mascot = window.Mascot ? window.Mascot.el("var(--pz)") : document.createElement("div");
       const shades = document.createElement("div");
       shades.className = "lsr-shades";
       shades.innerHTML = "<i></i><i></i>";
       me.append(mascot, shades);
       const fx = document.createElement("div");
       fx.className = "lsr-fx";
+      hall.innerHTML = '<div class="lsr-pipe"></div>' + GUARD + GOLD;
       hall.append(doorRow, ...lasers.map((l) => l.el), me, fx);
       wrap.append(top, hall);
       ctx.root.appendChild(wrap);
@@ -151,8 +163,9 @@
       function doorX(i) { return W * ((i + 0.5) / N); }
       function layout() {
         W = hall.clientWidth; H = hall.clientHeight;
-        mz = Math.max(38, Math.min(W * 0.13, H * 0.095, 62));
-        hall.style.setProperty("--mz", `${mz}px`);
+        mz = K > 2 ? Math.max(42, Math.min(W * 0.15, H * 0.115, 78)) : Math.max(48, Math.min(W * 0.17, H * 0.15, 100));
+        hall.classList.toggle("slim", W < 640);
+        hall.style.setProperty("--mz", `${mz}px`); hall.style.setProperty("--pz", `${mz}px`);   // (--pz for the mascot: it sets its own --mz)
         // Big doors, and the answers as big as fits inside them (measured, so "yellow" never sticks out of its door).
         const dw = Math.max(46, Math.min(W / N - 10, H * 0.42, 280)), signs = doors.map((s) => s.el.querySelector("b"));
         hall.style.setProperty("--dw", `${dw}px`); hall.style.setProperty("--fs", "40px");
@@ -166,7 +179,7 @@
       }
       function place() { me.style.transform = `translate(${pos.x}px, ${pos.y}px)`; }
       const upSpeed = () => H * 0.62 * 0.24 * pace * (ctx.demo ? 1.6 : 1);
-      const reachY = () => mz * 0.32 + 7;      // how close (in y) the spy's body can be to a beam before it touches
+      const reachY = () => mz * 0.28 + 6;      // how close (in y) the spy's body can be to a beam before it touches
 
       // ---------- Laser rhythm: off → warn (flicker) → on → off ----------
       const offMs = () => (1500 + Math.random() * 900) / pace, warnMs = () => 750 / pace, onMs = () => (1300 + Math.random() * 700) / pace;
@@ -249,6 +262,7 @@
         sweep(1400, 90, 0.35, "sawtooth", 0.1);
         const f = document.createElement("div"); f.className = "lsr-flash"; fx.appendChild(f); ctx.later(() => f.remove(), 400);
         me.animate([{ translate: "0 0" }, { translate: "-6px 0" }, { translate: "6px 0" }, { translate: "0 0" }], { duration: 120, iterations: 3 });
+        hall.classList.add("alarm"); ctx.later(() => hall.classList.remove("alarm"), 1300);
         word(TEXT.zap, "bad");
         miss();
         ctx.later(reset, 800);

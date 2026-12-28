@@ -36,9 +36,32 @@
   const LETTER_SAY = { a: "Ay", e: "Ee", i: "Eye", o: "Oh", u: "You" };
   const ALPHA = "abcdefghijklmnopqrstuvwxyz".split("");
 
+  // Echo's cave (2026-12-28): stalactites, glowing crystals, a little lake, three bats who listen (and dance when you win)
+  const BAT = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="cpy-bat"><path d="M-8 -34 V-20 M8 -34 V-20" fill="none"/><path d="M-20 -14 Q-52 -20 -50 34 Q-36 20 -22 34 Z M20 -14 Q52 -20 50 34 Q36 20 22 34 Z" fill="${c}"/><ellipse cy="10" rx="25" ry="31" fill="${c}"/><path d="M-20 32 L-22 56 L-4 40 Z M20 32 L22 56 L4 40 Z" fill="${c}"/><circle cx="-10" cy="20" r="10" fill="#fff"/><circle cx="11" cy="19" r="8" fill="#fff"/><circle cx="-9" cy="22" r="4" fill="#111"/><circle cx="11" cy="21" r="3.5" fill="#111"/><path d="M-9 3 Q0 -7 9 3 Z" fill="#5a0f1e"/></g></g>`;
+  const GEM = (x, y, s, c, d) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 0 L-58 -62 L-38 -92 L-20 -60 L-18 0 Z" fill="${d}"/><path d="M18 0 L22 -50 L42 -74 L58 -46 L48 0 Z" fill="${d}"/><path d="M-26 0 L-30 -104 L0 -146 L30 -104 L26 0 Z" fill="${c}"/><path d="M0 -146 L-6 -100 L-6 0 M-30 -104 L-6 -100 L30 -104" fill="none" stroke-width="3"/></g>`;
+  const CAVE = `<div class="cpy-cave"><svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0 H1000 V640 H0 Z" fill="#5a4694"/><path d="M90 640 Q40 90 500 70 Q960 90 910 640 Z" fill="#6f5ab0"/><path d="M190 640 Q170 170 500 150 Q830 170 810 640 Z" fill="#8370c6"/>
+    <g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 452 Q120 424 260 446 T560 440 T1010 450 V650 H-10 Z" fill="#8f7a62"/>
+    <path d="M-10 -10 H1010 V52 L960 60 L930 150 L896 56 L820 48 L790 104 L764 46 L640 38 L610 84 L588 36 L420 36 L396 92 L370 40 L250 46 L220 128 L188 50 L110 58 L76 176 L40 62 L-10 60 Z" fill="#3f2f6e"/>
+    ${GEM(76, 470, 1.15, "#7ef0ff", "#3cc4e6")}${GEM(930, 474, 1.25, "#ff9be0", "#e667bd")}${GEM(206, 446, 0.55, "#ffe066", "#f0b429")}${GEM(806, 446, 0.6, "#8dff9a", "#3fcf62")}
+    <path d="M20 640 Q20 580 70 582 Q90 556 130 578 Q176 580 172 640 Z M830 640 Q836 584 880 590 Q920 560 950 592 Q1000 590 996 640 Z" fill="#6d5b48"/>
+    ${BAT(48, 92, 0.85, "#c04dd9")}${BAT(424, 62, 0.8, "#ff8a1f")}${BAT(938, 80, 0.95, "#ff5a8a")}</g></svg></div>`;
+
   const CSS = `
-  .cpy { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 8px 8px; }
-  .cpy-top { flex:1 1 0; min-height:0; width:100%; max-width:600px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .cpy-cave svg { display:block; width:100%; height:100%; }
+  .cpy-cave { position:absolute; inset:4px 0; overflow:hidden; box-sizing:border-box; border:5px solid #111; border-radius:16px; }
+  .cpy > :not(.cpy-cave):not(.cpy-fx) { position:relative; z-index:1; }
+  .cpy-bat { transform-box:fill-box; transform-origin:50% 0; }
+  .cpy-cave.yay .cpy-bat { animation:cpy-bat .3s steps(3) 8 alternate; }
+  @keyframes cpy-bat { from { transform:rotate(-14deg); } to { transform:rotate(14deg) scale(1.15); } }
+  .cpy-rock { position:absolute; left:-12%; right:-12%; top:92%; height:24%; background:#8f7a62; border:5px solid #111; border-radius:48% 52% 24% 26% / 70% 70% 30% 30%; box-shadow:inset 0 -10px 0 rgba(0,0,0,.18); }
+  .cpy-rock::after { content:""; position:absolute; left:16%; right:16%; top:100%; height:110%; background:#6d5b48; border:5px solid #111; border-top:none; clip-path:polygon(0 0, 100% 0, 86% 100%, 14% 100%); }
+  .cpy-foot { position:absolute; top:90%; width:26%; height:12%; background:#2ec4b6; border:5px solid #111; border-radius:50% 50% 40% 40%; z-index:1; } .cpy-foot.l { left:20%; } .cpy-foot.r { right:20%; }
+  .cpy-belly { position:absolute; left:30%; right:30%; top:74%; bottom:5%; background:#a8f0e4; border-radius:50%; }
+  .cpy-cheek { position:absolute; top:57%; width:11%; height:7%; background:#ff9ec4; border-radius:50%; } .cpy-cheek.l { left:21%; } .cpy-cheek.r { right:21%; }
+  .cpy-hand { position:absolute; top:52%; width:15%; height:26%; background:#2ec4b6; border:5px solid #111; border-radius:50%; z-index:3; transition:transform .2s; } .cpy-hand.l { left:4%; transform:rotate(24deg); } .cpy-hand.r { right:4%; transform:rotate(-24deg); }
+  .cpy-echo.talk .cpy-hand.r { transform:rotate(-70deg) translate(10%, -20%); } .cpy-echo.hop .cpy-hand { transform:translateY(-70%); }
+  .cpy { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 14px 20px; }
+  .cpy-top { flex:1 1 0; min-height:0; width:100%; max-width:900px; display:flex; align-items:center; justify-content:center; gap:calc(var(--ez) * .1 + 24px); }
   .cpy-echo { position:relative; flex:none; width:var(--ez); height:var(--ez); cursor:pointer; touch-action:manipulation; }
   .cpy-echo.talk { animation:cpy-talk .28s ease-in-out infinite alternate; }
   .cpy-echo.hop { animation:cpy-hop .4s cubic-bezier(.2,1.6,.4,1) 3; }
@@ -53,10 +76,10 @@
   .cpy-echo.talk .cpy-mouth { height:20%; }
   .cpy-echo.sad .cpy-mouth { border-radius:99px 99px 0 0; height:8%; }
   .cpy-echo.sad .cpy-eye i { animation:none; left:36%; top:48%; }
-  .cpy-cloud { position:relative; flex:1 1 0; min-width:0; max-width:340px; min-height:var(--cz); padding:6px 10px; background:#fff; color:#111; border:5px solid #111; border-radius:28px; box-shadow:0 6px 0 #111;
+  .cpy-cloud { position:relative; flex:1 1 0; min-width:0; max-width:460px; min-height:var(--cz); padding:6px 10px; background:#fff; color:#111; border:5px solid #111; border-radius:28px; box-shadow:0 6px 0 #111;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
-  .cpy-cloud::before { content:""; position:absolute; left:-20px; top:50%; margin-top:-10px; width:0; height:0; border:10px solid transparent; border-right:16px solid #111; }
-  .cpy-cloud::after { content:""; position:absolute; left:-10px; top:50%; margin-top:-7px; width:0; height:0; border:7px solid transparent; border-right:12px solid #fff; }
+  .cpy-cloud::before { content:""; position:absolute; left:-29px; top:46%; margin-top:-19px; width:0; height:0; border:19px solid transparent; border-right:26px solid #111; border-left:0; }
+  .cpy-cloud::after { content:""; position:absolute; left:-18px; top:46%; margin-top:-13px; width:0; height:0; border:13px solid transparent; border-right:20px solid #fff; border-left:0; }
   .cpy-item { font-size:calc(var(--cz) * .5); line-height:1.1; white-space:nowrap; }
   .cpy-item.pop { animation:cpy-pop .35s cubic-bezier(.2,1.8,.4,1); }
   .cpy-pic { font-size:calc(var(--cz) * .26); line-height:1; min-height:calc(var(--cz) * .26); }
@@ -65,11 +88,11 @@
   .cpy-pip { width:20px; height:20px; border:3px solid #111; border-radius:50%; background:#fff; font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center; }
   .cpy-pip.miss { background:#444; } .cpy-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   .cpy-slots { flex:none; display:flex; gap:8px; justify-content:center; min-height:calc(var(--tz) * .8); }
-  .cpy-slot { width:calc(var(--tz) * .8); height:calc(var(--tz) * .8); border:4px dashed #888; border-radius:14px; background:rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center;
+  .cpy-slot { box-sizing:border-box; width:calc(var(--tz) * .8); height:calc(var(--tz) * .8); border:4px dashed #111; border-radius:14px; background:rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center;
     font-size:calc(var(--tz) * .5); line-height:1; color:#111; }
   .cpy-slot.on { border:4px solid #111; background:#fff; animation:cpy-pop .3s cubic-bezier(.2,1.8,.4,1); }
   .cpy-slot.next { border-color:#ff9a3c; }
-  .cpy-tray { flex:none; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; max-width:560px; padding:0 4px; }
+  .cpy-tray { flex:none; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; max-width:820px; padding:0 4px; }
   .cpy-tile { width:var(--tz); height:var(--tz); background:#ffd84d; color:#111; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; padding:0; font:inherit;
     font-size:calc(var(--tz) * .55); line-height:1; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; justify-content:center; }
   .cpy-tile.pic { background:#fff; }
@@ -189,7 +212,7 @@
       top.className = "cpy-top";
       const echo = document.createElement("div");
       echo.className = "cpy-echo";
-      echo.innerHTML = '<div class="cpy-ear l"></div><div class="cpy-ear r"></div><div class="cpy-body"></div>' +
+      echo.innerHTML = '<div class="cpy-rock"></div><div class="cpy-foot l"></div><div class="cpy-foot r"></div><div class="cpy-ear l"></div><div class="cpy-ear r"></div><div class="cpy-body"></div><div class="cpy-belly"></div><div class="cpy-cheek l"></div><div class="cpy-cheek r"></div><div class="cpy-hand l"></div><div class="cpy-hand r"></div>' +
         '<div class="cpy-eye l"><i></i></div><div class="cpy-eye r"><i></i></div><div class="cpy-mouth"></div>';
       const cloud = document.createElement("div");
       cloud.className = "cpy-cloud";
@@ -212,6 +235,8 @@
       trayEl.className = "cpy-tray";
       const fx = document.createElement("div");
       fx.className = "cpy-fx";
+      wrap.innerHTML = CAVE;
+      const cave = wrap.firstChild;
       wrap.append(top, slots, trayEl, fx);
       ctx.root.appendChild(wrap);
 
@@ -231,11 +256,11 @@
       function layout() {
         const w = wrap.clientWidth, h = wrap.clientHeight;
         const n = tiles.length;
-        const tz = Math.max(48, Math.min(92, (w - 24) / Math.min(n, 6) - 12, h * 0.17));
-        const ez = Math.max(70, Math.min(h * 0.4, w * 0.3, 190));
+        const tz = Math.max(48, Math.min(120, (w - 40) / Math.min(n, 6) - 12, h * 0.16));
+        const ez = Math.max(70, Math.min(h * 0.38, w * 0.26, 290));
         wrap.style.setProperty("--tz", `${tz}px`);
         wrap.style.setProperty("--ez", `${ez}px`);
-        wrap.style.setProperty("--cz", `${Math.max(100, Math.min(ez * 1.1, 200))}px`);
+        wrap.style.setProperty("--cz", `${Math.max(100, Math.min(ez * 1.1, 260))}px`);
       }
       layout();
       const ro = new ResizeObserver(layout);
@@ -305,7 +330,7 @@
       }
       function win() {
         done = true;
-        echo.classList.add("hop");
+        echo.classList.add("hop"); if (!reduceMotion) cave.classList.add("yay");
         [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, i * 0.08));
         word(TEXT.done, false);
         ctx.confetti(fx, wrap.clientWidth / 2, wrap.clientHeight * 0.3, { count: 90 });
