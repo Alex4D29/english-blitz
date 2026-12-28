@@ -73,9 +73,9 @@ The rule: ONE giant letter at a time, something silly happening under the finger
   - [x] Samurai Slice (a tap already shows a small SLICE! finger: make it match)
   - [x] Sausage Chop and Rhyme Smoothie (both use `WordKit.slicer`; a tap only says SWIPE! now)
   - [x] Check Shield Breaker: a tap breaks the shield too, so it doesn't need it
-- [ ] **TAP TAP TAP! hint in the other keep-tapping games** (you, 2026-12-26; it is in Sumo Smash): if a child taps once and stops, a finger taps away on the thing (`WordKit.tapHint` in js/wordkit.js).
-  - [ ] Treasure Dig
-  - [ ] Check for others where one thing needs lots of taps
+- [x] **TAP TAP TAP! hint in the other keep-tapping games** (you, 2026-12-26; built 2026-12-28, try it on the iPad; it is in Sumo Smash): if a child taps once and stops, a finger taps away on the thing (`WordKit.tapHint` in js/wordkit.js).
+  - [x] Treasure Dig
+  - [x] Check for others where one thing needs lots of taps: none (Chicken Flap and Dolphin Dive need lots of taps too, but to steer)
 - [x] **4 general games** (you, 2026-12-26: fun themes, no rhyming or spelling): Sushi Train, Sumo Smash, Fire Rescue, Vacuum Monster (built 2026-12-26, try them on the iPad)
 - [ ] **Art for the other Explore places.** Each needs prompts and layout pictures first, then your paintings, then into the game:
   - [ ] Phonics Farm (6 screens)
