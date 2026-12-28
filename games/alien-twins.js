@@ -32,7 +32,17 @@
   const MISSES = 3;
   const SKINS = ["#7dff6a", "#6ad7ff", "#ff8af0", "#ffd84d", "#b28aff", "#ff9a5c", "#6affc8", "#ff6a8a"];
 
+  // The sky (a ringed planet, the Earth) and, on the moon, craters, a rocket and a flag
+  const SPACE = `<svg class="alt-stars" viewBox="0 0 1000 240" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="120" cy="80" r="44" fill="#ff9f6b"/><path d="M84 60 q36 14 72 0 M80 92 q40 16 80 0" fill="none" stroke="#e0703f"/><ellipse cx="120" cy="82" rx="76" ry="16" fill="none" stroke="#ffe066" stroke-width="7" transform="rotate(-14 120 82)"/><circle cx="860" cy="74" r="46" fill="#4db8ff"/><path d="M826 52 q22 -18 34 2 t-16 22 q-18 -4 -18 -24 Z M868 82 q24 -8 30 8 t-22 22 q-14 -12 -8 -30 Z" fill="#6bd36b" stroke-width="3"/></g></svg><svg class="alt-land" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="150" cy="130" rx="70" ry="25.2" fill="#8d93a3" stroke-width="3"/><path d="M94 135.6 Q150 159.4 206 135.6" fill="none" stroke="#d9dde6"/><ellipse cx="480" cy="200" rx="90" ry="32.4" fill="#8d93a3" stroke-width="3"/><path d="M408 207.2 Q480 237.8 552 207.2" fill="none" stroke="#d9dde6"/><ellipse cx="820" cy="150" rx="60" ry="21.599999999999998" fill="#8d93a3" stroke-width="3"/><path d="M772 154.8 Q820 175.2 868 154.8" fill="none" stroke="#d9dde6"/><ellipse cx="250" cy="330" rx="80" ry="28.799999999999997" fill="#8d93a3" stroke-width="3"/><path d="M186 336.4 Q250 363.6 314 336.4" fill="none" stroke="#d9dde6"/><ellipse cx="700" cy="340" rx="100" ry="36" fill="#8d93a3" stroke-width="3"/><path d="M620 348 Q700 382 780 348" fill="none" stroke="#d9dde6"/><ellipse cx="930" cy="290" rx="44" ry="15.84" fill="#8d93a3" stroke-width="3"/><path d="M894.8 293.52 Q930 308.48 965.2 293.52" fill="none" stroke="#d9dde6"/><ellipse cx="30" cy="260" rx="40" ry="14.399999999999999" fill="#8d93a3" stroke-width="3"/><path d="M-2 263.2 Q30 276.8 62 263.2" fill="none" stroke="#d9dde6"/></g></svg>`;
+
+  // Standing on the moon's rim
+  const PROPS = `<svg class="alt-rocket" viewBox="0 0 120 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M30 130 L4 190 H34 Z M90 130 L116 190 H86 Z" fill="#e8173c"/><path d="M60 4 Q104 60 88 176 H32 Q16 60 60 4 Z" fill="#fff"/><path d="M60 4 Q84 32 90 66 H30 Q36 32 60 4 Z" fill="#e8173c"/><circle cx="60" cy="98" r="19" fill="#8fe0ff"/><rect x="44" y="176" width="32" height="16" fill="#555"/></g></svg><svg class="alt-flag" viewBox="0 0 100 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 136 V8" stroke-width="7"/><path d="M20 10 Q46 0 62 12 T96 10 V58 Q74 66 58 58 T20 58 Z" fill="#ffd400"/><circle cx="48" cy="32" r="9" fill="#fff" stroke-width="3"/><circle cx="68" cy="33" r="7" fill="#fff" stroke-width="3"/><circle cx="50" cy="33" r="3.5" fill="#111" stroke="none"/><circle cx="69" cy="34" r="3" fill="#111" stroke="none"/></g></svg>`;
+
   const CSS = `
+  .alt-stars { position:absolute; pointer-events:none; overflow:hidden; left:0; top:0; width:100%; height:calc(var(--my) + 30px); }
+  .alt-land { position:absolute; pointer-events:none; overflow:hidden; left:0; top:calc(var(--my) + 40px); width:100%; height:calc(100% - var(--my) - 40px); }
+  .alt-rocket, .alt-flag { position:absolute; pointer-events:none; overflow:hidden; bottom:calc(100% - var(--my) - 34px); height:calc(var(--my) * .8); overflow:visible; }
+  .alt-rocket { right:3%; } .alt-flag { left:27%; height:calc(var(--my) * .5); }
   .alt { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .alt-top { flex:none; display:flex; gap:12px; align-items:center; min-height:28px; }
   .alt-pips { display:flex; gap:5px; }
@@ -40,7 +50,7 @@
   .alt-pip.on { background:#7dff6a; } .alt-pip.on::after { content:"👯"; }
   .alt-pip.x.on { background:#ff5a6e; } .alt-pip.x.on::after { content:"⚡"; }
   .alt-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none; cursor:pointer;
-    background:radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 46px 40px, radial-gradient(circle at 12% 16%, #6ad7ff 0 5%, #2a7ab0 5.5% 6.5%, transparent 7%), linear-gradient(180deg, #140a3a, #3a1f7a); }
+    background:radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 46px 40px, linear-gradient(180deg, #140a3a, #3a1f7a); }
   /* The moon's surface (from --my down): grey, with craters */
   .alt-moon { position:absolute; left:-10%; right:-10%; top:var(--my); bottom:-10%; border-top:5px solid #111; border-radius:50% 50% 0 0 / 40px 40px 0 0;
     background:radial-gradient(ellipse 34px 14px at 20% 30%, #8d93a3 0 90%, transparent 100%), radial-gradient(ellipse 50px 18px at 70% 55%, #8d93a3 0 90%, transparent 100%),
@@ -151,7 +161,7 @@
       wrap.innerHTML = `<div class="alt-top"><div class="alt-pips hits">${'<span class="alt-pip"></span>'.repeat(N)}</div><div class="alt-pips miss">${'<span class="alt-pip x"></span>'.repeat(MISSES)}</div></div>`;
       const sky = document.createElement("div");
       sky.className = "alt-sky";
-      sky.innerHTML = '<div class="alt-moon"></div><div class="alt-beam"></div>' +
+      sky.innerHTML = SPACE.replace(/<svg class="alt-land"[^]*/, "") + '<div class="alt-moon"></div>' + SPACE.replace(/^[^]*?<\/svg>/, "") + PROPS + '<div class="alt-beam"></div>' +
         '<div class="alt-ufo"><div class="alt-dome"><div class="alt-pilot"></div></div><div class="alt-disc"></div><div class="alt-belly"></div></div>';
       const fx = document.createElement("div");
       fx.className = "alt-fx";
@@ -204,7 +214,7 @@
         const first = !W;
         W = sky.clientWidth; H = sky.clientHeight;
         uz = Math.max(110, Math.min(W * 0.34, H * 0.36, 200));
-        az = Math.max(62, Math.min(H * 0.21, W / (N + 1.6), 104));
+        az = Math.max(62, Math.min(H * 0.26, W / (N + 1.6), 150));
         my = ufoTop() + uz * 0.62;
         if (alien) {   // you stand on the moon's rim at the top left
           mz = Math.min(az * 1.25, uz * 0.75);

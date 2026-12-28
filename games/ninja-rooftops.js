@@ -26,7 +26,15 @@
   };
   const GOAL = 4, MISSES = 3;
 
+  // The rooftops of the town, sliding by behind you (one tile), and the castle under the moon, which stays put
+  const TOWN = `<svg class="nin-tile" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 120 V250 H206 V120 Z" fill="#3b2c6e"/><path d="M14 126 Q40 120 75.6 80 H174.4 Q210 120 236 126 Z" fill="#5a3f9a"/><rect x="87" y="144" width="26" height="30" fill="#ffd76a"/><rect x="140.2" y="144" width="26" height="30" fill="#ffd76a"/><path d="M264 160 V250 H396 V160 Z" fill="#3b2c6e"/><path d="M234 166 Q260 160 288.4 120 H371.6 Q400 160 426 166 Z" fill="#4a3388"/><rect x="298" y="184" width="26" height="30" fill="#ffd76a"/><rect x="342.8" y="184" width="26" height="30" fill="#ffd76a"/><path d="M470 240 V130 M530 240 V130 M446 130 H554 M456 152 H544" stroke="#e8173c" stroke-width="14"/><path d="M614 130 V250 H796 V130 Z" fill="#3b2c6e"/><path d="M584 136 Q610 130 650.4 90 H759.6 Q800 130 826 136 Z" fill="#5a3f9a"/><rect x="663" y="154" width="26" height="30" fill="#ffd76a"/><rect x="721.8" y="154" width="26" height="30" fill="#ffd76a"/><path d="M864 170 V250 H976 V170 Z" fill="#3b2c6e"/><path d="M834 176 Q860 170 883.6 130 H956.4 Q980 170 1006 176 Z" fill="#4a3388"/><rect x="892" y="194" width="26" height="30" fill="#ffd76a"/><rect x="931.2" y="194" width="26" height="30" fill="#ffd76a"/><path d="M1024 110 V250 H1156 V110 Z" fill="#3b2c6e"/><path d="M994 116 Q1020 110 1048.4 70 H1131.6 Q1160 110 1186 116 Z" fill="#5a3f9a"/><rect x="1058" y="134" width="26" height="30" fill="#ffd76a"/><rect x="1102.8" y="134" width="26" height="30" fill="#ffd76a"/><path d="M700 90 q-2 -26 -16 -30 l4 -14 10 8 h14 l10 -8 4 14 q8 30 -4 30 Z" fill="#111"/><circle cx="697" cy="60" r="3" fill="#ffd400" stroke="none"/><circle cx="709" cy="60" r="3" fill="#ffd400" stroke="none"/></g></svg>`;
+
+  // The castle
+  const CASTLE = `<svg class="nin-castle" viewBox="0 0 440 400" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 400 L80 300 H360 L400 400 Z" fill="#6d6a8a"/><rect x="90" y="230" width="260" height="76" fill="#e9e2ff"/><path d="M56 238 Q82 228 106 196 H334 Q358 228 384 238 Z" fill="#2f4a8a"/><rect x="142" y="261.92" width="31.2" height="25.840000000000003" fill="#ffd76a"/><rect x="204.4" y="261.92" width="31.2" height="25.840000000000003" fill="#ffd76a"/><rect x="266.8" y="261.92" width="31.2" height="25.840000000000003" fill="#ffd76a"/><rect x="120" y="146" width="200" height="60" fill="#e9e2ff"/><path d="M86 154 Q112 144 136 112 H304 Q328 144 354 154 Z" fill="#2f4a8a"/><rect x="160" y="171.2" width="24" height="20.400000000000002" fill="#ffd76a"/><rect x="208" y="171.2" width="24" height="20.400000000000002" fill="#ffd76a"/><rect x="256" y="171.2" width="24" height="20.400000000000002" fill="#ffd76a"/><rect x="155" y="70" width="130" height="50" fill="#e9e2ff"/><path d="M121 78 Q147 68 171 36 H269 Q293 68 319 78 Z" fill="#2f4a8a"/><rect x="181" y="91" width="15.6" height="17" fill="#ffd76a"/><rect x="212.2" y="91" width="15.6" height="17" fill="#ffd76a"/><rect x="243.4" y="91" width="15.6" height="17" fill="#ffd76a"/><path d="M176 36 q-10 -16 -22 -14 M264 36 q10 -16 22 -14" fill="none" stroke="#ffd400" stroke-width="7"/></g></svg>`;
+
   const CSS = `
+  .nin-castle { position:absolute; pointer-events:none; overflow:hidden; right:6%; height:58%; width:44%; bottom:calc(100% - var(--gy)); }
+  .nin-town { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; bottom:calc(100% - var(--gy)); height:32%; }
   .nin { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .nin-top { flex:none; display:flex; align-items:center; gap:10px; }
   .nin-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -40,8 +48,6 @@
   .nin-night { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:radial-gradient(circle at 80% 18%, #fff6c9 0 5%, transparent 5.5%), radial-gradient(circle, #fff 0 1px, transparent 2px) 0 0 / 60px 50px, linear-gradient(180deg, #1b1446, #47307a);
     touch-action:manipulation; cursor:pointer; }
-  .nin-far { position:absolute; left:0; right:0; bottom:calc(100% - var(--gy)); height:30%; opacity:.55;
-    background:linear-gradient(0deg, #1b1446 0 100%) 0 100% / 120px 70% repeat-x, linear-gradient(0deg, #2a1f5e 0 100%) 60px 100% / 120px 100% repeat-x; }
   /* The rooftop you run on: red tiles */
   .nin-roof { position:absolute; left:0; right:0; top:var(--gy); bottom:0; border-top:5px solid #111;
     background:repeating-linear-gradient(90deg, #c0392b 0 30px, #a52a1f 30px 34px), #c0392b; background-size:34px 100%; }
@@ -120,7 +126,7 @@
       top.append(card, pips);
       const night = document.createElement("div");
       night.className = "nin-night";
-      night.innerHTML = '<div class="nin-far"></div><div class="nin-roof"></div>';
+      night.innerHTML = CASTLE + '<div class="nin-town"></div><div class="nin-roof"></div>';
       const me = document.createElement("div");
       me.className = "nin-me";
       const fig = window.Mascot ? window.Mascot.el("var(--nmz)") : document.createElement("div");
@@ -134,15 +140,16 @@
       wrap.append(top, night);
       ctx.root.appendChild(wrap);
       const hitPips = pips.querySelector(".hits").children, missPips = pips.children[1].children;
-      const roof = night.querySelector(".nin-roof"), far = night.querySelector(".nin-far");
+      const roof = night.querySelector(".nin-roof"), town = window.Core.strip(night.querySelector(".nin-town"), TOWN, 5);
 
       let W = 0, H = 0, mz = 70, iz = 70, gy = 0, mx = 0;
       function layout() {
         W = night.clientWidth; H = night.clientHeight;
-        mz = Math.max(50, Math.min(H * 0.2, W * 0.14, 100));
-        iz = Math.max(50, Math.min(H * 0.17, W * 0.14, 88));
+        mz = Math.max(50, Math.min(H * 0.25, W * 0.15, 150));
+        iz = Math.max(50, Math.min(H * 0.2, W * 0.15, 125));
         gy = H * 0.8; mx = W * 0.22;
         night.style.setProperty("--nmz", `${mz}px`); night.style.setProperty("--iz", `${iz}px`); night.style.setProperty("--gy", `${gy}px`);
+        town.fit();
       }
       const jumpMs = 800 / Math.sqrt(pace), jumpH = () => H * 0.34;
       const lanY = () => gy - mz - jumpH() * 0.75 - iz * 0.2;   // (the lanterns float at the top of a jump)
@@ -216,7 +223,7 @@
           scroll += v * dt;
         } else if (gapAt) gapAt += dt * 1000;
         roof.style.backgroundPositionX = `${-scroll}px`;
-        far.style.backgroundPositionX = `${-scroll * 0.3}px, ${60 - scroll * 0.3}px`;
+        town.move(scroll * 0.3);
         if (jumpT >= 0) { jumpT += dt * 1000; const u = Math.min(1, jumpT / jumpMs); air = baseAir * (1 - u) + Math.sin(u * Math.PI) * jumpH() * (jumps > 1 ? 0.85 : 1); if (jumpT >= jumpMs) { jumpT = -1; air = 0; jumps = 0; } }
         const run = jumpT < 0 && moving ? Math.abs(Math.sin(now / 90)) * mz * 0.06 : 0;   // a little running bounce
         const drop = fallT > 0 ? Math.min(1, (1.1 - fallT) / 0.3) * mz * 0.9 : 0;   // down into the gap

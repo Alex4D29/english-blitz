@@ -26,7 +26,14 @@
   };
   const GOAL = 4, MISSES = 3;
 
+  // Swimming past: a reef along the sand (a shipwreck, coral, a chest, a clam) and, far off, fish, a whale and a submarine (one tile each)
+  const REEF = `<svg class="" viewBox="0 0 1500 220" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M50 222 q-16 -35 0 -70 t0 -70 M70 222 q14 -28 0 -49 t0 -49" fill="none" stroke="#111" stroke-width="15"/><path d="M50 222 q-16 -35 0 -70 t0 -70 M70 222 q14 -28 0 -49 t0 -49" fill="none" stroke="#2fae6a" stroke-width="8"/><path d="M150 222 v-40 q-36 -10 -36 -44 M150 190 q34 -8 32 -56 M150 200 V120" fill="none" stroke="#111" stroke-width="24"/><path d="M150 222 v-40 q-36 -10 -36 -44 M150 190 q34 -8 32 -56 M150 200 V120" fill="none" stroke="#ff7fa0" stroke-width="15"/><g transform="rotate(-10 430 200)"><path d="M280 130 H580 L540 222 H330 Z" fill="#9a5b2a"/><path d="M296 160 H568 M314 192 H554" fill="none" stroke="#6e3f1a"/><path d="M430 130 V14" stroke-width="13"/><path d="M438 22 Q520 40 506 104 L438 108 Z" fill="#e9e2cf"/><circle cx="370" cy="162" r="13" fill="#0b3f6a"/><circle cx="430" cy="162" r="13" fill="#0b3f6a"/><circle cx="490" cy="162" r="13" fill="#0b3f6a"/></g><path d="M640 222 q-16 -27.5 0 -55 t0 -55 M660 222 q14 -22 0 -38.5 t0 -38.5" fill="none" stroke="#111" stroke-width="15"/><path d="M640 222 q-16 -27.5 0 -55 t0 -55 M660 222 q14 -22 0 -38.5 t0 -38.5" fill="none" stroke="#46c98a" stroke-width="8"/><path d="M740 222 V176 H850 V222 Z" fill="#9a5b2a"/><path d="M740 176 Q742 132 795 132 Q848 132 850 176 Z" fill="#b5763a" transform="rotate(-14 740 176)"/><circle cx="768" cy="174" r="9" fill="#ffd400"/><circle cx="790" cy="170" r="10" fill="#ffd400"/><circle cx="814" cy="174" r="9" fill="#ffd400"/><path d="M930 222 q-16 -40 0 -80 t0 -80 M950 222 q14 -32 0 -56 t0 -56" fill="none" stroke="#111" stroke-width="15"/><path d="M930 222 q-16 -40 0 -80 t0 -80 M950 222 q14 -32 0 -56 t0 -56" fill="none" stroke="#2fae6a" stroke-width="8"/><path d="M1040 222 Q1040 170 1100 170 Q1160 170 1160 222 Z" fill="#c9a4ff"/><path d="M1046 200 Q1100 130 1154 200" fill="#e2ccff"/><circle cx="1088" cy="166" r="9" fill="#fff"/><circle cx="1110" cy="166" r="8" fill="#fff"/><circle cx="1090" cy="167" r="4" fill="#111" stroke="none"/><circle cx="1111" cy="167" r="4" fill="#111" stroke="none"/><path d="M1270 222 q-14 -70 10 -100 q24 30 10 100 Z M1310 222 q0 -46 22 -66 q18 28 2 66 Z" fill="#ffb84d"/><path d="M1410 222 q-16 -32.5 0 -65 t0 -65 M1430 222 q14 -26 0 -45.5 t0 -45.5" fill="none" stroke="#111" stroke-width="15"/><path d="M1410 222 q-16 -32.5 0 -65 t0 -65 M1430 222 q14 -26 0 -45.5 t0 -45.5" fill="none" stroke="#46c98a" stroke-width="8"/></g></svg>`;
+
+  const FAR = `<svg class="" viewBox="0 0 1500 300" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(120 80) scale(0.7)"><path d="M26 0 L58 -22 V22 Z" fill="#ffd400"/><ellipse rx="38" ry="24" fill="#ffd400"/><circle cx="-18" cy="-6" r="8" fill="#fff"/><circle cx="-20" cy="-5" r="4" fill="#111" stroke="none"/></g><g transform="translate(200 120) scale(0.6)"><path d="M26 0 L58 -22 V22 Z" fill="#ffd400"/><ellipse rx="38" ry="24" fill="#ffd400"/><circle cx="-18" cy="-6" r="8" fill="#fff"/><circle cx="-20" cy="-5" r="4" fill="#111" stroke="none"/></g><g transform="translate(210 60) scale(0.55)"><path d="M26 0 L58 -22 V22 Z" fill="#ffd400"/><ellipse rx="38" ry="24" fill="#ffd400"/><circle cx="-18" cy="-6" r="8" fill="#fff"/><circle cx="-20" cy="-5" r="4" fill="#111" stroke="none"/></g><g transform="translate(560 130)"><path d="M-110 10 Q-110 -60 -10 -60 Q90 -60 130 -10 L176 -46 L170 0 L186 34 L134 20 Q60 60 -40 56 Q-110 52 -110 10 Z" fill="#4a7fd0"/><path d="M-106 26 Q-20 40 60 40 Q-20 62 -60 54 Q-100 50 -106 26 Z" fill="#dff0ff"/><circle cx="-70" cy="-6" r="13" fill="#fff"/><circle cx="-72" cy="-4" r="6" fill="#111" stroke="none"/></g><g transform="translate(880 220) scale(0.7)"><path d="M26 0 L58 -22 V22 Z" fill="#ff8f6b"/><ellipse rx="38" ry="24" fill="#ff8f6b"/><circle cx="-18" cy="-6" r="8" fill="#fff"/><circle cx="-20" cy="-5" r="4" fill="#111" stroke="none"/></g><g transform="translate(960 190) scale(0.55)"><path d="M26 0 L58 -22 V22 Z" fill="#ff8f6b"/><ellipse rx="38" ry="24" fill="#ff8f6b"/><circle cx="-18" cy="-6" r="8" fill="#fff"/><circle cx="-20" cy="-5" r="4" fill="#111" stroke="none"/></g><g transform="translate(1230 110)"><path d="M-20 -46 V-84 H18" fill="none" stroke-width="11"/><path d="M-36 -40 v-22 h50 v22 Z" fill="#ffb300"/><rect x="-100" y="-42" width="190" height="84" rx="42" fill="#ffd400"/><path d="M88 0 l34 -26 v52 Z" fill="#ffb300"/><circle cx="-52" r="17" fill="#bff0ff"/><circle r="17" fill="#bff0ff"/><circle cx="50" r="15" fill="#bff0ff"/></g></g></svg>`;
+
   const CSS = `
+  .dlp-reef { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; bottom:var(--gh); height:30%; }
+  .dlp-far { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; top:10%; height:44%; opacity:.32; }
   .dlp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .dlp-top { flex:none; display:flex; align-items:center; gap:10px; }
   .dlp-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -41,12 +48,10 @@
     background:linear-gradient(180deg, #7fe8ff, #1fa5e0 55%, #0b5fa8); touch-action:none; cursor:pointer; }
   /* Scenery (scrolled in the frame loop): bubbles, far seaweed hills with a sunken chest now and then, the sand */
   .dlp-clouds { position:absolute; left:0; right:0; top:6%; height:80%; pointer-events:none; opacity:.55;
-    background:radial-gradient(circle at 50% 50%, transparent 0 55%, #fff 58% 70%, transparent 74%) 0 0 / 150px 190px repeat-x,
-      radial-gradient(circle at 50% 50%, transparent 0 55%, #fff 58% 70%, transparent 74%) 60px 70px / 90px 120px repeat-x; }
+    background:radial-gradient(circle at 50% 50%, transparent 0 8px, #fff 9px 11px, transparent 12px) 0 0 / 190px 150px,
+      radial-gradient(circle at 50% 50%, transparent 0 4px, #fff 5px 6.5px, transparent 7.5px) 60px 70px / 130px 110px; }
   .dlp-hills { position:absolute; left:0; right:0; bottom:var(--gh); height:18%; pointer-events:none;
     background:radial-gradient(ellipse 60px 60px at 50% 100%, #1f9d8a 0 98%, transparent 100%) 0 100% / 130px 100% repeat-x; }
-  .dlp-barn { position:absolute; bottom:var(--gh); width:60px; height:38px; pointer-events:none; background:#9a5b2a; border:3px solid #111; border-bottom:none; border-radius:30px 30px 0 0; }
-  .dlp-barn::after { content:""; position:absolute; left:0; right:0; top:40%; height:6px; background:#ffd84d; border-top:3px solid #111; border-bottom:3px solid #111; }
   .dlp-ground { position:absolute; left:0; right:0; bottom:0; height:var(--gh); border-top:4px solid #111; pointer-events:none;
     background:linear-gradient(90deg, #f2d98a 0 30px, #e8cb73 30px 60px) 0 0 / 60px 100% repeat-x; }
   /* A column: coral with gaps; each gap has a bubble ring and a sign */
@@ -150,7 +155,7 @@
       const sky = document.createElement("div");
       sky.className = "dlp-sky";
       sky.setAttribute("aria-label", TEXT.skyLabel);
-      sky.innerHTML = '<div class="dlp-clouds"></div><div class="dlp-hills"></div><div class="dlp-barn"></div><div class="dlp-ground"></div>';
+      sky.innerHTML = '<div class="dlp-clouds"></div><div class="dlp-hills"></div><div class="dlp-far"></div><div class="dlp-reef"></div><div class="dlp-ground"></div>';
       const hen = document.createElement("div");
       hen.className = "dlp-hen";
       hen.innerHTML = '<div class="dlp-tilt"><div class="dlp-tail"></div><div class="dlp-fin"></div><div class="dlp-body"></div>' +
@@ -172,7 +177,7 @@
       wrap.append(top, sky);
       ctx.root.appendChild(wrap);
       const hitPips = pips.querySelector(".hits").children, missPips = pips.children[1].children;
-      const clouds = sky.querySelector(".dlp-clouds"), hills = sky.querySelector(".dlp-hills"), barn = sky.querySelector(".dlp-barn"), ground = sky.querySelector(".dlp-ground");
+      const clouds = sky.querySelector(".dlp-clouds"), hills = sky.querySelector(".dlp-hills"), reef = window.Core.strip(sky.querySelector(".dlp-reef"), REEF, 6.8), far = window.Core.strip(sky.querySelector(".dlp-far"), FAR, 5), ground = sky.querySelector(".dlp-ground");
       const tilt = hen.querySelector(".dlp-tilt");
 
       // F: the height you can swim in (above the sand). Gaps: N slots down the column, a gap in the middle of each.
@@ -187,6 +192,7 @@
         gapH = Math.max(cz * 1.5, (F / N) * 0.62);
         hx = W * (octo ? 0.45 : 0.24);   // (room behind for Octopus Boss)
         sky.style.setProperty("--gh", `${gh}px`); sky.style.setProperty("--cz", `${cz}px`); sky.style.setProperty("--cw", `${cw}px`);
+        reef.fit(); far.fit();
         cols.forEach(build);
       }
 
@@ -268,7 +274,7 @@
         clouds.style.backgroundPositionX = `${-scroll * 0.15}px, ${60 - scroll * 0.25}px`;
         hills.style.backgroundPositionX = `${-scroll * 0.35}px`;
         ground.style.backgroundPositionX = `${-scroll}px`;
-        barn.style.left = `${W - (((scroll * 0.35) + W * 0.3) % (W + 300))}px`;
+        reef.move(scroll * 0.4); far.move(scroll * 0.12);
         // The dolphin: hovers (bobbing) until the first tap, then drifts up and dives.
         if (y == null) y = F * 0.45;
         if (flying && !done) {

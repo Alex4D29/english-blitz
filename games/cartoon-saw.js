@@ -23,7 +23,16 @@
     win: "CAUGHT HIM!",
   };
 
+  // The wall of the house he's robbing: silly paintings, a safe left open, a window with the moon, a lamp
+  const ROOM = `<svg class="saw-wall" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g stroke="none" fill="#ecd193"><rect x="20" width="34" height="150"/><rect x="100" width="34" height="150"/><rect x="180" width="34" height="150"/><rect x="260" width="34" height="150"/><rect x="340" width="34" height="150"/><rect x="420" width="34" height="150"/><rect x="500" width="34" height="150"/><rect x="580" width="34" height="150"/><rect x="660" width="34" height="150"/><rect x="740" width="34" height="150"/><rect x="820" width="34" height="150"/><rect x="900" width="34" height="150"/><rect x="980" width="34" height="150"/></g><rect x="40" y="14" width="130" height="108" fill="#fff"/><rect x="50" y="24" width="110" height="88" fill="#26356e"/><circle cx="128" cy="50" r="15" fill="#fff6c9"/><path d="M105 24 V112 M50 68 H160" stroke="#fff" stroke-width="7"/>
+<rect x="225" y="16" width="100" height="104" fill="#d9a520"/><rect x="237" y="28" width="76" height="80" fill="#a8dcff"/><g transform="translate(275 108) scale(.95)"><g transform="translate(0 0) scale(1)"><path d="M-30 0 V-34 Q-30 -70 0 -70 T30 -34 V0 Z" fill="#ff8fb8"/><circle cx="-11" cy="-46" r="11" fill="#fff"/><circle cx="13" cy="-44" r="9" fill="#fff"/><circle cx="-9" cy="-44" r="4.5" fill="#111" stroke="none"/><circle cx="14" cy="-42" r="4" fill="#111" stroke="none"/><path d="M-10 -26 Q1 -10 12 -26 Z" fill="#5a0f1e"/><path d="M-30 -60 Q0 -96 30 -60 Z" fill="#7a4a1a"/></g></g>
+<path d="M400 0 V26" /><path d="M376 50 L390 24 H410 L424 50 Z" fill="#ff5a6e"/><circle cx="400" cy="56" r="9" fill="#ffe27a"/>
+<rect x="470" y="20" width="118" height="110" rx="6" fill="#5a6474"/><rect x="482" y="32" width="94" height="86" fill="#222"/><path d="M490 118 v-18 h26 v18 M518 118 v-30 h24 v30" fill="#ffd400"/><path d="M588 20 L640 36 V124 L588 130 Z" fill="#7a8698"/><circle cx="614" cy="78" r="13" fill="#ffd400"/><path d="M614 68 v20 M604 78 h20"/>
+<rect x="700" y="22" width="104" height="84" fill="#d9a520"/><rect x="711" y="33" width="82" height="62" fill="#fff"/><path d="M718 88 L744 50 L762 74 L772 62 L788 88 Z" fill="#6bd36b"/><circle cx="774" cy="48" r="7" fill="#ffd400"/>
+<path d="M880 150 V96 H960 V150" fill="#8a5a2b"/><path d="M920 96 q-26 -30 0 -52 q26 22 0 52 Z" fill="#3ea6ff"/><path d="M920 46 q-14 -20 -28 -16 M920 46 q4 -26 20 -30" fill="none" stroke="#2e8b57" stroke-width="7"/><circle cx="890" cy="26" r="10" fill="#ff5a6e"/><circle cx="944" cy="14" r="10" fill="#ffd400"/></g></svg>`;
+
   const CSS = `
+  .saw-wall { position:absolute; pointer-events:none; overflow:hidden; left:0; top:0; width:100%; height:24%; }
   .saw-stage { background:linear-gradient(180deg, #f6e2b8 0 24%, #c98a4b 24%); }
   .saw-stage::before { content:""; position:absolute; left:0; right:0; top:24%; bottom:0; background:repeating-linear-gradient(90deg, transparent 0 58px, rgba(0,0,0,.25) 58px 61px),
     repeating-linear-gradient(0deg, transparent 0 34px, rgba(0,0,0,.12) 34px 36px); border-top:5px solid #111; }
@@ -95,6 +104,7 @@
         scene: (stage) => {
           bad = document.createElement("div");
           bad.className = "saw-bad";
+          stage.insertAdjacentHTML("afterbegin", ROOM);
           bad.innerHTML = '<div class="saw-feet"></div><div class="saw-bbody"></div><div class="saw-mask"></div><div class="saw-eye l"></div><div class="saw-eye r"></div><div class="saw-mouth"></div><div class="saw-bag">💰</div><div class="saw-say"></div>';
           stage.appendChild(bad);
         },

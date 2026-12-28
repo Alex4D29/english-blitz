@@ -24,7 +24,12 @@
   };
   const GOAL = 5;   // 4 deflections, then the slice
 
+  // A temple in space: great arched windows (the stars show through), planets outside, pillars, a stone floor
+  const TEMPLE = `<svg class="jd-temple" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-30 -20) scale(.8)"><circle cx="150" cy="170" r="52" fill="#ff9f6b"/><ellipse cx="150" cy="172" rx="88" ry="18" fill="none" stroke="#ffe066" stroke-width="8" transform="rotate(-16 150 172)"/></g><g transform="translate(290 -14) scale(.7)"><circle cx="850" cy="240" r="70" fill="#5fd0a8"/><path d="M790 220 q60 22 120 0 M784 256 q66 24 132 0" fill="none" stroke="#3aa384"/></g><circle cx="600" cy="110" r="26" fill="#d9dde6"/><circle cx="592" cy="104" r="6" fill="#aab1c2" stroke="none"/><circle cx="608" cy="118" r="4" fill="#aab1c2" stroke="none"/>
+<path fill-rule="evenodd" fill="#3a2c74" d="M-20 -20 H1020 V400 H-20 Z M40 390 V165 A115 115 0 0 1 270 165 V390 Z M330 390 V194 A170 170 0 0 1 670 194 V390 Z M730 390 V165 A115 115 0 0 1 960 165 V390 Z"/><path d="M-20 400 H1020 V620 H-20 Z" fill="#2c2160"/><g stroke="#4a3a86" stroke-width="3"><path d="M-20 446 H1020 M-20 516 H1020 M500 400 V620 M340 400 L250 620 M180 400 L-10 620 M660 400 L750 620 M820 400 L1010 620"/></g><rect x="274" y="0" width="52" height="410" fill="#6a56b0"/><path d="M291 20 V390 M309 20 V390" stroke="#4a3a86"/><rect x="264" y="0" width="72" height="22" fill="#8873d6"/><rect x="264" y="392" width="72" height="24" fill="#8873d6"/><circle cx="300" cy="70" r="11" fill="#3ee7ff"/><rect x="674" y="0" width="52" height="410" fill="#6a56b0"/><path d="M691 20 V390 M709 20 V390" stroke="#4a3a86"/><rect x="664" y="0" width="72" height="22" fill="#8873d6"/><rect x="664" y="392" width="72" height="24" fill="#8873d6"/><circle cx="700" cy="70" r="11" fill="#3ee7ff"/><rect x="-16" y="0" width="52" height="410" fill="#6a56b0"/><path d="M1 20 V390 M19 20 V390" stroke="#4a3a86"/><rect x="-26" y="0" width="72" height="22" fill="#8873d6"/><rect x="-26" y="392" width="72" height="24" fill="#8873d6"/><circle cx="10" cy="70" r="11" fill="#3ee7ff"/><rect x="964" y="0" width="52" height="410" fill="#6a56b0"/><path d="M981 20 V390 M999 20 V390" stroke="#4a3a86"/><rect x="954" y="0" width="72" height="22" fill="#8873d6"/><rect x="954" y="392" width="72" height="24" fill="#8873d6"/><circle cx="990" cy="70" r="11" fill="#3ee7ff"/></g></svg>`;
+
   const CSS = `
+  .jd-temple { position:absolute; pointer-events:none; overflow:hidden; inset:0; width:100%; height:100%; }
   .jd { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .jd-top { flex:none; display:flex; align-items:center; gap:10px; }
   .jd-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -178,7 +183,7 @@
       top.append(card, pips);
       const view = document.createElement("div");
       view.className = "jd-view";
-      view.innerHTML = '<div class="jd-floor"></div><div class="jd-world"></div><div class="jd-fx"></div><div class="jd-flash"></div>';
+      view.innerHTML = TEMPLE + '<div class="jd-floor"></div><div class="jd-world"></div><div class="jd-fx"></div><div class="jd-flash"></div>';
       for (let i = 0; i < 22; i++) { const s = document.createElement("i"); s.className = "jd-star"; s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 2}s;`; view.prepend(s); }
       wrap.append(top, view);
       ctx.root.appendChild(wrap);

@@ -24,7 +24,11 @@
   };
   const GOAL = 4, MISSES = 2, LANES = 3;
 
+  // Behind the fence: hills, a barn and silo, a henhouse with a hen peeping out, a tractor
+  const FARM = `<svg class="egc-farm" viewBox="0 0 1000 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 360 Q160 250 360 340 T720 320 T1020 330 V440 H-20 Z" fill="#a5dd8a"/><path d="M-20 400 Q300 340 560 390 T1020 380 V440 H-20 Z" fill="#8fd578"/><g transform="translate(60 376) scale(0.9)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g><g transform="translate(130 400) scale(0.95)"><path d="M-28 0 V-170 Q0 -214 28 -170 V0 Z" fill="#b9c2d0"/><path d="M-28 -170 H28 M-28 -120 H28 M-28 -66 H28" fill="none"/></g><g transform="translate(250 404) scale(1.05)"><path d="M-90 0 V-100 L-60 -150 L0 -180 L60 -150 L90 -100 V0 Z" fill="#d8402f"/><path d="M-98 -96 L-62 -152 L0 -184 L62 -152 L98 -96" fill="none" stroke-width="12"/><rect x="-36" y="-76" width="72" height="76" fill="#fff"/><path d="M-36 -76 L36 0 M36 -76 L-36 0" stroke="#d8402f" stroke-width="7"/><rect x="-36" y="-76" width="72" height="76" fill="none"/><rect x="-16" y="-136" width="32" height="30" fill="#ffe27a"/></g><path d="M470 404 V320 H560 V404" fill="#e0a860"/><path d="M456 324 L515 276 L574 324 Z" fill="#c0392b"/><circle cx="515" cy="352" r="22" fill="#4a2f1a"/><circle cx="515" cy="358" r="14" fill="#fff"/><circle cx="510" cy="354" r="3" fill="#111" stroke="none"/><circle cx="521" cy="354" r="3" fill="#111" stroke="none"/><path d="M511 360 h8 l-4 7 Z" fill="#ffb000" stroke-width="2"/><path d="M470 404 L440 430 M560 404 L590 430"/><g transform="translate(780 408) scale(1.1)"><path d="M-54 -46 V-104 H4 L14 -60 H74 V-22 H-54 Z" fill="#3fae4a"/><rect x="-42" y="-92" width="38" height="30" fill="#c9efff"/><path d="M52 -60 V-88" stroke-width="8"/><circle cx="-34" cy="-30" r="32" fill="#333"/><circle cx="-34" cy="-30" r="14" fill="#ffd400"/><circle cx="58" cy="-18" r="19" fill="#333"/><circle cx="58" cy="-18" r="8" fill="#ffd400"/><circle cx="34" cy="-46" r="8" fill="#fff"/><circle cx="52" cy="-46" r="7" fill="#fff"/><circle cx="36" cy="-45" r="3.5" fill="#111" stroke="none"/><circle cx="53" cy="-45" r="3" fill="#111" stroke="none"/></g><g transform="translate(930 384) scale(1)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g><g transform="translate(660 372) scale(0.6)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g></g></svg>`;
+
   const CSS = `
+  .egc-farm { position:absolute; pointer-events:none; overflow:hidden; left:0; top:0; width:100%; height:71%; }
   .egc { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .egc-top { flex:none; display:flex; align-items:center; gap:10px; }
   .egc-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -147,7 +151,7 @@
       top.append(card, pips);
       const yard = document.createElement("div");
       yard.className = "egc-yard";
-      yard.innerHTML = '<div class="egc-fence"></div>' + [...Array(LANES)].map((_, i) => `<div class="egc-spot" style="left:${(100 * (i + 0.5)) / LANES}%"></div>`).join("");
+      yard.innerHTML = FARM + '<div class="egc-fence"></div>' + [...Array(LANES)].map((_, i) => `<div class="egc-spot" style="left:${(100 * (i + 0.5)) / LANES}%"></div>`).join("");
       const me = document.createElement("div");
       me.className = "egc-me";
       me.innerHTML = '<div class="egc-legs"></div><div class="egc-arm l"></div><div class="egc-arm r"></div><div class="egc-body"></div><div class="egc-head"></div><div class="egc-hat"></div><div class="egc-fEye l"><i></i></div><div class="egc-fEye r"><i></i></div>' +
@@ -163,14 +167,14 @@
       const laneX = (l) => (W * (l + 0.5)) / LANES;
       function layout() {
         W = yard.clientWidth; H = yard.clientHeight;
-        ez = Math.max(48, Math.min(W * 0.15, H * 0.15, 86));
+        ez = Math.max(48, Math.min(W * 0.16, H * 0.19, 125));
         fz = Math.max(70, Math.min(W * 0.22, H * 0.3, 140));
         hz = Math.max(56, Math.min(W * 0.15, H * 0.17, 100));
         gy = H - 6;   // the ground line (the farmer's feet)
         yard.style.setProperty("--ez", `${ez}px`); yard.style.setProperty("--fz", `${fz}px`); yard.style.setProperty("--hz", `${hz}px`);
         eggs.forEach((g) => { const sg = g.el.querySelector(".egc-sign"); sg.style.fontSize = sizeOf(g.o); });
       }
-      const sizeOf = (o) => `${o.kind === "pic" ? ez * 0.42 : Math.min(ez * 0.36, (ez * 1.1) / ([...o.text].length * 0.62))}px`;
+      const sizeOf = (o) => `${o.kind === "pic" ? ez * 0.34 : Math.min(ez * 0.36, (ez * 1.1) / ([...o.text].length * 0.62))}px`;
       const basketY = () => gy - fz * 1.15 - fz * 1.15 * 0.08;   // where an egg lands in the basket (held up over the farmer's head)
 
       // ---------- The farmer ----------

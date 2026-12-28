@@ -28,7 +28,18 @@
   const MONS = ["#ff8a1f", "#c04dd9", "#2ec4b6", "#4dd36b", "#3d8bfd"];
   const ICING = ["#ff8fb8", "#ffe066", "#a8e6ff", "#c9a2ff"];
 
+  // The party beside the cake: guests in party hats, presents, balloons; bunting along the top
+  const PARTY = `<svg class="pck-party" viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M50 170 q-10 40 4 80" fill="none" stroke-width="3"/><ellipse cx="50" cy="130" rx="30" ry="38" fill="#3ea6ff"/><path d="M150 150 q-10 40 4 80" fill="none" stroke-width="3"/><ellipse cx="150" cy="110" rx="30" ry="38" fill="#ffd400"/><path d="M248 176 q-10 40 4 80" fill="none" stroke-width="3"/><ellipse cx="248" cy="136" rx="30" ry="38" fill="#6bd36b"/><g transform="translate(56 330) scale(1.05)"><path d="M-30 0 V-34 Q-30 -70 0 -70 T30 -34 V0 Z" fill="#6bd36b"/><circle cx="-11" cy="-46" r="11" fill="#fff"/><circle cx="13" cy="-44" r="9" fill="#fff"/><circle cx="-9" cy="-44" r="4.5" fill="#111" stroke="none"/><circle cx="14" cy="-42" r="4" fill="#111" stroke="none"/><path d="M-10 -26 Q1 -10 12 -26 Z" fill="#5a0f1e"/><path d="M-13 -64 L2 -104 L15 -64 Z" fill="#ffd400"/><circle cx="2" cy="-106" r="6" fill="#ff4f6d"/></g><g transform="translate(150 318) scale(0.95)"><path d="M-30 0 V-34 Q-30 -70 0 -70 T30 -34 V0 Z" fill="#9c6bff"/><circle cx="-11" cy="-46" r="11" fill="#fff"/><circle cx="13" cy="-44" r="9" fill="#fff"/><circle cx="-9" cy="-44" r="4.5" fill="#111" stroke="none"/><circle cx="14" cy="-42" r="4" fill="#111" stroke="none"/><path d="M-10 -26 Q1 -10 12 -26 Z" fill="#5a0f1e"/><path d="M-13 -64 L2 -104 L15 -64 Z" fill="#ffd400"/><circle cx="2" cy="-106" r="6" fill="#ff4f6d"/></g><g transform="translate(244 330) scale(1.05)"><path d="M-30 0 V-34 Q-30 -70 0 -70 T30 -34 V0 Z" fill="#4dc3ff"/><circle cx="-11" cy="-46" r="11" fill="#fff"/><circle cx="13" cy="-44" r="9" fill="#fff"/><circle cx="-9" cy="-44" r="4.5" fill="#111" stroke="none"/><circle cx="14" cy="-42" r="4" fill="#111" stroke="none"/><path d="M-10 -26 Q1 -10 12 -26 Z" fill="#5a0f1e"/><path d="M-13 -64 L2 -104 L15 -64 Z" fill="#ffd400"/><circle cx="2" cy="-106" r="6" fill="#ff4f6d"/></g><rect x="8" y="342" width="58" height="50" fill="#ff5a6e"/><path d="M37.0 342 V392" stroke="#fff" stroke-width="10"/><rect x="8" y="342" width="58" height="50" fill="none"/><path d="M37.0 342 q-26 -24 -22 0 M37.0 342 q26 -24 22 0" fill="#fff"/><rect x="70" y="344" width="46" height="38" fill="#ffd400"/><path d="M93.0 344 V382" stroke="#3ea6ff" stroke-width="10"/><rect x="70" y="344" width="46" height="38" fill="none"/><path d="M93.0 344 q-26 -24 -22 0 M93.0 344 q26 -24 22 0" fill="#3ea6ff"/><rect x="4" y="540" width="62" height="56" fill="#3ea6ff"/><path d="M35.0 540 V596" stroke="#ffd400" stroke-width="10"/><rect x="4" y="540" width="62" height="56" fill="none"/><path d="M35.0 540 q-26 -24 -22 0 M35.0 540 q26 -24 22 0" fill="#ffd400"/></g></svg>`;
+
+  // Flags on a string
+  const BUNT = `<svg class="pck-bunt" viewBox="0 0 1200 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 6 Q300 40 600 8 T1210 6" fill="none"/><path d="M10 10.732703387401214 h38 l-19 40 Z" fill="#ff5a6e"/><path d="M70 15.017151293634203 h38 l-19 40 Z" fill="#ffd400"/><path d="M130 18.810485474697725 h38 l-19 40 Z" fill="#3ea6ff"/><path d="M190 21.741387951235936 h38 l-19 40 Z" fill="#6bd36b"/><path d="M250 23.522961568046956 h38 l-19 40 Z" fill="#ff5a6e"/><path d="M310 23.98081348656403 h38 l-19 40 Z" fill="#ffd400"/><path d="M370 23.070125970960824 h38 l-19 40 Z" fill="#3ea6ff"/><path d="M430 20.880043460397594 h38 l-19 40 Z" fill="#6bd36b"/><path d="M490 17.624946490210384 h38 l-19 40 Z" fill="#ff5a6e"/><path d="M550 13.623466631435294 h38 l-19 40 Z" fill="#ffd400"/><path d="M610 10.73270338740121 h38 l-19 40 Z" fill="#3ea6ff"/><path d="M670 15.017151293634207 h38 l-19 40 Z" fill="#6bd36b"/><path d="M730 18.81048547469772 h38 l-19 40 Z" fill="#ff5a6e"/><path d="M790 21.741387951235936 h38 l-19 40 Z" fill="#ffd400"/><path d="M850 23.522961568046956 h38 l-19 40 Z" fill="#3ea6ff"/><path d="M910 23.980813486564035 h38 l-19 40 Z" fill="#6bd36b"/><path d="M970 23.070125970960824 h38 l-19 40 Z" fill="#ff5a6e"/><path d="M1030 20.880043460397598 h38 l-19 40 Z" fill="#ffd400"/><path d="M1090 17.624946490210377 h38 l-19 40 Z" fill="#3ea6ff"/><path d="M1150 13.623466631435289 h38 l-19 40 Z" fill="#6bd36b"/></g></svg>`;
+
   const CSS = `
+  .pck-party { position:absolute; pointer-events:none; overflow:hidden; left:0; top:0; width:max(0px, var(--lw)); height:100%; }
+  .pck-floor { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; top:50%; bottom:0; background:#e9b7d6; border-top:4px solid #111; }
+  .pck-bunt { position:absolute; pointer-events:none; overflow:hidden; left:0; top:0; width:100%; height:max(9%, 40px); }
+  .pck-table { position:absolute; pointer-events:none; overflow:hidden; width:calc(var(--cr) * 2.7); height:calc(var(--cr) * 2.7); margin:calc(var(--cr) * -1.35) 0 0 calc(var(--cr) * -1.35); border-radius:50%; border:4px solid #111; box-sizing:border-box;
+    background:repeating-conic-gradient(#fff 0 25%, #a8dcff 0 50%) 0 0 / 56px 56px; }
   .pck { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .pck-top { flex:none; display:flex; gap:12px; align-items:center; min-height:28px; }
   .pck-pips { display:flex; gap:5px; }
@@ -37,7 +48,6 @@
   .pck-pip.x.on { background:#ff5a6e; } .pck-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
   .pck-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; touch-action:none;
     background:radial-gradient(circle, rgba(255,255,255,.5) 0 3px, transparent 4px) 0 0 / 34px 34px, linear-gradient(180deg, #ffd6e8, #ffeaf3); }
-  .pck-room::before { content:"🎈"; position:absolute; left:3%; top:3%; font-size:1.8rem; } .pck-room::after { content:"🎉"; position:absolute; right:3%; top:3%; font-size:1.8rem; }
   /* The monster (--mz), at the left, with the order in a bubble */
   .pck-mon { position:absolute; left:0; top:0; width:var(--mz); height:var(--mz); z-index:4; cursor:pointer; touch-action:none; }
   .pck-min { position:absolute; inset:0; }
@@ -111,6 +121,8 @@
       wrap.innerHTML = `<div class="pck-top"><div class="pck-pips hits">${'<span class="pck-pip"></span>'.repeat(GOAL)}</div><div class="pck-pips miss">${'<span class="pck-pip x"></span>'.repeat(MISSES)}</div></div>`;
       const room = document.createElement("div");
       room.className = "pck-room";
+      room.insertAdjacentHTML("beforeend", '<div class="pck-floor"></div>' + PARTY + BUNT + '<div class="pck-table"></div>');
+      const table = room.querySelector(".pck-table");
       const knife = document.createElement("div");
       knife.className = "pck-knife"; knife.textContent = "🔪";
       const fx = document.createElement("div");
@@ -124,11 +136,11 @@
       let W = 0, H = 0, cr = 100, cx = 0, cy = 0, mz = 100, mx = 0, my = 0;
       function layout() {
         W = room.clientWidth; H = room.clientHeight;
-        mz = Math.max(60, Math.min(H * 0.4, W * 0.26, 160));
-        cr = Math.max(60, Math.min(H * 0.43, (W - mz - 40) * 0.44, 210));
+        mz = Math.max(60, Math.min(H * 0.42, W * 0.26, 230));
+        cr = Math.max(60, Math.min(H * 0.43, (W - mz - 40) * 0.44, 260));
         cx = W - cr * 1.12 - Math.max(10, (W - mz - cr * 2.24) * 0.3); cy = H / 2 + 4;
         mx = Math.max(mz / 2 + 6, (cx - cr * 1.12) / 2); my = H - mz / 2 - 8;
-        room.style.setProperty("--cr", `${cr}px`); room.style.setProperty("--mz", `${mz}px`);
+        room.style.setProperty("--cr", `${cr}px`); room.style.setProperty("--lw", `${cx - cr * 1.3}px`); table.style.left = `${cx}px`; table.style.top = `${cy}px`; room.style.setProperty("--mz", `${mz}px`);
         if (cake) placeCake();
         if (mon && !mon.dataset.walking) mon.style.transform = `translate(${mx - mz / 2}px, ${my - mz / 2}px)`;
       }

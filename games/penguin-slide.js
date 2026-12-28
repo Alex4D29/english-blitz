@@ -22,7 +22,11 @@
   };
   const GOAL = 4, MISSES = 3;
 
+  // Sliding by along the back (one tile): an igloo, seals watching, penguins waving, a sign, pine trees
+  const SIDE = `<svg class="png-tile" viewBox="0 0 1300 130" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(40 128) scale(0.85)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g><g transform="translate(100 128) scale(0.65)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g><path d="M170 128 Q172 40 250 40 Q328 40 330 128 Z" fill="#e4f6ff"/><path d="M178 96 H322 M192 66 H308 M250 40 V66 M220 66 V96 M280 66 V96" fill="none" stroke="#7cb8dc" stroke-width="3"/><path d="M224 128 V104 Q250 72 276 104 V128 Z" fill="#26324a"/><g transform="translate(440 128) scale(1.05)"><path d="M-58 0 q-24 -6 -30 -20 q18 -2 34 8 Q-20 -36 0 -40 Q6 -76 34 -74 Q60 -70 54 -36 Q50 0 30 0 Z" fill="#8a96a6"/><circle cx="26" cy="-56" r="8" fill="#fff"/><circle cx="43" cy="-55" r="7" fill="#fff"/><circle cx="28" cy="-55" r="4" fill="#111" stroke="none"/><circle cx="44" cy="-54" r="3.5" fill="#111" stroke="none"/><circle cx="37" cy="-43" r="5" fill="#111" stroke="none"/><path d="M12 -8 l-14 12 h24 Z" fill="#8a96a6"/></g><g transform="translate(560 128) scale(0.8)"><path d="M-58 0 q-24 -6 -30 -20 q18 -2 34 8 Q-20 -36 0 -40 Q6 -76 34 -74 Q60 -70 54 -36 Q50 0 30 0 Z" fill="#a8b2c0"/><circle cx="26" cy="-56" r="8" fill="#fff"/><circle cx="43" cy="-55" r="7" fill="#fff"/><circle cx="28" cy="-55" r="4" fill="#111" stroke="none"/><circle cx="44" cy="-54" r="3.5" fill="#111" stroke="none"/><circle cx="37" cy="-43" r="5" fill="#111" stroke="none"/><path d="M12 -8 l-14 12 h24 Z" fill="#a8b2c0"/></g><g transform="translate(660 128) scale(0.8)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g><g transform="translate(740 126) scale(0.85)"><path d="M-14 -2 l-10 8 h20 Z M14 -2 l10 8 h-20 Z" fill="#ff8a1f"/><path d="M-30 -40 l-18 24 M30 -40 l18 24" stroke-width="13"/><ellipse cx="0" cy="-46" rx="34" ry="46" fill="#26324a"/><ellipse cx="0" cy="-34" rx="22" ry="32" fill="#fff"/><circle cx="-11" cy="-66" r="10" fill="#fff"/><circle cx="12" cy="-65" r="9" fill="#fff"/><circle cx="-8" cy="-65" r="4.5" fill="#111" stroke="none"/><circle cx="9" cy="-64" r="4" fill="#111" stroke="none"/><path d="M-8 -54 H9 L0 -43 Z" fill="#ff8a1f"/><path d="M-28 -36 Q0 -22 28 -36" fill="none" stroke="#111" stroke-width="15"/><path d="M-28 -36 Q0 -22 28 -36" fill="none" stroke="#e8173c" stroke-width="8"/></g><g transform="translate(815 126) scale(0.7)"><path d="M-14 -2 l-10 8 h20 Z M14 -2 l10 8 h-20 Z" fill="#ff8a1f"/><path d="M-30 -40 l-18 24 M30 -40 l18 24" stroke-width="13"/><ellipse cx="0" cy="-46" rx="34" ry="46" fill="#26324a"/><ellipse cx="0" cy="-34" rx="22" ry="32" fill="#fff"/><circle cx="-11" cy="-66" r="10" fill="#fff"/><circle cx="12" cy="-65" r="9" fill="#fff"/><circle cx="-8" cy="-65" r="4.5" fill="#111" stroke="none"/><circle cx="9" cy="-64" r="4" fill="#111" stroke="none"/><path d="M-8 -54 H9 L0 -43 Z" fill="#ff8a1f"/></g><path d="M930 128 V60" stroke-width="9"/><path d="M880 34 H970 L992 52 L970 70 H880 Z" fill="#ffd400"/><circle cx="1070" cy="98" r="30" fill="#fff"/><circle cx="1070" cy="50" r="22" fill="#fff"/><circle cx="1063" cy="46" r="3.5" fill="#111"/><circle cx="1078" cy="46" r="3.5" fill="#111"/><path d="M1070 54 l24 5 -24 4 Z" fill="#ff8a1f" stroke-width="3"/><path d="M1050 32 h40 M1058 32 v-20 h24 v20 Z" fill="#26324a"/><g transform="translate(1180 128) scale(0.9)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g><g transform="translate(1245 128) scale(0.6)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g></g></svg>`;
+
   const CSS = `
+  .png-side { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; top:8%; height:19%; }
   .png { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .png-top { flex:none; display:flex; align-items:center; gap:10px; }
   .png-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -68,10 +72,10 @@
   .png-pen.spin .png-pin { animation:png-spin .6s ease-in-out; }
   /* A fish (--fz) with a sign; a wrong one becomes a boot when caught */
   .png-fish { position:absolute; left:0; top:0; width:var(--fz); height:var(--fz); z-index:3; pointer-events:none; }
-  .png-body { position:absolute; left:6%; right:24%; top:24%; bottom:24%; background:#ff8fb8; border:4px solid #111; border-radius:50%; }
-  .png-tail { position:absolute; right:2%; top:28%; width:28%; height:44%; background:#ff8fb8; border:4px solid #111; clip-path:polygon(0 50%, 100% 0, 100% 100%); }
-  .png-feye { position:absolute; left:18%; top:36%; width:12%; aspect-ratio:1; background:#111; border-radius:50%; box-shadow:0 0 0 3px #fff; }
-  .png-sign { position:absolute; left:46%; top:50%; transform:translate(-50%, -50%); padding:1px 5px; background:#fff; border:3px solid #111; border-radius:8px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:2; }
+  .png-body { position:absolute; left:-16%; right:16%; top:12%; bottom:12%; background:#ff8fb8; border:4px solid #111; border-radius:50%; }
+  .png-tail { position:absolute; right:-12%; top:20%; width:36%; height:60%; background:#ff8fb8; border:4px solid #111; clip-path:polygon(0 50%, 100% 0, 100% 100%); }
+  .png-feye { position:absolute; left:-2%; top:36%; width:12%; aspect-ratio:1; background:#111; border-radius:50%; box-shadow:0 0 0 3px #fff; }
+  .png-sign { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); padding:1px 5px; background:#fff; border:3px solid #111; border-radius:8px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:2; }
   .png-fish.right .png-sign { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
   .png-fish.gone { opacity:0; transition:opacity .25s; }
   .png-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
@@ -141,7 +145,7 @@
       top.append(card, pips);
       const ice = document.createElement("div");
       ice.className = "png-ice";
-      ice.innerHTML = '<div class="png-hills"></div><div class="png-trees"></div><div class="png-bits"></div><div class="png-lane a"></div><div class="png-lane b"></div>';
+      ice.innerHTML = '<div class="png-hills"></div><div class="png-trees"></div><div class="png-bits"></div><div class="png-side"></div><div class="png-lane a"></div><div class="png-lane b"></div>';
       const pen = document.createElement("div");
       pen.className = "png-pen";
       pen.innerHTML = '<div class="png-pin"><div class="png-spray"></div><div class="png-feet"></div><div class="png-back"></div><div class="png-belly"></div><div class="png-flip"></div><div class="png-head"></div>' +
@@ -186,13 +190,13 @@
         if (!reduceMotion) bb.animate([{ transform: "none" }, { transform: `translateX(${bbz * 0.4}px)`, offset: 0.3 }, { transform: `translateX(${bbz * 2}px)` }], { duration: 1200, delay: 500, easing: "ease-in", fill: "forwards" });
         sweep(500, 1200, 0.5, "square", 0.05, 0.5);
       }
-      const bits = ice.querySelector(".png-bits"), trees = ice.querySelector(".png-trees"), hills = ice.querySelector(".png-hills");
+      const bits = ice.querySelector(".png-bits"), trees = ice.querySelector(".png-trees"), hills = ice.querySelector(".png-hills"), side = window.Core.strip(ice.querySelector(".png-side"), SIDE, 10);
 
       let W = 0, H = 0, pz = 60, fz = 70, px = 0, laneY = [0, 0];
       function layout() {
         W = ice.clientWidth; H = ice.clientHeight;
-        pz = Math.max(46, Math.min(H * 0.17, W * 0.12, 84));
-        fz = Math.max(56, Math.min(H * 0.22, W * 0.16, 100));
+        pz = Math.max(46, Math.min(H * 0.22, W * 0.13, 135));
+        fz = Math.max(56, Math.min(H * 0.27, W * 0.17, 160));
         laneY = [H * 0.42, H * 0.76]; px = sb ? pxAt() : W * 0.2;
         if (sb) {
           bbz = Math.max(50, Math.min(H * 0.22, W * 0.2, 120));
@@ -200,6 +204,7 @@
           bb.style.left = `${W - bbz * 1.2}px`; bb.style.top = `${Math.max(2, H * 0.3 - bbz * 1.2)}px`;
         }
         ice.style.setProperty("--pz", `${pz}px`); ice.style.setProperty("--fz", `${fz}px`); ice.style.setProperty("--lh", `${H * 0.26}px`);
+        side.fit();
         lanes[0].style.top = `${laneY[0]}px`; lanes[1].style.top = `${laneY[1]}px`;
       }
 
@@ -236,7 +241,7 @@
         el.innerHTML = '<div class="png-tail"></div><div class="png-body"></div><div class="png-feye"></div><span class="png-sign"></span>';
         const sg = el.querySelector(".png-sign");
         sg.textContent = o.text;
-        sg.style.fontSize = `${o.kind === "word" ? Math.min(fz * 0.34, (fz * 1.1) / ([...o.text].length * 0.62)) : fz * 0.38}px`;
+        sg.style.fontSize = `${o.kind === "word" ? Math.min(fz * 0.34, (fz * 1.1) / ([...o.text].length * 0.62)) : fz * 0.31}px`;
         ice.insertBefore(el, pen);
         // Right fish come in the lane you're NOT in more often, so you have to move; wrong ones the lane you're in.
         const l = Math.random() < 0.7 ? (o.right ? 1 - lane : lane) : Math.floor(Math.random() * 2);
@@ -261,6 +266,7 @@
         bits.style.backgroundPositionX = `${-scroll}px, ${40 - scroll}px, ${70 - scroll}px`;
         trees.style.backgroundPositionX = `${-scroll * 0.6}px, ${23 - scroll * 0.5}px`;
         hills.style.backgroundPositionX = `${-scroll * 0.2}px`;
+        side.move(scroll * 0.75);
         // Speed lines streaming off behind the penguin.
         if (started && !done && !reduceMotion && now >= streakAt) {
           streakAt = now + 110;

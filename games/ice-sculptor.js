@@ -100,7 +100,18 @@
     </g>
   </svg>`;
 
+  // Either side of the block: snowy hills, an igloo, penguins watching (they hop when a chunk comes off)
+  const ARCTIC = `<svg class="ics-bg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-20 470 L110 330 L200 430 L300 340 L420 470 L600 460 L720 340 L820 440 L900 320 L1020 460 V640 H-20 Z" fill="#cfeaf8"/><path d="M110 330 l-34 38 22 8 14 -12 20 14 14 -8 Z M900 320 l-30 42 22 8 12 -14 18 14 12 -6 Z" fill="#fff"/><path d="M-20 500 Q200 440 480 490 T1020 480 V640 H-20 Z" fill="#fff"/>
+<path d="M20 520 Q24 410 122 410 Q220 410 224 520 Z" fill="#d6f1ff"/><path d="M30 480 H214 M46 446 H198 M122 410 V446 M84 446 V480 M160 446 V480" fill="none" stroke="#7cb8dc" stroke-width="3"/><path d="M92 522 V492 Q122 456 152 492 V522 Z" fill="#26324a"/><g transform="translate(20 470) scale(0.8)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g><g transform="translate(960 460) scale(0.9)"><rect x="-8" y="-20" width="16" height="22" fill="#8a5a2b"/><path d="M0 -130 L38 -76 H22 L50 -40 H30 L58 -8 H-58 L-30 -40 H-50 L-22 -76 H-38 Z" fill="#2e8b57"/><path d="M0 -130 L20 -101 Q8 -92 0 -100 Q-10 -92 -20 -101 Z" fill="#fff"/></g></g></svg><svg class="ics-pals" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="a"><g transform="translate(70 606) scale(0.95)"><path d="M-14 -2 l-10 8 h20 Z M14 -2 l10 8 h-20 Z" fill="#ff8a1f"/><path d="M-30 -40 l-18 24 M30 -40 l18 24" stroke-width="13"/><ellipse cx="0" cy="-46" rx="34" ry="46" fill="#26324a"/><ellipse cx="0" cy="-34" rx="22" ry="32" fill="#fff"/><circle cx="-11" cy="-66" r="10" fill="#fff"/><circle cx="12" cy="-65" r="9" fill="#fff"/><circle cx="-8" cy="-65" r="4.5" fill="#111" stroke="none"/><circle cx="9" cy="-64" r="4" fill="#111" stroke="none"/><path d="M-8 -54 H9 L0 -43 Z" fill="#ff8a1f"/><path d="M-28 -36 Q0 -22 28 -36" fill="none" stroke="#111" stroke-width="15"/><path d="M-28 -36 Q0 -22 28 -36" fill="none" stroke="#e8173c" stroke-width="8"/></g></g><g class="b"><g transform="translate(180 600) scale(0.75)"><path d="M-14 -2 l-10 8 h20 Z M14 -2 l10 8 h-20 Z" fill="#ff8a1f"/><path d="M-30 -40 l-18 24 M30 -40 l18 24" stroke-width="13"/><ellipse cx="0" cy="-46" rx="34" ry="46" fill="#26324a"/><ellipse cx="0" cy="-34" rx="22" ry="32" fill="#fff"/><circle cx="-11" cy="-66" r="10" fill="#fff"/><circle cx="12" cy="-65" r="9" fill="#fff"/><circle cx="-8" cy="-65" r="4.5" fill="#111" stroke="none"/><circle cx="9" cy="-64" r="4" fill="#111" stroke="none"/><path d="M-8 -54 H9 L0 -43 Z" fill="#ff8a1f"/></g></g></g></svg>`;
+
+  // More penguins on the right (not in Snowman Boss's battle: he stands there)
+  const PALS2 = `<svg class="ics-pals" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g class="a"><g transform="translate(815 600) scale(0.75)"><path d="M-14 -2 l-10 8 h20 Z M14 -2 l10 8 h-20 Z" fill="#ff8a1f"/><path d="M-30 -40 l-18 24 M30 -40 l18 24" stroke-width="13"/><ellipse cx="0" cy="-46" rx="34" ry="46" fill="#26324a"/><ellipse cx="0" cy="-34" rx="22" ry="32" fill="#fff"/><circle cx="-11" cy="-66" r="10" fill="#fff"/><circle cx="12" cy="-65" r="9" fill="#fff"/><circle cx="-8" cy="-65" r="4.5" fill="#111" stroke="none"/><circle cx="9" cy="-64" r="4" fill="#111" stroke="none"/><path d="M-8 -54 H9 L0 -43 Z" fill="#ff8a1f"/></g></g><g class="b"><g transform="translate(925 606) scale(1)"><path d="M-14 -2 l-10 8 h20 Z M14 -2 l10 8 h-20 Z" fill="#ff8a1f"/><path d="M-30 -40 l-18 24 M30 -40 l18 24" stroke-width="13"/><ellipse cx="0" cy="-46" rx="34" ry="46" fill="#26324a"/><ellipse cx="0" cy="-34" rx="22" ry="32" fill="#fff"/><circle cx="-11" cy="-66" r="10" fill="#fff"/><circle cx="12" cy="-65" r="9" fill="#fff"/><circle cx="-8" cy="-65" r="4.5" fill="#111" stroke="none"/><circle cx="9" cy="-64" r="4" fill="#111" stroke="none"/><path d="M-8 -54 H9 L0 -43 Z" fill="#ff8a1f"/><path d="M-28 -36 Q0 -22 28 -36" fill="none" stroke="#111" stroke-width="15"/><path d="M-28 -36 Q0 -22 28 -36" fill="none" stroke="#ffd400" stroke-width="8"/></g></g></g></svg>`;
+
   const CSS = `
+  .ics-bg, .ics-pals { position:absolute; pointer-events:none; overflow:hidden; inset:0; width:100%; height:100%; }
+  .ics-pals .a, .ics-pals .b { transition:translate .15s; }
+  .ics-pals.hop > g > g { animation:ics-hop .16s ease-in-out 6 alternate; }
+  @keyframes ics-hop { to { translate:0 -34px; } }
   .ics-stage { background:radial-gradient(circle at 50% 45%, #ffffff 0 30%, #d9f2ff 75%); }
   .ics-sc { position:absolute; left:50%; top:1.5%; height:97%; aspect-ratio:1; max-width:99%; transform:translateX(-50%); z-index:1; pointer-events:none; }
   .ics-svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 6px 0 rgba(30,70,110,.25)); }
@@ -170,10 +181,10 @@
       }
       const api = window.CarveOut.start(ctx, {
         hint: "side", cls: "ics", tool: "🪚", sound: "saw", text: sb ? BTEXT : TEXT,
-        cols: 1, rW: 0.3, rH: N === 4 ? 0.115 : 0.15,   // (a vertical line of chunks, on the block)
+        cols: 1, rW: 0.3, rH: N === 4 ? 0.1 : 0.135,   // (a vertical line of chunks, on the block)
         scene: (st) => {
           st0 = st;
-          st.insertAdjacentHTML("beforeend", `<div class="ics-sc" data-s="0">${sb ? FROZEN : SCULPTURE}</div>`);
+          st.insertAdjacentHTML("beforeend", `${ARCTIC}${sb ? "" : PALS2}<div class="ics-sc" data-s="0">${sb ? FROZEN : SCULPTURE}</div>`);
           sc = st.querySelector(".ics-sc");
           if (sb) {
             const bb = document.createElement("div");
@@ -187,9 +198,15 @@
             bro.observe(st);
           }
         },
-        spots: (n, W, H) => [...Array(n)].map((_, i) => ({ x: W / 2, y: H * (i + 0.5) / n })),
+        spots: (n, W, H) => {   // on the block, top to bottom (it's a square in the middle, 7% to 95% of the way down; on a tall phone they use the whole height)
+          const sq = Math.min(H * 0.97, W * 0.99), r = Math.min(W * 0.3, H * (n === 4 ? 0.1 : 0.135)) * 1.12;
+          if (sq < H * 0.9) return [...Array(n)].map((_, i) => ({ x: W / 2, y: H * (i + 0.5) / n }));
+          const y0 = H / 2 - sq * 0.42 + r, y1 = H / 2 + sq * 0.45 - r;
+          return [...Array(n)].map((_, i) => ({ x: W / 2, y: y0 + (y1 - y0) * i / (n - 1) }));
+        },
         piece: () => `<div class="ics-ice"></div><div class="ics-crack"></div>`,
         onRight: (p, api) => {
+          st0.querySelectorAll(".ics-pals").forEach((e) => { e.classList.remove("hop"); void e.getBoundingClientRect(); e.classList.add("hop"); });
           const last = stage === 2;
           // The chunk is chipped off the block (it tumbles away); the block is carved a stage further.
           if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)

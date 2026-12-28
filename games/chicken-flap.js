@@ -26,7 +26,14 @@
   };
   const GOAL = 4, MISSES = 3;
 
+  // Flying past: a farm along the ground (barn, windmill, cow, tractor, scarecrow) and hot-air balloons far off (one tile each)
+  const FARM = `<svg class="" viewBox="0 0 1500 220" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(60 218) scale(1)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g><g transform="translate(170 220) scale(0.9)"><path d="M-28 0 V-170 Q0 -214 28 -170 V0 Z" fill="#b9c2d0"/><path d="M-28 -170 H28 M-28 -120 H28 M-28 -66 H28" fill="none"/></g><g transform="translate(290 220) scale(0.95)"><path d="M-90 0 V-100 L-60 -150 L0 -180 L60 -150 L90 -100 V0 Z" fill="#d8402f"/><path d="M-98 -96 L-62 -152 L0 -184 L62 -152 L98 -96" fill="none" stroke-width="12"/><rect x="-36" y="-76" width="72" height="76" fill="#fff"/><path d="M-36 -76 L36 0 M36 -76 L-36 0" stroke="#d8402f" stroke-width="7"/><rect x="-36" y="-76" width="72" height="76" fill="none"/><rect x="-16" y="-136" width="32" height="30" fill="#ffe27a"/></g><g transform="translate(480 218) scale(0.95)"><path d="M-30 -20 V0 M-14 -20 V0 M20 -20 V0 M36 -20 V0" stroke-width="9"/><rect x="-42" y="-58" width="88" height="42" rx="18" fill="#fff"/><path d="M-20 -57 q16 22 30 0 Z M16 -18 q8 -18 24 -8" fill="#333"/><ellipse cx="-50" cy="-58" rx="21" ry="19" fill="#fff"/><ellipse cx="-54" cy="-48" rx="15" ry="9" fill="#ffb3c1"/><circle cx="-57" cy="-66" r="7" fill="#fff"/><circle cx="-43" cy="-66" r="6" fill="#fff"/><circle cx="-57" cy="-65" r="3" fill="#111" stroke="none"/><circle cx="-43" cy="-65" r="3" fill="#111" stroke="none"/></g><g transform="translate(610 218) scale(1.2)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g><g transform="translate(740 220) scale(1.2)"><path d="M-26 0 L-16 -110 H16 L26 0 Z" fill="#fff"/><path d="M-20 -108 Q0 -140 20 -108 Z" fill="#e8173c"/><path d="M0 -112 L48 -160 M0 -112 L-48 -64 M0 -112 L-48 -160 M0 -112 L48 -64" stroke-width="11"/><path d="M0 -112 L48 -160 M0 -112 L-48 -64 M0 -112 L-48 -160 M0 -112 L48 -64" stroke="#ffe9b0" stroke-width="5"/></g><g transform="translate(920 220) scale(0.95)"><path d="M-54 -46 V-104 H4 L14 -60 H74 V-22 H-54 Z" fill="#3fae4a"/><rect x="-42" y="-92" width="38" height="30" fill="#c9efff"/><path d="M52 -60 V-88" stroke-width="8"/><circle cx="-34" cy="-30" r="32" fill="#333"/><circle cx="-34" cy="-30" r="14" fill="#ffd400"/><circle cx="58" cy="-18" r="19" fill="#333"/><circle cx="58" cy="-18" r="8" fill="#ffd400"/><circle cx="34" cy="-46" r="8" fill="#fff"/><circle cx="52" cy="-46" r="7" fill="#fff"/><circle cx="36" cy="-45" r="3.5" fill="#111" stroke="none"/><circle cx="53" cy="-45" r="3" fill="#111" stroke="none"/></g><path d="M1080 220 V96 M1036 130 H1124" stroke="#8a5a2b" stroke-width="9"/><path d="M1056 116 H1104 V178 H1056 Z" fill="#ff5a6e"/><circle cx="1080" cy="88" r="24" fill="#f2d9a0"/><circle cx="1072" cy="84" r="6" fill="#fff"/><circle cx="1089" cy="84" r="5" fill="#fff"/><path d="M1048 70 H1112 L1080 34 Z" fill="#c98a4b"/><g transform="translate(1230 218) scale(0.8)"><path d="M-30 -20 V0 M-14 -20 V0 M20 -20 V0 M36 -20 V0" stroke-width="9"/><rect x="-42" y="-58" width="88" height="42" rx="18" fill="#fff"/><path d="M-20 -57 q16 22 30 0 Z M16 -18 q8 -18 24 -8" fill="#333"/><ellipse cx="-50" cy="-58" rx="21" ry="19" fill="#fff"/><ellipse cx="-54" cy="-48" rx="15" ry="9" fill="#ffb3c1"/><circle cx="-57" cy="-66" r="7" fill="#fff"/><circle cx="-43" cy="-66" r="6" fill="#fff"/><circle cx="-57" cy="-65" r="3" fill="#111" stroke="none"/><circle cx="-43" cy="-65" r="3" fill="#111" stroke="none"/></g><g transform="translate(1340 218) scale(0.8)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g><g transform="translate(1420 218) scale(1.15)"><rect x="-9" y="-50" width="18" height="52" fill="#8a5a2b"/><circle cx="0" cy="-88" r="46" fill="#3f9a45"/></g></g></svg>`;
+
+  const FAR = `<svg class="" viewBox="0 0 1400 220" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(260 90) scale(0.85)"><path d="M-22 60 L-14 96 M22 60 L14 96" /><path d="M0 -70 C64 -70 66 10 24 60 H-24 C-66 10 -64 -70 0 -70 Z" fill="#ff5a6e"/><path d="M0 -70 C28 -40 26 20 10 60 H-10 C-26 20 -28 -40 0 -70 Z" fill="#ffd400"/><rect x="-18" y="94" width="36" height="26" fill="#b5763a"/></g><g transform="translate(760 74) scale(0.55)"><path d="M-22 60 L-14 96 M22 60 L14 96" /><path d="M0 -70 C64 -70 66 10 24 60 H-24 C-66 10 -64 -70 0 -70 Z" fill="#4dc3ff"/><path d="M0 -70 C28 -40 26 20 10 60 H-10 C-26 20 -28 -40 0 -70 Z" fill="#fff"/><rect x="-18" y="94" width="36" height="26" fill="#b5763a"/></g><g transform="translate(1130 104) scale(0.75)"><path d="M-22 60 L-14 96 M22 60 L14 96" /><path d="M0 -70 C64 -70 66 10 24 60 H-24 C-66 10 -64 -70 0 -70 Z" fill="#9c6bff"/><path d="M0 -70 C28 -40 26 20 10 60 H-10 C-26 20 -28 -40 0 -70 Z" fill="#ffb3e0"/><rect x="-18" y="94" width="36" height="26" fill="#b5763a"/></g></g></svg>`;
+
   const CSS = `
+  .chk-farm { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; bottom:var(--gh); height:32%; }
+  .chk-far { position:absolute; pointer-events:none; overflow:hidden; left:0; right:0; top:3%; height:30%; opacity:.9; }
   .chk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .chk-top { flex:none; display:flex; align-items:center; gap:10px; }
   .chk-card { padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
@@ -45,9 +52,6 @@
       radial-gradient(ellipse 22px 12px at 50% 50%, #fff 0 97%, transparent 100%) 90px 70px / 310px 60px repeat-x; }
   .chk-hills { position:absolute; left:0; right:0; bottom:var(--gh); height:18%; pointer-events:none;
     background:radial-gradient(ellipse 90px 60px at 50% 100%, #8fd16a 0 98%, transparent 100%) 0 100% / 170px 100% repeat-x; }
-  .chk-barn { position:absolute; bottom:var(--gh); width:64px; height:52px; pointer-events:none; background:#d8402f; border:3px solid #111; border-bottom:none;
-    clip-path:polygon(0 35%, 50% 0, 100% 35%, 100% 100%, 0 100%); }
-  .chk-barn::after { content:""; position:absolute; left:34%; right:34%; bottom:0; height:46%; background:#fff; border:3px solid #111; border-bottom:none; }
   .chk-ground { position:absolute; left:0; right:0; bottom:0; height:var(--gh); border-top:4px solid #111; pointer-events:none;
     background:linear-gradient(90deg, #5cb83a 0 30px, #6cc847 30px 60px) 0 0 / 60px 100% repeat-x; }
   /* A column: hay bales with gaps; each gap has a hoop and a sign */
@@ -146,7 +150,7 @@
       const sky = document.createElement("div");
       sky.className = "chk-sky";
       sky.setAttribute("aria-label", TEXT.skyLabel);
-      sky.innerHTML = '<div class="chk-clouds"></div><div class="chk-hills"></div><div class="chk-barn"></div><div class="chk-ground"></div>';
+      sky.innerHTML = '<div class="chk-clouds"></div><div class="chk-hills"></div><div class="chk-far"></div><div class="chk-farm"></div><div class="chk-ground"></div>';
       const hen = document.createElement("div");
       hen.className = "chk-hen";
       hen.innerHTML = '<div class="chk-tilt"><div class="chk-leg a"></div><div class="chk-leg b"></div><div class="chk-tail"></div><div class="chk-body"></div><div class="chk-comb"></div>' +
@@ -158,7 +162,7 @@
       wrap.append(top, sky);
       ctx.root.appendChild(wrap);
       const hitPips = pips.querySelector(".hits").children, missPips = pips.children[1].children;
-      const clouds = sky.querySelector(".chk-clouds"), hills = sky.querySelector(".chk-hills"), barn = sky.querySelector(".chk-barn"), ground = sky.querySelector(".chk-ground");
+      const clouds = sky.querySelector(".chk-clouds"), hills = sky.querySelector(".chk-hills"), farm = window.Core.strip(sky.querySelector(".chk-farm"), FARM, 6.8), far = window.Core.strip(sky.querySelector(".chk-far"), FAR, 6.4), ground = sky.querySelector(".chk-ground");
       const tilt = hen.querySelector(".chk-tilt");
 
       // F: the height you can fly in (above the grass). Gaps: N slots down the column, a gap in the middle of each.
@@ -173,6 +177,7 @@
         gapH = Math.max(cz * 1.5, (F / N) * 0.62);
         hx = W * 0.24;
         sky.style.setProperty("--gh", `${gh}px`); sky.style.setProperty("--cz", `${cz}px`); sky.style.setProperty("--cw", `${cw}px`);
+        farm.fit(); far.fit();
         cols.forEach(build);
       }
 
@@ -253,7 +258,7 @@
         clouds.style.backgroundPositionX = `${-scroll * 0.15}px, ${90 - scroll * 0.25}px`;
         hills.style.backgroundPositionX = `${-scroll * 0.35}px`;
         ground.style.backgroundPositionX = `${-scroll}px`;
-        barn.style.left = `${W - (((scroll * 0.35) + W * 0.3) % (W + 300))}px`;
+        farm.move(scroll * 0.4); far.move(scroll * 0.12);
         // The chicken: hovers (bobbing) until the first flap, then falls and flaps.
         if (y == null) y = F * 0.45;
         if (flying && !done) {

@@ -713,8 +713,26 @@
   const measure = document.createElement("canvas").getContext("2d");
   function textW(text, el) { measure.font = `900 100px ${getComputedStyle(el).fontFamily}`; return Math.max(0.3, measure.measureText(text).width / 100); }
 
+  // A strip of scenery that slides past for ever: an SVG tile (`ratio` = width / height) repeated along `el`, moved
+  // as one layer (never a scrolled background: those repaint every frame). fit() on layout, move(px) every frame.
+  function strip(el, tile, ratio) {
+    const inner = document.createElement("div");
+    inner.style.cssText = "position:absolute; left:0; top:0; height:100%; display:flex; will-change:transform;";
+    el.appendChild(inner);
+    let tw = 0, made = 0;
+    return {
+      fit() {
+        tw = Math.round(el.clientHeight * ratio);
+        const n = tw ? Math.ceil(el.clientWidth / tw) + 1 : 0;
+        if (n !== made) { inner.innerHTML = tile.repeat(n); made = n; }
+        [...inner.children].forEach((c) => { c.style.width = `${tw}px`; c.style.height = "100%"; c.style.flex = "none"; c.style.display = "block"; });
+      },
+      move(px) { if (tw) inner.style.transform = `translate3d(${-(px % tw)}px, 0, 0)`; },
+    };
+  }
+
   window.Core = {
-    textW,
+    textW, strip,
     MICROGAMES,
     shuffle, pick, pickOptions,
     startPics, phonicsSet, lowerLookalikes, choiceRows, choiceSteps, matchPairs, sortSets, letterShapes: LETTER_SHAPES, soundsLike, gapSteps, gameType,

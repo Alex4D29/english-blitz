@@ -25,6 +25,9 @@ Tick one off once you've said how it is.
 - [ ] **Plug It In:** is the dim room easy enough to see at the start? Is the cat funny?
 - [ ] **Post Office and Recycling Robot:** do they still feel clear with the busier scenes? Is it easy to see where the parcel or junk goes?
 - [ ] **Flying Kites:** are the big kites easier to read while they bob about?
+- [ ] **The 13 touch-ups of batch 3** (Lunch Lady, Party Cake, Ninja Rooftops, Alien Twins, Gem Miner, Ice Sculptor, Beam Knight, Penguin Slide, Egg Catcher, Cartoon Saw, Glove Hunt, Chicken Flap, Dolphin Dive): anything too busy, or hard to read?
+- [ ] **Ninja Rooftops, Penguin Slide, Egg Catcher:** you, the lanterns, the fish and the eggs are bigger: are they easier, or too easy?
+- [ ] **Ninja Rooftops, Penguin Slide, Chicken Flap, Dolphin Dive:** is the scenery sliding past smooth on the iPad?
 - [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
 
 ## Quick fixes
@@ -168,7 +171,7 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] Chicken Choir: a barn, a cow in the audience
       - [x] Bubblegum Blow: plain pink. A sweet shop
     - **Fine:** Dangerous Dentist, Dance Off, Chicken Banana, Monster Boxing, Tickle Tummy, Yarn Chase, Bongo Bash, Fossil Dig, Belly Flop, Strength Test (the last three are one answer, but digging and the power bar are their build-up)
-  - [ ] Batch 3: made 25-28 Nov (27), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). None is over after one answer. Verdicts, worst first; being done from the top (all eight redraws done 2026-12-28, the touch-ups are next):
+  - [x] Batch 3: made 25-28 Nov (27), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). None is over after one answer. Verdicts, worst first; being done from the top (all done 2026-12-28):
     - **Redraw (big empty spaces, small characters):**
       - [x] (2026-12-28) Skateboard Dash: plain stripes of colour behind you. A street (shops, a skatepark, people), bigger skater and ramps
       - [x] (2026-12-28) Magic Hats: hats float on a curtain, no magician. A table, a silly magician, a rabbit
@@ -179,18 +182,18 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-28) Recycling Robot: blank wall, a small robot. A recycling yard, junk piles, a bigger robot and bins
       - [x] (2026-12-28) Flying Kites: small kites, mostly hidden by their cards. Bigger kites, hills, a windy park
     - **Small touch-up:**
-      - [ ] Lunch Lady: an empty floor. Tables, a queue, a menu; bigger trays
-      - [ ] Party Cake: an empty left side. Presents, guests, bunting
-      - [ ] Ninja Rooftops: an empty sky. A castle, more rooftops, a bigger ninja
-      - [ ] Alien Twins: small aliens on a bare moon. Craters, a rocket, a flag; bigger aliens
-      - [ ] Gem Miner: the picture cards hide the gems, the cart is tiny. Bigger gems, a cart on rails, props, a lamp
-      - [ ] Ice Sculptor: the bottom patch sticks out of the block, the sides are empty. Penguins watching, an igloo
-      - [ ] Beam Knight: an empty purple background. A space temple or a big window with planets
-      - [ ] Penguin Slide: small fish and penguin; an igloo, seals watching
-      - [ ] Egg Catcher: a barn, a henhouse, a tractor
-      - [ ] Cartoon Saw: a bare wall. Pictures, a safe, a window
-      - [ ] Glove Hunt: bare snow. Pine trees, a snowman
-      - [ ] Chicken Flap, Dolphin Dive: a little more to fly or swim past
+      - [x] (2026-12-28) Lunch Lady: an empty floor. Tables, a queue, a menu; bigger trays
+      - [x] (2026-12-28) Party Cake: an empty left side. Presents, guests, bunting
+      - [x] (2026-12-28) Ninja Rooftops: an empty sky. A castle, more rooftops, a bigger ninja
+      - [x] (2026-12-28) Alien Twins: small aliens on a bare moon. Craters, a rocket, a flag; bigger aliens
+      - [x] (2026-12-28) Gem Miner: the picture cards hide the gems, the cart is tiny. Bigger gems, a cart on rails, props, a lamp
+      - [x] (2026-12-28) Ice Sculptor: the bottom patch sticks out of the block, the sides are empty. Penguins watching, an igloo
+      - [x] (2026-12-28) Beam Knight: an empty purple background. A space temple or a big window with planets
+      - [x] (2026-12-28) Penguin Slide: small fish and penguin; an igloo, seals watching
+      - [x] (2026-12-28) Egg Catcher: a barn, a henhouse, a tractor
+      - [x] (2026-12-28) Cartoon Saw: a bare wall. Pictures, a safe, a window
+      - [x] (2026-12-28) Glove Hunt: bare snow. Pine trees, a snowman
+      - [x] (2026-12-28) Chicken Flap, Dolphin Dive: a little more to fly or swim past
     - **Fine:** Crab Kaiju (laser-rescue), Dragon Quest, Go-Kart Race, Space Blitz, Sneaky Thief, Spider Swing
   - [ ] Batch 4: made 2-14 Dec (11): Copy Me, Peel Away, Statue, Stop Spinner, Box Sneak, Laser Spy, Jungle Run, Rail Grind, Sling Smash, Snake Snack, Light Up Night
   - [ ] Batch 5: a quick look at the newer 46 (made since 21 Dec)
