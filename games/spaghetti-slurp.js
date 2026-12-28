@@ -24,21 +24,41 @@
   const MISSES = 3;
   const MONS = ["#ff8a1f", "#2ec4b6", "#c04dd9", "#4dd36b"];
 
+  // The restaurant (2026-12-28), and a silly chef in the middle with a steaming pot: he loves it when they eat
+  const ROOM = '<svg class="spg-bg" viewBox="0 0 1000 610" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="610" fill="#ffd9a0"/><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="-10" y="450" width="1020" height="170" fill="#c9793f"/><path d="M-10 505 H1010 M-10 560 H1010" stroke="#8f4f22"/><rect x="-10" y="428" width="1020" height="24" fill="#8f4f22"/><g fill="#8fd8ff"><rect x="306" y="110" width="110" height="140"/><rect x="584" y="110" width="110" height="140"/></g><path d="M361 110 v140 M306 180 h110 M639 110 v140 M584 180 h110"/><path d="M-10 26 Q250 84 500 34 T1010 26" fill="none"/>'
+    + [60, 160, 260, 360, 460, 560, 660, 760, 860, 950].map((x, i) => `<path d="M${x - 22} ${46 + [2, 10, 10, 6, 0, -6, -8, -8, -8, -10][i]} h44 l-22 40 Z" fill="${["#00b86b", "#fff", "#e8173c"][i % 3]}"/>`).join("")
+    + '<g fill="#fff3b0"><path d="M322 300 h78 v96 h-78 Z M600 300 h78 v96 h-78 Z"/></g><path d="M344 372 q18 -52 36 0 Z" fill="#e8173c"/><circle cx="639" cy="346" r="24" fill="#ff8a1f"/><path d="M624 340 h4 M648 340 h4 M628 356 q11 10 22 0" fill="none"/></g></svg>';
+  const CHEF = '<svg class="spg-chef" viewBox="0 0 260 460" aria-hidden="true"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M100 400 v46 h-28 M160 400 v46 h28" fill="none" stroke-width="14"/><path d="M46 410 Q26 236 130 226 Q234 236 214 410 Z" fill="#fff"/><path d="M78 410 Q74 300 130 296 Q186 300 182 410 Z" fill="#e8173c"/><path d="M98 226 L130 262 L162 226 Z" fill="#00b86b"/><g class="spg-chead"><ellipse cx="130" cy="164" rx="70" ry="72" fill="#ffb27a"/><path d="M70 122 Q130 92 190 122 V92 H70 Z" fill="#fff"/><path d="M70 96 Q20 84 44 44 Q60 10 100 26 Q130 -8 162 26 Q204 10 218 46 Q236 86 190 96 Q130 78 70 96 Z" fill="#fff"/><circle cx="106" cy="148" r="22" fill="#fff"/><circle cx="154" cy="146" r="18" fill="#fff"/><g class="spg-cpup" fill="#111" stroke="none"><circle cx="106" cy="152" r="9"/><circle cx="154" cy="150" r="7"/></g><path class="spg-cgrin" d="M100 200 Q130 236 160 200 Z" fill="#5a0f1e"/><path class="spg-coh" d="M116 206 q14 -16 28 0 q4 20 -14 20 q-18 0 -14 -20 Z" fill="#5a0f1e"/><circle cx="130" cy="174" r="15" fill="#ff7a7a"/><path d="M130 188 Q96 172 74 192 Q58 202 54 184 Q62 216 100 208 Q126 204 130 192 Q134 204 160 208 Q198 216 206 184 Q202 202 186 192 Q164 172 130 188 Z" fill="#5b3413"/></g><path d="M66 300 h128 v52 q0 22 -22 22 H88 q-22 0 -22 -22 Z" fill="#b8c4d4"/><path d="M72 300 q10 -24 28 -10 q14 -20 32 -4 q18 -16 32 4 q18 -8 24 10 Z" fill="#ffe08a"/><path d="M58 300 h144" stroke-width="9"/><path d="M54 278 Q30 330 66 334 M206 278 Q230 330 194 334" fill="none" stroke-width="30"/><path d="M54 278 Q30 330 66 334 M206 278 Q230 330 194 334" fill="none" stroke="#fff" stroke-width="20"/></g></svg>';
+  // Something on each monster's head: horns, a tuft, antennae, a bow
+  const TOPS = ['<path d="M24 30 L16 2 L42 20 Z M76 30 L84 2 L58 20 Z" fill="#fff3b0"/>', '<path d="M38 22 L30 0 L46 12 L50 -6 L56 12 L70 0 L62 22 Z" fill="#ffd400"/>', '<path d="M38 22 Q34 4 24 2 M62 22 Q66 4 76 2" fill="none"/><circle cx="24" cy="2" r="6" fill="#ff5a6e"/><circle cx="76" cy="2" r="6" fill="#ff5a6e"/>', '<path d="M50 14 L26 2 V26 Z M50 14 L74 2 V26 Z" fill="#ff4f9a"/><circle cx="50" cy="14" r="6" fill="#ff4f9a"/>'];
+
   const CSS = `
   .spg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .spg-pips { flex:none; display:flex; gap:5px; min-height:28px; align-items:center; }
   .spg-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .spg-pip.x { background:#ff5a6e; } .spg-pip.x::after { content:"✕"; display:block; text-align:center; color:#fff; font-weight:900; font-size:14px; line-height:18px; }
   .spg-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(90deg, rgba(232,23,60,.14) 50%, transparent 50%) 0 0 / 44px 44px, linear-gradient(rgba(232,23,60,.14) 50%, transparent 50%) 0 0 / 44px 44px, #fff7e8; touch-action:none; }
+    background:#ffd9a0; touch-action:none; }
+  .spg-bg { position:absolute; inset:0; width:100%; height:100%; }
+  .spg-chef { position:absolute; left:50%; bottom:3%; height:76%; width:34%; transform:translateX(-50%); overflow:visible; }
+  .spg-chef .spg-coh, .spg-chef.no .spg-cgrin { display:none; } .spg-chef.no .spg-coh { display:inline; }
+  .spg-chef .spg-cpup { animation:spg-look 2.6s steps(4) infinite alternate; }
+  .spg-chef.yay { animation:spg-hop .2s ease-in-out 6 alternate; } .spg-chef.no .spg-chead { animation:spg-no .1s linear 5 alternate; }
+  /* A bit of checked table at each side, one per row */
+  .spg-table { position:absolute; width:35%; height:var(--th); border:4px solid #111; box-shadow:0 5px 0 rgba(0,0,0,.3);
+    background:linear-gradient(90deg, rgba(232,23,60,.45) 50%, transparent 50%) 0 0 / 36px 36px, linear-gradient(rgba(232,23,60,.45) 50%, transparent 50%) 0 0 / 36px 36px, #fff7e8; }
+  .spg-table.l { left:-6px; border-radius:0 16px 16px 0; } .spg-table.r { right:-6px; border-radius:16px 0 0 16px; }
   .spg-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; overflow:visible; }
   .spg-svg path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
-  .spg-svg .o { stroke:#b5821e; stroke-width:12; } .spg-svg .i { stroke:#ffe08a; stroke-width:7; }
+  .spg-svg .o { stroke:#7a4f0c; stroke-width:15; } .spg-svg .i { stroke:#ffe08a; stroke-width:9; }
   .spg-svg .bad .i { stroke:#ffb0b0; }
   /* A hungry monster (--mz): a round body, googly eyes, a big open mouth, a bib with its half of the pair */
   .spg-mon { position:absolute; width:var(--mz); height:var(--mz); margin:calc(var(--mz) / -2) 0 0 calc(var(--mz) / -2); z-index:2; cursor:pointer; touch-action:none; }
   .spg-mon > * { position:absolute; box-sizing:border-box; pointer-events:none; }
-  .spg-body { left:6%; right:6%; top:4%; bottom:2%; background:var(--c); border:4px solid #111; border-radius:50% 50% 44% 44%; }
+  .spg-topper { left:0; top:-7%; width:100%; height:100%; overflow:visible; }
+  .spg-topper g { stroke:#111; stroke-width:3.4; stroke-linejoin:round; stroke-linecap:round; }
+  .spg-mon.full .spg-body { left:-5%; right:-5%; }   /* (fed: a fat tummy) */
+  .spg-body { transition:left .4s cubic-bezier(.2,1.6,.4,1), right .4s cubic-bezier(.2,1.6,.4,1); left:6%; right:6%; top:4%; bottom:2%; background:var(--c); border:4px solid #111; border-radius:50% 50% 44% 44%; }
   .spg-eye { top:12%; width:24%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:2; }
   .spg-eye.l { left:22%; } .spg-eye.r { right:22%; width:20%; top:14%; }
   .spg-eye i { position:absolute; left:28%; top:30%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; animation:spg-roll 1.2s ease-in-out infinite alternate; }
@@ -48,7 +68,7 @@
   .spg-mon.full .spg-mouth { height:7%; top:42%; border-radius:0 0 99px 99px; }
   .spg-mon.full .spg-mouth::after { display:none; }
   .spg-mon.sad .spg-mouth { height:8%; top:44%; border-radius:99px 99px 0 0; }
-  .spg-bib { left:18%; right:18%; top:56%; bottom:8%; background:#fff; border:3px solid #111; border-radius:6px 6px 40% 40%; z-index:3;
+  .spg-bib { left:12%; right:12%; top:55%; bottom:6%; background:#fff; border:3px solid #111; border-radius:6px 6px 40% 40%; z-index:3;
     display:flex; align-items:center; justify-content:center; font-weight:900; color:#111; line-height:1; white-space:nowrap; }
   .spg-mon.sel .spg-body, .spg-plate.sel .spg-dish { box-shadow:0 0 0 5px #fff, 0 0 0 10px #ffd400; }
   .spg-mon.done, .spg-plate.done { pointer-events:none; }
@@ -68,9 +88,12 @@
     text-shadow:0 4px 0 #111; white-space:nowrap; animation:spg-word 1s ease-out forwards; }
   .spg-word.bad { color:#ff5a6e; }
   @keyframes spg-roll { from { transform:translate(-25%, -15%); } to { transform:translate(25%, 15%); } }
+  @keyframes spg-look { from { transform:translateX(-7px); } to { transform:translateX(7px); } }
+  @keyframes spg-hop { to { translate:0 -4%; } }
+  @keyframes spg-no { from { transform:translateX(-6px); } to { transform:translateX(6px); } }
   @keyframes spg-chew { to { transform:scaleY(.35); } }
   @keyframes spg-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .spg-eye i, .spg-mon.chew .spg-mouth, .spg-word { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .spg-chef, .spg-chef *, .spg-eye i, .spg-mon.chew .spg-mouth, .spg-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("spg-css")) return; const s = document.createElement("style"); s.id = "spg-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -102,7 +125,11 @@
       svg.setAttribute("class", "spg-svg");
       const fx = document.createElement("div");
       fx.className = "spg-fx";
+      room.innerHTML = ROOM + CHEF + '<div class="spg-table l"></div><div class="spg-table r"></div>'.repeat(N);
       room.append(svg, fx);
+      const chef = room.querySelector(".spg-chef"), tables = [...room.querySelectorAll(".spg-table")];
+      let chefN = 0;
+      const chefAct = (cls, ms) => { const n = ++chefN; chef.classList.remove("yay", "no"); void chef.getBoundingClientRect(); chef.classList.add(cls); ctx.later(() => { if (n === chefN) chef.classList.remove(cls); }, ms); };
       wrap.appendChild(room);
       ctx.root.appendChild(wrap);
       const missPips = wrap.querySelector(".spg-pips").children;
@@ -113,7 +140,7 @@
         el.className = "spg-mon";
         el.style.setProperty("--c", MONS[i % MONS.length]);
         el.setAttribute("aria-label", TEXT.monLabel(p.a.spoken));
-        el.innerHTML = '<div class="spg-body"></div><div class="spg-eye l"><i></i></div><div class="spg-eye r"><i></i></div><div class="spg-mouth"></div><div class="spg-bib"></div>';
+        el.innerHTML = `<svg class="spg-topper" viewBox="0 0 100 100"><g>${TOPS[i % TOPS.length]}</g></svg>` + '<div class="spg-body"></div><div class="spg-eye l"><i></i></div><div class="spg-eye r"><i></i></div><div class="spg-mouth"></div><div class="spg-bib"></div>';
         el.querySelector(".spg-bib").textContent = p.a.text;
         room.insertBefore(el, svg);
         return { el, p, side: "a", x: 0, y: 0, done: false };
@@ -132,15 +159,19 @@
       function layout() {
         W = room.clientWidth; H = room.clientHeight;
         const row = H / N;
-        mz = Math.max(56, Math.min(row * 0.88, W * 0.24, 120));
-        pz = Math.max(56, Math.min(row * 0.9, W * 0.24, 120));
+        mz = Math.max(56, Math.min(row * 0.86, W * 0.27, 200));
+        pz = Math.max(56, Math.min(row * 0.92, W * 0.29, 210));
+        tables.forEach((t, k) => { t.style.top = `${row * Math.floor(k / 2) + row * 0.56}px`; });
+        room.style.setProperty("--th", `${row * 0.36}px`);
         room.style.setProperty("--mz", `${mz}px`); room.style.setProperty("--pz", `${pz}px`);
-        mons.forEach((m, i) => { m.x = W * 0.2; m.y = row * (i + 0.5); m.el.style.left = `${m.x}px`; m.el.style.top = `${m.y}px`;
-          const bib = m.el.querySelector(".spg-bib"); bib.style.fontSize = `${Math.min(mz * 0.3, (mz * 0.6) / ([...m.p.a.text].length * 0.62))}px`; });
-        plates.forEach((q, i) => { q.x = W * 0.8; q.y = row * (i + 0.5); q.el.style.left = `${q.x}px`; q.el.style.top = `${q.y}px`;
+        mons.forEach((m, i) => { m.x = W * 0.17; m.y = row * (i + 0.52); m.el.style.left = `${m.x}px`; m.el.style.top = `${m.y}px`;
+          const bib = m.el.querySelector(".spg-bib"); bib.style.fontSize = `${Math.min(mz * 0.3, (mz * 0.68) / textW(m.p.a.text, bib))}px`; });
+        plates.forEach((q, i) => { q.x = W * 0.83; q.y = row * (i + 0.5); q.el.style.left = `${q.x}px`; q.el.style.top = `${q.y}px`;
           q.el.querySelector(".spg-lbl").style.fontSize = `${q.p.b.kind === "pic" ? pz * 0.36 : Math.min(pz * 0.32, (pz * 0.9) / ([...q.p.b.text].length * 0.62))}px`; });
         noodles.forEach(drawNoodle);
       }
+      // How wide a word is at 1 px (measured, so it fills the bib without spilling out)
+      function textW(t, el) { const c = document.createElement("canvas").getContext("2d"); c.font = `900 100px ${getComputedStyle(el).fontFamily}`; return Math.max(0.3, c.measureText(t).width / 100); }
       const mouthOf = (m) => ({ x: m.x, y: m.y - mz * 0.06 });
       const plateOf = (q) => ({ x: q.x, y: q.y + pz * 0.1 });
 
@@ -228,6 +259,7 @@
           dropNoodle(n);
           m.el.classList.remove("chew"); m.el.classList.add("full");
           tone(523, 0.08, "triangle", 0.1); tone(784, 0.1, "triangle", 0.1, 0.08);
+          chefAct("yay", 1300);
           word(TEXT.slurp[fed % TEXT.slurp.length], false, m.x + mz * 0.6, m.y - mz * 0.4);
           ctx.say(m.p.say);
           fed++;
@@ -240,7 +272,7 @@
         n.g.classList.add("bad");
         tone(200, 0.1, "square", 0.1); sweep(600, 150, 0.25, "sawtooth", 0.07);   // BOING
         word(TEXT.boing, true, W / 2, (n.a.y + n.b.y) / 2);
-        m.el.classList.add("sad");
+        m.el.classList.add("sad"); chefAct("no", 900);
         missPips[missN].classList.add("x");
         missN++;
         ctx.later(() => { dropNoodle(n); m.el.classList.remove("sad"); busy = false; ctx.pauseTimer(0); }, 450);

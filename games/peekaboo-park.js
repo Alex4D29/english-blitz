@@ -21,9 +21,27 @@
   };
   const ANIMALS = ["🐻", "🐼", "🦊", "🐸", "🐷", "🐵", "🐨", "🐯", "🐰", "🦁"];
 
+  // The park (2026-12-28): hills, trees, a pond with a duck, a picnic; and a proper leafy bush
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0 V-50 H10 V0 Z" fill="#8a5a2b"/><path d="M0 -40 q-62 4 -56 -44 q-14 -46 34 -52 q24 -36 58 -8 q42 6 30 54 q8 48 -66 50 Z" fill="#3fa13a"/></g>`;
+  const PARK = `<svg class="pbp-park" viewBox="0 0 1000 610" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="610" fill="#9fe0ff"/>
+    <g fill="#fff"><path d="M250 70 q-36 -2 -30 -26 q8 -20 34 -14 q14 -28 44 -16 q24 -14 40 8 q32 2 26 26 q6 22 -30 22 Z"/><path d="M640 54 q-28 -2 -24 -20 q8 -16 28 -10 q12 -22 36 -12 q20 -10 32 8 q26 2 20 20 q4 14 -24 14 Z"/></g>
+    <g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="930" cy="52" r="32" fill="#ffe14d"/>
+    <path d="M-10 170 Q150 96 330 150 T700 130 T1010 160 V300 H-10 Z" fill="#a9e58c"/><path d="M-10 196 Q250 160 520 190 T1010 184 V620 H-10 Z" fill="#7fd36b"/>
+    ${tree(60, 214, 1)}${tree(330, 186, 0.6)}${tree(945, 214, 1.05)}${tree(655, 184, 0.55)}
+    <path d="M-10 330 Q90 300 104 372 Q112 436 -10 432 Z" fill="#5cc4f2"/><path d="M8 356 q14 -8 28 0 M30 402 q14 -8 28 0" fill="none" stroke="#fff"/>
+    <g transform="translate(56 372)"><path d="M-26 0 Q-30 22 0 22 Q30 22 28 -4 L12 4 Q-6 6 -10 0 Z" fill="#ffd400"/><circle cx="-16" cy="-12" r="14" fill="#ffd400"/><path d="M-30 -12 l-14 5 l14 5 Z" fill="#ff8a1f"/><circle cx="-19" cy="-15" r="5" fill="#fff" stroke-width="2"/><circle cx="-20" cy="-15" r="1.5"/></g>
+    <path d="M888 420 L1010 402 V480 L872 482 Z" fill="#fff"/><path d="M914 416 l-14 66 M950 411 l-8 70 M984 406 l-4 74 M880 450 L1010 440" stroke="#e8173c" stroke-width="8"/><path d="M916 430 h46 v-20 h-46 Z" fill="#c98a45"/><path d="M920 410 q19 -34 38 0" fill="none"/>
+    </g><g stroke="#2f8a2a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M200 330 l-6 -14 M206 330 v-16 M212 330 l6 -14 M700 560 l-6 -14 M706 560 v-16 M712 560 l6 -14 M250 590 l-6 -14 M256 590 v-16 M262 590 l6 -14"/></g>
+    <g stroke="#111" stroke-width="2.5">${[[46, 520, "#ff5a6e"], [80, 560, "#fff"], [940, 560, "#c04dd9"], [900, 530, "#ffd400"], [360, 345, "#fff"], [640, 350, "#ff5a6e"], [500, 596, "#ffd400"]].map(([x, y, c]) => `<g fill="${c}"><circle cx="${x - 7}" cy="${y}" r="6"/><circle cx="${x + 7}" cy="${y}" r="6"/><circle cx="${x}" cy="${y - 7}" r="6"/><circle cx="${x}" cy="${y + 7}" r="6"/></g><circle cx="${x}" cy="${y}" r="4" fill="#ff8a1f"/>`).join("")}</g></svg>`;
+  const LOW = '<svg class="pbp-low" viewBox="0 0 360 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 60 Q90 14 190 50 Q250 80 210 150 H-10 Z" fill="#5cc4f2"/><path d="M24 112 q16 -9 32 0 M140 120 q16 -9 32 0 M140 74 q14 -8 28 0" fill="none" stroke="#fff"/><g transform="translate(98 86) scale(1.3)"><path d="M-26 0 Q-30 22 0 22 Q30 22 28 -4 L12 4 Q-6 6 -10 0 Z" fill="#ffd400"/><circle cx="-16" cy="-12" r="14" fill="#ffd400"/><path d="M-30 -12 l-14 5 l14 5 Z" fill="#ff8a1f"/><circle cx="-19" cy="-15" r="6" fill="#fff" stroke-width="2"/><circle cx="-20" cy="-15" r="2"/></g><path d="M262 62 L370 48 V124 L246 128 Z" fill="#fff"/><path d="M292 58 l-10 68 M330 53 l-6 72 M254 96 L370 86" stroke="#e8173c" stroke-width="8"/><path d="M290 80 h50 v-24 h-50 Z" fill="#c98a45"/><path d="M295 56 q20 -34 40 0" fill="none"/></g></svg>';
+  const BUSH = '<svg viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 154 Q-8 130 12 102 Q0 62 42 56 Q52 14 96 24 Q126 -8 158 22 Q200 16 204 58 Q242 68 228 104 Q246 132 216 154 Z" fill="#3fa13a"/><path d="M60 60 Q70 34 98 42 M130 32 Q152 26 166 44 M34 104 Q38 86 56 84 M190 82 Q208 84 210 102" fill="none" stroke="#7fe070" stroke-width="7"/><path d="M84 96 q12 14 26 0 M136 78 q12 14 26 0 M108 128 q12 14 26 0 M160 124 q12 14 26 0 M46 130 q10 12 22 0" fill="none" stroke="#2a7a26"/></g><g stroke="#111" stroke-width="3"><circle cx="78" cy="82" r="10" fill="#ff4f6d"/><circle cx="150" cy="64" r="10" fill="#ff4f6d"/><circle cx="188" cy="110" r="10" fill="#ffd400"/><circle cx="100" cy="118" r="10" fill="#ffd400"/><circle cx="142" cy="106" r="9" fill="#ff4f6d"/></g></svg>';
+
   const CSS = `
-  .pbp-stage { background:linear-gradient(180deg, #9fe0ff 0 30%, #7fd36b 30%); }
-  .pbp-stage::before { content:"☀️"; position:absolute; right:6%; top:4%; font-size:2.4rem; }
+  .pbp-stage { background:#7fd36b; }
+  .pbp-park { position:absolute; inset:0; width:100%; height:100%; }
+  /* On a tall phone the picture's sides are cut off: a pond and a duck fill the grass at the bottom */
+  .pbp-low { display:none; position:absolute; left:0; bottom:0; width:100%; height:24%; }
+  @media (max-aspect-ratio: 3/4) { .pbp-low { display:block; } }
   .pbp-cell { overflow:visible; }
   /* The animal (an emoji, as a prop) peeking up from behind; the card sits on its tummy */
   .pbp-ani { position:absolute; left:50%; bottom:22%; transform:translate(-50%, 40%) scale(.6); font-size:calc(var(--cz) * .56); line-height:1; z-index:2; transition:transform .3s cubic-bezier(.2,1.6,.4,1); }
@@ -31,11 +49,9 @@
   .pbp-cell.matched .pbp-ani { animation:pbp-dance .3s ease-in-out infinite alternate; }
   .pbp-cell .fc-face { top:40%; z-index:7; }   /* (held up above the squashed bush, in front of it: the teacher found the answers half hidden) */
   /* The bush: round leafy bumps */
-  .pbp-bush { position:absolute; left:0; right:0; bottom:0; height:62%; z-index:6; transition:transform .3s; transform-origin:50% 100%;
-    background:radial-gradient(circle at 25% 45%, #3fa13a 0 26%, transparent 27%), radial-gradient(circle at 50% 30%, #4cbf45 0 30%, transparent 31%), radial-gradient(circle at 75% 45%, #3fa13a 0 26%, transparent 27%),
-      radial-gradient(ellipse 50% 40% at 50% 80%, #2f8a2a 0 98%, transparent 100%); filter:drop-shadow(0 0 0 #111) drop-shadow(3px 3px 0 rgba(0,0,0,.25)); }
-  .pbp-bush::after { content:""; position:absolute; left:30%; top:38%; width:8%; aspect-ratio:1; border-radius:50%; background:#ff4f6d; box-shadow:calc(var(--cz) * .22) calc(var(--cz) * .06) 0 #ffd400, calc(var(--cz) * .1) calc(var(--cz) * .16) 0 #ff4f6d; }   /* berries */
-  .pbp-cell.open .pbp-bush, .pbp-cell.matched .pbp-bush, .pbp-cell.hint .pbp-bush { transform:scaleY(.55); }
+  .pbp-bush { position:absolute; left:-3%; right:-3%; bottom:0; height:78%; z-index:6; transition:transform .3s; transform-origin:50% 100%; }
+  .pbp-bush svg { width:100%; height:100%; display:block; overflow:visible; }
+  .pbp-cell.open .pbp-bush, .pbp-cell.matched .pbp-bush, .pbp-cell.hint .pbp-bush { transform:scaleY(.44); }
   .pbp-cell.rustle .pbp-bush { animation:pbp-rustle .1s ease-in-out 4 alternate; }
   @keyframes pbp-dance { from { rotate:-12deg; translate:0 0; } to { rotate:12deg; translate:0 -10%; } }
   @keyframes pbp-rustle { from { rotate:-4deg; } to { rotate:4deg; } }
@@ -60,7 +76,8 @@
       const api = window.FlipCards.start(ctx, {
         cls: "pbp", preview: true,
         text: TEXT,
-        cell: (i) => `<div class="pbp-ani">${who[i % who.length]}</div><div class="pbp-bush"></div>`,
+        scene: (stage) => stage.insertAdjacentHTML("beforeend", PARK + LOW),
+        cell: (i) => `<div class="pbp-ani">${who[i % who.length]}</div><div class="pbp-bush">${BUSH}</div>`,
         onOpen: (c) => { c.el.classList.remove("rustle"); void c.el.offsetWidth; c.el.classList.add("rustle"); noise(0.15, "bandpass", 2500, 1200, 0.15); },   // rustle rustle
         onMatch: (a, b, api) => {
           [a, b].forEach((c) => { const m = api.centre(c); ["🎵", "🎶"].forEach((e, k) => api.pop(e, m.x, m.y - 30, 26, (k - 0.5) * 50, -70)); });
