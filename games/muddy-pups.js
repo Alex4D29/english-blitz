@@ -52,6 +52,7 @@
       const N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0));
       const { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
       const k = window.WordKit.shell(ctx, { id: "mud", css: CSS, need: S.length, misses: 2 });
+      window.Core.scenery(k.stage, [["cloud", 20, 14, 20], ["cloud", 72, 10, 16], ["hills", 50, 43, 100, { h: 16 }], ["house", 33, 44, 20], ["tree", 6, 48, 22], ["tree", 94, 48, 24], ["fence", 62, 47, 32], ["flowers", 48, 56, 10]]);
       const sponge = mk("mud-sp", k.stage), hint = window.WordKit.rubHint(k, "mud-sp");
       let n = 0, done = false, busy = true, token = 0, pups = [], dz = 150, lastFoam = 0, knows = false; // knows: has really rubbed, so no more hint
       const home = (p) => { p.x = (p.i + 0.5) * k.W / pups.length; p.y = k.H - dz * 0.68; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; };

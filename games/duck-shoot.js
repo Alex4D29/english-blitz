@@ -36,6 +36,7 @@
       const { sayOf, mark } = window.Rhymes, { mk, EYES, sayInTurn } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1;
       const N = Math.max(2, (speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0)), { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
       const k = window.WordKit.shell(ctx, { id: "dck", css: CSS, need: S.length, misses: 2 });
+      window.Core.scenery(k.stage, [["bunting", 50, 12, 100, { h: 12, hang: true }], ["neonstar", 12, 46, 12, { o: 0.4 }], ["neonstar", 34, 36, 9, { o: 0.4, c: "#ff9ad5" }], ["neonstar", 66, 38, 9, { o: 0.4, c: "#8fe8ff" }], ["neonstar", 90, 45, 12, { o: 0.4 }]]);
       mk("dck-awn", k.stage); mk("dck-sea back", k.stage); mk("dck-sea", k.stage); const gun = mk("dck-gun", k.stage, '<div class="noz"></div><div class="bar"></div><div class="tank"></div>');
       let n = 0, done = false, busy = true, token = 0, ducks = [], dz = 180, gz = 120, sh = 120, off = 0, last = 0;
       const stop = k.fit(() => { dz = Math.min(k.W / N * 0.92, k.H * 0.52, 320); gz = Math.min(k.H * 0.26, 170); sh = Math.max(gz * 0.9, k.H * 0.3); k.vars({ "--dz": dz, "--gz": gz, "--sh": sh }); place(); });

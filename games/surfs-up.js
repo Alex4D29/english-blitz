@@ -117,6 +117,7 @@
         '<div class="srf-sets"></div><div class="srf-me"><div class="srf-bob"><div class="srf-board"></div></div></div><div class="srf-sand"></div><div class="srf-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const card = wrap.querySelector(".srf-card"), pips = wrap.querySelector(".srf-pips"), scene = wrap.querySelector(".srf-scene");
+      window.Core.scenery(scene, [["cloud", 14, 10, 18, { o: 0.8 }], ["cloud", 88, 12, 14, { o: 0.8 }], ["island", 20, 21, 24], ["sail", 80, 23, 11]]);
       const sets = wrap.querySelector(".srf-sets"), meBox = wrap.querySelector(".srf-me"), bob = wrap.querySelector(".srf-bob"), fx = wrap.querySelector(".srf-fx");
       const me = window.Mascot.el("var(--mez)");
       bob.appendChild(me);

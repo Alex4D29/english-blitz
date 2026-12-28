@@ -159,6 +159,7 @@
       ctx.root.appendChild(wrap);
       const $ = (s) => wrap.querySelector(s);
       const card = $(".cnt-card"), sea = $(".cnt-sea"), boat = $(".cnt-boat"), bell = $(".cnt-bell");
+      window.Core.scenery(sea, [["cloud", 24, 13, 18], ["cloud", 62, 11, 14], ["island", 13, 27, 22], ["sail", 76, 28, 9, { wide: true }]]);
       let k = 0, misses = 0, done = false, busy = false, crowd = [], aboard = [], W = 0, H = 0, gz = 70;
 
       // ---------- Where everyone stands ----------

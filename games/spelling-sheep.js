@@ -49,6 +49,7 @@
       const { mk, EYES, spell, drag } = window.WordKit, { tone, sweep } = ctx.sfx, speed = ctx.speed || 1;
       const item = spell.items(ctx, 1)[0], seq = item.text.split(""), spoken = item.say || item.text;
       const k = window.WordKit.shell(ctx, { id: "bah", css: CSS, need: 1, misses: 3 });
+      window.Core.scenery(k.stage, [["hay", 12, 25, 14, { wide: true }], ["flowers", 6, 58, 11], ["flowers", 94, 66, 11], ["flowers", 48, 97, 11], ["flowers", 22, 88, 9], ["flowers", 60, 62, 8]]);
       const slots = spell.boxes(k.card, item, ctx.list.type === "hfw"), pen = mk("bah-pen", k.stage);
       mk("bah-f l", k.stage); mk("bah-f r", k.stage); const gate = mk("bah-gate", k.stage);
       const dog = mk("bah-dog", k.stage, `<div class="hop"><div class="flip"><div class="tail"></div><div class="leg a"></div><div class="leg b"></div><div class="leg c"></div><div class="body"></div><div class="ear l"></div><div class="ear r"></div><div class="head"></div><div class="scarf"></div>${EYES}<div class="jaw"></div><div class="nose"></div></div></div><div class="woof">${TEXT.woof}</div>`);

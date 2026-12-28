@@ -29,6 +29,7 @@ Tick one off once you've said how it is.
 - [ ] **Copy Me, Stop the Spinner, Peel Away** (batch 4, new scenes): do they look good? Is the quiz show host funny, or a distraction?
 - [ ] **Statue, Laser Spy, Box Sneak** (batch 4, new scenes, you're bigger in all three): still fair? Is it too easy to touch a laser now? Can you see the lights well enough in the brighter yard?
 - [ ] **Rail Grind, Sling Smash, Snake Snack, Jungle Run, Light Up the Night** (batch 4 touch-ups): anything too busy? Do Rail Grind and Jungle Run still run smoothly on the iPad?
+- [ ] **The 22 newer games with new scenery** (batch 5; the list is under Batch 5 below): is anything hard to see now, or does a child tap the scenery thinking it's an answer?
 - [ ] **Ninja Rooftops, Penguin Slide, Egg Catcher:** you, the lanterns, the fish and the eggs are bigger: are they easier, or too easy?
 - [ ] **Ninja Rooftops, Penguin Slide, Chicken Flap, Dolphin Dive:** is the scenery sliding past smooth on the iPad?
 - [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
@@ -212,5 +213,8 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-28) Snake Snack: a garden (flower beds, a path, a pond, a picnic)
       - [x] (2026-12-28) Jungle Run: palms, leafy bushes, eyes in the hedge, a volcano
       - [x] (2026-12-28) Light Up the Night: real windows on the other buildings, a lamp, a cat, a car
-  - [ ] Batch 5: a quick look at the newer 46 (made since 21 Dec)
+  - [x] Batch 5: the newer 46 (made since 21 Dec), looked at and done 2026-12-28. No redraws needed, nothing broken. **That's the whole review finished.**
+    - [x] (2026-12-28) Scenery for the 22 with bare backgrounds: Surf's Up, Ice Fishing, Igloo Builder, Ice Cream Tower, Bowling, Seagull Snatch, Snowball Fight, Count Aboard, Wrecking Ball, Rhyme Bubbles, Rhyme Smoothie, Hungry Frog, Muddy Pups, Silly Soup, Genie Lamp, Letter Swap, Splash Slides, Spelling Sheep, Sumo Smash, Duck Shoot, Sausage Chop, School Photo
+    - The other 24 are fine as they are
+    - On phones only: small lamps in Genie Lamp, small monsters in School Photo, small pups in Muddy Pups (left alone: the iPad is what matters)
   - Skipped, already redone or decided: Cowboy Shoot (saloon), Pumpkin Carver, Trace Monster (leave as it is), Wire Cut (reworked several times, you say it's fine now)

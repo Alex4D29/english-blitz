@@ -15,7 +15,7 @@
   const PATHS = ["M46 34 C20 36, 46 50, 24 56 S30 70 20 84", "M54 34 C80 36, 54 50, 76 56 S70 70 80 84"];
   const CSS = `
   .spl .wk-stage { background:linear-gradient(#8fe0ff 0 84%, #1f9ed1 84%); cursor:pointer; }
-  .spl svg { position:absolute; inset:0; width:100%; height:100%; } .spl path { fill:none; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+  .spl .wk-stage > svg { position:absolute; inset:0; width:100%; height:100%; } .spl .wk-stage > svg path { fill:none; stroke-linecap:round; vector-effect:non-scaling-stroke; }
   .spl-tower { position:absolute; left:44%; right:44%; top:32%; bottom:14%; background:repeating-linear-gradient(#c98d5a 0 18px, #a86a3a 18px 24px); border:5px solid #111; border-bottom:0; }
   .spl-sign { position:absolute; top:4%; width:var(--sg); box-sizing:border-box; text-align:center; background:#fff; color:#111; border:6px solid #111; outline:7px solid var(--c); outline-offset:-13px; border-radius:20px; box-shadow:0 6px 0 #111; padding:10px 4px 8px; z-index:4; font-size:calc(var(--sg) * .24); line-height:1.1; }
   .spl-sign.l { left:3%; } .spl-sign.r { right:3%; } .spl-sign i { display:block; font-style:normal; font-size:1.9em; line-height:1.1; } .spl-sign b { color:#e8173c; font-weight:inherit; }
@@ -42,6 +42,7 @@
       const sides = ctx.shuffle([A, B]), Q = ctx.shuffle(sides.flatMap((f, s) => f.slice(1, 4).map((o) => ({ o, s }))));
       const k = window.WordKit.shell(ctx, { id: "spl", css: CSS, need: Q.length, misses: 3 });
       k.stage.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${PATHS.map((d, i) => `<path d="${d}" stroke="#111" stroke-width="58"/><path class="s" d="${d}" stroke="${["#ffb52e", "#ff6fb5"][i]}" stroke-width="46"/><path d="${d}" stroke="#bdf0ff" stroke-width="20"/>`).join("")}</svg><div class="spl-tower"></div>`;
+      window.Core.scenery(k.stage, [["cloud", 34, 17, 14], ["cloud", 67, 20, 12], ["hills", 50, 84.5, 100, { h: 24, c: "#9fe0a0" }], ["palm", 4, 86, 26], ["palm", 96, 86, 26, { flip: true }], ["tree", 34, 81, 13, { wide: true }], ["tree", 67, 80, 13, { wide: true }]]);
       if (ctx.speed >= 1.5) ctx.needTime(ctx.paceMs + 2000); // (you: MEDIUM was a little short)
       const paths = [...k.stage.querySelectorAll("path.s")];
       const signs = sides.map((f, s) => { const el = mk(`spl-sign ${s ? "r" : "l"}`, k.stage, "<i></i>"); el.style.setProperty("--c", ["#ffb52e", "#ff6fb5"][s]); el.firstChild.textContent = f[0].emoji; mark(el, f[0].text); return el; });

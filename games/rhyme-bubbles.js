@@ -40,6 +40,7 @@
         if (b) { used.add(t); pairs.push([a, b]); }
       }
       const k = window.WordKit.shell(ctx, { id: "rbb", css: CSS, need: pairs.length, misses: 3 });
+      window.Core.scenery(k.stage, [["weed", 5, 92, 15], ["coral", 16, 95, 18], ["rock", 36, 90, 22], ["chest", 57, 97, 16], ["coral", 78, 93, 16, { c: "#ffa24d" }], ["weed", 95, 95, 17, { flip: true }], ["star5", 46, 98, 8]]);
       k.card.textContent = "🔊 ? + ?";
       let done = false, busy = true, sel = null, bz = 90, t0 = performance.now(), token = 0;
       const colors = ctx.shuffle(COLORS.slice());

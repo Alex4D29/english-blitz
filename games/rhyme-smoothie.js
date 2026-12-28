@@ -14,7 +14,7 @@
   const NEED = 3, KIND = [["#ff4d5e", "46% 46% 60% 60% / 40% 40% 70% 70%", "straw"], ["#ff9a1f", "50%", "round"], ["#7a6bff", "50%", "round"], ["#ffd93b", "50% 50% 46% 46% / 62% 62% 40% 40%", "pear"]], JUICE = ["#ff6f91", "#ffa23f", "#c45cff"];
   const GOO = [[-6, -6, 36], [36, 0, 28], [72, -8, 38], [6, 38, 28], [44, 34, 38], [78, 42, 28], [-6, 72, 32], [30, 74, 28], [62, 70, 38]];
   const CSS = `
-  .smo .wk-stage { background:radial-gradient(circle at 14% 16%, #2f9e44 0 9%, transparent 9.3%), radial-gradient(circle at 88% 10%, #2f9e44 0 12%, transparent 12.3%), linear-gradient(#bff3c0 0 80%, #111 80% 81%, #c98d55 81%); }
+  .smo .wk-stage { background:linear-gradient(#bfeeff 0 80%, #111 80% 81%, #c98d55 81%); }
   .smo-b { position:absolute; left:50%; bottom:3%; width:var(--bw); height:var(--bh); margin-left:calc(var(--bw) * -.5); z-index:2; } .smo-b div { position:absolute; box-sizing:border-box; } .smo-b .base { left:8%; right:8%; bottom:0; height:26%; background:#ff5d86; border:5px solid #111; border-radius:14px 14px 8px 8px; } .smo-b .base::after { content:""; position:absolute; left:40%; width:20%; aspect-ratio:1; top:22%; background:#ffe95c; border:4px solid #111; border-radius:50%; box-sizing:border-box; }
   .smo-b .jug { left:4%; right:4%; top:0; bottom:23%; background:rgba(255,255,255,.75); border:5px solid #111; border-radius:8px 8px 26px 26px; overflow:hidden; } .smo-b .juice { left:0; right:0; bottom:0; height:var(--lv); background:var(--jc); border-top:4px solid #111; transition:height .4s, background .4s; }
   .smo-b .wk-eye { width:24%; top:26%; z-index:2; } .smo-b .wk-eye.l { left:23%; } .smo-b .wk-eye.r { right:23%; width:20%; top:28%; } .smo-b .grin { left:34%; width:32%; top:53%; height:12%; background:#7a1022; border:4px solid #111; border-radius:10% 10% 99px 99px; z-index:2; } .smo-b.whirr { animation:smo-whirr .07s linear infinite alternate; }
@@ -36,6 +36,7 @@
       const { sayOf, mark } = window.Rhymes, { mk, EYES, sayInTurn, slicer } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1;
       const N = Math.max(2, (speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0)), { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
       const k = window.WordKit.shell(ctx, { id: "smo", css: CSS, need: S.length, misses: 2 });
+      window.Core.scenery(k.stage, [["cloud", 28, 14, 18], ["cloud", 66, 10, 14], ["hills", 50, 80.5, 100, { h: 30 }], ["tree", 9, 80, 42], ["tree", 91, 80, 46, { c: "#5fbf55" }], ["tree", 27, 72, 20, { wide: true }], ["tree", 72, 71, 18, { wide: true }]]);
       const jug = mk("smo-b", k.stage, `<div class="base"></div><div class="jug"><div class="juice"></div></div>${EYES}<div class="grin"></div>`), level = (v, c) => { jug.style.setProperty("--lv", `${v}%`); if (c) jug.style.setProperty("--jc", c); }; level(0, JUICE[0]);
       let n = 0, done = false, busy = true, token = 0, fruit = [], fz = 150, clock = 0, last = 0, bh = 150;
       const stop = k.fit(() => { bh = Math.min(k.H * 0.38, 260); fz = Math.min(k.W / N * 0.86, k.H * 0.4, 250); k.vars({ "--fz": fz, "--bh": bh, "--bw": bh * 0.74, "--mz": bh * 0.92 }); });

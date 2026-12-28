@@ -42,6 +42,7 @@
     start(ctx) {
       const { mk, EYES, spell } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1, sayOf = (it) => it.say || it.text;
       const S = spell.items(ctx, NEED), k = window.WordKit.shell(ctx, { id: "sch", css: CSS, need: S.length, misses: 3 });
+      window.Core.scenery(k.stage, [["daywin", 13, 44, 26, { wide: true }], ["pans", 87, 18, 28, { hang: true, wide: true }]]);
       mk("sch-rail", k.stage); mk("sch-floor", k.stage);
       const cat = mk("sch-cat", k.stage, `<div class="in"><div class="ear l"></div><div class="ear r"></div><div class="head"></div>${EYES}<div class="nose"></div><div class="mouth"></div></div>`);
       let n = 0, done = false, busy = true, slots = [], seq = [], str = [], pre = 0, sw = 80, sh = 130, cz = 160, my = 150; // str: the sausages still on the string; the first `pre` of them are extra

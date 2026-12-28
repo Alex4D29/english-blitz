@@ -119,6 +119,7 @@
         '<div class="bwl-me"></div><div class="bwl-ball"></div><div class="bwl-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const card = wrap.querySelector(".bwl-card"), pips = wrap.querySelector(".bwl-pips"), scene = wrap.querySelector(".bwl-scene");
+      window.Core.scenery(scene, [["neon", 7, 48, 11, { wide: true }], ["neonstar", 15, 29, 9, { wide: true }], ["neon", 93, 48, 11, { c: "#5cd6ff", wide: true }], ["neonstar", 85, 29, 9, { c: "#7dff9a", wide: true }]]);
       const row = wrap.querySelector(".bwl-row"), meBox = wrap.querySelector(".bwl-me"), ball = wrap.querySelector(".bwl-ball"), aimLine = wrap.querySelector(".bwl-aimline");
       const setter = wrap.querySelector(".bwl-setter"), fx = wrap.querySelector(".bwl-fx");
       const me = window.Mascot.el("var(--mez)");

@@ -46,6 +46,7 @@
       const fit = ctx.items.filter((it) => it.text.length > 2 && new Set(it.text).size > 1), S = spell.items(Object.assign(Object.create(ctx), { items: fit.length >= NEED ? fit : ctx.items }), NEED); // (no 2-letter words: one swap and it's over)
       const k = window.WordKit.shell(ctx, { id: "pho", css: CSS, need: S.length, misses: 0 });
       mk("pho-board", k.stage); const cam = mk("pho-cam", k.stage, '<div class="bulb"></div><div class="box"></div><div class="lens"><i></i></div>');
+      window.Core.scenery(k.stage.querySelector(".pho-board"), [["chalk", 50, 96, 100, { h: 92, fit: true }]]);
       let n = 0, done = false, busy = true, row = [], seq = [], slots = [], mz = 160, my = 200, sel = null;
       const X = (i) => k.W / 2 + (i - (row.length - 1) / 2) * Math.min((k.W - 60) / row.length, mz * 1.12);
       const put = (m, x, y) => { m.el.style.transform = `translate(${x}px, ${y}px)`; };

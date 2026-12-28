@@ -42,6 +42,7 @@
       const nBad = Math.max(1, (speed >= 1.75 ? 3 : 2) - (window.Core.fewer ? 1 : 0)), fits = (it) => BAD[it.text] && (HFW || it.emoji), S = [];
       [...ctx.items, ...ctx.shuffle((ctx.list.items || []).slice())].forEach((it) => { if (S.length < NEED && fits(it) && !S.some((o) => o.text === it.text)) S.push(it); });
       const k = window.WordKit.shell(ctx, { id: "wrk", css: CSS, need: S.length, misses: 2 }), arm = mk("wrk-arm", k.stage, `<div class="wrk-ball">${EYES}<div class="gr"></div></div>`);
+      window.Core.scenery(k.stage, [["cloud", 16, 18, 20], ["cloud", 76, 28, 24], ["skyline", 50, 80, 100, { h: 34, o: 0.75 }], ["crane", 91, 81, 32, { o: 0.75, wide: true }], ["cone", 4, 92, 8], ["cone", 96, 92, 8]]);
       let n = 0, done = false, busy = true, walls = [], hz = 220, rest = 80, long = 6;
       // Every word's houses are picked now, so both halves of Versus get the same ones.
       const ROWS = S.map((s) => { const all = BAD[s.text].split(" "); return ctx.shuffle([s.text, ...(speed >= 1.5 ? all : ctx.shuffle(all.slice())).slice(0, nBad)]); });

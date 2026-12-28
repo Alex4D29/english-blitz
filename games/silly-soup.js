@@ -46,6 +46,7 @@
       const N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0));
       const { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
       const k = window.WordKit.shell(ctx, { id: "sou", css: CSS, need: S.length, misses: 2 });
+      window.Core.scenery(k.stage, [["web", 7, 0, 22, { hang: true }], ["moonwin", 17, 42, 24], ["potions", 84, 26, 28], ["books", 84, 46, 26], ["web", 93, 0, 18, { hang: true, flip: true }]]);
       const witch = mk("sou-w", k.stage, `<div class="head"></div><div class="nose"></div>${EYES}<div class="hat"></div><div class="band"></div>`);
       const pot = mk("sou-pot", k.stage, '<div class="b"></div><div class="s"></div><div class="bub" style="left:22%"></div><div class="bub" style="left:48%;animation-delay:-.4s"></div><div class="bub" style="left:70%;animation-delay:-.8s"></div>');
       mk("sou-shelf", k.stage);

@@ -113,6 +113,7 @@
         '<div class="igl-house"><div class="igl-dome"><div class="igl-door"></div></div><div class="igl-row"></div></div><div class="igl-fx"></div></div><div class="igl-sled"></div>';
       ctx.root.appendChild(wrap);
       const scene = wrap.querySelector(".igl-scene"), row = wrap.querySelector(".igl-row"), sign = wrap.querySelector(".igl-sign"), door = wrap.querySelector(".igl-door");
+      window.Core.scenery(scene, [["peaks", 50, 56, 100, { h: 26 }], ["pine", 12, 62, 18], ["pine", 22, 58, 12, { wide: true }], ["pine", 90, 64, 20], ["pine", 79, 58, 12, { wide: true }], ["cabin", 30, 59, 14, { wide: true }]]);
       const sled = wrap.querySelector(".igl-sled"), fx = wrap.querySelector(".igl-fx");
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
       for (let k = 0; k < 8; k++) { const s = document.createElement("div"); s.className = "igl-star"; s.textContent = "✦"; s.style.left = `${5 + Math.random() * 80}%`; s.style.top = `${4 + Math.random() * 30}%`; scene.insertBefore(s, scene.firstChild); }

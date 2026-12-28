@@ -133,6 +133,7 @@
         '<div class="ict-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const card = wrap.querySelector(".ict-card"), pips = wrap.querySelector(".ict-pips"), scene = wrap.querySelector(".ict-scene");
+      window.Core.scenery(scene, [["sail", 76, 55, 11], ["palm", 94, 76, 34], ["castle", 22, 94, 20], ["star5", 80, 95, 8], ["island", 38, 53, 15, { wide: true }]]);
       const cone = wrap.querySelector(".ict-cone"), stack = wrap.querySelector(".ict-stack"), fx = wrap.querySelector(".ict-fx");
       card.textContent = R.cardText;
       card.style.fontSize = R.cardText.length > 2 ? `${Math.max(22, Math.min(40, 170 / R.cardText.length))}px` : "";

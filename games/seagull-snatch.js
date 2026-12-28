@@ -138,6 +138,7 @@
         '<div class="sgl-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const card = wrap.querySelector(".sgl-card"), pips = wrap.querySelector(".sgl-pips"), scene = wrap.querySelector(".sgl-scene");
+      window.Core.scenery(scene, [["island", 10, 23, 17], ["sail", 84, 27, 12], ["castle", 32, 97, 15, { wide: true }], ["star5", 67, 96, 8, { wide: true }], ["palm", 97, 66, 34, { wide: true }], ["palm", 3, 66, 34, { wide: true, flip: true }]]);
       const row = wrap.querySelector(".sgl-row"), gull = wrap.querySelector(".sgl-gull"), held = gull.querySelector(".held"), gBod = gull.querySelector(".bod"), fx = wrap.querySelector(".sgl-fx");
 
       let spots = [];

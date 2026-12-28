@@ -36,6 +36,7 @@
       const { sayOf, mark } = window.Rhymes, { mk, EYES, sayInTurn } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1;
       const N = Math.max(2, (speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0)), { S, usedTails } = window.Rhymes.steps(ctx, NEED, N);
       const k = window.WordKit.shell(ctx, { id: "frg", css: CSS, need: S.length, misses: 2 }); mk("frg-pad", k.stage);
+      window.Core.scenery(k.stage, [["cloud", 50, 12, 20], ["cloud", 86, 9, 14], ["hills", 50, 47, 100, { h: 14, c: "#5fbf6a" }], ["tree", 8, 49, 22], ["tree", 93, 49, 26, { c: "#3f9a4a" }], ["tree", 24, 48, 15, { c: "#3f9a4a", wide: true }], ["tree", 77, 48, 14, { wide: true }], ["reeds", 4, 82, 22], ["reeds", 96, 76, 20, { flip: true }]]);
       const frog = mk("frg-g", k.stage, `<div class="in"><div class="leg l"></div><div class="leg r"></div><div class="bod"></div><div class="head"></div><div class="bump l"></div><div class="bump r"></div>${EYES}<div class="mouth"></div><div class="lick"></div></div>`);
       let n = 0, done = false, busy = true, token = 0, flies = [], fz = 150, gz = 200, clock = 0, last = 0;
       const stop = k.fit(() => { gz = Math.min(k.H * 0.4, k.W * 0.5, 300); fz = Math.min(k.W / N * 0.84, k.H * 0.38, 240); k.vars({ "--gz": gz, "--fz": fz }); });

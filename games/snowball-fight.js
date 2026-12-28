@@ -142,9 +142,10 @@
         '<div class="sbf-pile"><i></i><i></i><i></i></div><div class="sbf-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const card = wrap.querySelector(".sbf-card"), pips = wrap.querySelector(".sbf-pips"), scene = wrap.querySelector(".sbf-scene");
+      window.Core.scenery(scene, [["peaks", 50, 36, 100, { h: 24 }], ["cloud", 26, 10, 14], ["cloud", 70, 12, 18], ["cabin", 93, 37, 18, { wide: true }], ["pine", 5, 46, 16, { wide: true }]]);
       const row = wrap.querySelector(".sbf-row"), meBox = wrap.querySelector(".sbf-me"), fx = wrap.querySelector(".sbf-fx");
       scene.style.containerType = "size";
-      [12, 78].forEach((x) => { const t = document.createElement("div"); t.className = "sbf-tree"; t.style.left = `${x}%`; scene.insertBefore(t, scene.firstChild); });
+      [31, 64].forEach((x) => { const t = document.createElement("div"); t.className = "sbf-tree"; t.style.left = `${x}%`; scene.insertBefore(t, scene.firstChild); });
       if (!reduceMotion) for (let k = 0; k < 10; k++) {
         const f = document.createElement("div"); f.className = "sbf-flake"; f.textContent = "❄";
         f.style.left = `${Math.random() * 95}%`; f.style.animationDuration = `${4 + Math.random() * 4}s`; f.style.animationDelay = `${-Math.random() * 8}s`;

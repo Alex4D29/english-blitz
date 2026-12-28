@@ -57,6 +57,7 @@
       const { mk, EYES, spell } = window.WordKit, { tone, sweep, noise } = ctx.sfx, S = chain(ctx), sayOf = (it) => it.say || it.text;
       const N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0));
       const k = window.WordKit.shell(ctx, { id: "lsw", css: CSS, need: S.length, misses: 2 });
+      window.Core.scenery(k.stage, [["web", 7, 0, 18, { hang: true }], ["moonwin", 16, 40, 22, { wide: true }], ["potions", 84, 28, 28, { wide: true }], ["books", 84, 52, 28, { wide: true }], ["books", 84, 74, 28, { wide: true, flip: true }]]);
       const pic = mk("lsw-pic", k.stage), tiles = mk("lsw-tiles", k.stage), wiz = mk("lsw-wiz", k.stage, `<div class="robe"></div><div class="wand"><div class="tip">★</div></div><div class="head"></div><div class="beard"></div>${EYES}<div class="hat"></div>`), ops = mk("lsw-ops", k.stage);
       let n = 0, done = false, busy = true;
       const stop = k.fit(() => { const oz = Math.min(k.W / N - 24, k.H * 0.21, 120), pz = Math.min(k.W * 0.44, k.H * (k.W < k.H ? 0.25 : 0.34)), tz = Math.min(k.W * 0.2, k.H * 0.2, 120); k.vars({ "--oz": oz, "--pz": pz, "--tz": tz, "--wz": Math.min(190, Math.max(Math.min((k.W - tz * 3 - 40) / 2 * 0.88, k.H * 0.32), Math.min(k.W * 0.45, (k.H * 0.96 - pz - tz - oz - 46) / 1.45))) }); });

@@ -42,6 +42,7 @@
     start(ctx) {
       const { mk, EYES, show, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, speed = ctx.speed || 1, N = speed >= 1.75 ? 4 : 3, BUMPS = speed >= 1.75 ? 5 : 4;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "sum", css: CSS, need: NEED, misses: 2 }), M = window.Mascot;
+      window.Core.scenery(k.stage, [["lamp", 6, 0, 9, { hang: true }], ["lamp", 22, 0, 7, { hang: true }], ["lamp", 40, 0, 6, { hang: true }], ["lamp", 60, 0, 6, { hang: true }], ["lamp", 78, 0, 7, { hang: true }], ["lamp", 94, 0, 9, { hang: true }]]);
       mk("sum-crowd", k.stage); mk("sum-ring", k.stage);
       const meBox = mk("sum-me", k.stage), me = M.el("var(--mez)"); meBox.appendChild(me);
       let n = 0, done = false, busy = false, sumos = [], sz = 150, mz = 90, home = { x: 0, y: 0 };

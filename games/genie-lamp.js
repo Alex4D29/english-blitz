@@ -43,6 +43,7 @@
       const { mk, EYES, spell } = window.WordKit, { tone, sweep, noise } = ctx.sfx, sayOf = (it) => it.say || it.text;
       const S = spell.items(ctx, NEED), N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0)), HFW = ctx.list.type === "hfw";
       const k = window.WordKit.shell(ctx, { id: "gen", css: CSS, need: S.length, misses: 2 }), rag = mk("gen-rag", k.stage); mk("gen-ledge", k.stage); const hint = window.WordKit.rubHint(k, "gen-rag");
+      window.Core.scenery(k.stage, [["arch", 17, 62, 28], ["arch", 83, 62, 28], ["lamp", 34, 0, 10, { hang: true }], ["lamp", 66, 0, 10, { hang: true, c: "#5cd6c8" }]]);
       let n = 0, done = false, busy = true, lamps = [], slots = [], seq = [], gap = 0, lz = 200, lastPuff = 0, genie = null, foot = 20, knows = false;
       const home = (p) => { p.x = (p.i + 0.5) * k.W / lamps.length; p.y = k.H - lz * 0.31 - foot; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; };
       const stop = k.fit(() => { lz = Math.min(k.W / N * 0.94, k.H * 0.62, 340); foot = k.H * 0.05 + Math.max(0, k.H * 0.95 - lz * 1.9) * 0.35; k.vars({ "--lh": foot + lz * 0.07, "--lz": lz, "--pz": lz * 0.16, "--gz": Math.min(lz * 1.1, k.H - foot - lz * 0.47 - 84) }); lamps.forEach(home); });

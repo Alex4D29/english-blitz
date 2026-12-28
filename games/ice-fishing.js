@@ -121,6 +121,7 @@
         '<div class="icf-scene"><div class="icf-water"></div><div class="icf-ice"></div><div class="icf-bucket"><span></span></div><div class="icf-me"></div><div class="icf-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const card = wrap.querySelector(".icf-card"), pips = wrap.querySelector(".icf-pips"), scene = wrap.querySelector(".icf-scene");
+      window.Core.scenery(scene, [["pine", 48, 27.5, 13], ["pine", 57, 27.5, 9, { wide: true }], ["igloo", 80, 27.5, 18, { wide: true }], ["rock", 14, 101, 26], ["coral", 32, 101, 15], ["chest", 74, 101, 16], ["coral", 93, 101, 17, { c: "#ffa24d" }], ["star5", 46, 99, 8]]);
       const water = wrap.querySelector(".icf-water"), ice = wrap.querySelector(".icf-ice"), meBox = wrap.querySelector(".icf-me"), fx = wrap.querySelector(".icf-fx");
       const bucket = wrap.querySelector(".icf-bucket span");
       scene.style.containerType = "size";
