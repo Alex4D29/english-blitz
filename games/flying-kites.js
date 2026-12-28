@@ -25,32 +25,46 @@
   const KITES = ["#ff5a6e", "#3d8bfd", "#ffd400", "#4dd36b"];
   const KIDS = ["#ff8a1f", "#c04dd9", "#2ec4b6", "#ff6fb0"];
 
+  // A windy hill (2026-12-28): a windmill, trees, and a cloud with a face puffing the wind along
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0 Q-6 -30 4 -56 L18 -50 Q10 -26 10 0 Z" fill="#8a5a2b"/><path d="M10 -40 q-60 0 -50 -46 q-6 -44 42 -46 q32 -30 62 0 q46 6 36 52 q0 42 -90 40 Z" fill="#3fa13a"/></g>`;
+  const HILL = `<svg class="kit-hill" viewBox="0 0 1000 610" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 420 Q170 320 380 400 T760 380 T1010 400 V620 H-10 Z" fill="#a9e58c"/>
+    <path d="M326 400 L340 286 H384 L398 400 Z" fill="#fff"/><path d="M334 288 Q362 250 390 288 Z" fill="#e8173c"/><path d="M350 400 v-30 q12 -16 24 0 v30 Z" fill="#8a5a2b"/><g class="kit-sails"><path d="M362 288 l-9 -76 h18 Z M362 288 l76 -9 v18 Z M362 288 l9 76 h-18 Z M362 288 l-76 9 v-18 Z" fill="#ffd400"/><circle cx="362" cy="288" r="8" fill="#e8173c"/></g>
+    ${tree(646, 392, 0.75)}${tree(706, 386, 0.55)}<path d="M-10 462 Q250 420 520 458 T1010 448 V620 H-10 Z" fill="#6fcf5a"/>${tree(12, 470, 0.95)}${tree(972, 462, 0.95)}</g>
+    <g stroke="#3f9a34" stroke-width="4" fill="none" stroke-linecap="round"><path d="M330 520 q8 -14 20 -16 M340 520 q8 -8 18 -8 M660 510 q8 -14 20 -16 M670 510 q8 -8 18 -8 M500 590 q8 -14 20 -16 M510 590 q8 -8 18 -8"/></g>
+    <g stroke="#111" stroke-width="2.5">${[[300, 586, "#ff5a6e"], [366, 486, "#fff"], [700, 588, "#ffd400"], [626, 480, "#fff"], [470, 492, "#ff8fb0"]].map(([x, y, c]) => `<g fill="${c}"><circle cx="${x - 7}" cy="${y}" r="6"/><circle cx="${x + 7}" cy="${y}" r="6"/><circle cx="${x}" cy="${y - 7}" r="6"/><circle cx="${x}" cy="${y + 7}" r="6"/></g><circle cx="${x}" cy="${y}" r="4" fill="#ff8a1f"/>`).join("")}</g></svg>`;
+  const PUFF = '<svg class="kit-puff" viewBox="0 0 260 130" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 104 Q6 100 16 66 Q18 40 48 44 Q60 8 98 18 Q130 2 146 36 Q178 40 168 74 Q170 104 134 104 Z" fill="#fff"/><circle cx="92" cy="52" r="13" fill="#fff"/><circle cx="124" cy="52" r="11" fill="#fff"/><circle cx="97" cy="53" r="5" fill="#111"/><circle cx="128" cy="53" r="4" fill="#111"/><circle cx="138" cy="78" r="15" fill="#ffc2d1" stroke="none"/><ellipse cx="160" cy="80" rx="8" ry="10" fill="#5a0f1e"/></g><g class="kit-gust" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M182 66 q18 -10 34 0 t34 0 M184 84 q18 -8 32 0 t30 0 M182 102 q14 -8 28 0"/></g></svg>';
+  // Something on each kid's head: a cap with a propeller, a tuft, antennae, a bow
+  const TOPS = ['<path d="M28 26 Q50 -4 72 26 Z" fill="#1e6bff"/><path d="M50 10 V0 M32 -2 Q50 6 68 -2" stroke-width="5"/>', '<path d="M38 22 L30 0 L46 12 L50 -6 L56 12 L70 0 L62 22 Z" fill="#ffd400"/>', '<path d="M40 20 Q36 4 26 0 M60 20 Q64 4 74 0" fill="none"/><circle cx="26" cy="0" r="6" fill="#ff5a6e"/><circle cx="74" cy="0" r="6" fill="#ff5a6e"/>', '<path d="M50 12 L28 0 V24 Z M50 12 L72 0 V24 Z" fill="#e8173c"/><circle cx="50" cy="12" r="6" fill="#e8173c"/>'];
+  // The kite: a big diamond in two shades, crossed sticks, googly eyes above its card
+  const DIA = '<svg class="kit-dia" viewBox="0 0 100 120" aria-hidden="true"><g stroke="#111" stroke-width="3.4" stroke-linejoin="round"><path d="M50 3 L97 46 L50 100 L3 46 Z" fill="var(--c)"/><path d="M50 3 L97 46 H50 Z M50 100 L3 46 H50 Z" fill="#fff" fill-opacity=".45"/><path d="M50 3 V100 M3 46 H97" stroke-width="2.4"/><circle cx="42" cy="22" r="8" fill="#fff" stroke-width="2.6"/><circle cx="58" cy="22" r="7" fill="#fff" stroke-width="2.6"/></g><circle cx="43" cy="24" r="3.6"/><circle cx="58" cy="24" r="3"/></svg>';
+
   const CSS = `
   .kit { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .kit-pips { flex:none; display:flex; gap:5px; min-height:28px; align-items:center; }
   .kit-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .kit-pip.x { background:#ff5a6e; } .kit-pip.x::after { content:"✕"; display:block; text-align:center; color:#fff; font-weight:900; font-size:14px; line-height:18px; }
   .kit-sky { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(180deg, #8fd8ff 0 74%, #6fcf5a 74%); touch-action:none; }
+    background:#8fd8ff; touch-action:none; }
+  .kit-hill { position:absolute; inset:0; width:100%; height:100%; }
+  .kit-sails { transform-origin:362px 288px; animation:kit-turn 5s linear infinite; }
+  .kit-puff { position:absolute; left:33.3%; top:1%; width:clamp(90px, 17%, 180px); transform:translateX(-50%); overflow:visible; }
+  .kit-gust { animation:kit-gust .9s ease-out infinite; }
+  @keyframes kit-turn { to { transform:rotate(360deg); } }
+  @keyframes kit-gust { from { transform:translateX(-12px); opacity:1; } to { transform:translateX(24px); opacity:0; } }
   .kit-cloud { position:absolute; width:90px; height:28px; background:#fff; border-radius:99px; opacity:.9; animation:kit-drift 10s linear infinite alternate; }
   .kit-cloud::before { content:""; position:absolute; left:20px; top:-16px; width:44px; height:40px; background:#fff; border-radius:50%; }
-  .kit-tree { position:absolute; bottom:24%; width:70px; height:90px; }
-  .kit-tree::before { content:""; position:absolute; left:28px; bottom:0; width:14px; height:40px; background:#8a5a3c; border:3px solid #111; }
-  .kit-tree::after { content:""; position:absolute; left:0; bottom:30px; width:70px; height:64px; background:#3fa13a; border:3px solid #111; border-radius:50%; }
   .kit-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; overflow:visible; }
-  .kit-svg path { fill:none; stroke:#111; stroke-width:2.5; stroke-linecap:round; }
-  .kit-svg .bad path { stroke:#e8173c; stroke-width:3; }
+  .kit-svg path { fill:none; stroke:#111; stroke-width:4; stroke-linecap:round; }
+  .kit-svg .bad path { stroke:#e8173c; stroke-width:5; }
   /* A kite (--kz): a diamond with crossed sticks, its half in the middle, a tail of bows */
   .kit-kite { position:absolute; width:var(--kz); height:calc(var(--kz) * 1.2); margin:calc(var(--kz) * -.6) 0 0 calc(var(--kz) / -2); z-index:2; cursor:pointer; touch-action:none;
     animation:kit-bob 1.6s ease-in-out infinite alternate; }
   .kit-kite > * { position:absolute; pointer-events:none; }
-  .kit-dia { left:12%; right:12%; top:6%; height:76%; background:var(--c); border:4px solid #111; clip-path:polygon(50% 0, 100% 42%, 50% 100%, 0 42%); }
-  .kit-dia::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent 48%, #111 48% 52%, transparent 52%), linear-gradient(transparent 40%, #111 40% 44%, transparent 44%); }
-  .kit-edge { left:12%; right:12%; top:6%; height:76%; clip-path:polygon(50% 0, 100% 42%, 50% 100%, 0 42%, 0 42%, 4% 42%, 50% 6%, 96% 42%, 50% 94%, 4% 42%, 0 42%); background:#111; }
-  .kit-lbl { left:50%; top:40%; transform:translate(-50%, -50%); padding:1px 6px; background:#fff; border:3px solid #111; border-radius:9px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:2; }
-  .kit-knot { left:50%; top:66%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#111; z-index:3; }   /* where the string ties on */
-  .kit-tail { left:46%; top:80%; width:8%; height:34%; border-left:3px solid #111; transform-origin:0 0; animation:kit-tail .5s ease-in-out infinite alternate; }
-  .kit-tail::before, .kit-tail::after { content:""; position:absolute; left:-9px; width:16px; height:10px; background:radial-gradient(circle, #ffd400 0 30%, transparent 32%), var(--c);
+  .kit-dia { inset:0; width:100%; height:100%; }
+  .kit-lbl { left:50%; top:47%; transform:translate(-50%, -50%); padding:1px 6px; background:#fff; border:3px solid #111; border-radius:9px; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:2; }
+  .kit-knot { left:50%; top:83%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#111; z-index:3; }   /* where the string ties on */
+  .kit-tail { left:50%; top:83%; width:8%; height:30%; border-left:3px solid #111; transform-origin:0 0; animation:kit-tail .5s ease-in-out infinite alternate; }
+  .kit-tail::before, .kit-tail::after { content:""; position:absolute; left:-15px; width:27px; height:17px; background:radial-gradient(circle, #ffd400 0 30%, transparent 32%), var(--c);
     clip-path:polygon(0 0, 50% 50%, 0 100%, 100% 0, 50% 50%, 100% 100%); }
   .kit-tail::before { top:30%; } .kit-tail::after { top:75%; }
   .kit-kite.fly { animation:kit-soar 1.4s ease-in-out infinite alternate; }
@@ -61,6 +75,8 @@
   /* A little monster kid (--dz) on the grass, holding a sign with its half */
   .kit-kid { position:absolute; width:var(--dz); height:var(--dz); margin:calc(var(--dz) * -.5) 0 0 calc(var(--dz) / -2); z-index:2; cursor:pointer; touch-action:none; }
   .kit-kid > * { position:absolute; box-sizing:border-box; pointer-events:none; }
+  .kit-topper { left:0; top:-7%; width:100%; height:100%; overflow:visible; }
+  .kit-topper g { stroke:#111; stroke-width:3.4; stroke-linejoin:round; stroke-linecap:round; }
   .kit-kbody { left:18%; right:18%; top:8%; bottom:6%; background:var(--c); border:4px solid #111; border-radius:50% 50% 40% 40%; }
   .kit-keye { top:16%; width:22%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:2; }
   .kit-keye.l { left:28%; } .kit-keye.r { right:28%; width:18%; top:18%; }
@@ -82,7 +98,7 @@
   @keyframes kit-tail { from { rotate:-12deg; } to { rotate:12deg; } }
   @keyframes kit-hop { to { translate:0 -12%; } }
   @keyframes kit-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .kit-kite, .kit-tail, .kit-cloud, .kit-kid.yay, .kit-word { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .kit-sails, .kit-gust, .kit-kite, .kit-tail, .kit-cloud, .kit-kid.yay, .kit-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("kit-css")) return; const s = document.createElement("style"); s.id = "kit-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -110,7 +126,7 @@
       wrap.innerHTML = `<div class="kit-pips">${'<span class="kit-pip"></span>'.repeat(MISSES)}</div>`;
       const sky = document.createElement("div");
       sky.className = "kit-sky";
-      sky.innerHTML = '<div class="kit-cloud" style="left:8%;top:8%"></div><div class="kit-cloud" style="left:58%;top:4%;animation-delay:-5s"></div><div class="kit-tree" style="right:3%"></div>';
+      sky.innerHTML = '<div class="kit-cloud" style="left:2%;top:30%"></div><div class="kit-cloud" style="left:62%;top:9%;animation-delay:-5s"></div>' + HILL + PUFF;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("class", "kit-svg");
       const fx = document.createElement("div");
@@ -126,7 +142,7 @@
         el.className = "kit-kid";
         el.style.setProperty("--c", KIDS[i % KIDS.length]);
         el.setAttribute("aria-label", TEXT.kidLabel(p.a.spoken));
-        el.innerHTML = '<div class="kit-kbody"></div><div class="kit-keye l"><i></i></div><div class="kit-keye r"><i></i></div><div class="kit-kmouth"></div><div class="kit-sign"></div>';
+        el.innerHTML = `<svg class="kit-topper" viewBox="0 0 100 100"><g>${TOPS[i % TOPS.length]}</g></svg>` + '<div class="kit-kbody"></div><div class="kit-keye l"><i></i></div><div class="kit-keye r"><i></i></div><div class="kit-kmouth"></div><div class="kit-sign"></div>';
         el.querySelector(".kit-sign").textContent = p.a.text;
         sky.insertBefore(el, svg);
         return { el, p, side: "a", x: 0, y: 0, done: false };
@@ -137,7 +153,7 @@
         el.style.setProperty("--c", KITES[i % KITES.length]);
         el.style.animationDelay = `${-i * 0.5}s`;
         el.setAttribute("aria-label", TEXT.kiteLabel(p.b.spoken));
-        el.innerHTML = '<div class="kit-tail"></div><div class="kit-dia"></div><div class="kit-lbl"></div><i class="kit-knot"></i>';
+        el.innerHTML = '<div class="kit-tail"></div>' + DIA + '<div class="kit-lbl"></div><i class="kit-knot"></i>';
         el.querySelector(".kit-lbl").textContent = p.b.text;
         sky.insertBefore(el, svg);
         return { el, p, side: "b", x: 0, y: 0, done: false };
@@ -147,13 +163,13 @@
       function layout() {
         W = sky.clientWidth; H = sky.clientHeight;
         const col = W / N;
-        kz = Math.max(60, Math.min(col * 0.78, H * 0.26, 120));
-        dz = Math.max(56, Math.min(col * 0.72, H * 0.24, 110));
+        kz = Math.max(60, Math.min(col * 0.88, H * 0.36, 230));
+        dz = Math.max(56, Math.min(col * 0.86, H * 0.31, 200));
         sky.style.setProperty("--kz", `${kz}px`); sky.style.setProperty("--dz", `${dz}px`);
-        kites.forEach((k, i) => { k.x = col * (i + 0.5); k.y = H * (i % 2 ? 0.27 : 0.21); k.el.style.left = `${k.x}px`; k.el.style.top = `${k.y}px`;
-          k.el.querySelector(".kit-lbl").style.fontSize = `${k.p.b.kind === "pic" ? kz * 0.34 : Math.min(kz * 0.3, (kz * 0.8) / ([...k.p.b.text].length * 0.62))}px`; });
-        kids.forEach((d, i) => { d.x = col * (i + 0.5); d.y = H * 0.8; d.el.style.left = `${d.x}px`; d.el.style.top = `${d.y}px`;
-          d.el.querySelector(".kit-sign").style.fontSize = `${Math.min(dz * 0.3, (dz * 0.74) / ([...d.p.a.text].length * 0.62))}px`; });
+        kites.forEach((k, i) => { k.x = col * (i + 0.5); k.y = Math.max(H * (i % 2 ? 0.28 : 0.23), kz * 0.6 + 6); k.el.style.left = `${k.x}px`; k.el.style.top = `${k.y}px`;
+          const l = k.el.querySelector(".kit-lbl"); l.style.fontSize = `${k.p.b.kind === "pic" ? kz * 0.31 : Math.min(kz * 0.28, (kz * 0.62) / window.Core.textW(k.p.b.text, l))}px`; });
+        kids.forEach((d, i) => { d.x = col * (i + 0.5); d.y = H - dz * 0.54; d.el.style.left = `${d.x}px`; d.el.style.top = `${d.y}px`;
+          const g = d.el.querySelector(".kit-sign"); g.style.fontSize = `${Math.min(dz * 0.3, (dz * 0.74) / window.Core.textW(d.p.a.text, g))}px`; });
         strings.forEach(drawString);
       }
       const handOf = (d) => ({ x: d.x, y: d.y - dz * 0.1 });

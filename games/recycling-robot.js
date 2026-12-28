@@ -24,6 +24,11 @@
   const MISSES = 3;
   const JUNK = ["🥫", "🧃", "📦", "🍼", "🥡"];
 
+  // The recycling yard (2026-12-28): a fence, hills, and two heaps of junk behind the bins
+  const YARD = '<svg class="rcy-yard" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="600" fill="#a8e2ff"/><g fill="#fff"><path d="M170 130 q-40 -2 -32 -28 q8 -22 36 -14 q14 -30 46 -18 q26 -16 44 8 q34 2 28 28 q6 24 -32 24 Z M730 110 q-34 -2 -28 -24 q8 -20 32 -14 q14 -26 42 -14 q24 -14 38 8 q30 2 24 24 q6 20 -28 20 Z"/></g><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 320 Q160 240 360 300 T720 290 T1010 310 V440 H-10 Z" fill="#a9e58c"/><path d="M-10 330 H1010 V420 H-10 Z" fill="#d9a066"/><path d="M50 330 V420 M130 330 V420 M210 330 V420 M290 330 V420 M370 330 V420 M450 330 V420 M530 330 V420 M610 330 V420 M690 330 V420 M770 330 V420 M850 330 V420 M930 330 V420" stroke-width="3"/><rect x="-10" y="416" width="1020" height="200" fill="#c2b59b"/></g><g fill="#a89a7e"><ellipse cx="420" cy="500" rx="26" ry="7"/><ellipse cx="590" cy="540" rx="34" ry="8"/><ellipse cx="480" cy="572" rx="20" ry="5"/></g></svg>';
+  const HEAPS = '<svg class="rcy-heap l" viewBox="0 0 400 330" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 334 Q20 170 130 120 Q220 90 280 200 Q330 260 372 334 Z" fill="#8a7a6a"/><circle cx="54" cy="230" r="34" fill="#444"/><circle cx="54" cy="230" r="17" fill="#9aa3b5"/><g transform="translate(150 140) rotate(-10)"><rect x="-46" y="-54" width="92" height="108" rx="8" fill="#fff"/><path d="M-46 -30 h92"/><circle cx="0" cy="14" r="30" fill="#8fd8ff"/><circle cx="28" cy="-42" r="5" fill="#e8173c"/><g stroke-width="3"><circle cx="-11" cy="8" r="11" fill="#fff"/><circle cx="11" cy="7" r="8.8" fill="#fff"/></g><g fill="#111" stroke="none"><circle cx="-10" cy="9" r="4.95"/><circle cx="11" cy="8" r="4.4"/></g></g><g transform="translate(238 190) rotate(24)"><rect x="-17" y="-26" width="34" height="52" rx="6" fill="#ff5a6e"/><rect x="-17" y="-10" width="34" height="20" fill="#fff"/></g><g transform="translate(74 300) rotate(6)"><rect x="-45" y="-30" width="90" height="60" fill="#c98a4b"/><path d="M0 -30 v60" stroke="#e0b86a" stroke-width="8"/></g><circle cx="200" cy="262" r="40" fill="#444"/><circle cx="200" cy="262" r="20" fill="#9aa3b5"/><g transform="translate(136 262) rotate(-30)"><rect x="-17" y="-26" width="34" height="52" rx="6" fill="#4dd36b"/><rect x="-17" y="-10" width="34" height="20" fill="#fff"/></g><g transform="translate(290 296) rotate(-8)"><rect x="-40" y="-28" width="80" height="56" fill="#e8a860"/><path d="M0 -28 v56" stroke="#e0b86a" stroke-width="8"/></g><path d="M30 176 l-10 -44 h28 l-6 44 Z M22 132 v-16 h24 v16" fill="#7ed957"/></g></svg><svg class="rcy-heap r" viewBox="0 0 400 330" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M410 334 Q390 180 280 130 Q180 100 120 210 Q70 270 28 334 Z" fill="#8a7a6a"/><g transform="translate(286 150) rotate(12)"><rect x="-55" y="-42" width="110" height="84" fill="#c98a4b"/><path d="M0 -42 v84" stroke="#e0b86a" stroke-width="8"/></g><circle cx="200" cy="200" r="38" fill="#444"/><circle cx="200" cy="200" r="19" fill="#9aa3b5"/><g transform="translate(350 220) rotate(-16)"><rect x="-17" y="-26" width="34" height="52" rx="6" fill="#1e6bff"/><rect x="-17" y="-10" width="34" height="20" fill="#fff"/></g><g transform="translate(136 250) rotate(32)"><rect x="-17" y="-26" width="34" height="52" rx="6" fill="#ffd400"/><rect x="-17" y="-10" width="34" height="20" fill="#fff"/></g><circle cx="326" cy="292" r="36" fill="#444"/><circle cx="326" cy="292" r="18" fill="#9aa3b5"/><g transform="translate(228 292) rotate(-5)"><rect x="-50" y="-31" width="100" height="62" fill="#e8a860"/><path d="M0 -31 v62" stroke="#e0b86a" stroke-width="8"/></g><g transform="translate(108 306) rotate(80)"><rect x="-17" y="-26" width="34" height="52" rx="6" fill="#c04dd9"/><rect x="-17" y="-10" width="34" height="20" fill="#fff"/></g><path d="M250 236 q24 -20 44 0 q-20 20 -44 0 Z M294 236 h34 M302 226 v20 M314 226 v20 M326 222 l12 14 l-12 14" fill="#fff"/><circle cx="262" cy="234" r="2"/></g></svg>';
+  const ARM = '<svg viewBox="0 0 100 160" aria-hidden="true"><g stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M92 20 Q20 20 34 92" fill="none" stroke-width="28"/><path d="M92 20 Q20 20 34 92" fill="none" stroke="#c3d2e0" stroke-width="17"/><path d="M34 92 Q-2 104 8 146 L24 132 Q22 116 36 114 Q50 116 48 132 L64 146 Q72 104 34 92 Z" fill="#ffd400"/></g></svg>';
+
   const CSS = `
   .rcy { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .rcy-top { flex:none; display:flex; gap:12px; align-items:center; min-height:28px; }
@@ -32,8 +37,21 @@
   .rcy-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .rcy-pip.x { background:#ffd400; } .rcy-pip.x::after { content:"⚙️"; display:block; text-align:center; font-size:12px; line-height:18px; }
   .rcy-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(180deg, #d7e8f0 0 70%, #8fa0a8 70%); touch-action:none; }
-  .rcy-room::before { content:""; position:absolute; left:0; right:0; top:0; height:14px; background:repeating-linear-gradient(-45deg, #ffd400 0 12px, #111 12px 24px); }
+    background:#a8e2ff; touch-action:none; }
+  .rcy-yard { position:absolute; inset:0; width:100%; height:100%; }
+  .rcy-heap { position:absolute; bottom:27%; width:40%; height:52%; } .rcy-heap.l { left:-2%; } .rcy-heap.r { right:-2%; }
+  .rcy-arm { width:42%; height:70%; top:34%; z-index:-1; } .rcy-arm svg { width:100%; height:100%; overflow:visible; display:block; }
+  .rcy-arm.l { left:-24%; transform-origin:92% 12%; animation:rcy-sway 1.2s ease-in-out infinite alternate; }
+  .rcy-arm.r { right:-24%; transform-origin:8% 12%; animation:rcy-sway 1.2s ease-in-out infinite alternate-reverse; } .rcy-arm.r svg { transform:scaleX(-1); }
+  .rcy-bot.happy .rcy-arm { animation:rcy-cheer .16s ease-in-out infinite alternate; } .rcy-bot.jam .rcy-arm { animation:rcy-sway .07s linear infinite alternate; }
+  @keyframes rcy-sway { from { rotate:-7deg; } to { rotate:7deg; } }
+  @keyframes rcy-cheer { from { rotate:-24deg; } to { rotate:24deg; } }
+  /* The bins' silly eyes, on the lid */
+  .rcy-beye { top:-9%; width:22%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; z-index:3; transition:translate .2s; }
+  .rcy-beye.a { left:24%; } .rcy-beye.b { right:24%; width:18%; top:-6%; }
+  .rcy-beye::after { content:""; position:absolute; left:30%; top:20%; width:42%; aspect-ratio:1; background:#111; border-radius:50%; }
+  .rcy-bin.open .rcy-beye { translate:0 -50%; }
+  .rcy-room::before { content:""; z-index:1; border-bottom:4px solid #111; position:absolute; left:0; right:0; top:0; height:14px; background:repeating-linear-gradient(-45deg, #ffd400 0 12px, #111 12px 24px); }
   /* The robot at the top (--rz): a box head with a screen face, a little antenna, and its chute */
   .rcy-bot { position:absolute; left:50%; top:4%; width:var(--rz); height:var(--rz); margin-left:calc(var(--rz) / -2); z-index:3; }
   .rcy-bot > * { position:absolute; box-sizing:border-box; }
@@ -62,13 +80,13 @@
     background-image:repeating-linear-gradient(90deg, transparent 0 18%, rgba(0,0,0,.14) 18% 22%); }
   .rcy-lid { left:0; right:0; top:4%; height:14%; background:var(--c); border:4px solid #111; border-radius:8px; transform-origin:10% 100%; transition:transform .2s; filter:brightness(.85); }
   .rcy-bin.open .rcy-lid { transform:rotate(-40deg); }
-  .rcy-tag { left:16%; right:16%; top:36%; height:40%; background:#fff; border:3px solid #111; border-radius:8px; z-index:2; display:flex; align-items:center; justify-content:center;
+  .rcy-tag { left:12%; right:12%; top:44%; height:40%; background:#fff; border:3px solid #111; border-radius:8px; z-index:2; display:flex; align-items:center; justify-content:center;
     font-weight:900; color:#111; line-height:1; white-space:nowrap; }
-  .rcy-tag::before { content:"♻️"; position:absolute; top:-62%; font-size:calc(var(--bz) * .16); }
+  .rcy-tag::before { content:"♻️"; position:absolute; top:-58%; font-size:calc(var(--bz) * .15); }
   .rcy-bin.yum { animation:rcy-hop .2s ease-in-out 2 alternate; }
   .rcy-bin.hint .rcy-tag { box-shadow:0 0 0 4px #fff, 0 0 0 8px #00b86b; }
-  .rcy-arrow { position:absolute; top:52%; font-size:2.4rem; color:rgba(0,0,0,.22); font-weight:900; animation:rcy-nudge .6s ease-in-out infinite alternate; }
-  .rcy-arrow.l { left:32%; } .rcy-arrow.r { right:32%; animation-direction:alternate-reverse; }
+  .rcy-arrow { position:absolute; top:52%; font-size:calc(var(--jz) * .34); line-height:1; color:var(--c); -webkit-text-stroke:3px #111; paint-order:stroke fill; font-weight:900; z-index:2; animation:rcy-nudge .6s ease-in-out infinite alternate; }
+  .rcy-arrow.l { left:34%; } .rcy-arrow.r { right:34%; animation-direction:alternate-reverse; }
   .rcy-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
   .rcy-pop { position:absolute; line-height:1; transform:translate(-50%, -50%); pointer-events:none; }
   .rcy-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:1.9rem; color:#7cf0ff; -webkit-text-stroke:2px #111; paint-order:stroke fill;
@@ -78,7 +96,7 @@
   @keyframes rcy-hop { to { translate:0 -8%; } }
   @keyframes rcy-nudge { to { translate:-8px 0; } }
   @keyframes rcy-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .rcy-bot.jam .rcy-head, .rcy-bin.yum, .rcy-arrow, .rcy-word { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .rcy-bot.jam .rcy-head, .rcy-arm, .rcy-bin.yum, .rcy-arrow, .rcy-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("rcy-css")) return; const s = document.createElement("style"); s.id = "rcy-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -106,16 +124,16 @@
       wrap.innerHTML = `<div class="rcy-top"><span class="rcy-left">♻️ <b>${queue.length}</b></span><div class="rcy-pips">${'<span class="rcy-pip"></span>'.repeat(MISSES)}</div></div>`;
       const room = document.createElement("div");
       room.className = "rcy-room";
-      room.innerHTML = '<div class="rcy-arrow l">◀</div><div class="rcy-arrow r">▶</div>';
+      room.innerHTML = YARD + HEAPS + '<div class="rcy-arrow l" style="--c:#4dd36b">◀</div><div class="rcy-arrow r" style="--c:#3d8bfd">▶</div>';
       const bot = document.createElement("div");
       bot.className = "rcy-bot";
-      bot.innerHTML = '<div class="rcy-ant"></div><div class="rcy-chute"></div><div class="rcy-head"></div><div class="rcy-face"></div><div class="rcy-eye l"></div><div class="rcy-eye r"></div><div class="rcy-smile"></div>';
+      bot.innerHTML = `<div class="rcy-arm l">${ARM}</div><div class="rcy-arm r">${ARM}</div>` + '<div class="rcy-ant"></div><div class="rcy-chute"></div><div class="rcy-head"></div><div class="rcy-face"></div><div class="rcy-eye l"></div><div class="rcy-eye r"></div><div class="rcy-smile"></div>';
       const bins = G.bins.map((b, i) => {
         const el = document.createElement("div");
         el.className = `rcy-bin ${i ? "r" : "l"}`;
         el.style.setProperty("--c", i ? "#3d8bfd" : "#4dd36b");
         el.setAttribute("aria-label", TEXT.binLabel(b.say));
-        el.innerHTML = '<div class="rcy-can"></div><div class="rcy-lid"></div><div class="rcy-tag"></div>';
+        el.innerHTML = '<div class="rcy-can"></div><div class="rcy-lid"></div><div class="rcy-beye a"></div><div class="rcy-beye b"></div><div class="rcy-tag"></div>';
         el.querySelector(".rcy-tag").textContent = b.text;
         room.appendChild(el);
         el.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); send(i); });
@@ -133,11 +151,11 @@
       let W = 0, H = 0, rz = 100, jz = 100, bz = 130;
       function layout() {
         W = room.clientWidth; H = room.clientHeight;
-        rz = Math.max(70, Math.min(H * 0.24, W * 0.22, 120));
-        jz = Math.max(76, Math.min(W * 0.24, H * 0.26, 130));
-        bz = Math.max(100, Math.min(W * 0.3, H * 0.36, 170));
+        rz = Math.max(70, Math.min(H * 0.36, W * 0.36, 240));
+        jz = Math.max(76, Math.min(W * 0.28, H * 0.32, 200));
+        bz = Math.max(100, Math.min(W * 0.33, H * 0.42, 260));
         room.style.setProperty("--rz", `${rz}px`); room.style.setProperty("--jz", `${jz}px`); room.style.setProperty("--bz", `${bz}px`);
-        bins.forEach((b, i) => { b.querySelector(".rcy-tag").style.fontSize = `${Math.min(bz * 0.24, (bz * 0.56) / ([...G.bins[i].text].length * 0.62))}px`; });
+        bins.forEach((b, i) => { b.querySelector(".rcy-tag").style.fontSize = `${Math.min(bz * 0.24, (bz * 0.64) / window.Core.textW(G.bins[i].text, b))}px`; });
         if (cur) dress();
         if (cur && !busy) junk.style.transform = `translateY(${restY()}px)`;
       }
@@ -149,7 +167,7 @@
         const i = junk.querySelector("i"), b = junk.querySelector("b"), u = junk.querySelector("u");
         i.textContent = cur.look; i.style.fontSize = `${jz * 0.46}px`;
         b.textContent = cur.text;
-        b.style.fontSize = `${cur.kind === "pic" ? jz * 0.3 : Math.min(jz * 0.28, (jz * 0.9) / ([...cur.text].length * 0.62))}px`;
+        b.style.fontSize = `${cur.kind === "pic" ? jz * 0.3 : Math.min(jz * 0.28, (jz * 0.9) / window.Core.textW(cur.text, b))}px`;
         u.textContent = cur.kind === "word" && cur.pic ? cur.pic : ""; u.style.fontSize = `${jz * 0.18}px`;
       }
       function next() {

@@ -165,13 +165,11 @@
         room.style.setProperty("--th", `${row * 0.36}px`);
         room.style.setProperty("--mz", `${mz}px`); room.style.setProperty("--pz", `${pz}px`);
         mons.forEach((m, i) => { m.x = W * 0.17; m.y = row * (i + 0.52); m.el.style.left = `${m.x}px`; m.el.style.top = `${m.y}px`;
-          const bib = m.el.querySelector(".spg-bib"); bib.style.fontSize = `${Math.min(mz * 0.3, (mz * 0.68) / textW(m.p.a.text, bib))}px`; });
+          const bib = m.el.querySelector(".spg-bib"); bib.style.fontSize = `${Math.min(mz * 0.3, (mz * 0.68) / window.Core.textW(m.p.a.text, bib))}px`; });
         plates.forEach((q, i) => { q.x = W * 0.83; q.y = row * (i + 0.5); q.el.style.left = `${q.x}px`; q.el.style.top = `${q.y}px`;
           q.el.querySelector(".spg-lbl").style.fontSize = `${q.p.b.kind === "pic" ? pz * 0.36 : Math.min(pz * 0.32, (pz * 0.9) / ([...q.p.b.text].length * 0.62))}px`; });
         noodles.forEach(drawNoodle);
       }
-      // How wide a word is at 1 px (measured, so it fills the bib without spilling out)
-      function textW(t, el) { const c = document.createElement("canvas").getContext("2d"); c.font = `900 100px ${getComputedStyle(el).fontFamily}`; return Math.max(0.3, c.measureText(t).width / 100); }
       const mouthOf = (m) => ({ x: m.x, y: m.y - mz * 0.06 });
       const plateOf = (q) => ({ x: q.x, y: q.y + pz * 0.1 });
 

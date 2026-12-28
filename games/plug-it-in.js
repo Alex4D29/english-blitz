@@ -31,17 +31,35 @@
     { kind: "toaster", c: "#ff6fb0", fx: ["🍞", "✨"], html: '<div class="plg-toast a"></div><div class="plg-toast b"></div><div class="plg-box"></div>' },
   ];
 
+  // The living room in the evening (2026-12-28), and a sleepy cat on the sofa: a ZAP frazzles it, a gadget wakes it happy.
+  // The room is dim until the gadgets come on (.plg-dim).
+  const ROOM = '<svg class="plg-bg" viewBox="0 0 1000 610" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="610" fill="#ffd3a6"/><g stroke="#f7bf88" stroke-width="16"><path d="M40 0 V470 M120 0 V470 M200 0 V470 M280 0 V470 M360 0 V470 M440 0 V470 M520 0 V470 M600 0 V470 M680 0 V470 M760 0 V470 M840 0 V470 M920 0 V470 M1000 0 V470"/></g><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="-10" y="470" width="1020" height="150" fill="#b0723e"/><path d="M-10 520 H1010 M-10 570 H1010" stroke="#8a5528"/><rect x="-10" y="452" width="1020" height="20" fill="#fff"/><ellipse cx="500" cy="552" rx="250" ry="42" fill="#e8576b"/><ellipse cx="500" cy="552" rx="206" ry="30" fill="#ffb3bd"/>'
+    + '<rect x="406" y="50" width="188" height="170" fill="#2b3f86"/><g stroke="none"><circle cx="546" cy="98" r="24" fill="#fff3b0"/><circle cx="536" cy="92" r="20" fill="#2b3f86"/><circle cx="440" cy="86" r="4" fill="#fff"/><circle cx="478" cy="120" r="3" fill="#fff"/><circle cx="452" cy="176" r="4" fill="#fff"/><circle cx="560" cy="176" r="3" fill="#fff"/></g><path d="M500 50 V220 M406 136 H594" stroke-width="8"/><path d="M396 40 H604 M412 44 Q440 130 388 232 V44 Z M588 44 Q560 130 612 232 V44 Z" fill="#00a878"/></g></svg>';
+  const CAT = '<svg class="plg-cat" viewBox="0 0 340 300" aria-hidden="true"><g stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M30 278 v18 M310 278 v18" stroke-width="12"/><path d="M50 170 Q50 120 100 120 H240 Q290 120 290 170 V260 H50 Z" fill="#7a5cff"/><path d="M170 122 V210"/><path d="M14 190 Q14 164 40 164 Q66 164 66 190 V280 H14 Z M326 190 Q326 164 300 164 Q274 164 274 190 V280 H326 Z" fill="#6a4bf0"/><rect x="56" y="214" width="228" height="66" rx="12" fill="#8f76ff"/>'
+    + '<g class="plg-kit"><path class="plg-ctail" d="M232 206 Q282 196 266 150" fill="none" stroke-width="24"/><path class="plg-ctail" d="M232 206 Q282 196 266 150" fill="none" stroke="#ff9f43" stroke-width="14"/><path d="M96 222 Q92 146 170 146 Q248 146 244 222 Z" fill="#ff9f43"/><path class="plg-fur" d="M88 178 L64 160 L90 158 L74 128 L104 138 L104 102 L126 122 L140 90 L156 116 L176 86 L190 116 L212 94 L218 126 L244 108 L240 140 L270 134 L252 160 L276 170 L250 182 Z" fill="#ff9f43"/><path d="M114 126 L106 70 L148 98 Z M226 126 L234 70 L192 98 Z" fill="#ff9f43"/><ellipse cx="170" cy="142" rx="64" ry="50" fill="#ff9f43"/><path d="M170 94 v16 M152 96 v12 M188 96 v12" stroke="#c96a12"/><circle cx="146" cy="134" r="17" fill="#fff"/><circle cx="194" cy="134" r="17" fill="#fff"/><circle cx="146" cy="136" r="7" fill="#111"/><circle cx="194" cy="136" r="7" fill="#111"/><g class="plg-lids"><path d="M129 136 A17 17 0 0 1 163 136 Z M177 136 A17 17 0 0 1 211 136 Z" fill="#e8862a"/></g><path d="M163 154 h14 l-7 8 Z" fill="#ff6f91"/><path class="plg-cm" d="M170 162 q-9 12 -18 2 M170 162 q9 12 18 2" fill="none"/><path class="plg-co" d="M158 168 q12 -8 24 0 q4 16 -12 16 q-16 0 -12 -16 Z" fill="#5a0f1e"/><path d="M118 154 l-34 -6 M118 164 l-32 6 M222 154 l34 -6 M222 164 l32 6" stroke-width="3"/><ellipse cx="134" cy="218" rx="20" ry="12" fill="#fff"/><ellipse cx="206" cy="218" rx="20" ry="12" fill="#fff"/></g></g></svg>';
+
   const CSS = `
   .plg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .plg-pips { flex:none; display:flex; gap:5px; min-height:28px; align-items:center; }
   .plg-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; }
   .plg-pip.x { background:#ffd400; } .plg-pip.x::after { content:"⚡"; display:block; text-align:center; font-size:13px; line-height:18px; }
   .plg-room { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(90deg, transparent 0 70%, #d9c7a8 70%), repeating-linear-gradient(0deg, #f6ecd8 0 30px, #efe1c6 30px 32px); touch-action:none; }
-  .plg-room::before { content:""; position:absolute; left:70%; top:0; bottom:0; width:6px; background:#a8865a; border-left:3px solid #111; }   /* the wall's edge */
+    background:#ffd3a6; touch-action:none; }
+  .plg-bg { position:absolute; inset:0; width:100%; height:100%; }
+  .plg-cat { position:absolute; left:50%; bottom:5%; width:36%; height:58%; transform:translateX(-50%); overflow:visible; }
+  .plg-dim { position:absolute; inset:0; background:#1b1d5c; opacity:.3; transition:opacity .4s; pointer-events:none; }
+  .plg-kit { animation:plg-snooze 1.4s ease-in-out infinite alternate; transform-origin:170px 222px; }
+  .plg-fur, .plg-co, .plg-cat.wow .plg-cm, .plg-cat.wow .plg-lids, .plg-cat.up .plg-lids { display:none; }
+  .plg-cat.wow .plg-fur, .plg-cat.wow .plg-co { display:inline; }
+  .plg-cat.wow .plg-kit { animation:plg-shiver .08s linear infinite alternate; } .plg-cat.up .plg-kit { animation:plg-bop .22s ease-in-out infinite alternate; }
+  @keyframes plg-snooze { from { transform:scaleY(1); } to { transform:scaleY(1.05); } }
+  @keyframes plg-shiver { from { transform:translate(-4px, -14px); } to { transform:translate(4px, -14px); } }
+  @keyframes plg-bop { from { transform:rotate(-5deg); } to { transform:rotate(5deg) translateY(-6px); } }
+  /* A wooden shelf under each gadget */
+  .plg-shelf { position:absolute; left:-6px; width:36%; height:16px; background:#a8683a; border:4px solid #111; border-radius:0 8px 8px 0; box-shadow:0 5px 0 rgba(0,0,0,.25); }
   .plg-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; overflow:visible; }
   .plg-svg path { fill:none; stroke-linecap:round; }
-  .plg-svg .o { stroke:#111; stroke-width:9; } .plg-svg .i { stroke:#555; stroke-width:4; }
+  .plg-svg .o { stroke:#111; stroke-width:14; } .plg-svg .i { stroke:#7cf0ff; stroke-width:6; }
   .plg-svg .plug { fill:#e0e0e0; stroke:#111; stroke-width:3; }
   .plg-svg .bad .i { stroke:#ff5a6e; }
   /* A gadget (--gz): a box with a screen showing its half, googly eyes on top (shut while it's off) */
@@ -62,7 +80,7 @@
   .plg-gad.sel .plg-scr, .plg-sock.sel .plg-plate { box-shadow:0 0 0 5px #fff, 0 0 0 10px #ffd400; }
   /* The lamp: a shade with the label and the eyes, a bulb, a pole and a base; on, the bulb glows and a cone of light shines down */
   .k-lamp .plg-shade { left:8%; right:8%; top:2%; height:56%; background:var(--c); border:4px solid #111; clip-path:polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
-  .k-lamp .plg-scr { left:24%; right:24%; top:22%; bottom:48%; }
+  .k-lamp .plg-scr { left:18%; right:18%; top:23%; bottom:47%; }
   .k-lamp .plg-eye { top:-6%; } .k-lamp .plg-eye.l { left:24%; width:22%; } .k-lamp .plg-eye.r { right:24%; width:18%; }
   .k-lamp .plg-bulb { left:40%; right:40%; top:56%; height:14%; background:#e0e0e0; border:3px solid #111; border-radius:0 0 50% 50%; }
   .k-lamp .plg-pole { left:46%; right:46%; top:60%; bottom:10%; background:#555; border:3px solid #111; }
@@ -77,8 +95,8 @@
   .k-fan .plg-blades::after { content:""; position:absolute; left:38%; top:38%; width:24%; height:24%; border-radius:50%; background:#555; border:3px solid #111; }
   .k-fan.on .plg-blades { animation:plg-whirr .18s linear infinite; }
   .k-fan .plg-stand { left:44%; right:44%; top:60%; bottom:22%; background:#555; border:3px solid #111; }
-  .k-fan .plg-base { left:8%; right:8%; bottom:0; height:26%; background:var(--c); border:4px solid #111; border-radius:10px; }
-  .k-fan .plg-scr { left:14%; right:14%; bottom:3%; top:auto; height:20%; }
+  .k-fan .plg-base { left:4%; right:4%; bottom:0; height:32%; background:var(--c); border:4px solid #111; border-radius:10px; }
+  .k-fan .plg-scr { left:9%; right:9%; bottom:4%; top:auto; height:24%; }
   .k-fan .plg-eye { top:16%; z-index:4; } .k-fan .plg-eye.l { left:22%; width:20%; } .k-fan .plg-eye.r { right:22%; width:17%; }
   .k-fan .plg-eye::after { background:#e8e8e8; }
   .k-fan .plg-wind { left:96%; top:10%; width:60%; height:50%; opacity:0; background:repeating-linear-gradient(0deg, transparent 0 18%, rgba(255,255,255,.95) 18% 24%); border-radius:0 50% 50% 0; }
@@ -110,7 +128,7 @@
   @keyframes plg-roll { from { transform:translate(-25%, -15%); } to { transform:translate(25%, 15%); } }
   @keyframes plg-jig { from { rotate:-4deg; } to { rotate:4deg; } }
   @keyframes plg-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .plg-eye i, .plg-gad.on, .plg-word, .k-fan.on .plg-blades, .k-fan.on .plg-wind { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .plg-kit, .plg-eye i, .plg-gad.on, .plg-word, .k-fan.on .plg-blades, .k-fan.on .plg-wind { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("plg-css")) return; const s = document.createElement("style"); s.id = "plg-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -143,7 +161,11 @@
       svg.setAttribute("class", "plg-svg");
       const fx = document.createElement("div");
       fx.className = "plg-fx";
+      room.innerHTML = ROOM + CAT + '<div class="plg-dim"></div>' + '<div class="plg-shelf"></div>'.repeat(N);
       room.append(svg, fx);
+      const cat = room.querySelector(".plg-cat"), dim = room.querySelector(".plg-dim"), shelves = [...room.querySelectorAll(".plg-shelf")];
+      let catN = 0;
+      const catAct = (cls, ms) => { const n = ++catN; cat.classList.remove("wow", "up"); cat.classList.add(cls); ctx.later(() => { if (n === catN) cat.classList.remove(cls); }, ms); };
       wrap.appendChild(room);
       ctx.root.appendChild(wrap);
       const missPips = wrap.querySelector(".plg-pips").children;
@@ -173,14 +195,15 @@
       function layout() {
         W = room.clientWidth; H = room.clientHeight;
         const row = H / N;
-        gz = Math.max(60, Math.min(row * 0.95, W * 0.26, 130));
-        sz = Math.max(56, Math.min(row * 0.9, W * 0.22, 110));
+        gz = Math.max(60, Math.min(row * 0.96, W * 0.29, 210));
+        sz = Math.max(56, Math.min(row * 0.88, W * 0.27, 190));
+        shelves.forEach((s, i) => { s.style.top = `${row * (i + 0.5) + gz * 0.43}px`; });
         room.style.setProperty("--gz", `${gz}px`); room.style.setProperty("--sz", `${sz}px`);
         gads.forEach((g, i) => { g.x = W * 0.2; g.y = row * (i + 0.5); g.el.style.left = `${g.x}px`; g.el.style.top = `${g.y}px`;
-          // (the label area is smaller on the lamp's shade and the fan's base than on the TV's screen)
-          const k = g.look.kind === "tv" ? 1 : g.look.kind === "toaster" ? 0.85 : 0.62;
-          g.el.querySelector(".plg-scr").style.fontSize = `${g.p.a.kind === "word" ? Math.min(gz * 0.28 * k, (gz * 0.66 * k) / ([...g.p.a.text].length * 0.62)) : gz * 0.32 * k}px`; });
-        socks.forEach((s, i) => { s.x = W * 0.85; s.y = row * (i + 0.5); s.el.style.left = `${s.x}px`; s.el.style.top = `${s.y}px`;
+          // (the label area is smaller on the lamp's shade and the fan's base than on the TV's screen: [height, width])
+          const [fh, fw] = { tv: [0.32, 0.64], toaster: [0.24, 0.56], lamp: [0.2, 0.54], fan: [0.18, 0.72] }[g.look.kind], scr = g.el.querySelector(".plg-scr");
+          scr.style.fontSize = `${Math.min(gz * fh, (gz * fw) / window.Core.textW(g.p.a.text, scr))}px`; });
+        socks.forEach((s, i) => { s.x = W * 0.84; s.y = row * (i + 0.52); s.el.style.left = `${s.x}px`; s.el.style.top = `${s.y}px`;
           s.el.querySelector(".plg-lbl").style.fontSize = `${s.p.b.kind === "pic" ? sz * 0.34 : Math.min(sz * 0.3, (sz * 0.9) / ([...s.p.b.text].length * 0.62))}px`; });
         cables.forEach(drawCable);
       }
@@ -191,7 +214,7 @@
       const cables = [];
       function makeCable() {
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        g.innerHTML = '<path class="o"/><path class="i"/><rect class="plug" width="22" height="14" rx="3"/>';
+        g.innerHTML = '<path class="o"/><path class="i"/><rect class="plug" width="36" height="24" rx="5"/>';
         svg.appendChild(g);
         const c = { g, a: { x: 0, y: 0 }, b: { x: 0, y: 0 } };
         cables.push(c);
@@ -202,7 +225,7 @@
         const d = `M${c.a.x.toFixed(1)} ${c.a.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${c.b.x.toFixed(1)} ${c.b.y.toFixed(1)}`;
         c.g.children[0].setAttribute("d", d); c.g.children[1].setAttribute("d", d);
         const ang = Math.atan2(c.b.y - my, c.b.x - mx) * 57.3;
-        c.g.children[2].setAttribute("transform", `translate(${c.b.x.toFixed(1)} ${c.b.y.toFixed(1)}) rotate(${ang.toFixed(1)}) translate(-14 -7)`);
+        c.g.children[2].setAttribute("transform", `translate(${c.b.x.toFixed(1)} ${c.b.y.toFixed(1)}) rotate(${ang.toFixed(1)}) translate(-22 -12)`);
       }
       function dropCable(c) { c.g.remove(); const k = cables.indexOf(c); if (k >= 0) cables.splice(k, 1); }
 
@@ -259,13 +282,14 @@
         for (let k = 0; k < 5; k++) ctx.later(() => pop(g.look.fx[k % 2], g.x + (Math.random() - 0.3) * gz, g.y - gz * 0.3), k * 120);
         ctx.say(g.p.say);
         lit++;
+        catAct("up", 1200); dim.style.opacity = 0.3 * (1 - lit / P.length);   // the room lights up bit by bit
         if (lit >= P.length) { done = true; ctx.win(); ctx.confetti(fx, W / 2, H * 0.4, { count: 90 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0.3 + i * 0.08)); }
       }
       function zap(g, s, c) {
         busy = true; ctx.pauseTimer(6000);
-        c.g.classList.add("bad");
+        c.g.classList.add("bad"); catAct("wow", 1000);
         noise(0.25, "highpass", 2000, 5000, 0.4); sweep(900, 200, 0.3, "sawtooth", 0.08);   // ZAP
-        word(TEXT.zap, true, s.x - sz * 0.3, s.y - sz * 0.6);
+        word(TEXT.zap, true, s.x - sz * 0.75, s.y);
         for (let k = 0; k < 4; k++) pop("⚡", s.x + (Math.random() - 0.5) * sz, s.y + (Math.random() - 0.5) * sz);
         g.el.classList.add("smoke"); pop("💨", g.x, g.y - gz * 0.4);
         missPips[missN].classList.add("x");

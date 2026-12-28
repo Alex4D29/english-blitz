@@ -709,7 +709,12 @@
     },
   };
 
+  // How wide a word is at 1 px in this element's font (measured, so a label fills its card without spilling out).
+  const measure = document.createElement("canvas").getContext("2d");
+  function textW(text, el) { measure.font = `900 100px ${getComputedStyle(el).fontFamily}`; return Math.max(0.3, measure.measureText(text).width / 100); }
+
   window.Core = {
+    textW,
     MICROGAMES,
     shuffle, pick, pickOptions,
     startPics, phonicsSet, lowerLookalikes, choiceRows, choiceSteps, matchPairs, sortSets, letterShapes: LETTER_SHAPES, soundsLike, gapSteps, gameType,

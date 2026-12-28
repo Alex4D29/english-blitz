@@ -22,6 +22,9 @@ Tick one off once you've said how it is.
 - [ ] **Skateboard Dash:** can you still read the signs in front of the shops? Is it smooth on the iPad? Is the bigger skater easy to time a jump with?
 - [ ] **Magic Hats:** is the pie in the magician's face funny? Do the coloured hat bands help children remember, or make it too easy?
 - [ ] **Peekaboo Park and Spaghetti Slurp:** do the new scenes look good? Is the chef in the way of the noodles?
+- [ ] **Plug It In:** is the dim room easy enough to see at the start? Is the cat funny?
+- [ ] **Post Office and Recycling Robot:** do they still feel clear with the busier scenes? Is it easy to see where the parcel or junk goes?
+- [ ] **Flying Kites:** are the big kites easier to read while they bob about?
 - [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
 
 ## Quick fixes
@@ -165,16 +168,16 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] Chicken Choir: a barn, a cow in the audience
       - [x] Bubblegum Blow: plain pink. A sweet shop
     - **Fine:** Dangerous Dentist, Dance Off, Chicken Banana, Monster Boxing, Tickle Tummy, Yarn Chase, Bongo Bash, Fossil Dig, Belly Flop, Strength Test (the last three are one answer, but digging and the power bar are their build-up)
-  - [ ] Batch 3: made 25-28 Nov (27), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). None is over after one answer. Verdicts, worst first; being done from the top (first four redraws done 2026-12-28):
+  - [ ] Batch 3: made 25-28 Nov (27), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). None is over after one answer. Verdicts, worst first; being done from the top (all eight redraws done 2026-12-28, the touch-ups are next):
     - **Redraw (big empty spaces, small characters):**
       - [x] (2026-12-28) Skateboard Dash: plain stripes of colour behind you. A street (shops, a skatepark, people), bigger skater and ramps
       - [x] (2026-12-28) Magic Hats: hats float on a curtain, no magician. A table, a silly magician, a rabbit
       - [x] (2026-12-28) Peekaboo Park: six bushes on plain green, their tops cut off flat. Trees, a pond, a picnic; bigger bushes
       - [x] (2026-12-28) Spaghetti Slurp: tiny monsters and plates on a bare tablecloth. A restaurant, bigger monsters and spaghetti
-      - [ ] Plug It In: tiny gadgets and sockets, an empty wall. A living room, everything bigger
-      - [ ] Post Office: blank wall and floor. Shelves of parcels, a counter, a silly postie
-      - [ ] Recycling Robot: blank wall, a small robot. A recycling yard, junk piles, a bigger robot and bins
-      - [ ] Flying Kites: small kites, mostly hidden by their cards. Bigger kites, hills, a windy park
+      - [x] (2026-12-28) Plug It In: tiny gadgets and sockets, an empty wall. A living room, everything bigger
+      - [x] (2026-12-28) Post Office: blank wall and floor. Shelves of parcels, a counter, a silly postie
+      - [x] (2026-12-28) Recycling Robot: blank wall, a small robot. A recycling yard, junk piles, a bigger robot and bins
+      - [x] (2026-12-28) Flying Kites: small kites, mostly hidden by their cards. Bigger kites, hills, a windy park
     - **Small touch-up:**
       - [ ] Lunch Lady: an empty floor. Tables, a queue, a menu; bigger trays
       - [ ] Party Cake: an empty left side. Presents, guests, bunting
