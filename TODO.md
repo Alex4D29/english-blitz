@@ -17,6 +17,8 @@ Tick one off once you've said how it is.
 - [ ] **Feed Me in Versus:** does it fit on each half?
 - [ ] **Maze Run and Shopping Sweep:** are the bigger, wider boards better? Is the shop robot too quick now there's further to go?
 - [ ] **The other touch-ups of batch 2** (Shield Breaker, Hoop Shot, Baseball Bash, Lake Leap, Treasure Dig, Robot Repair, Six Seven Seesaw, Smelly Socks, Conga Line, Chicken Choir, Bubblegum Blow): anything too busy? Do Hoop Shot and Baseball Bash still run smoothly with the crowds? (A bit slower than before on my test PC.)
+- [ ] **Shield Breaker:** is the bigger sword good, or does it get in the way?
+- [ ] **Robot Repair in the Astronaut Alien battle:** does the new workshop look right there? (I couldn't get that round to come up in my tests.)
 - [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
 
 ## Quick fixes
