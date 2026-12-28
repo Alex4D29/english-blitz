@@ -28,7 +28,16 @@
   };
   const JUMPS = 7;
 
+  // Things on the lake between the stones: reeds, ducks, fish, lily pads (2026-12-28)
+  const BITS = { reeds: '<svg viewBox="0 0 100 120" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 116 Q18 60 26 30 M50 116 Q50 50 46 14 M76 116 Q84 66 76 38" fill="none" stroke="#2f8a35" stroke-width="7"/><rect x="18" y="12" width="15" height="36" rx="7" fill="#8a5a33"/><rect x="39" y="2" width="15" height="38" rx="7" fill="#8a5a33"/><rect x="69" y="22" width="15" height="34" rx="7" fill="#8a5a33"/><ellipse cx="50" cy="114" rx="44" ry="5" fill="#fff" opacity=".6" stroke="none"/></g></svg>', duck: '<svg viewBox="0 0 120 100" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 58 Q6 40 22 46 Q40 54 58 50 Q50 14 78 14 Q104 16 100 42 Q98 52 92 58 Q96 88 56 88 Q18 88 14 58 Z" fill="#ffd400"/><path d="M98 34 q20 2 18 10 q-8 8 -20 4 Z" fill="#ff8a1f"/><path d="M34 62 q18 18 36 2" fill="none"/><circle cx="76" cy="30" r="8" fill="#fff"/><circle cx="92" cy="31" r="6.6" fill="#fff"/><circle cx="77.6" cy="31" r="3.4" stroke="none"/><circle cx="92.8" cy="32" r="2.9" stroke="none"/><ellipse cx="56" cy="92" rx="50" ry="5" fill="#fff" opacity=".6" stroke="none"/></g></svg>', fish: '<svg viewBox="0 0 120 70" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g opacity=".8"><path d="M30 35 L6 14 Q14 35 6 56 Z" fill="#ff7a3c"/><ellipse cx="66" cy="35" rx="42" ry="25" fill="#ff9d5c"/><circle cx="80" cy="26" r="8" fill="#fff"/><circle cx="96" cy="27" r="6.6" fill="#fff"/><circle cx="81.6" cy="27" r="3.4" stroke="none"/><circle cx="96.8" cy="28" r="2.9" stroke="none"/><path d="M88 44 q8 6 14 0" fill="none"/></g></g></svg>', lily: '<svg viewBox="0 0 120 70" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M60 38 L104 22 Q118 44 90 58 Q56 72 22 58 Q-4 40 24 22 Q50 8 84 14 Z" fill="#4fb84a"/><path d="M46 34 q-10 -16 4 -20 q4 -14 14 0 q14 4 4 20 Z" fill="#ff9ecb"/></g></svg>' };
+  // [what, columns along, how far down the lake (0 to 1), size (share of the lake's height)]
+  const SCATTER = [["reeds", 0.95, 0.1, 0.2], ["duck", 2.3, 0.12, 0.15], ["fish", 1.75, 0.54, 0.09], ["lily", 3.5, 0.92, 0.1], ["lily", 3.7, 0.1, 0.1], ["fish", 3.9, 0.55, 0.09],
+    ["reeds", 4.85, 0.11, 0.2], ["duck", 5.3, 0.92, 0.14], ["fish", 5.9, 0.54, 0.09], ["lily", 6.2, 0.1, 0.1], ["reeds", 1.7, 0.92, 0.18], ["duck", 7.3, 0.11, 0.15], ["reeds", 7.2, 0.92, 0.18]];
+
   const CSS = `
+  .ll-bit { position:absolute; z-index:0; pointer-events:none; } .ll-bit > svg { position:absolute; left:0; top:0; height:100%; overflow:visible; translate:-50% -50%; animation:ll-drift 2.6s ease-in-out infinite alternate; }
+  @keyframes ll-drift { from { transform:translate(-6px, 0); } to { transform:translate(8px, 3px) rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .ll-bit > svg { animation:none; } }
   .ll { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .ll-top { flex:none; display:flex; align-items:center; gap:12px; }
   .ll-card { min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
@@ -129,6 +138,13 @@
       const friends = [0, 1].map(() => { const m = window.Mascot.el("var(--fz)"); party.appendChild(m); return m; });
       party.insertAdjacentHTML("beforeend", '<div class="ll-balloon" style="left:-10%;top:-60%">🎈</div><div class="ll-balloon" style="right:-8%;top:-70%;animation-delay:-.6s">🎈</div>' +
         '<div class="ll-balloon" style="left:40%;top:-95%;animation-delay:-.3s">🎉</div>');
+      const bits = SCATTER.map(([what, x, y, s], i) => {
+        const d = document.createElement("div");
+        d.className = "ll-bit"; d.innerHTML = BITS[what];
+        d.firstChild.style.animationDelay = `${-i * 0.7}s`;
+        world.appendChild(d);
+        return { d, x, y, s };
+      });
       world.append(nearBank, farBank, party);
       // The stones: one column per jump, an upper and a lower stone.
       const cols = C.rows.map((row, c) => row.map((item, k) => {
@@ -167,6 +183,7 @@
         nearBank.style.cssText = `left:-20px;width:${colW * 0.62 + 20}px;`;
         farBank.style.cssText = `left:${farX}px;width:${W}px;`;
         party.style.cssText = `left:${farX + colW * 0.6}px;top:${bankY() - ss * 0.2}px;`;
+        bits.forEach((b) => { b.d.style.cssText = `left:${colW * b.x}px;top:${H * b.y}px;height:${H * b.s}px;`; });
         cols.forEach((col) => col.forEach((s) => {
           s.x = colX(s.c); s.y = s.k === 0 ? H * 0.37 : H * 0.71;
           s.el.style.transform = `translate(${s.x}px, ${s.y}px)`;

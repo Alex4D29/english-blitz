@@ -15,6 +15,8 @@ Tick one off once you've said how it is.
 - [ ] **Mouse Trap** (3 mice) and **Stop the Sneeze** (3 sneezes): too long, or right?
 - [ ] **Egg Shuffle:** can children follow the roll in round 2?
 - [ ] **Feed Me in Versus:** does it fit on each half?
+- [ ] **Maze Run and Shopping Sweep:** are the bigger, wider boards better? Is the shop robot too quick now there's further to go?
+- [ ] **The other touch-ups of batch 2** (Shield Breaker, Hoop Shot, Baseball Bash, Lake Leap, Treasure Dig, Robot Repair, Six Seven Seesaw, Smelly Socks, Conga Line, Chicken Choir, Bubblegum Blow): anything too busy? Do Hoop Shot and Baseball Bash still run smoothly with the crowds? (A bit slower than before on my test PC.)
 - [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
 
 ## Quick fixes
@@ -146,17 +148,17 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-28) Monster Golf: one swing. 3 holes, plus trees, a pond, a bunker
     - **Small touch-up:**
       - [x] (2026-12-28) Rocket Fix: a loose piece overlaps the picture card (a layout bug); planets, a control tower
-      - [ ] Maze Run and Shopping Sweep: small on the iPad, with stripes either side. A wide board, like Sack Man's
-      - [ ] Shield Breaker: a plain wall, your sword is nearly off the screen. Banners, towers, a sword you can see
-      - [ ] Hoop Shot, Baseball Bash: no crowd
-      - [ ] Lake Leap: plain water. Reeds, ducks, fish
-      - [ ] Treasure Dig: palm trees, a ship, a crab
-      - [ ] Robot Repair: a plain grey wall. Tools, gears, other robots
-      - [ ] Six Seven Seesaw: an empty park. Trees, a slide, kids watching
-      - [ ] Smelly Socks: an empty garden. A house, a fence, flowers
-      - [ ] Conga Line: palms, a drinks hut, a band
-      - [ ] Chicken Choir: a barn, a cow in the audience
-      - [ ] Bubblegum Blow: plain pink. A sweet shop
+      - [x] Maze Run and Shopping Sweep: small on the iPad, with stripes either side. A wide board, like Sack Man's
+      - [x] Shield Breaker: a plain wall, your sword is nearly off the screen. Banners, towers, a sword you can see
+      - [x] Hoop Shot, Baseball Bash: no crowd
+      - [x] Lake Leap: plain water. Reeds, ducks, fish
+      - [x] Treasure Dig: palm trees, a ship, a crab
+      - [x] Robot Repair: a plain grey wall. Tools, gears, other robots
+      - [x] Six Seven Seesaw: an empty park. Trees, a slide, kids watching
+      - [x] Smelly Socks: an empty garden. A house, a fence, flowers
+      - [x] Conga Line: palms, a drinks hut, a band
+      - [x] Chicken Choir: a barn, a cow in the audience
+      - [x] Bubblegum Blow: plain pink. A sweet shop
     - **Fine:** Dangerous Dentist, Dance Off, Chicken Banana, Monster Boxing, Tickle Tummy, Yarn Chase, Bongo Bash, Fossil Dig, Belly Flop, Strength Test (the last three are one answer, but digging and the power bar are their build-up)
   - [ ] Batch 3: made 25-28 Nov (27): Alien Twins, Cartoon Saw, Chicken Flap, Egg Catcher, Flying Kites, Gem Miner, Glove Hunt, Ice Sculptor, Laser Rescue, Lunch Lady, Magic Hats, Ninja Rooftops, Party Cake, Peekaboo Park, Penguin Slide, Plug It In, Post Office, Recycling Robot, Skateboard Dash, Spaghetti Slurp, Spider Swing, Dolphin Dive, Beam Knight, Dragon Quest, Go Kart, Space Blitz, Sneaky Thief
   - [ ] Batch 4: made 2-14 Dec (11): Copy Me, Peel Away, Statue, Stop Spinner, Box Sneak, Laser Spy, Jungle Run, Rail Grind, Sling Smash, Snake Snack, Light Up Night

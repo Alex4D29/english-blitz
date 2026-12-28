@@ -26,7 +26,13 @@
   const GOAL = 4, MISSES = 2, BEAT_MS = 900;
   const DANCERS = ["rock", "ballet", "glam", "disco", "hula", "break"];
 
+  // An island and a boat on the sea; on the right a band, a palm tree and a drinks hut (2026-12-28)
+  const BEACH = '<svg class="cg-sea" viewBox="0 0 1000 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 98 Q90 40 160 62 Q220 30 270 98 Z" fill="#57b85a"/><path d="M560 118 h70 q-6 24 -20 24 h-32 q-14 0 -18 -24 Z" fill="#e8573c"/><path d="M596 116 V50 L634 108 H596 M590 108 L564 108 L590 64 Z" fill="#fff"/></g></svg><svg class="cg-party" viewBox="0 0 500 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(248 296) scale(1.45)"><path d="M-9 0 Q-2 -70 14 -128 L28 -122 Q16 -60 13 0 Z" fill="#b07a43"/><path d="M-4 -30 l16 4 M1 -62 l15 4 M8 -94 l14 4" fill="none" stroke-width="3"/><path d="M20 -126 Q-30 -160 -58 -112 Q-18 -128 20 -126 Z M20 -126 Q70 -160 98 -108 Q60 -126 20 -126 Z" fill="#3fae49"/><path d="M20 -126 Q-10 -188 -46 -160 Q-8 -152 20 -126 Z M20 -126 Q48 -188 88 -162 Q50 -152 20 -126 Z" fill="#57c75a"/><circle cx="14" cy="-116" r="9" fill="#8a5a33"/><circle cx="31" cy="-116" r="9" fill="#8a5a33"/></g><path d="M322 294 V130 M452 294 V130" stroke-width="12"/><rect x="306" y="206" width="162" height="88" fill="#c98a4b"/><path d="M306 230 h162 M340 230 v64 M388 230 v64 M434 230 v64" fill="none" stroke-width="3"/><path d="M284 140 L386 62 L490 140 L468 132 L452 148 L430 134 L410 150 L388 134 L364 150 L344 134 L322 150 L304 134 Z" fill="#f0c24b"/><g transform="translate(388 180) scale(1.5)"><ellipse rx="20" ry="25" fill="#5fd932"/><circle cx="-7" cy="-7" r="7.5" fill="#fff"/><circle cx="8" cy="-7" r="6.5" fill="#fff"/><circle cx="-6" cy="-6" r="3" fill="#111" stroke="none"/><circle cx="8" cy="-6" r="2.7" fill="#111" stroke="none"/><path d="M-8 6 Q0 16 9 6 Z" fill="#5a0f1e" stroke-width="2.5"/></g><path d="M320 206 l-5 -26 h26 l-5 26 Z M438 206 l-5 -26 h26 l-5 26 Z" fill="#ff8fb8"/><path d="M332 180 l8 -18 M450 180 l8 -18" stroke="#e8173c"/><g class="cg-play"><g transform="translate(56 232) scale(1.6)"><ellipse rx="20" ry="25" fill="#4d8dff"/><circle cx="-7" cy="-7" r="7.5" fill="#fff"/><circle cx="8" cy="-7" r="6.5" fill="#fff"/><circle cx="-6" cy="-6" r="3" fill="#111" stroke="none"/><circle cx="8" cy="-6" r="2.7" fill="#111" stroke="none"/><path d="M-8 6 Q0 16 9 6 Z" fill="#5a0f1e" stroke-width="2.5"/></g><ellipse cx="60" cy="272" rx="30" ry="12" fill="#fff"/><path d="M34 272 v20 q26 16 52 0 v-20" fill="#e8173c"/><path d="M30 246 l22 22 M92 244 l-20 24"/></g><g class="cg-play b"><g transform="translate(146 228) scale(1.7)"><ellipse rx="20" ry="25" fill="#ff8a1f"/><circle cx="-7" cy="-7" r="7.5" fill="#fff"/><circle cx="8" cy="-7" r="6.5" fill="#fff"/><circle cx="-6" cy="-6" r="3" fill="#111" stroke="none"/><circle cx="8" cy="-6" r="2.7" fill="#111" stroke="none"/><path d="M-8 6 Q0 16 9 6 Z" fill="#5a0f1e" stroke-width="2.5"/></g><path d="M168 232 l44 -30 12 14 -40 34 Z" fill="#ffd400"/><path d="M118 292 q-8 -34 18 -36 q14 -14 28 0 q24 4 12 36 Z" fill="#a5672f"/><circle cx="146" cy="276" r="8"/><path d="M160 262 L196 228" stroke-width="8"/></g></g></svg>';
+
   const CSS = `
+  .cg-sea { position:absolute; left:0; top:0; width:100%; height:30%; overflow:visible; pointer-events:none; }   /* (a band down to the ground line, so it lines up on every screen) */
+  .cg-party { position:absolute; right:1%; bottom:45%; width:42%; aspect-ratio:5 / 3; overflow:visible; pointer-events:none; }
+  .cg-play { animation:cg-jam 0.5s steps(1) infinite; } .cg-play.b { animation-delay:-0.25s; } @keyframes cg-jam { 50% { transform:translateY(-7px); } } @media (prefers-reduced-motion: reduce) { .cg-play { animation:none; } }
   .cg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .cg-top { flex:none; display:flex; align-items:center; gap:10px; }
   .cg-card { min-width:110px; padding:4px 16px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111;
@@ -41,10 +47,10 @@
   /* A beach dance floor: the sea and the sun at the top, sand below, coloured lights */
   .cg-floor { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #ffb36b 0 18%, #3fa9e0 18% 30%, #f4d28a 30%); }
-  .cg-sun { position:absolute; left:70%; top:4%; width:12%; aspect-ratio:1; border-radius:50%; background:#fff27a; box-shadow:0 0 30px 10px rgba(255,240,120,.7); }
+  .cg-sun { position:absolute; left:39%; top:4%; width:12%; aspect-ratio:1; border-radius:50%; background:#fff27a; box-shadow:0 0 30px 10px rgba(255,240,120,.7); }
   .cg-lights { position:absolute; left:0; right:0; top:2%; height:20px; background:radial-gradient(circle, #ff5a6e 0 5px, transparent 6px) 0 0 / 40px 20px,
     radial-gradient(circle, #ffd400 0 5px, transparent 6px) 20px 6px / 40px 20px; animation:cg-blink .5s steps(2) infinite; }
-  .cg-path { position:absolute; left:4%; right:4%; top:calc(var(--ly) + var(--dz) * .92); height:10px; background:repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 18px, transparent 18px 30px); border-radius:99px; }
+  .cg-path { position:absolute; left:4%; right:45%; top:calc(var(--ly) + var(--dz) * .92); height:10px; background:repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 18px, transparent 18px 30px); border-radius:99px; }
   /* The line: you first, then everyone who joins; each bobs and kicks */
   .cg-mem { position:absolute; top:var(--ly); width:var(--dz); height:var(--dz); margin-left:calc(var(--dz) / -2); z-index:2; transition:left .5s ease-in-out; }
   .cg-mem .bob { position:absolute; inset:0; animation:cg-conga .5s ease-in-out infinite alternate; transform-origin:50% 100%; }
@@ -176,7 +182,7 @@
       top.append(card, pips);
       const floor = document.createElement("div");
       floor.className = "cg-floor";
-      floor.innerHTML = '<div class="cg-sun"></div><div class="cg-lights"></div><div class="cg-path"></div>';
+      floor.innerHTML = '<div class="cg-sun"></div>' + BEACH + '<div class="cg-lights"></div><div class="cg-path"></div>';
       const fx = document.createElement("div");
       fx.className = "cg-fx";
       floor.appendChild(fx);

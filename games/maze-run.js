@@ -39,14 +39,15 @@
     pop: "POP!",
   };
 
-  const COLS = 5, ROWS = 5;
-  const EXIT_COLS = [0, 1, 3, 4];   // four answers; the middle column ends in a wall
+  // The rooms: 5 x 5 on a phone and in Versus; 7 x 4 bigger ones where there's room (2026-12-28: it was small on the iPad).
+  // Four answers; the columns with no exit end in a wall.
+  const TALL = { cols: 5, rows: 5, exits: [0, 1, 3, 4] }, WIDE = { cols: 7, rows: 4, exits: [0, 2, 4, 6] };
   const CSS = `
   .mz { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .mz-card { flex:none; min-width:84px; height:64px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.4rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
   .mz-card .spk { font-size:1.3rem; opacity:.6; }
-  .mz-maze { position:relative; flex:1; min-height:0; width:100%; max-width:560px; touch-action:manipulation; }
+  .mz-maze { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; touch-action:manipulation; }
   .mz-board { position:absolute; left:50%; top:0; transform:translateX(-50%); width:calc(var(--bw) + 12px); height:calc(var(--bh) + 12px); background:#5a3a1e; border:6px solid #111; border-radius:12px; /* + the 6 px frame on each side (border-box) */
     box-shadow:0 7px 0 #111; }
   .mz-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:9; }
@@ -142,6 +143,7 @@
       const speed = ctx.speed || 1;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
+      const { cols: COLS, rows: ROWS, exits: EXIT_COLS } = ctx.root.clientWidth / Math.max(1, ctx.root.clientHeight - 90) > 1.3 ? WIDE : TALL;
       const C = ctx.choiceRows(1, EXIT_COLS.length, { lowercase: true });
       const exitOpts = ctx.shuffle(C.rows[0].slice());
       const rightCol = EXIT_COLS[exitOpts.findIndex((o) => o.right)];
@@ -202,10 +204,12 @@
         return { el, c, opt };
       });
       const exitAt = (c) => exits.find((x) => x.c === c);
-      const wall = document.createElement("div");
-      wall.className = "mz-wall";
-      wall.textContent = "🏮";
-      board.appendChild(wall);
+      const walls = [...Array(COLS).keys()].filter((c) => !EXIT_COLS.includes(c)).map((c) => {
+        const el = document.createElement("div");
+        el.className = "mz-wall"; el.textContent = "🏮";
+        board.appendChild(el);
+        return { el, c };
+      });
       const me = document.createElement("div");
       me.className = "mz-me";
       me.innerHTML = '<div class="mz-mb"></div><i class="l"></i><i class="r"></i><b></b>';
@@ -247,7 +251,7 @@
           sg.style.fontSize = x.opt.kind === "word" ? `${Math.min(es * 0.34, (cs - 26) / (x.opt.text.length * 0.72))}px` : "";
           for (let k = 0; k < 10 && x.opt.kind === "word" && sg.scrollWidth > sg.clientWidth + 1; k++) sg.style.fontSize = `${parseFloat(sg.style.fontSize) * 0.9}px`;
         });
-        Object.assign(wall.style, { left: `${2 * cs + 3}px`, top: `${ROWS * cs + 4}px`, width: `${cs - 14}px`, height: `${es - 18}px` });
+        walls.forEach((w) => Object.assign(w.el.style, { left: `${w.c * cs + 3}px`, top: `${ROWS * cs + 4}px`, width: `${cs - 14}px`, height: `${es - 18}px` }));
         place(me, pos.c, pos.r);
         wanderers.forEach((w) => place(w.el, w.c, w.r));
         if (chaseAt) place(chaser, chaseAt.c, chaseAt.r);

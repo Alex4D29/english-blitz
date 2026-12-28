@@ -28,6 +28,16 @@
     [".....", ".###.", ".....", ".###.", "....."],
     [".....", ".##..", ".....", "..##.", "....."],
   ];
+  // Wide floors for the iPad (2026-12-28: it was small, with stripes either side); picked by the shape of the space.
+  const WIDE = [
+    [".........", ".##.#.##.", ".........", ".##.#.##.", "........."],
+    [".........", ".###.###.", ".........", ".#.###.#.", "........."],
+    [".........", ".#.##.##.", ".........", ".##.##.#.", "........."],
+  ];
+  const MID = [
+    [".......", ".##.##.", ".......", ".##.##.", "......."],
+    [".......", ".#.#.#.", ".......", ".##.##.", "......."],
+  ];
   const SHELF = ["#ff8a8a", "#8fd3ff", "#ffe066", "#a8e6a1", "#d2b3ff"];
 
   const CSS = `
@@ -44,7 +54,7 @@
   .shs-pip.on::after { content:"✔"; position:absolute; right:1px; bottom:-1px; font-size:.9rem; color:#00a05a; }
   @keyframes shs-pop { from { scale:.5; } }
   .shs-wrap { position:relative; flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
-  .shs-board { position:relative; width:var(--bw); height:var(--bw); border:5px solid #111; border-radius:14px; box-shadow:0 7px 0 #111; overflow:hidden; touch-action:none;
+  .shs-board { position:relative; width:var(--bw); height:var(--bh); border:5px solid #111; border-radius:14px; box-shadow:0 7px 0 #111; overflow:hidden; touch-action:none;
     background:#f3efe4; background-image:linear-gradient(45deg, rgba(0,0,0,.05) 25%, transparent 25% 75%, rgba(0,0,0,.05) 75%), linear-gradient(45deg, rgba(0,0,0,.05) 25%, transparent 25% 75%, rgba(0,0,0,.05) 75%);
     background-size:calc(var(--t) * 2) calc(var(--t) * 2); background-position:0 0, var(--t) var(--t); }
   /* A shelf tile: a wooden unit with coloured boxes on it */
@@ -109,7 +119,9 @@
       // K rows with one right each: the right ones are the shopping list (phonics: different pictures of the letter).
       const C = ctx.choiceRows(K, D + 1, { lowercase: true });
       const goods = [...C.rows.map((r) => r.find((o) => o.right)), ...C.rows[0].filter((o) => !o.right).slice(0, D)];
-      const MAP = MAPS[Math.floor(Math.random() * MAPS.length)];
+      const shape = ctx.root.clientWidth / Math.max(1, ctx.root.clientHeight - 80);
+      const maps = shape > 1.55 ? WIDE : shape > 1.2 ? MID : MAPS;
+      const MAP = maps[Math.floor(Math.random() * maps.length)];
       const R = MAP.length, COLS = MAP[0].length;
       const open = (c, r) => r >= 0 && r < R && c >= 0 && c < COLS && MAP[r][c] === ".";
       const key = (c, r) => `${c},${r}`;
@@ -210,9 +222,8 @@
       let T = 50;
       function layout() {
         const w = area.clientWidth, h = area.clientHeight;
-        const bw = Math.max(200, Math.min(w - 16, h - 12, 560));
-        T = (bw - 10) / COLS;
-        board.style.setProperty("--bw", `${bw}px`);
+        T = Math.max(38, Math.min((w - 26) / COLS, (h - 22) / R, COLS > 5 ? 150 : 110));
+        board.style.setProperty("--bw", `${T * COLS + 10}px`); board.style.setProperty("--bh", `${T * R + 10}px`);
         board.style.setProperty("--t", `${T}px`);
         items.forEach((it) => { if (it.o.kind === "word") it.el.firstChild.style.fontSize = `${Math.min(T * 0.5, (T * 0.86) / ([...it.o.text].length * 0.72))}px`; });
         draw();
@@ -221,7 +232,8 @@
       // ---------- Movers ----------
       const you = { x: meStart[0], y: meStart[1], path: [], stun: 0 };
       const rob = { x: botStart[0], y: botStart[1], path: [], wait: 1.3 };
-      const youV = 3.2 + 0.25 * (speed - 1), robV = 1.0 + 1.1 * (speed - 1);
+      const far = COLS > 7 ? 1.3 : COLS > 5 ? 1.15 : 1;   // (further to go on a wide floor)
+      const youV = (3.2 + 0.25 * (speed - 1)) * far, robV = (1.0 + 1.1 * (speed - 1)) * far;
       function draw() {
         me.style.transform = `translate(${(you.x * T).toFixed(1)}px, ${(you.y * T).toFixed(1)}px)`;
         bot.style.transform = `translate(${(rob.x * T).toFixed(1)}px, ${(rob.y * T).toFixed(1)}px)`;

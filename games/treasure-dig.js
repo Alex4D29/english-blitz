@@ -43,7 +43,15 @@
     snap: "SNAP!",
   };
 
+  // A pirate ship out at sea, palm trees and a crab (2026-12-28)
+  const SHORE = '<svg class="td-ship" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M96 104 V8 M96 14 l26 8 -26 9 Z" fill="#111"/><path d="M60 34 Q112 26 140 38 Q150 66 138 92 Q104 82 58 92 Q70 62 60 34 Z" fill="#fff"/><circle cx="100" cy="56" r="13" fill="#111"/><path d="M88 76 l24 8 M112 76 l-24 8" stroke-width="5"/><path d="M12 98 H186 Q180 140 146 142 H56 Q22 140 12 98 Z" fill="#a5672f"/><circle cx="66" cy="120" r="7" fill="#ffd400"/><circle cx="100" cy="120" r="7" fill="#ffd400"/><circle cx="134" cy="120" r="7" fill="#ffd400"/></g></svg><svg class="td-palms" viewBox="0 0 260 200" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(70 196) scale(0.72)"><path d="M-9 0 Q-2 -70 14 -128 L28 -122 Q16 -60 13 0 Z" fill="#b07a43"/><path d="M-4 -30 l16 4 M1 -62 l15 4 M8 -94 l14 4" fill="none" stroke-width="3"/><path d="M20 -126 Q-30 -160 -58 -112 Q-18 -128 20 -126 Z M20 -126 Q70 -160 98 -108 Q60 -126 20 -126 Z" fill="#3fae49"/><path d="M20 -126 Q-10 -188 -46 -160 Q-8 -152 20 -126 Z M20 -126 Q48 -188 88 -162 Q50 -152 20 -126 Z" fill="#57c75a"/><circle cx="14" cy="-116" r="9" fill="#8a5a33"/><circle cx="31" cy="-116" r="9" fill="#8a5a33"/></g><g transform="translate(168 196) scale(1)"><path d="M-9 0 Q-2 -70 14 -128 L28 -122 Q16 -60 13 0 Z" fill="#b07a43"/><path d="M-4 -30 l16 4 M1 -62 l15 4 M8 -94 l14 4" fill="none" stroke-width="3"/><path d="M20 -126 Q-30 -160 -58 -112 Q-18 -128 20 -126 Z M20 -126 Q70 -160 98 -108 Q60 -126 20 -126 Z" fill="#3fae49"/><path d="M20 -126 Q-10 -188 -46 -160 Q-8 -152 20 -126 Z M20 -126 Q48 -188 88 -162 Q50 -152 20 -126 Z" fill="#57c75a"/><circle cx="14" cy="-116" r="9" fill="#8a5a33"/><circle cx="31" cy="-116" r="9" fill="#8a5a33"/></g></g></svg><svg class="td-pal" viewBox="0 0 140 90" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 62 l-20 14 M40 70 l-14 16 M106 62 l20 14 M100 70 l14 16 M32 48 L16 34 M108 48 L124 34" fill="none"/><path d="M16 36 Q-2 26 8 8 L16 20 L26 8 Q34 28 16 36 Z M124 36 Q142 26 132 8 L124 20 L114 8 Q106 28 124 36 Z" fill="#ff5a3c"/><ellipse cx="70" cy="58" rx="40" ry="26" fill="#ff5a3c"/><circle cx="60" cy="30" r="11" fill="#fff"/><circle cx="82" cy="31" r="9.0" fill="#fff"/><circle cx="62.2" cy="31" r="4.6" stroke="none"/><circle cx="83.1" cy="32" r="4.0" stroke="none"/><path d="M54 62 Q70 78 88 62 Z" fill="#5a0f1e"/></g></svg>';
+
   const CSS = `
+  .td-ship, .td-palms, .td-pal { position:absolute; pointer-events:none; overflow:visible; }
+  .td-ship { left:44%; top:calc(var(--sea) * .12); height:calc(var(--sea) * .78); animation:td-sail 2.4s ease-in-out infinite alternate; transform-origin:50% 100%; } @keyframes td-sail { from { transform:rotate(-3deg); } to { transform:translateX(14px) rotate(3deg); } }
+  .td-palms { right:1%; top:calc(var(--sea) * .45); height:calc(var(--signs) - var(--sea) * .45 - 8px); }
+  .td-pal { left:31%; bottom:1.5%; height:max(30px, 8%); animation:td-pace 1.6s steps(4) infinite alternate; } @keyframes td-pace { to { transform:translateX(30px); } }
+  @media (prefers-reduced-motion: reduce) { .td-ship, .td-pal { animation:none; } }
   .td { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   /* The treasure map: parchment, a dotted path to a red X, and a big 🔊 */
   /* The pirate: a silly teal monster beside the map. One big googly eye and an eye patch, a black tricorn
@@ -85,7 +93,7 @@
   .td-beach { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:#f7d488; background-image:radial-gradient(circle, #e9bf6a 2px, transparent 3px), radial-gradient(circle, #fbe3a8 2px, transparent 3px);
     background-size:26px 26px, 34px 34px; background-position:0 0, 13px 17px; touch-action:manipulation; }
-  .td-beach::before { content:""; position:absolute; left:-5%; right:-5%; top:-30px; height:62px; background:#3fb6e8; border-bottom:5px solid #fff;
+  .td-beach::before { content:""; position:absolute; left:-5%; right:-5%; top:-30px; height:calc(var(--sea, 32px) + 30px); background:#3fb6e8; border-bottom:5px solid #fff;
     border-radius:0 0 50% 50% / 0 0 40% 40%; }   /* a strip of sea at the top */
   .td-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:8; }
   /* Boss Battle showdown: the boss digs its own hole, up the beach behind the X marks */
@@ -265,6 +273,7 @@
       beach.className = "td-beach";
       const fx = document.createElement("div");
       fx.className = "td-fx";
+      beach.innerHTML = SHORE;
       beach.appendChild(fx);
       // The pirate stands on the beach (tap it to hear the target again, too); the map has the top to itself.
       const top = document.createElement("div");
@@ -333,6 +342,8 @@
         // The pirate: on the sand at the top left, feet just above the highest sign, scaled to fit under the sea.
         const signTop = Math.min(...holes.map((h) => Math.min(H - 6, h.y) - sp * 1.5));
         const k = Math.max(0.55, Math.min(1.1, (signTop - 36) / 110));
+        beach.style.setProperty("--sea", `${Math.max(32, Math.min(signTop - 150, H * 0.2))}px`); // (deeper when there's room above the pirate)
+        beach.style.setProperty("--signs", `${Math.max(60, signTop)}px`);
         pspot.style.transform = `translate(${Math.max(6, W * 0.05) + 48 * (k - 1)}px, ${signTop - 4 - 110}px) scale(${k.toFixed(3)})`;
       }
       layout();

@@ -37,7 +37,11 @@
   const GOAL = 3, MISSES = 3;
   const SHIELD_COLORS = ["#2f6fe0", "#e8173c", "#1f9d3a"];
 
+  // The castle: towers, banners, guards on the wall, a big gate behind the knight (2026-12-28)
+  const CASTLE = '<svg class="sb-view" viewBox="0 0 1000 414" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1000" height="414" fill="#8fd3ff"/><path transform="translate(270 24) scale(0.6)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><path transform="translate(640 16) scale(0.6)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 420 V120 H150 v-30 H180 v30 H206 v-30 H236 v30 H262 v-30 H292 v30 H318 v-30 H348 v30 H374 v-30 H404 v30 H430 v-30 H460 v30 H486 v-30 H516 v30 H542 v-30 H572 v30 H598 v-30 H628 v30 H654 v-30 H684 v30 H710 v-30 H740 v30 H766 v-30 H796 v30 H822 v-30 H852 v30 H1010 V420 Z" fill="#9aa3ad"/><g fill="none" stroke="#7d8791"><path d="M180 190 h34 M214 190 v18" /><path d="M330 150 h34 M364 150 v18" /><path d="M300 300 h34 M334 300 v18" /><path d="M660 160 h34 M694 160 v18" /><path d="M690 300 h34 M724 300 v18" /><path d="M800 200 h34 M834 200 v18" /><path d="M390 240 h34 M424 240 v18" /><path d="M590 240 h34 M624 240 v18" /><path d="M215 330 h34 M249 330 v18" /><path d="M780 340 h34 M814 340 v18" /></g><g transform="translate(318 96) scale(0.9)"><ellipse rx="20" ry="25" fill="#ffd400"/><path d="M-21 -8 Q-18 -32 0 -32 Q18 -32 21 -8 Z" fill="#d7e0e8"/><circle cx="-7" cy="-7" r="7.5" fill="#fff"/><circle cx="8" cy="-7" r="6.5" fill="#fff"/><circle cx="-6" cy="-6" r="3" fill="#111" stroke="none"/><circle cx="8" cy="-6" r="2.7" fill="#111" stroke="none"/><path d="M-8 6 Q0 16 9 6 Z" fill="#5a0f1e" stroke-width="2.5"/></g><g transform="translate(486 96) scale(0.9)"><ellipse rx="20" ry="25" fill="#2ec4b6"/><path d="M-21 -8 Q-18 -32 0 -32 Q18 -32 21 -8 Z" fill="#d7e0e8"/><circle cx="-7" cy="-7" r="7.5" fill="#fff"/><circle cx="8" cy="-7" r="6.5" fill="#fff"/><circle cx="-6" cy="-6" r="3" fill="#111" stroke="none"/><circle cx="8" cy="-6" r="2.7" fill="#111" stroke="none"/><path d="M-8 6 Q0 16 9 6 Z" fill="#5a0f1e" stroke-width="2.5"/></g><g transform="translate(710 96) scale(0.9)"><ellipse rx="20" ry="25" fill="#ff8a1f"/><path d="M-21 -8 Q-18 -32 0 -32 Q18 -32 21 -8 Z" fill="#d7e0e8"/><circle cx="-7" cy="-7" r="7.5" fill="#fff"/><circle cx="8" cy="-7" r="6.5" fill="#fff"/><circle cx="-6" cy="-6" r="3" fill="#111" stroke="none"/><circle cx="8" cy="-6" r="2.7" fill="#111" stroke="none"/><path d="M-8 6 Q0 16 9 6 Z" fill="#5a0f1e" stroke-width="2.5"/></g><path d="M-10 420 V130 H1010 V420" fill="none" stroke="none"/><path d="M400 420 V250 Q500 150 600 250 V420 Z" fill="#6b4a2a"/><path d="M450 420 V212 M500 420 V200 M550 420 V212 M400 300 H600" fill="none"/><rect x="20" y="92" width="130" height="330" fill="#aab3bd"/><path d="M8 96 V58 h26 v16 h26 V58 h24 v16 h26 V58 h26 v16 h26 V58 h0 V96 Z" fill="#b8c1ca"/><path d="M66 210 v-34 q19 -26 38 0 v34 Z" fill="#2c3440"/><path d="M85 58 V8 l40 13 -40 13" fill="#e8173c"/><rect x="850" y="92" width="130" height="330" fill="#aab3bd"/><path d="M838 96 V58 h26 v16 h26 V58 h24 v16 h26 V58 h26 v16 h26 V58 h0 V96 Z" fill="#b8c1ca"/><path d="M896 210 v-34 q19 -26 38 0 v34 Z" fill="#2c3440"/><path d="M915 58 V8 l40 13 -40 13" fill="#e8173c"/><rect x="202" y="148" width="96" height="9" rx="4" fill="#8a5a33"/><path d="M210 157 h80 v116 l-40 -26 -40 26 Z" fill="#2f6fe0"/><path d="M250 180 l8 18 19 2 -14 13 4 19 -17 -10 -17 10 4 -19 -14 -13 19 -2 Z" fill="#ffd400" stroke-width="3"/><rect x="702" y="148" width="96" height="9" rx="4" fill="#8a5a33"/><path d="M710 157 h80 v116 l-40 -26 -40 26 Z" fill="#e8173c"/><path d="M726 220 v-30 l12 14 12 -20 12 20 12 -14 v30 Z" fill="#ffd400" stroke-width="3"/></g></svg>';
+
   const CSS = `
+  .sb-view { position:absolute; left:0; top:0; width:100%; height:78%; overflow:visible; pointer-events:none; }   /* (a band down to the ground line, so it lines up on every screen) */
   .sb { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .sb-top { flex:none; display:flex; align-items:center; gap:12px; }
   .sb-card { min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
@@ -53,7 +57,6 @@
   /* The arena: a castle wall with battlements, a sandy floor */
   .sb-arena { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
     background:linear-gradient(180deg, #8fd3ff 0 14%, transparent 14%), repeating-linear-gradient(90deg, #9aa3ad 0 46px, #8a939c 46px 50px), #9aa3ad; touch-action:none; cursor:crosshair; }
-  .sb-arena::before { content:""; position:absolute; left:0; right:0; top:8%; height:8%; background:repeating-linear-gradient(90deg, #9aa3ad 0 30px, transparent 30px 52px); }   /* battlements */
   .sb-arena::after { content:""; position:absolute; left:0; right:0; bottom:0; height:22%; background:#e3c27a; border-top:5px solid #111; }   /* the sandy floor */
   .sb-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:9; }
 
@@ -115,7 +118,7 @@
   @keyframes sb-pulse { to { scale:1.12; } }
 
   /* Your sword, first person, in the bottom-right corner */
-  .sb-sword { position:absolute; right:-3%; bottom:-22%; width:var(--sw); height:calc(var(--sw) * 2.3); z-index:6; pointer-events:none; transform-origin:70% 92%; transform:rotate(-24deg);
+  .sb-sword { position:absolute; right:var(--sr, 5%); bottom:var(--sbot, -22%); width:var(--sw); height:calc(var(--sw) * 2.3); z-index:6; pointer-events:none; transform-origin:70% 92%; transform:rotate(-24deg);
     transition:transform .12s ease-out; }
   .sb-blade { position:absolute; left:38%; width:24%; top:0; height:66%; background:linear-gradient(90deg, #f4f7fa, #b9c4ce); border:4px solid #111; border-radius:50% 50% 4px 4px / 14% 14% 4px 4px; }
   .sb-guard { position:absolute; left:6%; right:6%; top:64%; height:7%; background:#ffd400; border:4px solid #111; border-radius:8px; }
@@ -201,6 +204,7 @@
       top.append(card, pips);
       const arena = document.createElement("div");
       arena.className = "sb-arena";
+      arena.innerHTML = CASTLE;
       const fx = document.createElement("div");
       fx.className = "sb-fx";
       wrap.append(top, arena);
@@ -232,7 +236,11 @@
         feet = { x: W / 2, y: H * 0.93 };
         arena.style.setProperty("--k", `${K}px`);
         arena.style.setProperty("--ss", `${ss}px`);
-        arena.style.setProperty("--sw", `${Math.max(56, Math.min(W * 0.16, H * 0.2, 90))}px`);
+        // A sword you can see (it was nearly off the screen); on a phone it stays small, clear of the shields.
+        const big = W >= 700, sw = big ? Math.max(80, Math.min(W * 0.15, H * 0.27, 170)) : Math.max(56, Math.min(W * 0.18, H * 0.2, 90));
+        arena.style.setProperty("--sw", `${sw}px`);
+        arena.style.setProperty("--sbot", `${-sw * (big ? 0.3 : 0.8)}px`);
+        arena.style.setProperty("--sr", big ? "5%" : "-1%");
         foe.style.transform = `translate(${feet.x}px, ${feet.y}px)`;
         foe.style.left = "0"; foe.style.top = "0";
         const chest = feet.y - K * 0.52, side = Math.min(W / 2 - ss * 0.55 - 6, K * 0.5 + ss * 0.1);
