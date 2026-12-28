@@ -106,8 +106,10 @@
   }
   // For games where one thing needs tapping again and again: a child stopped, so a finger taps away on it, "TAP TAP TAP!".
   // parent: the thing (positioned), size: its width in px. Remove the returned element at the next tap.
+  // (The voice says it at most every 2.5 s, so a slow tapper doesn't hear it after every tap.)
+  const tapSaid = new WeakMap();
   function tapHint(ctx, parent, size) {
-    css("wk-css", CSS); const d = mk("wk-tap", parent, "<i>👆</i><b>TAP TAP TAP!</b>"); d.style.setProperty("--tz", `${size}px`); ctx.say("Tap, tap, tap!"); return d;
+    css("wk-css", CSS); const d = mk("wk-tap", parent, "<i>👆</i><b>TAP TAP TAP!</b>"); d.style.setProperty("--tz", `${size}px`); if (performance.now() - (tapSaid.get(ctx) || -9999) > 2500) { tapSaid.set(ctx, performance.now()); ctx.say("Tap, tap, tap!"); } return d;
   }
   function label(el, o, w, h) {
     if (el.dataset.t !== o.text) { el.dataset.t = o.text; el.textContent = o.text; }

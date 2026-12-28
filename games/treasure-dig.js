@@ -121,6 +121,7 @@
   .td-spot.dim { opacity:.45; }
   .td-spot.right .td-sign { background:#b8ffcf; box-shadow:0 0 0 5px #fff, 0 0 0 10px #00b86b; animation:td-wiggle .4s ease-in-out 3; }
   .td-shovel { position:absolute; font-size:calc(var(--sp) * .5); line-height:1; transform:translate(-30%, -80%) rotate(-30deg); pointer-events:none; z-index:6; }
+  .td-spot .wk-tap { top:48%; } .td-spot.tip .td-shovel { visibility:hidden; }
   .td-shovel.dig { animation:td-dig .16s ease-in-out; }
   .td-grain { position:absolute; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; background:#d9a84f; border:2px solid #111; border-radius:50%; pointer-events:none; }
 
@@ -378,8 +379,13 @@
       // ---------- Digging ----------
       let done = false;
       const centerOf = (el) => { const r = el.getBoundingClientRect(), b = beach.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top }; };
+      // Stopped digging half-way? A finger taps away on that X, TAP TAP TAP!, until the next tap (your idea, 2026-12-26).
+      let tip = null, lastDig = 0;
+      const noTip = () => { if (tip) { tip.parentNode.classList.remove("tip"); tip.remove(); } tip = null; };
       function dig(h) {
         if (done || ctx.ended) return;
+        noTip(); const id = ++lastDig;
+        if (!ctx.demo) ctx.later(() => { if (id === lastDig && !done && !ctx.ended) { tip = window.WordKit.tapHint(ctx, h.el, sp); h.el.classList.add("tip"); } }, 900);
         h.depth = Math.min(TAPS, h.depth + 1);
         const d = h.depth / TAPS;
         h.el.classList.add("digging");
@@ -540,7 +546,7 @@
       }
       function replay() { if (!done) ctx.say(prompt); }
 
-      ctx.onTimeout(() => { done = true; if (cb) { cb.classList.remove("fast"); crabMood("laugh"); pirateSays(TEXT.crabSlow); } else pirate.classList.add("sad"); holes.forEach((x) => { x.el.classList.remove("live"); x.el.disabled = true; }); showRight(); ctx.say(answer); });
+      ctx.onTimeout(() => { done = true; noTip(); if (cb) { cb.classList.remove("fast"); crabMood("laugh"); pirateSays(TEXT.crabSlow); } else pirate.classList.add("sad"); holes.forEach((x) => { x.el.classList.remove("live"); x.el.disabled = true; }); showRight(); ctx.say(answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
         if (i >= 0 && i < holes.length) { e.preventDefault(); dig(holes[i]); }
