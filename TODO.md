@@ -102,17 +102,17 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] (2026-12-27: countryside, bigger train, passengers pop up; still one train) Train Builder: the train is small, the screen mostly empty. Countryside and a station, a bigger train. (Already several taps, so one train may be enough)
     - **Redraw only** (already long enough):
       - [x] (2026-12-27: a bamboo forest and a raked sand garden, bandits in headscarves) Samurai Slice: a see-through oval on stripes. A dojo or bamboo forest
-      - [x] (2026-12-27: a street of shops, everyone in silly hats; still one imposter, ask about 3) Spot the Imposter: plain boxes with eyes on stripes. A street, and sillier walkers (hats, moustaches). Maybe 3 imposters too
+      - [x] (2026-12-27: a street of shops, everyone in silly hats; 3 imposters since 2026-12-28, try the changeover and the timer on the iPad) Spot the Imposter: plain boxes with eyes on stripes. A street, and sillier walkers (hats, moustaches). Maybe 3 imposters too
       - [x] (2026-12-27: trunks, big leaves, a waterfall, a bigger monkey with a tail) Monkey Swing: a very bare jungle, and a tiny monkey. Leaves, trunks, a bigger monkey
       - [x] (2026-12-27: a warehouse, wide mazes on the iPad, someone peeping out of some boxes) Sack Man: small on the iPad and plain cream. A warehouse floor, a wide maze that fills the screen
     - **Small touch-up:**
-      - [ ] Balloon Pop: a real sky (clouds, rooftops far below)
-      - [ ] Snowman: an empty field. Trees, a house, hills
-      - [ ] Train Tracks: plain green. Trees, cows, a pond
-      - [ ] Bunny Burrow: plain brown. Roots, worms, bones, a bigger bunny
-      - [ ] Gone Fishing: weed and rocks, and the monster is tiny
-      - [ ] Pizza Chef: a kitchen behind it, bigger pizza boxes to tap
-      - [ ] Froggy Hop: reeds, ripples, bigger lily pads
+      - [x] (2026-12-28) Balloon Pop: a real sky (clouds, rooftops far below)
+      - [x] (2026-12-28) Snowman: an empty field. Trees, a house, hills
+      - [x] (2026-12-28) Train Tracks: plain green. Trees, cows, a pond
+      - [x] (2026-12-28) Bunny Burrow: plain brown. Roots, worms, bones, a bigger bunny
+      - [x] (2026-12-28) Gone Fishing: weed and rocks, and the monster is tiny
+      - [x] (2026-12-28) Pizza Chef: a kitchen behind it, bigger pizza boxes to tap
+      - [x] (2026-12-28) Froggy Hop: reeds, ripples, bigger lily pads
     - **Looks fine, but over after one answer** Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal. Agreed 2026-12-27: leave them at one, they have their own build-up; tap-and-done games get 3
     - **Fine:** Clean the Room, Shuriken Toss, Whack-a-Mole
   - [ ] Batch 2: made 21-24 Nov (34): Archery, Hoop Shot, Maze Run, Monster Boxing, Monster Golf, Penalty Kick, Strength Test, Treasure Dig, Dance Off, Baseball Bash, Bongo Bash, Chicken Choir, Lake Leap, Polly Crackers, Shield Breaker, Tug Of War, Belly Flop, Bridge Builder, Bubblegum Blow, Burger Stack, Chicken Banana, Conga Line, Cookie Cutter, Dangerous Dentist, Doorbell Dash, Fossil Dig, Robot Repair, Rocket Fix, Scratch Sniff, Shopping Sweep, Six Seven Seesaw, Smelly Socks, Tickle Tummy, Yarn Chase

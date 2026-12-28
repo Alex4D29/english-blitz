@@ -54,8 +54,19 @@
   const ROUNDS = 3, MISSES = 2;
   const SVG_NS = "http://www.w3.org/2000/svg";
 
+  // High up over the town: clouds, a sleepy sun, rooftops far below (2026-12-28)
+  const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff"/>`;
+  const SKY = '<svg class="bp-view" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1000" height="620" fill="#8fdcff"/><rect y="330" width="1000" height="290" fill="#b8ebff"/>' +
+    '<g stroke="#111" stroke-width="4"><circle cx="850" cy="150" r="54" fill="#ffe14d"/></g><g fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"><path d="M826 144 q9 8 18 0 M856 144 q9 8 18 0 M836 166 q14 14 28 0"/></g>' +
+    '<g opacity=".9">' + cloud(90, 130, 1.1) + cloud(420, 90, 0.8) + cloud(640, 250, 1) + cloud(200, 330, 0.8) + '</g>' +
+    '<path d="M0 520 Q250 470 500 515 T1000 500 V620 H0 Z" fill="#9ed67a"/><g stroke="#111" stroke-width="3.5" stroke-linejoin="round">' +
+    [[20, "#ffd9a0", "#e8173c"], [110, "#fff", "#1e6bff"], [190, "#ffc4d6", "#8a5a33"], [330, "#fff3c4", "#00a88f"], [420, "#d8ccff", "#e8173c"], [560, "#fff", "#ff8a00"], [650, "#c9f0d0", "#8a2be2"], [780, "#ffd9a0", "#1e6bff"], [880, "#ffc4d6", "#e8173c"]]
+      .map(([x, w, c], i) => `<rect x="${x}" y="${566 - (i % 3) * 8}" width="62" height="70" fill="${w}"/><path d="M${x - 8} ${568 - (i % 3) * 8} L${x + 31} ${532 - (i % 3) * 8} L${x + 70} ${568 - (i % 3) * 8} Z" fill="${c}"/><rect x="${x + 23}" y="${578 - (i % 3) * 8}" width="16" height="16" fill="#bfeaf5"/>`).join("") +
+    '<circle cx="295" cy="580" r="20" fill="#4fbf4a"/><circle cx="522" cy="576" r="22" fill="#4fbf4a"/><circle cx="745" cy="584" r="19" fill="#4fbf4a"/></g></svg>';
+
   const CSS = `
-  .bp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .bp-view { position:absolute; left:0; top:0; width:100%; height:calc(100% + 10px); pointer-events:none; }
+  .bp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-top:8px; box-sizing:border-box; overflow:hidden; border:5px solid #111; border-radius:18px; }
   .bp-top { flex:none; position:relative; z-index:4; display:flex; align-items:center; gap:14px; }
   .bp-pips { display:flex; flex-direction:column; gap:4px; }
   .bp-pips div { display:flex; gap:4px; }
@@ -194,6 +205,7 @@
       pips.className = "bp-pips";
       pips.innerHTML = `<div>${'<span class="bp-pip"></span>'.repeat(ROUNDS)}</div><div>${'<span class="bp-pip"></span>'.repeat(MISSES)}</div>`;
       top.append(speaker, pips);
+      wrap.innerHTML = SKY;
       wrap.append(top, sky, fx);
       ctx.root.appendChild(wrap);
       const blowUp = (options) => options.map((item, i) => {

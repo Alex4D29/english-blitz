@@ -29,6 +29,16 @@
   };
 
   const SVG_NS = "http://www.w3.org/2000/svg";
+  // The countryside along the line (2026-12-28: it was plain green). Drawn once in the world, so it rolls by.
+  const LAND = {
+    tree: '<rect x="-7" y="-6" width="14" height="30" fill="#8a5a33"/><circle cy="-26" r="30" fill="#3f9d3c"/><circle cx="-9" cy="-34" r="7" fill="#e8173c"/><circle cx="11" cy="-22" r="7" fill="#e8173c"/>',
+    cow: '<ellipse rx="34" ry="20" fill="#fff"/><path d="M-20 18 V32 M-8 20 V33 M10 20 V33 M22 17 V32" stroke-width="7"/><ellipse cx="-10" cy="-5" rx="10" ry="7" fill="#111"/><ellipse cx="14" cy="6" rx="9" ry="6" fill="#111"/><ellipse cx="36" cy="-14" rx="15" ry="13" fill="#fff"/><ellipse cx="42" cy="-7" rx="10" ry="7" fill="#ffb3c8"/><circle cx="31" cy="-20" r="5.5" fill="#fff"/><circle cx="42" cy="-21" r="4.5" fill="#fff"/><g stroke="none"><circle cx="32" cy="-19" r="2.4"/><circle cx="43" cy="-20" r="2"/></g>',
+    pond: '<ellipse rx="58" ry="26" fill="#6cc8ff"/><path d="M-30 -4 h18 M12 8 h20" stroke="#fff" fill="none"/><path d="M-6 -6 q14 12 26 0 q-2 -12 -12 -8 q-2 -14 -13 -10 q-8 4 -4 12 Z" fill="#ffd400"/><circle cx="3" cy="-17" r="1.5"/>',
+    sheep: '<path d="M-10 14 V26 M10 14 V26" stroke-width="6"/><ellipse rx="25" ry="17" fill="#fff"/><circle cx="22" cy="-8" r="11" fill="#444"/><circle cx="19" cy="-11" r="4.5" fill="#fff"/><circle cx="28" cy="-11" r="4" fill="#fff"/><g stroke="none"><circle cx="20" cy="-10" r="2"/><circle cx="28" cy="-10" r="1.8"/></g>',
+    house: '<rect x="-30" y="-20" width="60" height="44" fill="#fff3d6"/><path d="M-40 -18 L0 -52 L40 -18 Z" fill="#e8173c"/><rect x="-8" y="0" width="17" height="24" fill="#8a5a33"/><rect x="-25" y="-10" width="13" height="13" fill="#bfeaf5"/>',
+    hay: '<circle r="20" fill="#f0c04a"/><path d="M-9 0 a9 9 0 1 1 9 9 a14 14 0 0 1 -14 -12" fill="none"/>',
+  };
+
   const CSS = `
   .tk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .tk-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
@@ -220,7 +230,22 @@
       const lead = `M${W / 2} ${JY + 60} L${W / 2} ${rootY(0)}`;
       const tail = `M${W / 2} ${rootY(R)} L${W / 2} ${rootY(R) - tz * 0.6}`;
       const ds = [lead, tail, ...allD.map((b) => b.d)];
-      svg.innerHTML =
+      // Scenery goes in the middle of the gaps: beside each junction's root, and between the branches at the signs.
+      const land = [], kinds = ["tree", "cow", "house", "tree", "sheep", "pond", "tree", "hay"], z = Math.max(0.6, Math.min(1.25, W / 800));
+      const clear = (x, y) => allD.every((b) => { // never on the rails
+        const k0 = (rootY(b.k) - y) / A;
+        if (k0 < -0.1 || k0 > 2.1) return true;
+        const s = k0 <= 1 ? k0 : 2 - k0, e = s * s * (3 - 2 * s); // (about where the branch is at this height)
+        return Math.abs(W / 2 + (xOf(b.i) - W / 2) * e - x) > 66 * z + 14;
+      });
+      let nth = 0;
+      for (let y = JY - 30; y > rootY(R) - 40; y -= A * 0.27) [0.09, 0.3, 0.7, 0.91].forEach((q, n) => {
+        const x = W * (q + ((nth * 37) % 7 - 3) * 0.008), yy = y - (n % 2) * A * 0.12;
+        nth++;
+        const nearSign = allD.some((b) => Math.abs(yy - (rootY(b.k) - A - sz * 0.5)) < sz + 34 * z && Math.abs(x - xOf(b.i)) < sz * 1.1 + 46 * z);
+        if (clear(x, yy) && !nearSign) land.push(`<g transform="translate(${x.toFixed(0)} ${yy.toFixed(0)}) scale(${z.toFixed(2)})">${LAND[kinds[land.length % kinds.length]]}</g>`);
+      });
+      svg.innerHTML = `<g stroke="#111" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" pointer-events="none">${land.join("")}</g>` +
         ds.map((d) => `<path d="${d}" fill="none" stroke="#b9a58c" stroke-width="34" stroke-linecap="round"/>`).join("") +
         ds.map((d) => `<path d="${d}" fill="none" stroke="#6b4a2b" stroke-width="28" stroke-dasharray="6 9"/>`).join("") +
         ds.map((d, n) => `<g class="tk-rail" data-n="${n}"><path class="tk-hit" d="${d}" fill="none" stroke="#5d6670" stroke-width="20"/>` +

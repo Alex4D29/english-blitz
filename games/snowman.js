@@ -27,7 +27,15 @@
 
   const SIZES = [1, 0.78, 0.6]; // base, middle, head (times the base size); the hat is separate
 
+  // Snowy hills, pine trees and a cosy house at the back (2026-12-28: it was an empty field)
+  const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="0" width="14" height="24" fill="#7a4d29"/><path d="M-46 4 L0 -58 L46 4 Z" fill="#2f8a57"/><path d="M-36 -34 L0 -88 L36 -34 Z" fill="#3aa368"/><path d="M-19 -60 L0 -88 L19 -60 Q9 -54 0 -61 Q-9 -54 -19 -60 Z" fill="#fff"/></g>`;
+  const HILLS = '<svg class="sw-view" viewBox="0 0 800 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round"><path d="M-10 400 L130 210 L250 360 L380 240 L560 400 Z" fill="#c3d6ee"/><path d="M130 210 L98 253 L120 266 L136 250 L162 256 Z M380 240 L350 268 L374 280 L392 266 L412 272 Z" fill="#fff"/>' +
+    '<path d="M-10 410 Q180 330 400 392 T810 370 V530 H-10 Z" fill="#eef6ff"/>' + pine(60, 420, 1.1) + pine(140, 398, 0.8) + pine(560, 392, 0.75) + pine(760, 410, 1.15) +
+    '<rect x="620" y="318" width="104" height="76" fill="#c9824a"/><path d="M604 324 L672 264 L740 324 Z" fill="#fff"/><rect x="700" y="262" width="18" height="36" fill="#a0522d"/><rect x="636" y="340" width="30" height="28" fill="#ffe14d"/><rect x="682" y="342" width="26" height="52" fill="#8b2e2e"/></g>' +
+    '<g fill="#fff" stroke="#9db6d3" stroke-width="3"><circle cx="712" cy="244" r="10"/><circle cx="724" cy="224" r="13"/><circle cx="742" cy="200" r="16"/></g></svg>';
+
   const CSS = `
+  .sw-view { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .sw { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:10px; }
   .sw-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
@@ -162,7 +170,7 @@
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const scene = document.createElement("div");
       scene.className = "sw-scene";
-      scene.innerHTML = '<div class="sw-ground"></div><div class="sw-stack"><div class="sw-arm l"></div><div class="sw-arm r"></div></div><div class="sw-fx"></div>';
+      scene.innerHTML = HILLS + '<div class="sw-ground"></div><div class="sw-stack"><div class="sw-arm l"></div><div class="sw-arm r"></div></div><div class="sw-fx"></div>';
       if (!reduceMotion) for (let i = 0; i < 14; i++) {
         const f = document.createElement("div");
         f.className = "sw-flake";
@@ -266,7 +274,7 @@
         if (sb) scene.style.setProperty("--bbz", `${Math.max(80, Math.min(bs * 2, (H - 30) * 0.8, W * 0.4, 220))}px`);
         scene.style.setProperty("--bs", `${bs}px`);
         scene.style.setProperty("--hs", `${bs * 0.6}px`);
-        tray.style.setProperty("--os", `${Math.min(84, (tray.clientWidth - 12 * N - 20) / N)}px`);
+        tray.style.setProperty("--os", `${Math.min(108, (tray.clientWidth - 12 * N - 20) / N)}px`);
         placed.forEach(placePiece);
         bplaced.forEach((p) => { const sz = pieceSize(p.step); p.el.style.width = p.el.style.height = `${sz}px`; p.el.style.bottom = `${baseOf(p.step)}px`; });
         if (bstack) bstack.querySelectorAll(".sw-arm").forEach((a) => { a.style.top = `${-(baseOf(1) + pieceSize(1) * 0.5)}px`; });

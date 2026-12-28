@@ -61,9 +61,23 @@
   const HIT_SLOP = 28;        // px around a biting fish that still counts as a tap on it
   const DEG = Math.PI / 180;
 
+  // The far shore behind the monster, and weed, rocks and a starfish in the pond (2026-12-28)
+  const SHORE = '<svg viewBox="0 0 1000 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><rect width="1000" height="200" fill="#bdeaff"/><circle cx="945" cy="48" r="28" fill="#ffe14d" stroke="#111" stroke-width="4"/><g fill="#fff"><ellipse cx="420" cy="42" rx="54" ry="15"/><ellipse cx="446" cy="30" rx="28" ry="15"/><ellipse cx="640" cy="66" rx="44" ry="12"/></g>' +
+    '<g stroke="#111" stroke-width="4" stroke-linejoin="round"><path d="M-10 150 Q180 84 380 140 T760 128 T1010 134 V210 H-10 Z" fill="#8fd66a"/><path d="M-10 182 Q250 160 520 178 T1010 172 V210 H-10 Z" fill="#6cc04a"/>' +
+    [[600, 142], [900, 128]].map(([x, y]) => `<rect x="${x - 6}" y="${y - 8}" width="12" height="26" fill="#8a5a33"/><circle cx="${x}" cy="${y - 26}" r="26" fill="#3f9d3c"/>`).join("") +
+    [[330, 200], [700, 200], [956, 200]].map(([x, y]) => `<path d="M${x} ${y} V${y - 58} M${x + 14} ${y} V${y - 44} M${x - 13} ${y} V${y - 40}" fill="none" stroke="#2e8f38" stroke-width="6"/><rect x="${x - 6}" y="${y - 76}" width="12" height="28" rx="6" fill="#8a5a33"/><rect x="${x + 8}" y="${y - 62}" width="11" height="24" rx="5" fill="#8a5a33"/>`).join("") + '</g></svg>';
+  const weed = (x, h, c) => `<path d="M${x} 210 Q${x - 18} ${210 - h * 0.35} ${x} ${210 - h * 0.6} T${x + 4} ${210 - h}" fill="none" stroke="#111" stroke-width="17"/><path d="M${x} 210 Q${x - 18} ${210 - h * 0.35} ${x} ${210 - h * 0.6} T${x + 4} ${210 - h}" fill="none" stroke="${c}" stroke-width="9"/>`;
+  const BED = '<svg class="fi-bed" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-10 178 Q160 150 340 176 T700 170 T1010 172 V210 H-10 Z" fill="#e8cf8f" stroke="#111" stroke-width="4"/><g stroke-linecap="round">' +
+    [[60, 120, "#3fb54a"], [92, 84, "#7ed957"], [330, 70, "#3fb54a"], [610, 86, "#7ed957"], [640, 116, "#3fb54a"], [930, 130, "#3fb54a"], [900, 82, "#7ed957"]].map((a) => weed(...a)).join("") + '</g>' +
+    '<g stroke="#111" stroke-width="4" stroke-linejoin="round"><path d="M150 196 Q152 150 196 148 Q244 146 250 196 Z" fill="#8f9bb0"/><path d="M226 198 Q228 172 256 170 Q286 170 288 198 Z" fill="#a9b4c6"/><path d="M730 198 Q734 156 780 154 Q826 154 830 198 Z" fill="#8f9bb0"/>' +
+    '<path d="M462 156 L470 174 L489 175 L474 187 L480 205 L462 195 L445 205 L450 187 L436 175 L455 174 Z" fill="#ff8a5c"/></g><circle cx="457" cy="181" r="3"/><circle cx="468" cy="181" r="3"/></svg>';
+
   const CSS = `
+  .fi-shore svg { position:absolute; inset:0; width:100%; height:100%; }
+  .fi-bed { position:absolute; left:0; right:0; bottom:0; width:100%; height:42%; pointer-events:none; opacity:.9; }
   .fi { position:absolute; inset:0; overflow:visible; touch-action:none; user-select:none; -webkit-user-select:none; }
-  .fi-shore { position:absolute; left:0; right:0; top:0; height:var(--shore); pointer-events:none; }
+  .fi-shore { position:absolute; left:8px; right:8px; top:0; height:calc(var(--shore) + 34px); pointer-events:none; overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; }
+  .fi-pond { border-top-left-radius:10px !important; border-top-right-radius:10px !important; }
   .fi-pond { position:absolute; left:8px; right:8px; top:var(--shore); bottom:8px; z-index:0; cursor:crosshair;
     border:5px solid #111; border-radius:30px; box-shadow:0 6px 0 #111; overflow:hidden;
     background:radial-gradient(ellipse at 50% 120%, #0b5fb8 0 30%, transparent 70%), linear-gradient(#2fb4ff, #1479e0); }
@@ -79,7 +93,7 @@
     box-shadow:0 6px 0 rgba(0,0,0,.35); }
 
   /* ---- the monster ---- */
-  .fi-mon { --S:min(30vw, 17dvh, 140px); position:absolute; z-index:3; left:var(--ml); top:calc(var(--shore) - var(--S) * .9);
+  .fi-mon { --S:min(30vw, calc(var(--shore, 140px) * .84), 180px); position:absolute; z-index:3; left:var(--ml); top:calc(var(--shore) - var(--S) * .9);
     width:var(--S); height:var(--S); font-size:var(--S); padding:0; margin:0; border:0; background:none; font-family:inherit;
     cursor:pointer; touch-action:manipulation; }
   .fi-body { position:absolute; inset:0; transform-origin:50% 100%; animation:fi-bob .9s ease-in-out infinite alternate; }
@@ -269,8 +283,10 @@
       wrap.className = "fi";
       const shore = document.createElement("div");
       shore.className = "fi-shore";
+      shore.innerHTML = SHORE;
       const pond = document.createElement("div");
       pond.className = "fi-pond";
+      pond.innerHTML = BED;
       pond.setAttribute("aria-label", TEXT.pondLabel);
       const dock = document.createElement("div");
       dock.className = "fi-dock";
@@ -380,7 +396,7 @@
       function measure() {
         const wr = wrap.getBoundingClientRect();
         W = wr.width;
-        wrap.style.setProperty("--shore", `${clamp(wr.height * 0.27, 120, 200)}px`);
+        wrap.style.setProperty("--shore", `${clamp(wr.height * 0.27, 120, 215)}px`);
         const pr = pond.getBoundingClientRect();
         P = { l: pr.left - wr.left + 5, t: pr.top - wr.top + 5, w: pr.width - 10, h: pr.height - 10 };
         S = mon.offsetWidth || 100; // offset*, not getBoundingClientRect: the reveal zooms the monster (a transform) while this runs
@@ -397,7 +413,7 @@
           const tagW = FW * 0.5, tagH = FH * 0.76 - 6;
           if (textTag) {
             const len = Math.max(2, f.item.text.length);
-            f.tag.style.fontSize = `${Math.min(tagH * 0.75, (tagW - 8) / (len * 0.58))}px`;
+            f.tag.style.fontSize = `${Math.min(tagH * 0.75, (tagW - 10) / (len * 0.7))}px`;
           } else {
             f.tag.style.fontSize = `${tagH * 0.9}px`;
           }

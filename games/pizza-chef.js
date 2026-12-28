@@ -30,8 +30,19 @@
   // Letters and words go on the pizza as toppings, one colour per step (pepperoni red, basil green…).
   const SAUCE = ["#e8173c", "#1f9d3a", "#ff8a00", "#8a2be2"];
 
+  // The pizzeria kitchen: a brick wall, a wood-fired oven, a shelf of tins, a string of garlic (2026-12-28)
+  const KITCHEN = '<svg class="pz-view" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="640" fill="#f4b183"/><g fill="none" stroke="#dd9264" stroke-width="4">' +
+    [...Array(12)].map((_, r) => `<path d="M0 ${r * 44} H1000 M${[...Array(12)].map((_, i) => `${i * 92 + (r % 2) * 46} ${r * 44} v44`).join(" M")}"/>`).join("") + '</g>' +
+    '<rect y="500" width="1000" height="140" fill="#b9793f"/><path d="M0 500 H1000" stroke="#111" stroke-width="6"/>' +
+    '<g stroke="#111" stroke-width="5" stroke-linejoin="round"><path d="M28 500 V330 Q28 220 140 220 Q252 220 252 330 V500 Z" fill="#d96b45"/><path d="M70 470 V360 Q70 290 140 290 Q210 290 210 360 V470 Z" fill="#3a1a10"/><path d="M92 470 Q84 420 112 400 Q112 424 128 420 Q122 380 150 350 Q150 394 172 402 Q196 424 186 470 Z" fill="#ff8a00"/><path d="M118 470 Q114 440 140 420 Q164 444 160 470 Z" fill="#ffe14d"/>' +
+    '<rect x="110" y="60" width="60" height="164" fill="#c98a4b"/><rect x="18" y="470" width="244" height="32" fill="#c98a4b"/>' +
+    '<rect x="760" y="250" width="220" height="16" fill="#8a5a33"/><rect x="776" y="186" width="52" height="64" fill="#e8173c"/><rect x="776" y="206" width="52" height="24" fill="#fff"/><rect x="840" y="196" width="48" height="54" fill="#1fa35a"/><rect x="840" y="212" width="48" height="20" fill="#fff"/><path d="M904 250 V208 Q904 196 914 192 V176 H930 V192 Q940 196 940 208 V250 Z" fill="#c8d96b"/>' +
+    '<path d="M800 380 V350 M800 350 H950" fill="none"/><path d="M838 350 V372" /><circle cx="838" cy="396" r="25" fill="#9aa6b8"/><path d="M906 350 V376" /><path d="M886 376 H926 L920 422 H892 Z" fill="#c9d2dc"/></g></svg>';
+
   const CSS = `
-  .pz { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:10px; }
+  .pz-view { position:absolute; left:0; top:0; width:100%; height:calc(100% + 24px); pointer-events:none; }
+  .pz-top, .pz-counter, .pz-tray { z-index:1; } .pz-top, .pz-tray { position:relative; }
+  .pz { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 0 14px; box-sizing:border-box; overflow:hidden; border:5px solid #111; border-radius:18px; }
   .pz-top { flex:none; display:flex; align-items:flex-end; gap:12px; }
   .pz-card { min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
@@ -165,6 +176,7 @@
       }
       const tray = document.createElement("div");
       tray.className = "pz-tray";
+      wrap.innerHTML = KITCHEN;
       wrap.append(top, counter, tray);
       ctx.root.appendChild(wrap);
 
@@ -173,7 +185,7 @@
         const pz = rv ? Math.max(90, Math.min(r.width * 0.44, r.height * 0.7)) : Math.max(120, Math.min(r.width * 0.78, r.height * 0.84)); // (two pizzas in the showdown)
         counter.style.setProperty("--pz", `${pz}px`);
         if (rv) counter.style.setProperty("--bbs", `${Math.max(48, Math.min(pz * 0.55, r.height * 0.4, 86))}px`);
-        tray.style.setProperty("--bx", `${Math.min(96, (tray.clientWidth - 20 - 10 * (N - 1)) / N)}px`);
+        tray.style.setProperty("--bx", `${Math.min(150, wrap.clientHeight * 0.21, (tray.clientWidth - 20 - 10 * (N - 1)) / N)}px`);
       }
       measure();
 
@@ -189,7 +201,7 @@
           b.innerHTML = '<span class="pz-lbl"></span>';
           const l = b.firstChild;
           l.textContent = item.text;
-          if (item.kind === "word") l.style.fontSize = `${Math.min(bx * 0.3, (bx * 0.8) / (item.text.length * 0.6))}px`;
+          if (item.kind === "word") l.style.fontSize = `${Math.min(bx * 0.3, (bx * 0.74) / (item.text.length * 0.72))}px`;
           b.addEventListener("pointerdown", (e) => { e.preventDefault(); choose(i); });
           b.addEventListener("click", (e) => { if (e.detail === 0) choose(i); });
           tray.appendChild(b);

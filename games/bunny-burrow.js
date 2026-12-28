@@ -27,7 +27,23 @@
     doorLabel: (t) => `Open the door ${t}`,
   };
 
+  // Down in the earth: grass and roots above, bones, a worm, a sleepy beetle and buried treasure (2026-12-28: plain brown)
+  const EARTH = '<svg class="bn-view" viewBox="0 0 1000 540" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1000 V30 Q960 52 920 30 T840 32 T760 30 T680 34 T600 30 T520 34 T440 30 T360 34 T280 30 T200 34 T120 30 T40 34 L0 30 Z" fill="#6cc04a" stroke="#111" stroke-width="4"/></svg>';
+  const bit = (x, y, w, vb, art) => `<svg class="bn-bit" style="left:${x}%;top:${y}%;width:${w}%" viewBox="${vb}" stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${art}</svg>`;
+  const BITS =
+    bit(17, 4, 11, "0 0 140 90", '<path d="M70 0 Q60 30 30 44 Q14 54 8 80 M70 0 Q78 36 104 48 Q124 58 130 82 M70 0 Q70 40 66 84" fill="none" stroke-width="13"/><path d="M70 0 Q60 30 30 44 Q14 54 8 80 M70 0 Q78 36 104 48 Q124 58 130 82 M70 0 Q70 40 66 84" fill="none" stroke="#b98350" stroke-width="6"/>') +
+    bit(70, 4, 10, "0 0 140 90", '<path d="M70 0 Q50 30 24 34 M70 0 Q74 40 52 84 M70 0 Q96 26 126 66" fill="none" stroke-width="13"/><path d="M70 0 Q50 30 24 34 M70 0 Q74 40 52 84 M70 0 Q96 26 126 66" fill="none" stroke="#b98350" stroke-width="6"/>') +
+    bit(33, 17, 8, "0 0 110 50", '<path d="M26 18 H84 A12 12 0 1 1 98 27 A12 12 0 1 1 84 34 H26 A12 12 0 1 1 12 25 A12 12 0 1 1 26 18 Z" fill="#fff6e0"/>') +
+    bit(57, 14, 9, "0 0 120 60", '<path d="M12 44 Q26 8 46 34 T84 30 Q96 16 102 22" fill="none" stroke-width="22"/><path d="M12 44 Q26 8 46 34 T84 30 Q96 16 102 22" fill="none" stroke="#ff9db5" stroke-width="14"/><circle cx="96" cy="14" r="8" fill="#fff"/><circle cx="110" cy="16" r="7" fill="#fff"/><circle cx="98" cy="15" r="3"/><circle cx="111" cy="17" r="2.6"/>') +
+    bit(3, 24, 6, "0 0 80 70", '<path d="M10 36 L26 10 H56 L70 36 L40 64 Z" fill="#5ce0ff"/><path d="M10 36 H70 M26 10 L32 36 L40 64 L50 36 L56 10" fill="none" stroke-width="3"/>') +
+    bit(90, 23, 6, "0 0 80 70", '<path d="M14 46 L6 56 M40 50 V62 M66 46 L74 56"/><ellipse cx="40" cy="34" rx="30" ry="22" fill="#e8173c"/><path d="M40 13 V55"/><circle cx="27" cy="30" r="5"/><circle cx="54" cy="30" r="5"/>') +
+    bit(5, 87, 7, "0 0 110 50", '<path d="M26 18 H84 A12 12 0 1 1 98 27 A12 12 0 1 1 84 34 H26 A12 12 0 1 1 12 25 A12 12 0 1 1 26 18 Z" fill="#fff6e0"/>') +
+    bit(87, 85, 8, "0 0 100 60", '<ellipse cx="34" cy="38" rx="28" ry="18" fill="#a99c93"/><ellipse cx="72" cy="42" rx="22" ry="14" fill="#c4b8ae"/>');
+
   const CSS = `
+  .bn-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+  .bn-bit { position:absolute; pointer-events:none; overflow:visible; min-width:34px; }
+  .bn-dirt.sunny .bn-bit, .bn-dirt.sunny .bn-view { display:none; }
   .bn { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .bn-top { flex:none; display:flex; align-items:center; gap:12px; }
   .bn-card { min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
@@ -160,7 +176,7 @@
       top.append(card, pips);
       const dirt = document.createElement("div");
       dirt.className = "bn-dirt";
-      dirt.innerHTML = '<div class="bn-fx"></div>';
+      dirt.innerHTML = EARTH + BITS + '<div class="bn-fx"></div>';
       const fx = dirt.firstChild;
       const bunny = document.createElement("div");
       bunny.className = "bn-bunny";
@@ -190,9 +206,9 @@
       let W = 0, H = 0, dz = 80, doorY = 0, homeY = 0;
       function measure() {
         W = dirt.clientWidth; H = dirt.clientHeight;
-        dz = Math.max(56, Math.min((W - 20) / N - 14, H * 0.32, 120));
+        dz = Math.max(56, Math.min((W - 20) / N - 14, H * 0.34, 170));
         dirt.style.setProperty("--dz", `${dz}px`);
-        dirt.style.setProperty("--bz", `${Math.max(60, Math.min(dz * 0.95, H * 0.3, 118))}px`); // big, like the train
+        dirt.style.setProperty("--bz", `${Math.max(60, Math.min(dz * 0.95, H * 0.31, 160))}px`); // big, like the train
         dirt.style.setProperty("--cz", `${Math.min(W * 0.4, H * 0.4, 170)}px`);
         doorY = H * 0.58; homeY = H - 12;
         if (rv) dirt.style.setProperty("--bbs", `${Math.max(56, Math.min(dz * 0.9, H * 0.28, 110))}px`);

@@ -10,6 +10,10 @@
 // HFW: the sign is 🔊 (the voice says "what"), the walkers say "what", the imposter "why".
 // Taps hit the nearest walker within reach, so moving targets are easy to hit. Faster speeds: more
 // walkers (6, 8 from 1.5×, 10 from 2×) marching faster.
+// Three imposters to catch, one after another (you, 2026-12-28), each with a new poster. Between them nothing just
+// swaps: the caught one is hoisted away in its cage, the others run off the way they were going, the poster flips
+// and the next crowd marches in from the sides (`slide`); the clock is held from the tap until they're in place.
+// The first wrong tap costs a ✕ and the parade carries on; the second loses.
 (function () {
   const TEXT = {
     name: { en: "Spot the Imposter" },
@@ -26,11 +30,11 @@
           ["👮", "The policeman is looking for an imposter."],
           ["❌", "The WANTED poster shows the imposter."],
           what,
-          ["👆", "Find it in the parade and tap it to catch it!"],
+          ["👆", "Find it in the parade and tap it to catch it! Catch 3."],
         ],
         tips: [
           "Tap the policeman to hear the imposter's name again.",
-          "You get one try. Tap the wrong one and the imposter laughs at you!",
+          "Tap two wrong ones and the imposter gets away, laughing at you!",
           "When the game speeds up, there are more walkers and they march faster.",
         ],
       } };
@@ -60,10 +64,18 @@
     '<path d="M8 23 Q8 9 20 9 Q32 9 32 23 Z" fill="#1fd65f"/><path d="M20 9 V4 M9 4 H31" stroke-width="3"/>',
     '<path d="M2 22 H38 M9 21 Q9 7 20 7 Q31 7 31 21 Z" fill="#e2b765"/><path d="M9 17 H31" stroke="#7a4d29" stroke-width="3"/>',
   ];
+  const ROUNDS = 3, MISSES = 2;
   const WALKER_COLORS =["#ff8a00", "#8a2be2", "#00b86b", "#ff2e88", "#1e6bff", "#e8173c"];
 
   const CSS = `
   .sp { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; overflow:hidden; border:5px solid #111; border-radius:18px; box-sizing:border-box; }
+  .sp-pips { position:absolute; left:10px; top:10px; z-index:7; display:flex; flex-direction:column; gap:5px; pointer-events:none; }
+  .sp-pips div { display:flex; gap:5px; }
+  .sp-pip { width:30px; height:30px; box-sizing:border-box; border:3px dashed rgba(0,0,0,.5); border-radius:50%; background:rgba(255,255,255,.75); display:flex; align-items:center; justify-content:center; font-size:17px; line-height:1; color:#fff; }
+  .sp-pip.on { background:#ffe14d; border:3px solid #111; } .sp-pip.miss { background:#e8173c; border:3px solid #111; }
+  .sp-sign.shut { animation:sp-shut .25s .28s ease-in both; } .sp-sign.flip { animation:sp-flip .3s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes sp-shut { from { transform:rotate(-3deg) scaleX(1); } to { transform:rotate(-3deg) scaleX(0); } }
+  @keyframes sp-flip { from { transform:rotate(-3deg) scaleX(0); } to { transform:rotate(-3deg) scaleX(1); } }
   .sp-street { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
   .sp-hat { position:absolute; left:18%; width:64%; bottom:92%; overflow:visible; }
   .sp-w.word .sp-hat { left:32%; width:36%; }
@@ -154,7 +166,7 @@
   @keyframes sp-tear { from { transform:translateY(0); opacity:1; } to { transform:translateY(180%); opacity:0; } }
   @keyframes sp-laugh { from { transform:rotate(-6deg) scale(1.04); } to { transform:rotate(6deg) scale(1.08); } }
   @media (prefers-reduced-motion: reduce) {
-    .sp-leg, .sp-w .sp-wi, .sp-cop.happy, .sp-w.evil .sp-wi, .sp-w.sad .sp-wi::after, .sp-bubble.show, .sp-w.caught .sp-wbody::after { animation:none !important; }
+    .sp-sign.shut, .sp-sign.flip, .sp-leg, .sp-w .sp-wi, .sp-cop.happy, .sp-w.evil .sp-wi, .sp-w.sad .sp-wi::after, .sp-bubble.show, .sp-w.caught .sp-wbody::after { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -172,7 +184,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 9000,
+    duration: 24000,      // 3 imposters (the changes between them don't count)
+    hardBonusMs: 4000,
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
 
@@ -217,9 +230,13 @@
         }
         return best ? [best[0], best[1]] : [pool[0], lookAlike(pool[0])];
       }
+      const seen = new Set(); // (word pairs already used in an earlier round)
+      function makeRound(first) {
+      const items = [first, ...ctx.items.filter((o) => o !== first)];
+      const fresh = (list) => { const l = list.filter((o) => !seen.has(o.text)); return l.length > 3 ? l : list; };
       let signText, signKind = "", prompt, oddSpoken, walkers, answerItem; // answerItem: the list item the round is about (tutorial)
       if (type === "phonics") {
-        const letter = ctx.items.find((it) => ctx.phonics.pics(it).length) || ctx.items[0];
+        const letter = items.find((it) => ctx.phonics.pics(it).length) || items[0];
         answerItem = letter;
         const set = ctx.phonics.set(letter, N - 1, 1);
         const pics = ctx.phonics.pics(letter);
@@ -230,23 +247,25 @@
         oddSpoken = odd.word;
         walkers = [...good.map((p) => ({ text: p.emoji, kind: "pic", odd: false })), { text: odd.emoji, kind: "pic", odd: true }];
       } else if (type === "cvc") {
-        const pool = ctx.items.filter((it) => it.emoji);
-        const [target, odd] = twins(pool.length ? pool : ctx.items, ctx.items);
+        const pool = items.filter((it) => it.emoji);
+        const [target, odd] = twins(fresh(pool.length ? pool : items), fresh(items));
         answerItem = odd;
+        seen.add(target.text); seen.add(odd.text);
         signText = target.emoji || target.text;
         prompt = target.say || target.text;
         oddSpoken = odd.say || odd.text;
         walkers = [...Array(N - 1)].map(() => ({ text: target.text, kind: "word", odd: false })).concat({ text: odd.text, kind: "word", odd: true });
       } else if (type === "hfw") {
-        const [target, odd] = twins(ctx.items, ctx.items);
+        const [target, odd] = twins(fresh(items), fresh(items));
         answerItem = odd;
+        seen.add(target.text); seen.add(odd.text);
         signText = target.text;
         signKind = "word";
         prompt = target.say || target.text;
         oddSpoken = odd.say || odd.text;
         walkers = [...Array(N - 1)].map(() => ({ text: target.text, kind: "word", odd: false })).concat({ text: odd.text, kind: "word", odd: true });
       } else {
-        const target = ctx.items[0];
+        const target = items[0];
         answerItem = target;
         const il = (o) => [o, target].map((x) => x.text.toUpperCase()).sort().join("") !== "IL";
         // The imposter must look different in lowercase too.
@@ -264,6 +283,13 @@
       const oddW = walkers.find((w) => w.odd);
       prompt = oddSpoken;
       walkers = ctx.shuffle(walkers);
+      return { walkers, oddW, prompt, oddSpoken, answerItem };
+      }
+      // Every round is made now, so the two halves of Versus get the same ones.
+      const rounds = ctx.choiceSteps(ROUNDS, 2).map((s) => makeRound(s.target));
+      const startAt = rounds.map(() => 0.12 + Math.random() * 0.5); // how far along its lane each imposter starts
+      let round = 0, misses = 0;
+      let { walkers, oddW, prompt, oddSpoken } = rounds[0];
       const isWord = walkers[0].kind === "word";
 
       // ---------- DOM ----------
@@ -283,22 +309,28 @@
       const bubble = top.querySelector(".sp-bubble");
       const badSign = top.querySelector(".sp-sign.bad");
       const badText = badSign.querySelector(".sp-st");
-      badText.textContent = oddW.text;
-      if (oddW.kind === "word") {
-        badSign.classList.add("word");
-        badText.style.fontSize = `min(clamp(2rem, 9vw, 2.6rem), ${(118 / (oddW.text.length * 0.62)).toFixed(1)}px)`;
+      function showPoster() {
+        badText.textContent = oddW.text;
+        if (oddW.kind === "word") {
+          badSign.classList.add("word");
+          badText.style.fontSize = `min(clamp(2rem, 9vw, 2.6rem), ${(118 / (oddW.text.length * 0.62)).toFixed(1)}px)`;
+        }
       }
+      showPoster();
+      const pips = document.createElement("div");
+      pips.className = "sp-pips";
+      pips.innerHTML = `<div>${'<span class="sp-pip"></span>'.repeat(ROUNDS)}</div><div>${'<span class="sp-pip"></span>'.repeat(MISSES)}</div>`;
       top.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const field = document.createElement("div");
       field.className = "sp-field";
       const fx = document.createElement("div");
       fx.className = "sp-fx";
       field.appendChild(fx);
-      wrap.append(top, field);
+      wrap.append(top, field, pips);
       ctx.root.appendChild(wrap);
 
       const rows = N >= 11 ? 4 : 3;
-      const ws = walkers.map((w, i) => {
+      const makeWalkers = () => walkers.map((w, i) => {
         const el = document.createElement("div");
         el.className = "sp-w" + (isWord ? " word" : "");
         el.style.setProperty("--c", WALKER_COLORS[i % WALKER_COLORS.length]);
@@ -313,6 +345,7 @@
         field.appendChild(el);
         return { el, w, row: i % rows, slot: Math.floor(i / rows), x: 0, y: 0 };
       });
+      let ws = makeWalkers();
 
       // ---------- Layout + marching ----------
       // Each lane is a loop a bit wider than the field; walkers are spaced evenly and wrap around.
@@ -339,6 +372,13 @@
       measure();
       const v = reduceMotion ? 0 : ww * (0.55 + 0.4 * (speed - 1)); // px per second
       let t = 0, last = 0, marching = true;
+      let slide = 0; // px along each lane's own direction: running off (0 → +) or marching in (- → 0)
+      // The imposter always starts in view: waiting for it to come round with the clock running isn't fair.
+      function bringIn() {
+        const x = ws.find((q) => q.w.odd), dir = x.row % 2 ? -1 : 1;
+        const at = wwide * 0.7 + W * (dir > 0 ? startAt[round] : 1 - startAt[round]) - wwide / 2;
+        rowOffset[x.row] = ((at - dir * v * t) / loop) * perRow(x.row) - x.slot;
+      }
       function place() {
         ws.forEach((x) => {
           if (x.stopped) return;
@@ -346,7 +386,7 @@
           const k = perRow(x.row);
           let p = ((x.slot + rowOffset[x.row]) / k) * loop + dir * v * t;
           p = ((p % loop) + loop) % loop;
-          x.x = p - wwide * 0.7 + wwide / 2;          // centre x
+          x.x = p - wwide * 0.7 + wwide / 2 + dir * slide; // centre x
           x.y = (x.row + 0.5) * laneH;                // centre y
           x.el.style.transform = `translate(${(x.x - wwide / 2).toFixed(1)}px, ${(x.y - wh * 0.52).toFixed(1)}px)` + (dir < 0 ? "" : "");
         });
@@ -359,21 +399,22 @@
         place();
         ctx.raf(frame);
       }
+      bringIn();
       place();
       ctx.raf(frame);
       const ro = new ResizeObserver(() => { measure(); place(); });
       ro.observe(field);
 
       // ---------- Tapping ----------
-      let done = false;
+      let done = false, busy = false;
       field.addEventListener("pointerdown", (e) => {
-        if (done || ctx.ended) return;
+        if (done || busy || ctx.ended) return;
         e.preventDefault();
         const r = field.getBoundingClientRect();
         const px = e.clientX - r.left, py = e.clientY - r.top;
         let best = null, bd = Infinity;
         ws.forEach((x) => {
-          if (x.x < -wwide / 2 || x.x > W + wwide / 2) return; // off screen
+          if (x.stopped || x.x < -wwide / 2 || x.x > W + wwide / 2) return; // off screen
           const d = Math.hypot((px - x.x) / (wwide / ww), py - x.y);
           if (d < bd) { bd = d; best = x; }
         });
@@ -387,16 +428,68 @@
         bubble.classList.add("show");
       }
 
+      function goOn() {
+        ws.forEach((x) => x.el.classList.remove("stop"));
+        last = 0;
+        marching = true;
+        ctx.raf(frame);
+      }
+      // slide from a to b over ms (`ease`: k → k), then `then`
+      function slideTo(a, b, ms, ease, then) {
+        const t0 = performance.now();
+        slide = a;
+        (function go(now) {
+          const k = Math.min(1, Math.max(0, (now - t0) / (reduceMotion ? 1 : ms)));
+          slide = a + (b - a) * ease(k);
+          if (reduceMotion) place();
+          if (k < 1) ctx.raf(go); else if (then) then();
+        })(t0);
+      }
+      function nextRound(caught) {
+        if (done) return;
+        const off = W + wwide * 1.5;
+        caught.stopped = true; // up, up and away in its cage
+        caught.el.animate([{ translate: "0 0" }, { translate: "0 14px", offset: 0.25 }, { translate: `0 ${-(caught.y + wh * 1.6)}px` }], { duration: reduceMotion ? 1 : 650, easing: "ease-in", fill: "forwards" });
+        sweep(300, 1100, 0.5, "triangle", 0.07);
+        goOn();
+        slideTo(0, off, 550, (k) => k * k, () => {
+          if (done) return;
+          ws.forEach((x) => x.el.remove());
+          round++;
+          ({ walkers, oddW, prompt, oddSpoken } = rounds[round]);
+          ws = makeWalkers();
+          showPoster();
+          badSign.classList.remove("shut");
+          badSign.classList.add("flip");
+          ctx.say(prompt);
+          measure();
+          bringIn();
+          slideTo(-off, 0, 700, (k) => 1 - (1 - k) * (1 - k), () => { busy = false; ctx.pauseTimer(0); });
+          place();
+          cop.classList.remove("happy");
+          bubble.classList.remove("show");
+        });
+        // The poster folds shut as they run off; it only opens again when the new crowd is made (above), never on a
+        // timer of its own: on a slow iPad that showed the old imposter with the new crowd.
+        badSign.classList.remove("flip");
+        badSign.classList.add("shut");
+      }
+
       function stopAll() {
         marching = false;
         ws.forEach((x) => x.el.classList.add("stop"));
       }
 
       function choose(x) {
-        done = true;
+        busy = true;
+        ctx.pauseTimer(8000); // the clock is held until you can tap again
         stopAll();
         if (x.w.odd) {
-          ctx.win();
+          const pip = pips.children[0].children[round];
+          pip.classList.add("on");
+          pip.textContent = "👮";
+          if (round === ROUNDS - 1) { done = true; ctx.win(); }
+          else ctx.later(() => nextRound(x), 650);
           x.el.classList.add("caught");
           cop.classList.add("happy");
           say(TEXT.gotcha);
@@ -405,9 +498,18 @@
           ctx.confetti(fx, x.x, x.y);
           ctx.say(oddSpoken);
         } else {
-          ctx.lose();
+          const pip = pips.children[1].children[misses++];
+          pip.classList.add("miss");
+          pip.textContent = "✕";
           x.el.classList.add("sad");
           sweep(500, 300, 0.4, "sine", 0.15);
+          if (misses < MISSES) { // the parade carries on
+            ctx.say(prompt);
+            ctx.later(() => { x.el.classList.remove("sad"); goOn(); busy = false; ctx.pauseTimer(0); }, 900);
+            return;
+          }
+          done = true;
+          ctx.lose();
           ctx.later(() => villain(), 350);
         }
       }
@@ -455,11 +557,16 @@
 
 
       // Tutorial: point at the WANTED poster, then tap the imposter once it's well on screen.
-      ctx.tutorial(answerItem, async (f) => {
-        const imp = ws.find((x) => x.w.odd);
-        await f.point(badSign, 1100);
-        await f.until(() => imp.x > W * 0.2 && imp.x < W * 0.7, 8000);
-        await f.tap(imp.el);
+      ctx.tutorial(rounds.map((q) => q.answerItem), async (f) => {
+        for (let k = 0; k < ROUNDS && !done; k++) {
+          await f.until(() => !busy && round === k, 5000);
+          const imp = ws.find((x) => x.w.odd);
+          await f.point(badSign, k ? 700 : 1100);
+          await f.until(() => imp.x > W * 0.2 && imp.x < W * 0.7, 8000);
+          await f.tap(imp.el);
+          await f.until(() => round > k || done, 3000);
+          await f.step();
+        }
       });
 
       return function cleanup() {

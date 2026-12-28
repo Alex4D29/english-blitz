@@ -39,7 +39,18 @@
     padLabel: (t) => `Hop to ${t}`,
   };
 
+  // Round the pads: reeds at the edges, a duck, a dragonfly, ripples and little flowers (2026-12-28)
+  const reed = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q-6 -40 -16 -66 M4 0 V-86 M10 0 Q18 -40 26 -58" fill="none" stroke="#111" stroke-width="12"/><path d="M0 0 Q-6 -40 -16 -66 M4 0 V-86 M10 0 Q18 -40 26 -58" fill="none" stroke="#5cc055" stroke-width="6"/><rect x="-3" y="-112" width="14" height="36" rx="7" fill="#8a5a33"/><ellipse cx="6" cy="4" rx="24" ry="7" fill="#1b6fb8" stroke="none"/></g>`;
+  const RIVER = [["l", '<g stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + reed(34, 150, 0.8) + reed(28, 330, 0.95) + reed(40, 500, 0.8) + '</g>'],
+    ["r", '<g stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + reed(66, 200, 0.9) + reed(72, 460, 0.95) + '<path d="M36 330 Q62 350 86 326 Q84 304 66 312 Q64 288 46 290 Q32 294 38 310 Z" fill="#ffd400"/><path d="M34 302 L22 306 L35 311 Z" fill="#ff8a00"/></g><circle cx="45" cy="302" r="3.4"/>']]
+    .map(([s, art]) => `<svg class="fh-edge ${s}" viewBox="0 0 100 540" preserveAspectRatio="${s === "l" ? "xMin" : "xMax"}YMid meet" aria-hidden="true">${art}</svg>`).join("") +
+    [[34, 22], [64, 30], [30, 56], [70, 62], [36, 84]].map(([x, y], i) => `<div class="fh-ripple" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.7}s"></div>`).join("");
+
   const CSS = `
+  .fh-edge { position:absolute; top:0; height:100%; width:11%; pointer-events:none; } .fh-edge.l { left:0; } .fh-edge.r { right:0; }
+  .fh-ripple { position:absolute; width:46px; height:16px; margin:-8px 0 0 -23px; border:3px solid rgba(255,255,255,.75); border-radius:50%; pointer-events:none; animation:fh-rip 3.5s ease-out infinite; }
+  @keyframes fh-rip { from { transform:scale(.3); opacity:1; } 70%, to { transform:scale(1.5); opacity:0; } }
+  .fh-leaf::after { content:""; position:absolute; right:3%; top:4%; width:22%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, #ffd400 0 24%, #ffb3d1 26% 62%, #111 64% 70%, transparent 72%); }
   .fh { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .fh-card { flex:none; position:relative; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1;
     background:#fff; color:#111; border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px;
@@ -68,7 +79,7 @@
   .fh-tag { position:absolute; inset:16% 8% 10%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:calc(var(--ps) * .42);
     line-height:1; -webkit-text-stroke:4px #111; paint-order:stroke fill; white-space:nowrap; }
   .fh-tag.pic { -webkit-text-stroke:0; font-size:calc(var(--ps) * .4); filter:drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
-  .fh-pad.live .fh-leaf { box-shadow:0 0 0 5px rgba(255,255,255,.75), inset -6px -6px 0 rgba(0,0,0,.18); animation:fh-live 1s ease-in-out infinite alternate; }
+  .fh-pad.live .fh-leaf { outline:5px solid rgba(255,255,255,.75); animation:fh-live 1s ease-in-out infinite alternate; }
   .fh-pad.done .fh-leaf { background:#2e8f38; }
   .fh-pad.dim { opacity:.5; }
   .fh-pad.sink { transition:transform .5s ease-in, opacity .5s ease-in; opacity:.15; }
@@ -129,11 +140,11 @@
   @keyframes fh-in { from { transform:scale(.5); opacity:0; } }
   @keyframes fh-flow { from { background-position:0 0; } to { background-position:0 60px; } }
   @keyframes fh-buzz { from { transform:translate(-62%, -58%) rotate(-10deg); } to { transform:translate(-38%, -42%) rotate(10deg); } }
-  @keyframes fh-live { from { box-shadow:0 0 0 3px rgba(255,255,255,.5), inset -6px -6px 0 rgba(0,0,0,.18); } to { box-shadow:0 0 0 7px rgba(255,255,255,.9), inset -6px -6px 0 rgba(0,0,0,.18); } }
+  @keyframes fh-live { from { outline-color:rgba(255,255,255,.4); } to { outline-color:rgba(255,255,255,.95); } }
   @keyframes fh-wiggle { 25% { rotate:-8deg; } 75% { rotate:8deg; } }
   @keyframes fh-ring { from { transform:scale(.4); opacity:1; } to { transform:scale(4.5); opacity:0; } }
   @media (prefers-reduced-motion: reduce) {
-    .fh-card, .fh-river::before, .fh-fly, .fh-pad.live .fh-leaf, .fh-pad.right, .fh-splash, .fh-ball i { animation:none !important; }
+    .fh-ripple, .fh-card, .fh-river::before, .fh-fly, .fh-pad.live .fh-leaf, .fh-pad.right, .fh-splash, .fh-ball i { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -184,7 +195,7 @@
       card.addEventListener("click", (e) => { if (e.detail === 0) replay(); });
       const river = document.createElement("div");
       river.className = "fh-river";
-      river.innerHTML = '<div class="fh-bank top"></div><div class="fh-bank bot"></div><div class="fh-fly">🪰</div><div class="fh-fx"></div>';
+      river.innerHTML = RIVER + '<div class="fh-bank top"></div><div class="fh-bank bot"></div><div class="fh-fly">🪰</div><div class="fh-fx"></div>';
       ["🌼", "🌷", "🌼"].forEach((f, i) => {
         const el = document.createElement("div");
         el.className = "fh-flower";
@@ -236,14 +247,15 @@
       function layout() {
         lane = rv ? Math.max(56, Math.min(100, river.clientWidth * 0.2)) : 0; // the boss's lane
         W = river.clientWidth - lane; H = river.clientHeight; // (pads, the frog and the fly stay left of it)
-        bank = Math.max(40, Math.min(64, H * 0.11));
+        bank = Math.max(40, Math.min(84, H * 0.13));
         const span = H - bank * 2;
         rowY = [...Array(R)].map((_, r) => H - bank - span * ((r + 0.5) / R)); // row 0 nearest the frog
-        ps = Math.max(46, Math.min(W / (N + 0.6), (span / R) * 0.86, 120));
+        ps = Math.max(46, Math.min(W / (N + 0.6), (span / R) * 0.96, 150));
         river.style.setProperty("--bank", `${bank}px`);
         river.style.setProperty("--ps", `${ps}px`);
-        river.style.setProperty("--fs", `${ps * 0.74}px`);
+        river.style.setProperty("--fs", `${Math.min(ps * 0.74, bank * 1.3)}px`);
         if (rv) {
+          river.querySelector(".fh-edge.r").style.display = "none"; // (that's the boss's lane)
           river.style.setProperty("--lane", `${lane}px`);
           river.style.setProperty("--bps", `${lane * 0.78}px`);
           river.style.setProperty("--bbs", `${Math.min(lane * 0.9, ps * 0.8)}px`);
@@ -253,7 +265,7 @@
         // Where the frog lands on the far bank: feet on the bank's edge (it used to land lower, in the water), eyes kept inside the river box
         landY = Math.max(bank - ps * 0.12, ps * 0.42);
         pads.flat().forEach((p) => {
-          if (p.item.kind === "word") p.tag.style.fontSize = `${Math.min(ps * 0.36, (ps * 0.84) / (p.item.text.length * 0.6))}px`;
+          if (p.item.kind === "word") p.tag.style.fontSize = `${Math.min(ps * 0.36, (ps * 0.8) / (p.item.text.length * 0.72))}px`;
         });
       }
       const amp = () => (drift ? Math.min(W * 0.08, ps * 0.4) : 0);
