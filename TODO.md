@@ -162,7 +162,30 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
       - [x] Chicken Choir: a barn, a cow in the audience
       - [x] Bubblegum Blow: plain pink. A sweet shop
     - **Fine:** Dangerous Dentist, Dance Off, Chicken Banana, Monster Boxing, Tickle Tummy, Yarn Chase, Bongo Bash, Fossil Dig, Belly Flop, Strength Test (the last three are one answer, but digging and the power bar are their build-up)
-  - [ ] Batch 3: made 25-28 Nov (27): Alien Twins, Cartoon Saw, Chicken Flap, Egg Catcher, Flying Kites, Gem Miner, Glove Hunt, Ice Sculptor, Laser Rescue, Lunch Lady, Magic Hats, Ninja Rooftops, Party Cake, Peekaboo Park, Penguin Slide, Plug It In, Post Office, Recycling Robot, Skateboard Dash, Spaghetti Slurp, Spider Swing, Dolphin Dive, Beam Knight, Dragon Quest, Go Kart, Space Blitz, Sneaky Thief
+  - [ ] Batch 3: made 25-28 Nov (27), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). None is over after one answer. Verdicts, worst first; you haven't picked yet:
+    - **Redraw (big empty spaces, small characters):**
+      - [ ] Skateboard Dash: plain stripes of colour behind you. A street (shops, a skatepark, people), bigger skater and ramps
+      - [ ] Magic Hats: hats float on a curtain, no magician. A table, a silly magician, a rabbit
+      - [ ] Peekaboo Park: six bushes on plain green, their tops cut off flat. Trees, a pond, a picnic; bigger bushes
+      - [ ] Spaghetti Slurp: tiny monsters and plates on a bare tablecloth. A restaurant, bigger monsters and spaghetti
+      - [ ] Plug It In: tiny gadgets and sockets, an empty wall. A living room, everything bigger
+      - [ ] Post Office: blank wall and floor. Shelves of parcels, a counter, a silly postie
+      - [ ] Recycling Robot: blank wall, a small robot. A recycling yard, junk piles, a bigger robot and bins
+      - [ ] Flying Kites: small kites, mostly hidden by their cards. Bigger kites, hills, a windy park
+    - **Small touch-up:**
+      - [ ] Lunch Lady: an empty floor. Tables, a queue, a menu; bigger trays
+      - [ ] Party Cake: an empty left side. Presents, guests, bunting
+      - [ ] Ninja Rooftops: an empty sky. A castle, more rooftops, a bigger ninja
+      - [ ] Alien Twins: small aliens on a bare moon. Craters, a rocket, a flag; bigger aliens
+      - [ ] Gem Miner: the picture cards hide the gems, the cart is tiny. Bigger gems, a cart on rails, props, a lamp
+      - [ ] Ice Sculptor: the bottom patch sticks out of the block, the sides are empty. Penguins watching, an igloo
+      - [ ] Beam Knight: an empty purple background. A space temple or a big window with planets
+      - [ ] Penguin Slide: small fish and penguin; an igloo, seals watching
+      - [ ] Egg Catcher: a barn, a henhouse, a tractor
+      - [ ] Cartoon Saw: a bare wall. Pictures, a safe, a window
+      - [ ] Glove Hunt: bare snow. Pine trees, a snowman
+      - [ ] Chicken Flap, Dolphin Dive: a little more to fly or swim past
+    - **Fine:** Crab Kaiju (laser-rescue), Dragon Quest, Go-Kart Race, Space Blitz, Sneaky Thief, Spider Swing
   - [ ] Batch 4: made 2-14 Dec (11): Copy Me, Peel Away, Statue, Stop Spinner, Box Sneak, Laser Spy, Jungle Run, Rail Grind, Sling Smash, Snake Snack, Light Up Night
   - [ ] Batch 5: a quick look at the newer 46 (made since 21 Dec)
   - Skipped, already redone or decided: Cowboy Shoot (saloon), Pumpkin Carver, Trace Monster (leave as it is), Wire Cut (reworked several times, you say it's fine now)
