@@ -30,7 +30,11 @@
   };
 
   // (the targets' ring colours are the power bar's bands: PowerBar.colors, near to far)
+  // The meadow by a castle, trees, flowers (2026-12-28)
+  const CASTLE = '<svg class="ar-view" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="560" fill="#8fd3ff"/><circle cx="110" cy="70" r="34" fill="#ffe14d" stroke="#111" stroke-width="4"/><path transform="translate(200 50) scale(0.8)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><path transform="translate(560 34) scale(0.9)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 270 Q160 190 340 240 T700 226 T1010 236 V330 H-10 Z" fill="#a5db86"/><g fill="#c9ccd8"><path d="M290 256 V150 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h72 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 V256 Z"/><path d="M262 256 V110 h62 V256 Z M482 256 V110 h62 V256 Z"/><path d="M372 150 V84 h62 v66 Z"/></g><path d="M254 112 L293 54 L332 112 Z M474 112 L513 54 L552 112 Z M364 86 L403 24 L442 86 Z" fill="#e8173c"/><path d="M374 256 V214 Q374 186 403 186 Q432 186 432 214 V256 Z" fill="#6b4320"/><path d="M285 150 v24 M513 150 v24 M403 104 v20" stroke-width="8"/><path d="M403 24 V4 l26 8 l-26 8" fill="#ffd400"/><path d="M-10 262 Q240 236 500 258 T1010 250 V570 H-10 Z" fill="#7ccf5a"/><path d="M403 258 Q420 330 330 390 T260 570 H380 Q380 460 440 400 T432 258 Z" fill="#e8cf96" stroke="none"/><g transform="translate(40 300) scale(1.2)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(150 280) scale(0.8)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(640 272) scale(0.8)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(800 268) scale(0.7)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(960 290) scale(1)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g stroke-width="2.5"><circle cx="470" cy="470" r="8" fill="#fff"/><circle cx="470" cy="470" r="3" fill="#ffd400"/></g><g stroke-width="2.5"><circle cx="540" cy="520" r="8" fill="#ff8fb8"/><circle cx="540" cy="520" r="3" fill="#ffd400"/></g><g stroke-width="2.5"><circle cx="720" cy="520" r="8" fill="#fff"/><circle cx="720" cy="520" r="3" fill="#ffd400"/></g><g stroke-width="2.5"><circle cx="860" cy="470" r="8" fill="#ff8fb8"/><circle cx="860" cy="470" r="3" fill="#ffd400"/></g><g stroke-width="2.5"><circle cx="960" cy="530" r="8" fill="#fff"/><circle cx="960" cy="530" r="3" fill="#ffd400"/></g><g stroke-width="2.5"><circle cx="420" cy="340" r="8" fill="#ff8fb8"/><circle cx="420" cy="340" r="3" fill="#ffd400"/></g><g stroke-width="2.5"><circle cx="700" cy="350" r="8" fill="#fff"/><circle cx="700" cy="350" r="3" fill="#ffd400"/></g></g></svg>';
+
   const CSS = `
+  .ar-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
   .ar { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .ar-top { flex:none; display:flex; align-items:center; gap:12px; }
   .ar-card { min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
@@ -44,8 +48,7 @@
   .ar-pip.on { background:#ff4d6d; } .ar-pip.on::after { content:"🎯"; }
   .ar-pip.miss { background:#444; } .ar-pip.miss::after { content:"✕"; color:#fff; font-weight:900; }
   .ar-field { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(180deg, #8fd3ff 0 46%, #7ccf5a 46%); touch-action:none; cursor:pointer; }
-  .ar-field::before { content:""; position:absolute; left:-10%; right:-10%; top:40%; height:12%; background:#5aa83c; border-radius:50% 50% 0 0; }   /* far hills */
+    background:#7ccf5a; touch-action:none; cursor:pointer; }
   .ar-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:8; }
 
   /* A target: a bullseye on a wooden stand, ringed in its power colour, an option in the middle. --ts is its size */
@@ -144,6 +147,7 @@
       top.append(card, pips);
       const field = document.createElement("div");
       field.className = "ar-field";
+      field.innerHTML = CASTLE;
       const fx = document.createElement("div");
       fx.className = "ar-fx";
       field.appendChild(fx);
@@ -183,15 +187,15 @@
       let W = 0, H = 0, az = 100, ax = 0, ay = 0;
       function layout() {
         W = field.clientWidth; H = field.clientHeight;
-        az = Math.max(80, Math.min(H * 0.34, 140));
+        az = Math.max(76, Math.min(H * 0.34, W < 560 ? W * 0.26 : Math.max(140, W * 0.17), 200));
         field.style.setProperty("--az", `${az}px`);
         ax = 70 + az * 0.4; ay = H - 10;
         archer.style.transform = `translate(${ax}px, ${ay}px)`;
         // Near to far: further right, higher and smaller (spread wider and a little smaller with 4 or 5 targets).
-        const x0 = NZ > 3 ? 0.47 : 0.5, sMul = NZ === 3 ? 1 : NZ === 4 ? 0.9 : 0.8, rise = NZ > 3 ? 0.52 : 0.35;
+        const x0 = W < 560 ? 0.58 : NZ > 3 ? 0.47 : 0.5, sMul = NZ === 3 ? 1 : NZ === 4 ? 0.9 : 0.8, rise = NZ > 3 ? 0.52 : W < 560 ? 0.5 : 0.35;
         const spots = targets.map((_, i) => { const k = i / (NZ - 1); return { fx: x0 + (0.91 - x0) * k, fy: 0.95 - rise * k, k: (1 - 0.34 * k) * sMul }; });
         targets.forEach((t, i) => {
-          const s = Math.max(60, Math.min(W * 0.2, H * 0.36, 130)) * spots[i].k;
+          const s = Math.max(60, Math.min(W * 0.2, H * 0.36, NZ === 3 ? 210 : NZ === 4 ? 165 : 138)) * spots[i].k;
           t.s = s; t.x = W * spots[i].fx; t.y = H * spots[i].fy;
           t.el.style.setProperty("--ts", `${s}px`);
           t.el.style.left = `${t.x}px`; t.el.style.top = `${t.y}px`;
@@ -208,7 +212,7 @@
         }
       }
       const bullseye = (t) => ({ x: t.x, y: t.y - t.s * 1.45 + t.s * 0.5 });
-      function fit(t) { t.sign.style.fontSize = t.opt.kind === "word" ? `${Math.min(t.s * 0.28, (t.s * 0.8) / (t.opt.text.length * 0.6))}px` : ""; }
+      function fit(t) { t.sign.style.fontSize = t.opt.kind === "word" ? `${Math.min(t.s * 0.28, (t.s * 0.8) / (t.opt.text.length * 0.72))}px` : ""; }
 
       // ---------- Rows of options ----------
       let step = 0, misses = 0, done = false, busy = false;

@@ -2,6 +2,21 @@
 
 Tick items off as we go. Rough order: quick fixes first, big features last.
 
+## Feedback wanted (play these on the iPad and tell me)
+Tick one off once you've said how it is.
+- [ ] **Penalty Kick:** is 18 seconds for 3 goals right? Is the change between kicks smooth?
+- [ ] **Samurai Slice:** is the timer better now (18 s, held between waves)?
+- [ ] **Spot the Imposter:** is the changeover between imposters clear? Is 24 seconds right?
+- [ ] **Doorbell Dash, Burger Stack, Bridge Builder, Rocket Fix:** do the new scenes look good? Is the crocodile funny?
+- [ ] **Monster Golf** (3 holes) and **Scratch 'n' Sniff** (3 sniffs): is 20 seconds right for each? Does rubbing the stickers feel smooth on the iPad? (It was a bit slower than before on my test PC.)
+- [ ] **Cookie Cutter, Polly's Crackers, Tug of War, Archery:** do the new scenes look good? Anything too busy?
+- [ ] **The seven touch-ups** (Balloon Pop, Snowman, Train Tracks, Bunny Burrow, Gone Fishing, Pizza Chef, Froggy Hop): still easy to read with the new backgrounds?
+- [ ] **Sack Man:** is the wide maze easy to get round?
+- [ ] **Mouse Trap** (3 mice) and **Stop the Sneeze** (3 sneezes): too long, or right?
+- [ ] **Egg Shuffle:** can children follow the roll in round 2?
+- [ ] **Feed Me in Versus:** does it fit on each half?
+- [ ] **MEDIUM and HARD** on any of these: I've mostly tested at normal speed.
+
 ## Quick fixes
 - [x] **Bubblegum Blow pictures missing.** Found the cause: the game styles every `span` inside a gum ball with a white background, and that covers the new picture. One-line fix (`.gum-ball > span`). Check other games for the same problem.
 - [x] **Alphabet Parade gap word.** It says "hmm" for the missing letter (`js/explore-parade.js:78`). Change it to "who?"
@@ -116,19 +131,19 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
     - **Looks fine, but over after one answer** Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal. Agreed 2026-12-27: leave them at one, they have their own build-up; tap-and-done games get 3
     - **Fine:** Clean the Room, Shuriken Toss, Whack-a-Mole
   - [x] Samurai Slice: the clock ran during the changeovers and was too tight (you, 2026-12-28; now held, and 18 s instead of 12; try it on the iPad)
-  - [x] Batch 2: made 21-24 Nov (34), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). Verdicts, worst first; the first five are done:
+  - [x] Batch 2: made 21-24 Nov (34), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). Verdicts, worst first; all the redraws and more-rounds ones are done, the touch-ups are left:
     - **Redraw** (big empty spaces, small characters):
       - [x] (2026-12-28) Doorbell Dash: more than half the screen is plain grey road. A real street (gardens, cars, a cat), bigger houses
       - [x] (2026-12-28) Burger Stack: a big empty blue block under the counter. A burger van or kitchen, a bigger burger and customer
       - [x] (2026-12-28) Bridge Builder: a plain gap and a tiny character. A canyon or river with a crocodile waiting below
-      - [ ] Cookie Cutter: one cookie on pink stripes, nobody there. A bakery and a silly baker or a hungry cookie monster of our own
-      - [ ] Scratch 'n' Sniff: four stickers on blank paper, the funny nose is tiny at the top. Put the big-nosed monster in the scene; 3 sniffs (it's over after one)
-      - [ ] Polly's Crackers: a small parrot on a bare deck. Mast, sails, cannons, a bigger parrot
-      - [ ] Tug of War: an empty field. A crowd, tents, bunting
-      - [ ] Archery: an empty meadow, small targets on the iPad. A castle, trees, bigger targets
+      - [x] (2026-12-28) Cookie Cutter: one cookie on pink stripes, nobody there. A bakery and a silly baker or a hungry cookie monster of our own
+      - [x] (2026-12-28) Scratch 'n' Sniff: four stickers on blank paper, the funny nose is tiny at the top. Put the big-nosed monster in the scene; 3 sniffs (it's over after one)
+      - [x] (2026-12-28) Polly's Crackers: a small parrot on a bare deck. Mast, sails, cannons, a bigger parrot
+      - [x] (2026-12-28) Tug of War: an empty field. A crowd, tents, bunting
+      - [x] (2026-12-28) Archery: an empty meadow, small targets on the iPad. A castle, trees, bigger targets
     - **More rounds** (over after one answer):
       - [x] (2026-12-28) Penalty Kick: one kick. Best of 3, plus a crowd behind the goal
-      - [ ] Monster Golf: one swing. 3 holes, plus trees, a pond, a bunker
+      - [x] (2026-12-28) Monster Golf: one swing. 3 holes, plus trees, a pond, a bunker
     - **Small touch-up:**
       - [x] (2026-12-28) Rocket Fix: a loose piece overlaps the picture card (a layout bug); planets, a control tower
       - [ ] Maze Run and Shopping Sweep: small on the iPad, with stripes either side. A wide board, like Sack Man's

@@ -23,15 +23,21 @@
   const GOAL = 3, MISSES = 3, BEAT_MS = 900;
   const ICING = ["#ff6fb0", "#2f8fe0", "#ffffff", "#4dd36b", "#b04dff"];
 
+  // The bakery: shelves of bread and cupcakes, a window, a silly baker; the cookie stands on the counter (2026-12-28)
+  const BAKERY = '<svg class="ck-view" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="560" fill="#ffe3ee"/><g stroke="#ffd0e2" stroke-width="16"><path d="M25 0 V460"/><path d="M75 0 V460"/><path d="M125 0 V460"/><path d="M175 0 V460"/><path d="M225 0 V460"/><path d="M275 0 V460"/><path d="M325 0 V460"/><path d="M375 0 V460"/><path d="M425 0 V460"/><path d="M475 0 V460"/><path d="M525 0 V460"/><path d="M575 0 V460"/><path d="M625 0 V460"/><path d="M675 0 V460"/><path d="M725 0 V460"/><path d="M775 0 V460"/><path d="M825 0 V460"/><path d="M875 0 V460"/><path d="M925 0 V460"/><path d="M975 0 V460"/></g><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="26" y="112" width="250" height="13" fill="#a5672f"/><rect x="26" y="206" width="250" height="13" fill="#a5672f"/><path d="M44 112 q-8 -30 22 -32 h26 q30 2 22 32 Z" fill="#d9954a"/><path d="M62 84 l6 14 M78 82 l6 14 M94 84 l5 13" stroke-width="3" fill="none"/><path d="M120 112 q-8 -30 22 -32 h26 q30 2 22 32 Z" fill="#d9954a"/><path d="M138 84 l6 14 M154 82 l6 14 M170 84 l5 13" stroke-width="3" fill="none"/><path d="M196 112 q-8 -30 22 -32 h26 q30 2 22 32 Z" fill="#d9954a"/><path d="M214 84 l6 14 M230 82 l6 14 M246 84 l5 13" stroke-width="3" fill="none"/><path d="M52 206 l-5 -20 h34 l-5 20 Z" fill="#fff"/><path d="M45 186 q0 -22 19 -24 q19 2 19 24 Z" fill="#ff8fc0"/><circle cx="64" cy="161" r="5" fill="#e8173c"/><path d="M108 206 l-5 -20 h34 l-5 20 Z" fill="#fff"/><path d="M101 186 q0 -22 19 -24 q19 2 19 24 Z" fill="#8fd3ff"/><circle cx="120" cy="161" r="5" fill="#e8173c"/><path d="M164 206 l-5 -20 h34 l-5 20 Z" fill="#fff"/><path d="M157 186 q0 -22 19 -24 q19 2 19 24 Z" fill="#ffe066"/><circle cx="176" cy="161" r="5" fill="#e8173c"/><path d="M220 206 l-5 -20 h34 l-5 20 Z" fill="#fff"/><path d="M213 186 q0 -22 19 -24 q19 2 19 24 Z" fill="#a8e6a1"/><circle cx="232" cy="161" r="5" fill="#e8173c"/><path d="M724 14 h250 v44 q-21 20 -42 0 q-21 20 -42 0 q-21 20 -42 0 q-21 20 -41 0 q-21 20 -42 0 q-21 20 -41 0 Z" fill="#ff5a9e"/><rect x="744" y="66" width="210" height="150" rx="8" fill="#9fe0ff"/><path d="M746 180 Q800 146 850 176 T952 166 V214 H746 Z" fill="#8fd66a"/><path d="M849 66 V216 M744 140 H954" fill="none"/><g class="ck-baker"><path d="M66 470 V350 Q66 282 134 282 Q202 282 202 350 V470 Z" fill="#7fd0c0"/><path d="M82 470 V392 H186 V470 Z" fill="#fff"/><path d="M80 300 Q50 248 92 242 Q100 212 134 220 Q168 212 176 242 Q218 248 188 300 Z" fill="#fff"/><path d="M80 300 H188" fill="none"/><circle cx="112" cy="328" r="20" fill="#fff"/><circle cx="156" cy="329" r="16" fill="#fff"/><circle cx="118" cy="330" r="8"/><circle cx="160" cy="331" r="7"/><ellipse cx="135" cy="350" rx="13" ry="10" fill="#ff8fa3"/><path d="M106 364 Q134 392 164 364 Z" fill="#5a0f1e"/></g></g></svg>';
+
   const CSS = `
+  .ck-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; } .ck-baker { animation:ck-bake 1s steps(4) infinite alternate; } .ck-table.slim .ck-baker { display:none; }
+  @keyframes ck-bake { to { transform:translateY(8px); } }
+  .ck-counter { position:absolute; left:-6px; right:-6px; bottom:-6px; height:calc(20% + 6px); border:5px solid #111; background:linear-gradient(#fff6e8 0 26%, #111 26% calc(26% + 4px), #c98a4b calc(26% + 4px)); pointer-events:none; }
   .ck { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .ck-top { flex:none; display:flex; gap:10px; }
   .ck-pips { display:flex; gap:4px; }
   .ck-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .ck-pip.on { background:#ffd400; } .ck-pip.on::after { content:"🍪"; } .ck-pip.x { background:#ff5a6e; } .ck-pip.x::after { content:"✕"; color:#fff; }
   .ck-table { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:repeating-linear-gradient(45deg, #ffe0ef 0 22px, #fff 22px 44px); touch-action:none; }
-  .ck-cookie { position:absolute; left:42%; top:48%; width:var(--kz); height:var(--kz); transform:translate(-50%, -50%); border-radius:50%; border:6px solid #111;
+    background:#ffe3ee; touch-action:none; }
+  .ck-cookie { position:absolute; z-index:1; left:46%; top:49%; width:var(--kz); height:var(--kz); transform:translate(-50%, -50%); border-radius:50%; border:6px solid #111;
     background:radial-gradient(circle at 25% 30%, #5a3510 0 4%, transparent 5%), radial-gradient(circle at 70% 25%, #5a3510 0 3.5%, transparent 4.5%), radial-gradient(circle at 65% 75%, #5a3510 0 4%, transparent 5%),
       radial-gradient(circle at 30% 72%, #5a3510 0 3%, transparent 4%), radial-gradient(circle, #e8b26a 0 60%, #c98a4b 100%);
     display:flex; align-items:center; justify-content:center; gap:4px; box-shadow:0 8px 0 rgba(0,0,0,.25); }
@@ -42,7 +48,7 @@
   .ck-l.choc { color:#6b3e1a; -webkit-text-stroke:2px #2b1608; }
   .ck-l.answer { box-shadow:0 0 0 5px #ffd400, 0 0 18px 8px #ffd400; border-radius:50%; }
   .ck-bite { position:absolute; width:34%; aspect-ratio:1; border-radius:50%; background:#fff; z-index:2; pointer-events:none; }
-  .ck-pic { position:absolute; right:4%; top:8%; padding:6px 12px; background:#fff; border:4px solid #111; border-radius:18px; font-size:calc(var(--kz) * .22); line-height:1; z-index:2; }
+  .ck-pic { position:absolute; right:5%; bottom:calc(14% + var(--yz) * 1.12); padding:6px 12px; background:#fff; border:4px solid #111; border-radius:18px; font-size:calc(var(--kz) * .22); line-height:1; z-index:2; }
   /* The tray of chocolate letters */
   .ck-tray { position:relative; flex:none; width:100%; max-width:600px; height:78px; background:#c0c0c8; border:5px solid #111; border-radius:16px; overflow:hidden; touch-action:none; }
   .ck-choc { position:absolute; top:6px; width:62px; height:56px; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 30%, #8a5a2b, #5a3510);
@@ -53,12 +59,12 @@
   .ck-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:0 4px 0 #111;
     white-space:nowrap; animation:ck-word 1s ease-out forwards; }
   .ck-word.bad { color:#ff4d6d; }
-  .ck-me { position:absolute; z-index:7; pointer-events:none; }
+  .ck-me { position:absolute; right:4%; bottom:12%; z-index:2; pointer-events:none; } /* you, waiting for a cookie */
   .ck-crumb { position:absolute; width:10px; height:8px; border-radius:40%; background:#c98a4b; border:2px solid #5a3510; z-index:6; pointer-events:none; }
   .ck-mouth { position:absolute; width:calc(var(--kz) * .7); height:calc(var(--kz) * .5); z-index:7; pointer-events:none; border-radius:50% 50% 45% 45%; background:#5a0f1e; border:6px solid #111; }
   .ck-mouth::before { content:""; position:absolute; left:5%; right:5%; top:0; height:24%; background:repeating-linear-gradient(90deg, #fff 0 18%, #ddd 18% 22%); }
   @keyframes ck-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .ck-word { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .ck-word, .ck-baker { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("ck-css")) return; const s = document.createElement("style"); s.id = "ck-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -85,16 +91,21 @@
       const wrap = document.createElement("div");
       wrap.className = "ck";
       wrap.innerHTML = `<div class="ck-top"><div class="ck-pips hits">${'<span class="ck-pip"></span>'.repeat(GOAL)}</div><div class="ck-pips miss">${'<span class="ck-pip"></span>'.repeat(MISSES)}</div></div>` +
-        '<div class="ck-table"><div class="ck-cookie"></div><div class="ck-pic"></div><div class="ck-fx"></div></div><div class="ck-tray"></div>';
+        '<div class="ck-table">' + BAKERY + '<div class="ck-counter"></div><div class="ck-me"></div><div class="ck-cookie"></div><div class="ck-pic"></div><div class="ck-fx"></div></div><div class="ck-tray"></div>';
       ctx.root.appendChild(wrap);
       const table = wrap.querySelector(".ck-table"), cookie = wrap.querySelector(".ck-cookie"), pic = wrap.querySelector(".ck-pic"), tray = wrap.querySelector(".ck-tray"), fx = wrap.querySelector(".ck-fx");
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
+      // Your character waits at the counter the whole time, then leans over and munches each cookie.
+      const me = wrap.querySelector(".ck-me"), fig = window.Mascot.el("var(--yz)");
+      me.appendChild(fig);
       pic.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
 
       let W = 0, H = 0, kz = 200;
       function layout() {
         W = table.clientWidth; H = table.clientHeight;
-        kz = Math.max(140, Math.min(H * 0.9, W * 0.62, 340));
+        kz = Math.max(140, Math.min(H * 0.84, W * 0.6, 460));
+        table.classList.toggle("slim", W < 760); // (no room for the baker)
+        table.style.setProperty("--yz", `${Math.max(70, Math.min(W * 0.24, H * 0.42, 250))}px`);
         table.style.setProperty("--kz", `${kz}px`);
         table.style.setProperty("--lz", `${Math.min(kz * 0.24, (kz * 0.78) / st.cells.length)}px`);
       }
@@ -205,17 +216,13 @@
         ctx.say(st.say);
         const cr = cookie.getBoundingClientRect(), tr = table.getBoundingClientRect();
         const cx = cr.left - tr.left + cr.width / 2, cy = cr.top - tr.top + cr.height / 2;
-        // Your character pops up beside the cookie and munches it: it shrinks with each bite, crumbs fly (the
-        // teacher found the floating mouth weird).
-        const me = document.createElement("div");
-        me.className = "ck-me";
-        const fig = window.Mascot.el(kz * 0.55);
+        // Your character leans over from its place at the counter and munches it: it shrinks with each bite, crumbs fly.
+        const mr = me.getBoundingClientRect(), gx = cr.right - cr.width * 0.2 - mr.left, gy = cr.top + cr.height * 0.5 - (mr.top + mr.height * 0.5);
         window.Mascot.mood(fig, "eat");
-        me.appendChild(fig);
-        me.style.left = `${cx + kz * 0.36}px`; me.style.top = `${cy - kz * 0.42}px`; // (beside the cookie, munching from the right)
-        fx.appendChild(me);
-        if (!reduceMotion) me.animate([{ transform: "translate(60%, 40%) scale(.3)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.2,1.6,.4,1)" });
-        ctx.later(() => me.remove(), 1700);
+        me.style.zIndex = 7;
+        const go = me.animate([{ transform: "none" }, { transform: `translate(${gx}px, ${gy}px)`, offset: 0.18 }, { transform: `translate(${gx}px, ${gy}px)`, offset: 0.82 }, { transform: "none" }], { duration: reduceMotion ? 1 : 1750, easing: "ease-in-out" });
+        void go;
+        ctx.later(() => { me.style.zIndex = ""; window.Mascot.mood(fig, done ? "cheer" : null); }, 1750);
         [0.72, 0.44, 0.12].forEach((sc, k) => ctx.later(() => {
           if (!reduceMotion) me.animate([{ translate: "0 0" }, { translate: `${-kz * 0.18}px 0` }, { translate: "0 0" }], { duration: 220 }); // lean in, CHOMP
           cookie.style.transition = "transform .15s"; cookie.style.transform = `translate(-50%, -50%) scale(${sc})`;
@@ -257,7 +264,7 @@
         const w = document.createElement("div");
         w.className = "ck-word" + (bad ? " bad" : "");
         w.textContent = text;
-        w.style.left = `${Math.max(70, Math.min(W - 70, x))}px`; w.style.top = `${Math.max(24, y)}px`;
+        w.style.left = `${Math.max(70, Math.min(W - 70, x))}px`; w.style.top = `${Math.max(64, y)}px`;
         fx.appendChild(w);
         ctx.later(() => w.remove(), 1000);
       }

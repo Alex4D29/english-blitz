@@ -2,7 +2,8 @@
 // monster with a GIANT pink nose sits beside the card. Below, a sheet of scratch-and-sniff stickers, each with an
 // answer. Rub a sticker (a fingernail follows the finger, a ring fills up): the right one smells lovely: flowers
 // drift up to the nose and the monster goes MMMM! A wrong one is a stinky sticker: a green cloud, the nose
-// shrivels (PEE-YEW!), and that sticker is used up; it only costs time.
+// shrivels (PEE-YEW!), and that sticker is used up; it only costs time. 3 sniffs win (2026-12-28: it was over after
+// one), a new target and new stickers each; the nose swells with each lovely smell. The clock is held in between.
 (function () {
   const TEXT = {
     name: { en: "Scratch 'n' Sniff" },
@@ -11,7 +12,7 @@
       steps: [
         ["👀", "Look at the card."],
         ["👆", "Rub the sticker with the same thing: back and forth, back and forth!"],
-        ["🌸", "The right one smells lovely. MMMM!"],
+        ["🌸", "The right one smells lovely. MMMM! Then new stickers come. Find 3 to win!"],
       ],
       tips: ["A wrong sticker is STINKY! Try another one, quick.", "Tap the card or the monster to hear it again.", "When the game speeds up, there are 6 stickers."],
     } },
@@ -21,24 +22,35 @@
     stinky: "PEE-YEW!",
     rub: "RUB!",
   };
-  const NEED = 6;   // sticker diameters of rubbing to finish one (about a second and a half of quick rubbing)
+  const NEED = 5;   // sticker diameters of rubbing to finish one (about a second and a half of quick rubbing)
   const STICK = ["#ff8fb8", "#8fd3ff", "#ffe066", "#a8e6a1", "#d2b3ff", "#ffb36b"];
 
+  // A bedroom wall with drawings, the sniffer standing on the floor, the stickers in a big sticker book (2026-12-28)
+  const ROOM = '<svg class="snf-view" viewBox="0 0 1000 560" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><rect width="1000" height="560" fill="#bfe3ff"/><g fill="#a9d6fa"><circle cx="40" cy="30" r="10"/><circle cx="80" cy="92" r="10"/><circle cx="40" cy="154" r="10"/><circle cx="80" cy="216" r="10"/><circle cx="40" cy="278" r="10"/><circle cx="80" cy="340" r="10"/><circle cx="40" cy="402" r="10"/><circle cx="120" cy="30" r="10"/><circle cx="160" cy="92" r="10"/><circle cx="120" cy="154" r="10"/><circle cx="160" cy="216" r="10"/><circle cx="120" cy="278" r="10"/><circle cx="160" cy="340" r="10"/><circle cx="120" cy="402" r="10"/><circle cx="200" cy="30" r="10"/><circle cx="240" cy="92" r="10"/><circle cx="200" cy="154" r="10"/><circle cx="240" cy="216" r="10"/><circle cx="200" cy="278" r="10"/><circle cx="240" cy="340" r="10"/><circle cx="200" cy="402" r="10"/><circle cx="280" cy="30" r="10"/><circle cx="320" cy="92" r="10"/><circle cx="280" cy="154" r="10"/><circle cx="320" cy="216" r="10"/><circle cx="280" cy="278" r="10"/><circle cx="320" cy="340" r="10"/><circle cx="280" cy="402" r="10"/><circle cx="360" cy="30" r="10"/><circle cx="400" cy="92" r="10"/><circle cx="360" cy="154" r="10"/><circle cx="400" cy="216" r="10"/><circle cx="360" cy="278" r="10"/><circle cx="400" cy="340" r="10"/><circle cx="360" cy="402" r="10"/><circle cx="440" cy="30" r="10"/><circle cx="480" cy="92" r="10"/><circle cx="440" cy="154" r="10"/><circle cx="480" cy="216" r="10"/><circle cx="440" cy="278" r="10"/><circle cx="480" cy="340" r="10"/><circle cx="440" cy="402" r="10"/><circle cx="520" cy="30" r="10"/><circle cx="560" cy="92" r="10"/><circle cx="520" cy="154" r="10"/><circle cx="560" cy="216" r="10"/><circle cx="520" cy="278" r="10"/><circle cx="560" cy="340" r="10"/><circle cx="520" cy="402" r="10"/><circle cx="600" cy="30" r="10"/><circle cx="640" cy="92" r="10"/><circle cx="600" cy="154" r="10"/><circle cx="640" cy="216" r="10"/><circle cx="600" cy="278" r="10"/><circle cx="640" cy="340" r="10"/><circle cx="600" cy="402" r="10"/><circle cx="680" cy="30" r="10"/><circle cx="720" cy="92" r="10"/><circle cx="680" cy="154" r="10"/><circle cx="720" cy="216" r="10"/><circle cx="680" cy="278" r="10"/><circle cx="720" cy="340" r="10"/><circle cx="680" cy="402" r="10"/><circle cx="760" cy="30" r="10"/><circle cx="800" cy="92" r="10"/><circle cx="760" cy="154" r="10"/><circle cx="800" cy="216" r="10"/><circle cx="760" cy="278" r="10"/><circle cx="800" cy="340" r="10"/><circle cx="760" cy="402" r="10"/><circle cx="840" cy="30" r="10"/><circle cx="880" cy="92" r="10"/><circle cx="840" cy="154" r="10"/><circle cx="880" cy="216" r="10"/><circle cx="840" cy="278" r="10"/><circle cx="880" cy="340" r="10"/><circle cx="840" cy="402" r="10"/><circle cx="920" cy="30" r="10"/><circle cx="960" cy="92" r="10"/><circle cx="920" cy="154" r="10"/><circle cx="960" cy="216" r="10"/><circle cx="920" cy="278" r="10"/><circle cx="960" cy="340" r="10"/><circle cx="920" cy="402" r="10"/><circle cx="1000" cy="30" r="10"/><circle cx="1040" cy="92" r="10"/><circle cx="1000" cy="154" r="10"/><circle cx="1040" cy="216" r="10"/><circle cx="1000" cy="278" r="10"/><circle cx="1040" cy="340" r="10"/><circle cx="1000" cy="402" r="10"/></g><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect y="430" width="1000" height="140" fill="#d99b5a"/><path d="M0 462 H1000 M0 506 H1000" stroke="#b97b3c" fill="none"/><rect x="-10" y="418" width="1020" height="16" fill="#fff"/><rect x="40" y="40" width="96" height="116" fill="#fff"/><path d="M88 136 V96" stroke="#3f9d3c" stroke-width="7"/><circle cx="88" cy="70" r="12" fill="#ff8fb8"/><circle cx="74" cy="84" r="12" fill="#ff8fb8"/><circle cx="102" cy="84" r="12" fill="#ff8fb8"/><circle cx="80" cy="100" r="12" fill="#ff8fb8"/><circle cx="96" cy="100" r="12" fill="#ff8fb8"/><circle cx="88" cy="86" r="9" fill="#ffd400"/><path d="M330 50 h120 v90 h-120 Z" fill="#fff"/><path d="M350 120 q14 -50 40 -20 q30 -40 40 20 Z" fill="#a8e6a1"/><circle cx="420" cy="76" r="11" fill="#ffd400"/></g></svg>';
+
   const CSS = `
+  .snf-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+  .snf-pips { display:flex; gap:5px; }
+  .snf-pip { width:28px; height:28px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; box-sizing:border-box; }
+  .snf-pip.on { background:#ffd6e6; } .snf-pip.on::after { content:"🌸"; }
+  .snf-page { position:absolute; background:#fffdf4; border:5px solid #111; border-radius:14px; box-shadow:0 0 0 7px #ff8fb8, 0 0 0 12px #111; pointer-events:none; }
+  .snf-page::before { content:""; position:absolute; inset:8px; border:3px dashed #c9b79a; border-radius:9px; }
+  .snf-foot { bottom:-5%; width:24%; height:11%; background:#ffd84d; border:4px solid #111; border-radius:50%; } .snf-foot.l { left:20%; } .snf-foot.r { right:20%; }
+  .snf-stk.new { animation:snf-new .35s cubic-bezier(.2,1.6,.4,1) both; } @keyframes snf-new { from { scale:.2; opacity:0; } }
   .snf { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
-  .snf-top { flex:none; display:flex; align-items:flex-end; gap:12px; height:var(--az); }
+  .snf-top { flex:none; display:flex; align-items:center; gap:14px; }
   .snf-card { padding:4px 14px; background:#fff; border:5px solid #111; border-radius:16px; box-shadow:0 5px 0 #111; font:inherit; color:#111; font-size:clamp(1.8rem, 8vw, 2.8rem);
-    line-height:1.05; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; gap:6px; white-space:nowrap; margin-bottom:6px; }
+    line-height:1.05; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; gap:6px; white-space:nowrap; }
   .snf-card .spk { font-size:.45em; }
   /* The sniffer (--az): a round yellow monster, googly eyes, and a GIANT pink nose */
-  .snf-mon { position:relative; width:var(--az); height:var(--az); cursor:pointer; }
+  .snf-mon { position:absolute; width:var(--az); height:var(--az); cursor:pointer; }
   .snf-mon > * { position:absolute; box-sizing:border-box; }
   .snf-head { left:6%; right:6%; top:8%; bottom:0; background:#ffd84d; border:4px solid #111; border-radius:50% 50% 44% 44%; }
   .snf-eye { top:18%; width:22%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:2; }
   .snf-eye.l { left:22%; } .snf-eye.r { right:22%; width:18%; top:21%; }
   .snf-eye i { position:absolute; left:28%; top:30%; width:46%; aspect-ratio:1; background:#111; border-radius:50%; animation:snf-roll 1.2s ease-in-out infinite alternate; }
   .snf-nose { left:30%; right:30%; top:40%; height:34%; z-index:3; background:radial-gradient(circle at 34% 30%, #fff 0 10%, transparent 11%), #ff7aa8; border:4px solid #111;
-    border-radius:50% 50% 46% 46%; animation:snf-sniff .5s ease-in-out infinite alternate; transform-origin:50% 20%; transition:background .2s; }
+    border-radius:50% 50% 46% 46%; scale:var(--ns, 1); animation:snf-sniff .5s ease-in-out infinite alternate; transform-origin:50% 20%; transition:background .2s, scale .4s cubic-bezier(.2,1.8,.4,1); }
   .snf-nose::before, .snf-nose::after { content:""; position:absolute; bottom:12%; width:18%; height:22%; background:#5a0f1e; border-radius:50%; }
   .snf-nose::before { left:22%; } .snf-nose::after { right:22%; }
   .snf-mouth { left:40%; right:40%; top:80%; height:9%; background:#5a0f1e; border:3px solid #111; border-radius:0 0 50% 50%; z-index:2; }
@@ -49,8 +61,7 @@
   .snf-mon.yuck .snf-eye i { animation:snf-dizzy .4s linear infinite; }
   /* The sticker sheet */
   .snf-sheet { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:#fffdf4; background-image:linear-gradient(rgba(0,0,0,.04) 1px, transparent 1px); background-size:100% 26px; touch-action:none; }
-  .snf-sheet::before { content:""; position:absolute; inset:10px; border:3px dashed #c9b79a; border-radius:12px; pointer-events:none; }
+    background:#bfe3ff; touch-action:none; }
   .snf-stk { position:absolute; width:var(--sz); height:var(--sz); margin:calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2); border-radius:50%; border:4px solid #111;
     background:radial-gradient(circle, var(--c) 0 58%, #fff 59% 64%, var(--c) 65%); box-shadow:0 5px 0 #111; display:flex; align-items:center; justify-content:center; }
   .snf-stk b { position:relative; z-index:2; padding:1px 6px; background:#fff; border:3px solid #111; border-radius:10px; font-size:calc(var(--sz) * .32); line-height:1.1; white-space:nowrap; color:#111; }
@@ -84,7 +95,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 11000,
+    duration: 20000, // 3 sniffs (from a lovely smell until the new stickers are out doesn't count)
+    hardBonusMs: 3000,
     input: "drag",
     tutorial: true,
 
@@ -94,7 +106,8 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
       const N = speed >= 1.5 ? 6 : 4;
-      const C = ctx.choiceRows(1, N, { lowercase: true });
+      const GOAL = 3, S = ctx.choiceSteps(GOAL, N, { lowercase: true });
+      let C = S[0], hits = 0;
 
       const wrap = document.createElement("div");
       wrap.className = "snf";
@@ -102,18 +115,24 @@
       top.className = "snf-top";
       const mon = document.createElement("div");
       mon.className = "snf-mon";
-      mon.innerHTML = '<div class="snf-head"></div><div class="snf-eye l"><i></i></div><div class="snf-eye r"><i></i></div><div class="snf-mouth"></div><div class="snf-nose"></div>';
+      mon.innerHTML = '<div class="snf-foot l"></div><div class="snf-foot r"></div><div class="snf-head"></div><div class="snf-eye l"><i></i></div><div class="snf-eye r"><i></i></div><div class="snf-mouth"></div><div class="snf-nose"></div>';
       const card = document.createElement("button");
       card.className = "snf-card";
       card.setAttribute("aria-label", TEXT.cardLabel);
       card.innerHTML = '<span class="ct"></span>';
-      card.firstChild.textContent = C.listen ? C.target.text : C.cardText;   // (always shown, sight words too: rubbing is slow)
+      const showCard = () => { card.firstChild.textContent = C.listen ? C.target.text : C.cardText; };
+      showCard();   // (always shown, sight words too: rubbing is slow)
       if (ctx.canSpeak) card.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
-      mon.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
-      top.append(mon, card);
+      mon.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); replay(); });
+      const pips = document.createElement("div");
+      pips.className = "snf-pips"; pips.innerHTML = '<span class="snf-pip"></span>'.repeat(GOAL);
+      top.append(card, pips);
       const sheet = document.createElement("div");
       sheet.className = "snf-sheet";
+      sheet.innerHTML = ROOM + '<div class="snf-page"></div>';
+      const page = sheet.querySelector(".snf-page");
+      sheet.appendChild(mon);
       const nail = document.createElement("div");
       nail.className = "snf-nail"; nail.textContent = "☝️";
       const fx = document.createElement("div");
@@ -124,38 +143,50 @@
       wrap.appendChild(fx);
       fx.style.position = "absolute";
 
-      const stickers = ctx.shuffle(C.rows[0].slice()).map((o, i) => {
+      sheet.appendChild(nail);
+      let stickers = [];
+      function deal() {
+      stickers.forEach((s) => s.el.remove());
+      stickers = ctx.shuffle(C.row.slice()).map((o, i) => {
         const el = document.createElement("div");
-        el.className = "snf-stk";
+        el.className = "snf-stk new";
         el.style.setProperty("--c", STICK[i % STICK.length]);
         el.innerHTML = "<b></b>";
         el.firstChild.textContent = o.text;
-        sheet.appendChild(el);
+        sheet.insertBefore(el, nail);
         return { o, el, p: 0, x: 0, y: 0, done: false };
       });
-      sheet.appendChild(nail);
+      }
+      deal();
 
       let W = 0, H = 0, sz = 100;
       function layout() {
         W = sheet.clientWidth; H = sheet.clientHeight;
-        const cols = N === 6 ? 3 : 2, rows = 2;
-        sz = Math.max(70, Math.min((W - 30) / cols - 26, (H - 30) / rows - 26, 160));
+        // Wide: the sniffer on the left, the sticker book on the right. Tall: the sniffer at the top, the book below.
+        const cols = N === 6 ? 3 : 2, rows = 2, wide = W > H * 1.05;
+        const az = wide ? Math.min(H * 0.8, W * 0.36) : Math.max(80, Math.min(H * 0.32, W * 0.5));
+        wrap.style.setProperty("--az", `${az}px`);
+        const P = wide ? { x: W * 0.05 + az + W * 0.04, y: 22, r: W - 22, b: H - 24 } : { x: 18, y: az + 24, r: W - 18, b: H - 20 };
+        mon.style.left = `${wide ? W * 0.05 : (W - az) / 2}px`; mon.style.top = `${wide ? H * 0.95 - az : 8}px`;
+        page.style.left = `${P.x}px`; page.style.top = `${P.y}px`; page.style.width = `${P.r - P.x}px`; page.style.height = `${P.b - P.y}px`;
+        const pw = P.r - P.x, ph = P.b - P.y;
+        sz = Math.max(60, Math.min((pw - 20) / cols - 24, (ph - 20) / rows - 24, 230));
         sheet.style.setProperty("--sz", `${sz}px`);
         stickers.forEach((s, i) => {
           const c = i % cols, r = Math.floor(i / cols);
-          s.x = W * (c + 0.5) / cols; s.y = H * (r + 0.5) / rows;
+          s.x = P.x + pw * (c + 0.5) / cols; s.y = P.y + ph * (r + 0.5) / rows;
           s.el.style.left = `${s.x}px`; s.el.style.top = `${s.y}px`;
-          s.el.firstChild.style.fontSize = s.o.kind === "word" ? `${Math.min(sz * 0.3, (sz * 0.86) / ([...s.o.text].length * 0.62))}px` : "";
+          s.el.firstChild.style.fontSize = s.o.kind === "word" ? `${Math.min(sz * 0.3, (sz * 0.86) / ([...s.o.text].length * 0.72))}px` : "";
         });
       }
 
       // ---------- Rubbing ----------
-      let done = false, last = null, lastScratch = 0;
+      let done = false, busy = false, last = null, lastScratch = 0;
       const local = (e) => { const r = sheet.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       const stickerAt = (p) => stickers.find((s) => !s.done && Math.hypot(p.x - s.x, p.y - s.y) < sz * 0.62);
       sheet.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        if (done || ctx.ended) return;
+        if (done || busy || ctx.ended) return;
         last = local(e);
         nail.classList.add("on");
         moveNail(last);
@@ -168,18 +199,18 @@
         const d = Math.hypot(p.x - last.x, p.y - last.y);
         last = p;
         moveNail(p);
-        if (done || ctx.ended) return;
+        if (done || busy || ctx.ended) return;
         const s = stickerAt(p);
         if (s && d > 0) rub(s, Math.min(d, sz));
       });
       const up = () => { last = null; nail.classList.remove("on"); stickers.forEach((s) => s.el.classList.remove("rub")); };
       sheet.addEventListener("pointerup", up);
       sheet.addEventListener("pointercancel", up);
-      const hint = window.WordKit.rubTeach(ctx, { stage: sheet, tool: "snf-nail on", inside: "☝️", spot: (x, y) => { const s = !done && stickerAt({ x, y }); return s ? { x: s.x, y: s.y + sz * 0.3, w: sz * 1.05 } : null; } });
+      const hint = window.WordKit.rubTeach(ctx, { stage: sheet, tool: "snf-nail on", inside: "☝️", spot: (x, y) => { const s = !done && stickerAt({ x, y }); return s && !busy ? { x: s.x, y: s.y + sz * 0.3, w: sz * 1.05 } : null; } });
       function moveNail(p) { nail.style.transform = `translate(${p.x - 12}px, ${p.y - 30}px) rotate(${Math.sin(performance.now() / 40) * 10}deg)`; }
 
       function rub(s, d) {
-        s.p = Math.min(1, s.p + d / (sz * NEED));
+        s.p = Math.min(1, s.p + d / (Math.min(sz, 150) * NEED)); // (a big sticker takes no more rubbing)
         s.el.style.setProperty("--p", s.p.toFixed(3));
         stickers.forEach((x) => x.el.classList.toggle("rub", x === s));
         const now = performance.now();
@@ -193,16 +224,18 @@
         s.el.classList.remove("rub");
         const a = at(s), n = nose();
         if (s.o.right) {
-          done = true;
-          ctx.win();
+          pips.children[hits++].classList.add("on");
+          done = hits >= GOAL; busy = true;
+          if (done) ctx.win(); else ctx.pauseTimer(8000); // (held until the new stickers are out)
           up();
+          ctx.later(() => mon.style.setProperty("--ns", 1 + hits * 0.16), 650); // the nose swells with each lovely smell
           mon.classList.add("happy");
           // Flowers drift up to the nose: MMMM!
           ["🌸", "🌷", "🌼", "🌸", "🌺"].forEach((e, k) => {
             const f = document.createElement("div");
             f.className = "snf-pop"; f.textContent = e; f.style.fontSize = `${sz * 0.32}px`;
             f.style.left = `${a.x}px`; f.style.top = `${a.y}px`;
-            fx.appendChild(f);
+            fx.appendChild(f); ctx.later(() => f.remove(), 1600);
             f.animate([{ transform: "translate(-50%, -50%) scale(.3)" }, { transform: `translate(calc(-50% + ${(n.x - a.x) * 0.5 + (k - 2) * 30}px), calc(-50% + ${(n.y - a.y) * 0.5}px)) scale(1)`, offset: 0.5 },
               { transform: `translate(calc(-50% + ${n.x - a.x}px), calc(-50% + ${n.y - a.y}px)) scale(.4)`, opacity: 0 }], { duration: reduceMotion ? 1 : 1100, delay: k * 90, easing: "ease-in-out", fill: "forwards" });
           });
@@ -210,9 +243,19 @@
             [0, 0.15, 0.3].forEach((t) => noise(0.12, "highpass", 2500, 800, 0.2, t));   // sniff sniff sniff
             sweep(300, 600, 0.6, "sine", 0.1, 0.4);   // mmmm
             word(TEXT.mmm, false, n.x, n.y - 20);
-            ctx.confetti(fx, a.x, a.y, { count: 60 });
+            ctx.confetti(fx, a.x, a.y, { count: done ? 70 : 35 });
             ctx.say(C.answer);
           }, reduceMotion ? 10 : 700);
+          if (!done) ctx.later(() => { // new stickers, a new card
+            C = S[hits];
+            showCard();
+            mon.classList.remove("happy");
+            deal(); layout();
+            if (!reduceMotion) card.animate([{ transform: "scale(.4) rotate(-10deg)" }, { transform: "scale(1.2)" }, { transform: "none" }], { duration: 400 });
+            tone(98, 0.08, "square", 0.1); tone(98, 0.08, "square", 0.1, 0.16);
+            ctx.say(C.prompt);
+            busy = false; ctx.pauseTimer(0);
+          }, 2300);
           return;
         }
         // A stinky sticker: a green cloud up to the nose, which shrivels. It only costs time.
@@ -249,29 +292,32 @@
       ctx.onTimeout(() => { done = true; up(); hint.hide(); stickers.forEach((s) => { if (s.o.right) { s.el.classList.add("right"); s.el.style.setProperty("--p", 0.7); } }); ctx.say(C.answer); });
       function onKey(e) {
         const i = parseInt(e.key, 10) - 1;
-        if (i >= 0 && i < stickers.length && !done && !stickers[i].done) { e.preventDefault(); rub(stickers[i], sz * 3); }
+        if (i >= 0 && i < stickers.length && !done && !busy && !stickers[i].done) { e.preventDefault(); rub(stickers[i], sz * 3); }
         else if (e.key === " ") { e.preventDefault(); replay(); }
       }
       document.addEventListener("keydown", onKey);
 
-      wrap.style.setProperty("--az", `${Math.max(80, Math.min(140, ctx.root.clientHeight * 0.22))}px`);
       layout();
       const ro = new ResizeObserver(layout);
       ro.observe(sheet);
       ctx.say(C.prompt);
       ctx.reveal(card);
-      ctx.later(() => { const s = stickers[0]; ctx.hint({ x: W * 0.5 - sz * 0.6, y: sheet.offsetTop + H * 0.5 }, { x: W * 0.5 + sz * 0.6, y: sheet.offsetTop + H * 0.5 }, { small: true }); void s; }, 80);
+      ctx.later(() => { const a = stickers[0], b = stickers[1], x = (a.x + b.x) / 2, y = sheet.offsetTop + (a.y + stickers[stickers.length - 1].y) / 2; ctx.hint({ x: x - sz * 0.5, y }, { x: x + sz * 0.5, y }, { small: true }); }, 80);
 
       // Tutorial: point at the card, then rub the right sticker back and forth until it's done.
-      ctx.tutorial(C.target, async (f) => {
-        const s = stickers.find((x) => x.o.right);
-        const pt = (dx) => () => {
-          const rr = ctx.root.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
-          return { x: sr.left - rr.left + s.x + dx, y: sr.top - rr.top + s.y };
-        };
-        await f.point(card, 800);
-        const a = pt(-sz * 0.35), b = pt(sz * 0.35);
-        for (let k = 0; k < 10 && !done; k++) await f.path([a, b, a, b, a, b], 80);
+      ctx.tutorial(S.map((q) => q.target), async (f) => {
+        for (let n = 0; n < GOAL && !done; n++) {
+          await f.until(() => !busy && hits === n, 5000);
+          const s = stickers.find((x) => x.o.right);
+          const pt = (dx) => () => {
+            const rr = ctx.root.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
+            return { x: sr.left - rr.left + s.x + dx, y: sr.top - rr.top + s.y };
+          };
+          await f.point(card, n ? 500 : 800);
+          const a = pt(-sz * 0.35), b = pt(sz * 0.35);
+          for (let k = 0; k < 10 && !done && hits === n; k++) await f.path([a, b, a, b, a, b], 80);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
+        }
       });
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };
     },

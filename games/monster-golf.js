@@ -3,9 +3,10 @@
 // stands at the tee on the left of a fairway; three holes lie at increasing distance, each with a flag in
 // the power bar's colours (near green, middle yellow, far red) carrying an option. Charge the power bar
 // (press and hold, or tap, tap): short power reaches the near hole, medium the middle, strong the far
-// one. One swing decides. Right: the ball drops in, HOLE IN ONE!, the crowd claps (👏 float up). Wrong:
-// the ball lands in the wrong hole, then a golf ball suddenly falls out of the sky and BONKs the golfer
-// on the head (dizzy stars), and the right flag glows.
+// one. 3 holes win (2026-12-28: it was over after one swing), a new target each. Right: the ball drops in, HOLE IN
+// ONE!, the crowd claps (👏 float up). Wrong: the ball lands in the wrong hole, then a golf ball suddenly falls out
+// of the sky and BONKs the golfer on the head (dizzy stars); the first BONK is allowed (same target, flags mixed
+// up), the second loses and the right flag glows. The clock is held from each swing until the ball is back on the tee.
 (function () {
   const TEXT = {
     name: { en: "Monster Golf" },
@@ -15,11 +16,12 @@
         list.type === "hfw" ? ["👂", "Listen to the word, like \"the\"."] : ["👀", "Look at the card at the top."],
         ["⛳", "Find the flag with the same one. Green is near, yellow is in the middle, red is far."],
         ["💪", "Hold to fill the power bar, then let go to swing! (Or tap, then tap again.)"],
+        ["🔁", "Then the card changes. Get 3 balls in to win!"],
       ],
       tips: [
         "Green power reaches the green flag, yellow the yellow one, red the red one.",
         "Tap the card to hear it again.",
-        "A wrong hole… BONK! A ball lands on the golfer's head.",
+        "A wrong hole… BONK! A ball lands on the golfer's head. Two of those and it's over.",
       ],
     } }),
     instruction: { en: "GET IT IN\nTHE HOLE!" },
@@ -29,14 +31,22 @@
   };
 
   // (flag colours are the power bar's bands: PowerBar.colors, near to far)
+  // The golf course: a clubhouse, trees, a duck pond, a bunker (2026-12-28)
+  const COURSE = '<svg class="mg-view" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="560" fill="#8fd3ff"/><path transform="translate(150 50) scale(0.9)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><path transform="translate(520 30) scale(0.8)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M-10 250 Q220 170 460 222 T1010 206 V320 H-10 Z" fill="#a5db86"/><path d="M250 236 V166 H400 V236 Z" fill="#fff3dc"/><path d="M234 170 L325 112 L416 170 Z" fill="#e8173c"/><rect x="310" y="192" width="30" height="44" fill="#8a5a33"/><rect x="266" y="186" width="28" height="24" fill="#9fe0ff"/><rect x="356" y="186" width="28" height="24" fill="#9fe0ff"/><path d="M325 112 V84 l28 9 l-28 9" fill="#ffd400"/><path d="M-10 236 H1010 V570 H-10 Z" fill="#5fc24a"/><path d="M130 570 Q330 330 700 262 Q960 232 1010 262 V500 Q700 470 560 570 Z" fill="#8be06a" stroke="none"/><g transform="translate(70 266) scale(1.1)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(170 254) scale(0.8)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(500 246) scale(0.75)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(590 250) scale(0.9)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><g transform="translate(940 244) scale(0.7)"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g><ellipse cx="330" cy="330" rx="112" ry="32" fill="#4db4f0"/><path d="M270 326 h44 M340 340 h40" stroke="#dff4ff" fill="none"/><g transform="translate(352 318)"><path d="M-24 0 Q-20 18 6 16 Q26 14 26 -6 Q12 4 2 -2 Q4 -24 -14 -24 Q-30 -22 -24 0 Z" fill="#ffe14d"/><path d="M-28 -12 l-14 4 l14 5 Z" fill="#ff8a1f"/><circle cx="-15" cy="-14" r="5" fill="#fff" stroke-width="2.5"/><circle cx="-16" cy="-14" r="2" fill="#111" stroke="none"/></g><path d="M600 540 Q600 512 650 518 Q700 500 744 520 Q790 520 780 546 Q700 566 600 540 Z" fill="#f5dfa0"/></g></svg>';
+
+  const GOAL = 3, MISSES = 2;
   const CSS = `
+  .mg-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+  .mg-top { flex:none; display:flex; align-items:center; gap:12px; } .mg-pips { display:flex; flex-direction:column; gap:5px; } .mg-pips div { display:flex; gap:5px; }
+  .mg-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; box-sizing:border-box; }
+  .mg-pip.on { background:#7ff08a; } .mg-pip.on::after { content:"⛳"; } .mg-pip.x { background:#444; } .mg-pip.x::after { content:"✕"; color:#fff; font-weight:900; }
+  .mg-card.next { animation:mg-next .45s cubic-bezier(.2,1.8,.4,1); } @keyframes mg-next { 0% { transform:scale(.4) rotate(-10deg); } 60% { transform:scale(1.25) rotate(4deg); } 100% { transform:none; } }
   .mg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; padding-bottom:8px; }
   .mg-card { flex:none; min-width:84px; height:72px; padding:0 18px; border-radius:18px; font:inherit; font-size:2.6rem; line-height:1; background:#fff; color:#111;
     border:5px solid #111; box-shadow:0 6px 0 #111; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; touch-action:manipulation; }
   .mg-card .spk { font-size:1.3rem; opacity:.6; }
   .mg-course { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(180deg, #8fd3ff 0 40%, #5fc24a 40%); touch-action:none; cursor:pointer; }
-  .mg-course::before { content:""; position:absolute; left:-20%; right:-20%; top:52%; height:60%; background:#7fdc5c; border-radius:50% 50% 0 0; }   /* the fairway */
+    background:#5fc24a; touch-action:none; cursor:pointer; }
   .mg-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:8; }
   /* A hole: a dark cup with a flag on a pole. --fs is its size */
   .mg-hole { position:absolute; width:var(--fs); height:calc(var(--fs) * 1.6); transform:translate(-50%, -100%); z-index:2; pointer-events:none; }
@@ -101,7 +111,9 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 10000,
+    duration: 20000, // 3 holes (from each swing until the ball is back on the tee doesn't count)
+    hardBonusMs: 3000,
+    showdownDuration: 28000,
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     bossRival: true, // Boss Battle showdown: the boss putts at its own hole
@@ -112,13 +124,17 @@
       const { tone, sweep, noise } = ctx.sfx;
       // Holes = power bands: 3 at normal speed, 4 from 1.75× (Practice MEDIUM), 5 from 2.5× (HARD).
       const NZ = window.PowerBar.zoneCount(ctx.speed), FLAGS = window.PowerBar.colors(NZ);
-      const C = ctx.choiceRows(1, NZ, { lowercase: true });
-      const row = ctx.shuffle(C.rows[0].slice());
+      const S = ctx.choiceSteps(GOAL, NZ, { lowercase: true });
+      let C = S[0], hits = 0, misses = 0;
 
       const wrap = document.createElement("div");
       wrap.className = "mg";
       const card = document.createElement("button");
       card.className = "mg-card";
+      const top = document.createElement("div"), pips = document.createElement("div");
+      top.className = "mg-top"; pips.className = "mg-pips";
+      pips.innerHTML = `<div>${'<span class="mg-pip"></span>'.repeat(GOAL)}</div><div>${'<span class="mg-pip"></span>'.repeat(MISSES)}</div>`;
+      top.append(card, pips);
       card.setAttribute("aria-label", TEXT.cardLabel);
       card.innerHTML = '<span class="ct"></span>';
       card.firstChild.textContent = C.cardText;
@@ -126,21 +142,23 @@
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const course = document.createElement("div");
       course.className = "mg-course";
+      course.innerHTML = COURSE;
       const fx = document.createElement("div");
       fx.className = "mg-fx";
       course.appendChild(fx);
-      wrap.append(card, course);
+      wrap.append(top, course);
       ctx.root.appendChild(wrap);
 
-      const holes = row.map((opt, i) => {
+      const holes = FLAGS.map((color, i) => {
         const el = document.createElement("div");
         el.className = "mg-hole";
-        el.style.setProperty("--fc", FLAGS[i]);
+        el.style.setProperty("--fc", color);
         el.innerHTML = '<div class="mg-cup"></div><div class="mg-pole"></div><div class="mg-flag"></div>';
-        el.querySelector(".mg-flag").textContent = opt.text;
-        course.appendChild(el);
-        return { el, i, opt, flag: el.querySelector(".mg-flag"), x: 0, y: 0, s: 0 };
+        course.insertBefore(el, course.children[1]); // (nearer flags in front: a far hole must not cover a near word)
+        return { el, i, opt: null, flag: el.querySelector(".mg-flag"), x: 0, y: 0, s: 0 };
       });
+      function deal() { const row = ctx.shuffle(C.row.slice()); holes.forEach((h, i) => { h.opt = row[i]; h.flag.textContent = h.opt.text; }); }
+      deal();
       const golfer = document.createElement("div");
       golfer.className = "mg-golfer";
       golfer.innerHTML = '<div class="mg-gbody"></div><div class="mg-cap"></div><div class="mg-eye l"><i></i></div><div class="mg-eye r"><i></i></div><div class="mg-mouth"></div><div class="mg-club"></div>';
@@ -167,19 +185,20 @@
       let W = 0, H = 0, gz = 100, gx = 0, gy = 0, bs = 18, kicked = false;
       function layout() {
         W = course.clientWidth; H = course.clientHeight;
-        gz = Math.max(80, Math.min(H * 0.34, 140)); bs = Math.max(14, gz * 0.16);
+        gz = Math.max(76, Math.min(H * 0.34, W < 560 ? W * 0.26 : Math.max(140, W * 0.17), 200)); bs = Math.max(14, gz * 0.16);
         course.style.setProperty("--gz", `${gz}px`); course.style.setProperty("--bs", `${bs}px`);
         gx = 70 + gz * 0.45; gy = H - 12;
         golfer.style.transform = `translate(${gx}px, ${gy}px)`;
         // Near to far: further right, higher and smaller (spread wider and a little smaller with 4 or 5 holes).
-        const x0 = NZ > 3 ? 0.48 : 0.45, sMul = NZ === 3 ? 1 : NZ === 4 ? 0.9 : 0.8, rise = NZ > 3 ? 0.46 : 0.3;
+        const x0 = W < 560 ? 0.56 : NZ > 3 ? 0.48 : 0.45, sMul = NZ === 3 ? 1 : NZ === 4 ? 0.9 : 0.8, rise = NZ > 3 ? 0.46 : W < 560 ? 0.48 : 0.3;
         const spots = holes.map((_, i) => { const k = i / (NZ - 1); return { fx: x0 + (0.91 - x0) * k, fy: 0.94 - rise * k, k: (1 - 0.34 * k) * sMul }; });
         holes.forEach((h, i) => {
-          const s = Math.max(70, Math.min(W * 0.24, H * 0.36, 140)) * spots[i].k;
+          const s = Math.max(70, Math.min(W * 0.24, H * 0.36, NZ === 3 ? 200 : NZ === 4 ? 160 : 140)) * spots[i].k;
           h.s = s; h.x = W * spots[i].fx; h.y = H * spots[i].fy;
           h.el.style.setProperty("--fs", `${s}px`);
           h.el.style.left = `${h.x}px`; h.el.style.top = `${h.y}px`;
-          h.flag.style.fontSize = h.opt.kind === "word" ? `${Math.min(s * 0.28, (s * 0.9) / (h.opt.text.length * 0.6))}px` : "";
+          h.flag.style.fontSize = h.opt.kind === "word" ? `${Math.min(s * 0.28, (s * 0.9) / (h.opt.text.length * 0.72))}px` : "";
+          h.x = Math.min(h.x, W - 14 - h.flag.offsetWidth + s * 0.02); h.el.style.left = `${h.x}px`; // (the flag stays on the course)
         });
         if (!kicked) setBall(gx + gz * 0.42, gy - bs * 0.5, 1);
         if (rv) {
@@ -195,7 +214,7 @@
       function setBall(x, y, s) { ball.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`; }
       const cupOf = (h) => ({ x: h.x, y: h.y - h.s * 1.6 * 0.08 });
 
-      let done = false;
+      let done = false, busy = false;
       const bar = ctx.powerBar({
         parent: course, press: course, icon: "⛳", zones: NZ,
         onStart: () => golfer.classList.add("wind"),
@@ -204,13 +223,13 @@
       bar.el.style.left = "8px"; bar.el.style.top = "10px"; bar.el.style.bottom = "10px";
 
       function swing(h) {
-        if (done || ctx.ended) return;
-        done = true; kicked = true;
+        if (done || busy || ctx.ended) return;
+        busy = true; kicked = true;
         bar.lock();
         golfer.classList.remove("wind"); golfer.classList.add("swing");
         noise(0.05, "highpass", 2000, 4000, 0.4); tone(600, 0.05, "square", 0.1); // THWACK
         const right = h.opt.right;
-        ctx.freezeTimer(); // the result is reported when it happens (hole in, or BONK), so the frame doesn't move on before it's seen
+        ctx.pauseTimer(8000); // (until the ball is back on the tee) the result is reported when it happens (hole in, or BONK), so the frame doesn't move on before it's seen
         const from = { x: gx + gz * 0.42, y: gy - bs * 0.5 }, to = cupOf(h), t0 = performance.now(), ms = reduceMotion ? 1 : 750;
         const lift = H * (0.25 + 0.1 * h.i);
         (function fly(now) {
@@ -224,7 +243,9 @@
       }
 
       function holeIn(h) {
-        ctx.win();
+        pips.children[0].children[hits++].classList.add("on");
+        done = hits >= GOAL;
+        if (done) ctx.win();
         ball.style.opacity = "0";
         word(W / 2, H * 0.25, TEXT.hole, false);
         golfer.classList.add("yay");
@@ -239,14 +260,31 @@
           noise(0.05, "bandpass", 2500, 1500, 0.25);
           ctx.later(() => c.remove(), 950);
         }, k * 90);
-        ctx.confetti(fx, h.x, h.y - h.s, { count: 70 });
+        ctx.confetti(fx, h.x, h.y - h.s, { count: done ? 80 : 40 });
         ctx.say(C.answer);
+        if (!done) ctx.later(() => { C = S[hits]; again(true); }, 1700);
+      }
+      // Back on the tee: new flags (and a new card after a hole in one).
+      function again(next) {
+        if (done || ctx.ended) return;
+        fx.querySelectorAll(".mg-word, .mg-star, .mg-ball.drop").forEach((x) => x.remove());
+        golfer.classList.remove("swing", "yay", "bonked");
+        ball.style.opacity = "";
+        deal();
+        kicked = false; layout();
+        if (next) {
+          card.firstChild.textContent = C.cardText;
+          card.classList.remove("next"); void card.offsetWidth; card.classList.add("next");
+          tone(98, 0.08, "square", 0.1); tone(98, 0.08, "square", 0.1, 0.16);
+        }
+        bar.reset(); busy = false; ctx.pauseTimer(0);
+        ctx.say(C.prompt);
       }
 
       function bonk(h) {
         // The ball sits in the wrong hole… then another one falls out of the sky onto the golfer's head.
         const head = { x: gx, y: gy - gz * 0.95 }, drop = document.createElement("div");
-        drop.className = "mg-ball";
+        drop.className = "mg-ball drop";
         fx.appendChild(drop);
         const t0 = performance.now(), ms = reduceMotion ? 1 : 550;
         whistle();
@@ -256,7 +294,9 @@
           if (k < 1) { ctx.raf(fall); return; }
           golfer.classList.remove("swing");
           golfer.classList.add("bonked");
-          ctx.lose();
+          pips.children[1].children[misses++].classList.add("x");
+          done = misses >= MISSES;
+          if (done) ctx.lose();
           tone(180, 0.12, "square", 0.15); noise(0.08, "lowpass", 1200, 300, 0.4); // BONK
           word(head.x + 40, head.y - 20, TEXT.bonk, true);
           [0, 1, 2].forEach((n) => {
@@ -268,7 +308,8 @@
             s.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(calc(-50% + ${Math.cos(a) * 30}px), calc(-50% + ${Math.sin(a) * 14 - 10}px))` }], { duration: 300, fill: "forwards" });
           });
           drop.animate([{ transform: drop.style.transform }, { transform: `translate(${head.x + 60}px, ${head.y + 40}px)`, opacity: 0 }], { duration: 400, fill: "forwards" });
-          ctx.later(() => { holes.forEach((x) => x.el.classList.add(x.opt.right ? "right" : "dim")); ctx.say(C.answer); }, 300);
+          if (done) ctx.later(() => { holes.forEach((x) => x.el.classList.add(x.opt.right ? "right" : "dim")); ctx.say(C.answer); }, 300);
+          else ctx.later(() => again(false), 1500);
         })(t0);
       }
       function whistle() { sweep(1800, 600, 0.5, "sine", 0.06); }   // the falling whistle
@@ -320,15 +361,20 @@
       ctx.later(() => ctx.hint(bar.el.querySelector(".pwb-btn"), null, { scale: 0.7 }), 80);
 
       // Tutorial: point at the card, then the right flag, then charge to its colour and swing.
-      ctx.tutorial(C.target, async (f) => {
-        const btn = bar.el.querySelector(".pwb-btn"), h = holes.find((x) => x.opt.right);
-        await f.point(card, 900);
-        await f.point(h.flag, 700);
-        await f.move(btn, 400);
-        await f.tapNow(btn);
-        await f.until(() => bar.charging && Math.abs(bar.level - bar.zoneCenter(h.i)) < 0.06, 6000);
-        await f.tapNow(btn);
-        await f.until(() => ctx.ended, 2000);
+      ctx.tutorial(S.map((s) => s.target), async (f) => {
+        const btn = bar.el.querySelector(".pwb-btn");
+        for (let n = 0; n < 5 && hits < GOAL && !done; n++) {
+          await f.until(() => !busy && !bar.locked, 5000);
+          const h = holes.find((x) => x.opt.right);
+          await f.point(card, n ? 500 : 900);
+          await f.point(h.flag, 700);
+          await f.move(btn, 400);
+          await f.tapNow(btn);
+          await f.until(() => bar.charging && Math.abs(bar.level - bar.zoneCenter(h.i)) < 0.06, 6000);
+          await f.tapNow(btn);
+          await f.until(() => !busy || done, 4000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
+        }
       });
 
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

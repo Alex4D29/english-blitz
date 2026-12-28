@@ -30,7 +30,11 @@
   };
   const GOAL = 3, MISSES = 3;
 
+  // The pirate ship: a sail and mast behind the perch, rigging, a rail, cannons, a barrel, an island (2026-12-28)
+  const SHIP = '<svg class="pa-view" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="300" fill="#8fd3ff"/><path transform="translate(60 50) scale(0.9)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><path transform="translate(800 36) scale(0.8)" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/><g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="-10" y="230" width="1020" height="90" fill="#3fa9e0"/><path d="M60 270 h50 M170 292 h40 M820 262 h50 M900 290 h46" stroke="#bfe6ff" fill="none"/><path d="M842 232 Q900 180 968 232 Z" fill="#f0d28a"/><path d="M906 206 Q912 176 902 150" stroke="#8a5a33" stroke-width="9" fill="none"/><path d="M902 150 q-34 -18 -46 12 q26 -14 46 -12 q30 -26 50 4 q-26 -10 -50 -4 Z" fill="#3f9d3c"/><rect x="-10" y="312" width="1020" height="260" fill="#c48a4e"/><path d="M80 314 L-220 566" stroke="#8a5a33" stroke-width="3"/><path d="M150 314 L-100 566" stroke="#8a5a33" stroke-width="3"/><path d="M220 314 L20 566" stroke="#8a5a33" stroke-width="3"/><path d="M290 314 L140 566" stroke="#8a5a33" stroke-width="3"/><path d="M360 314 L260 566" stroke="#8a5a33" stroke-width="3"/><path d="M430 314 L380 566" stroke="#8a5a33" stroke-width="3"/><path d="M500 314 L500 566" stroke="#8a5a33" stroke-width="3"/><path d="M570 314 L620 566" stroke="#8a5a33" stroke-width="3"/><path d="M640 314 L740 566" stroke="#8a5a33" stroke-width="3"/><path d="M710 314 L860 566" stroke="#8a5a33" stroke-width="3"/><path d="M780 314 L980 566" stroke="#8a5a33" stroke-width="3"/><path d="M850 314 L1100 566" stroke="#8a5a33" stroke-width="3"/><path d="M920 314 L1220 566" stroke="#8a5a33" stroke-width="3"/><rect x="-10" y="258" width="1020" height="14" fill="#8a5a33"/><rect x="20" y="270" width="12" height="46" fill="#a86d34"/><rect x="82" y="270" width="12" height="46" fill="#a86d34"/><rect x="144" y="270" width="12" height="46" fill="#a86d34"/><rect x="206" y="270" width="12" height="46" fill="#a86d34"/><rect x="268" y="270" width="12" height="46" fill="#a86d34"/><rect x="330" y="270" width="12" height="46" fill="#a86d34"/><rect x="392" y="270" width="12" height="46" fill="#a86d34"/><rect x="454" y="270" width="12" height="46" fill="#a86d34"/><rect x="516" y="270" width="12" height="46" fill="#a86d34"/><rect x="578" y="270" width="12" height="46" fill="#a86d34"/><rect x="640" y="270" width="12" height="46" fill="#a86d34"/><rect x="702" y="270" width="12" height="46" fill="#a86d34"/><rect x="764" y="270" width="12" height="46" fill="#a86d34"/><rect x="826" y="270" width="12" height="46" fill="#a86d34"/><rect x="888" y="270" width="12" height="46" fill="#a86d34"/><rect x="950" y="270" width="12" height="46" fill="#a86d34"/><rect x="-10" y="308" width="1020" height="14" fill="#8a5a33"/><rect x="484" y="-10" width="32" height="340" fill="#a86d34"/><path d="M500 0 L120 262 M500 0 L880 262 M500 60 L190 262 M500 60 L810 262" stroke-width="3" fill="none"/><path d="M262 40 Q500 74 738 40 Q712 150 748 232 Q500 262 252 232 Q288 150 262 40 Z" fill="#fff8e6"/><path d="M274 104 Q500 138 728 104 M276 168 Q500 200 726 168" stroke="#e8173c" stroke-width="20" opacity=".55" fill="none"/><rect x="240" y="26" width="520" height="16" rx="8" fill="#8a5a33"/><g transform="translate(110 404)"><path d="M-46 -30 H38 Q54 -30 54 -13 Q54 4 38 4 H-46 Q-58 -13 -46 -30 Z" fill="#444"/><ellipse cx="52" cy="-13" rx="8" ry="17" fill="#111"/><path d="M-50 26 L-40 0 H22 L32 26 Z" fill="#8a5a33"/><circle cx="-32" cy="28" r="12" fill="#6b4320"/><circle cx="16" cy="28" r="12" fill="#6b4320"/></g><g transform="translate(270 404)"><path d="M-46 -30 H38 Q54 -30 54 -13 Q54 4 38 4 H-46 Q-58 -13 -46 -30 Z" fill="#444"/><ellipse cx="52" cy="-13" rx="8" ry="17" fill="#111"/><path d="M-50 26 L-40 0 H22 L32 26 Z" fill="#8a5a33"/><circle cx="-32" cy="28" r="12" fill="#6b4320"/><circle cx="16" cy="28" r="12" fill="#6b4320"/></g><g transform="translate(890 330)"><path d="M-46 0 Q-60 48 -46 96 H46 Q60 48 46 0 Z" fill="#a86d34"/><path d="M-51 26 H51 M-52 70 H52" stroke-width="9"/><ellipse rx="46" ry="12" fill="#7a4a22"/></g></g></svg>';
+
   const CSS = `
+  .pa-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
   .pa { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:8px; }
   .pa-pips { flex:none; display:flex; gap:14px; align-items:center; min-height:30px; }
   .pa-row { display:flex; gap:5px; }
@@ -39,9 +43,8 @@
   .pa-pip.x.on { background:#444; } .pa-pip.x.on::after { content:"✕"; color:#fff; font-weight:900; }
   /* A ship's deck: a perch at the top, a plate of crackers on a barrel below */
   .pa-deck { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(180deg, #8fd3ff 0 40%, #3fa9e0 40% 48%, #b07a43 48%); }
-  .pa-deck::after { content:""; position:absolute; left:0; right:0; top:48%; bottom:0; background:repeating-linear-gradient(90deg, transparent 0 60px, rgba(0,0,0,.15) 60px 64px); }   /* deck planks */
-  .pa-perch { position:absolute; left:50%; top:var(--perch); width:calc(var(--pz) * 1.3); height:12px; transform:translateX(-50%); background:#6b4a2b; border:4px solid #111; border-radius:6px; z-index:2; }
+    background:#c48a4e; }
+  .pa-perch { position:absolute; left:50%; top:var(--perch); width:calc(var(--pz) * 1.3); height:16px; box-sizing:border-box; transform:translateX(-50%); background:#6b4a2b; border:4px solid #111; border-radius:6px; z-index:2; }
   /* The parrot: --pz is its size. Red and round, green wings, a big curved yellow beak, googly eyes, an eye patch */
   .pa-parrot { position:absolute; left:50%; top:var(--perch); width:var(--pz); height:var(--pz); margin:calc(var(--pz) * -.92) 0 0 calc(var(--pz) * -.5); z-index:3; cursor:pointer; will-change:transform; }
   .pa-in { position:absolute; inset:0; transform-origin:50% 100%; animation:pa-bob .8s ease-in-out infinite alternate; }
@@ -125,7 +128,7 @@
       pips.innerHTML = `<div class="pa-row hits">${'<span class="pa-pip"></span>'.repeat(GOAL)}</div><div class="pa-row">${'<span class="pa-pip x"></span>'.repeat(MISSES)}</div>`;
       const deck = document.createElement("div");
       deck.className = "pa-deck";
-      deck.innerHTML = '<div class="pa-perch"></div>';
+      deck.innerHTML = SHIP + '<div class="pa-perch"></div>';
       const parrot = document.createElement("div");
       parrot.className = "pa-parrot";
       parrot.setAttribute("role", "button");
@@ -145,11 +148,11 @@
       let W = 0, H = 0, pz = 100, kz = 70;
       function layout() {
         W = deck.clientWidth; H = deck.clientHeight;
-        pz = Math.max(80, Math.min(H * 0.42, W * 0.36, 170));
-        kz = Math.max(56, Math.min((W - 60) / N - 12, H * 0.22, 100));
+        pz = Math.max(80, Math.min(H * 0.54, W * 0.5, 340));
+        kz = Math.max(56, Math.min((W - 60) / N - 12, H * 0.22, 140));
         deck.style.setProperty("--pz", `${pz}px`);
         deck.style.setProperty("--kz", `${kz}px`);
-        deck.style.setProperty("--perch", `${Math.max(pz * 0.95, H * 0.42)}px`);
+        deck.style.setProperty("--perch", `${Math.max(pz * 0.95, H * 0.5)}px`);
       }
       // The parrot squawks what it wants: a squawk, then the voice says it (a 🔊 bubble; the target itself when
       // listening games are off).
@@ -174,7 +177,7 @@
           b.setAttribute("aria-label", TEXT.crackerLabel(o.spoken));
           b.innerHTML = '<span class="pa-lbl"></span>';
           b.firstChild.textContent = o.text;
-          if (o.kind === "word") b.firstChild.style.fontSize = `${Math.min(kz * 0.3, (kz * 0.82) / (o.text.length * 0.6))}px`;
+          if (o.kind === "word") b.firstChild.style.fontSize = `${Math.min(kz * 0.3, (kz * 0.82) / (o.text.length * 0.72))}px`;
           b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); pick(b, o); });
           plate.appendChild(b);
           return { b, o };

@@ -36,7 +36,7 @@
     '<circle cx="504" cy="302" r="17" fill="#fff"/><circle cx="542" cy="303" r="14" fill="#fff"/><circle cx="508" cy="304" r="7"/><circle cx="544" cy="305" r="6"/><path d="M500 330 Q522 350 546 330 Q522 326 500 330 Z" fill="#5a0f1e"/><path d="M500 322 q11 -8 22 0 q11 -8 22 0" fill="none" stroke="#6b3f1d" stroke-width="8"/></g></g></svg>';
 
   const CSS = `
-  .bu-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; } .bu-cook { animation:bu-cook 1.1s ease-in-out infinite alternate; }
+  .bu-view { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; } .bu-cook { animation:bu-cook 1.1s steps(4) infinite alternate; }
   .bu-diner.slim .bu-cook { display:none; }
   @keyframes bu-cook { to { transform:translateY(9px); } }
   .bu-counter { position:absolute; left:-6px; right:-6px; bottom:-6px; height:calc(24% + 6px); border:5px solid #111; pointer-events:none;
