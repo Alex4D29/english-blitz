@@ -116,21 +116,21 @@ Some games were made long ago or in a hurry. Play and screenshot every game, old
     - **Looks fine, but over after one answer** Claw Catch, Pachinko, Window Wiper, Ghost Hunt, Puzzle Reveal. Agreed 2026-12-27: leave them at one, they have their own build-up; tap-and-done games get 3
     - **Fine:** Clean the Room, Shuriken Toss, Whack-a-Mole
   - [x] Samurai Slice: the clock ran during the changeovers and was too tight (you, 2026-12-28; now held, and 18 s instead of 12; try it on the iPad)
-  - [x] Batch 2: made 21-24 Nov (34), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). Verdicts, worst first; not picked yet:
+  - [x] Batch 2: made 21-24 Nov (34), looked at 2026-12-28 (one screenshot of each in play at iPad size, and the notes). Verdicts, worst first; the first five are done:
     - **Redraw** (big empty spaces, small characters):
-      - [ ] Doorbell Dash: more than half the screen is plain grey road. A real street (gardens, cars, a cat), bigger houses
-      - [ ] Burger Stack: a big empty blue block under the counter. A burger van or kitchen, a bigger burger and customer
-      - [ ] Bridge Builder: a plain gap and a tiny character. A canyon or river with a crocodile waiting below
+      - [x] (2026-12-28) Doorbell Dash: more than half the screen is plain grey road. A real street (gardens, cars, a cat), bigger houses
+      - [x] (2026-12-28) Burger Stack: a big empty blue block under the counter. A burger van or kitchen, a bigger burger and customer
+      - [x] (2026-12-28) Bridge Builder: a plain gap and a tiny character. A canyon or river with a crocodile waiting below
       - [ ] Cookie Cutter: one cookie on pink stripes, nobody there. A bakery and a silly baker or a hungry cookie monster of our own
       - [ ] Scratch 'n' Sniff: four stickers on blank paper, the funny nose is tiny at the top. Put the big-nosed monster in the scene; 3 sniffs (it's over after one)
       - [ ] Polly's Crackers: a small parrot on a bare deck. Mast, sails, cannons, a bigger parrot
       - [ ] Tug of War: an empty field. A crowd, tents, bunting
       - [ ] Archery: an empty meadow, small targets on the iPad. A castle, trees, bigger targets
     - **More rounds** (over after one answer):
-      - [ ] Penalty Kick: one kick. Best of 3, plus a crowd behind the goal
+      - [x] (2026-12-28) Penalty Kick: one kick. Best of 3, plus a crowd behind the goal
       - [ ] Monster Golf: one swing. 3 holes, plus trees, a pond, a bunker
     - **Small touch-up:**
-      - [ ] Rocket Fix: a loose piece overlaps the picture card (a layout bug); planets, a control tower
+      - [x] (2026-12-28) Rocket Fix: a loose piece overlaps the picture card (a layout bug); planets, a control tower
       - [ ] Maze Run and Shopping Sweep: small on the iPad, with stripes either side. A wide board, like Sack Man's
       - [ ] Shield Breaker: a plain wall, your sword is nearly off the screen. Banners, towers, a sword you can see
       - [ ] Hoop Shot, Baseball Bash: no crowd

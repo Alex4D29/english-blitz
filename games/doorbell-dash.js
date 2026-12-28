@@ -28,7 +28,28 @@
   const WALLS = ["#ff8fa3", "#8fd3ff", "#ffe066", "#a8e6a1", "#d2b3ff"];
   const STARTERS = ["apple", "ball", "cat", "dinosaur", "elephant", "flower"];
 
+  // The street round the houses, drawn to fit it (2026-12-28: it was more than half grey road): trees and hedges between
+  // them, a cat on the pavement, a post box, a road with cars. g = the ground line in front of the doors, k = scale.
+  const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 40 Q-34 38 -28 14 Q-22 -6 4 0 Q14 -30 46 -20 Q66 -40 92 -16 Q124 -18 120 14 Q132 40 100 40 Z" fill="#fff" stroke="none"/>`;
+  const tree = (x, g, s) => `<g transform="translate(${x} ${g}) scale(${s})"><rect x="-8" y="-52" width="16" height="54" fill="#8a5a33"/><circle cx="-20" cy="-74" r="26" fill="#3f9d3c"/><circle cx="20" cy="-74" r="26" fill="#3f9d3c"/><circle cy="-98" r="32" fill="#4fb84a"/></g>`;
+  const car = (x, y, s, c, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})"><path d="M-78 0 V-30 Q-78 -40 -66 -42 L-48 -44 L-28 -74 H34 L56 -44 L72 -40 Q82 -36 82 -24 V0 Z" fill="${c}"/><path d="M-36 -46 L-22 -66 H0 V-46 Z M10 -46 V-66 H28 L42 -46 Z" fill="#cdefff"/><circle cx="66" cy="-26" r="7" fill="#ffe14d"/><circle cx="-44" r="17" fill="#333"/><circle cx="-44" r="6" fill="#ccc"/><circle cx="46" r="17" fill="#333"/><circle cx="46" r="6" fill="#ccc"/></g>`;
+  const cat = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M20 -8 Q44 -10 40 -36" fill="none" stroke-width="12"/><path d="M20 -8 Q44 -10 40 -36" fill="none" stroke="#ff9f43" stroke-width="5"/><ellipse cy="-14" rx="22" ry="16" fill="#ff9f43"/><path d="M-22 -34 L-20 -56 L-7 -46 H7 L20 -56 L22 -34 Q20 -18 0 -18 Q-20 -18 -22 -34 Z" fill="#ff9f43"/><circle cx="-8" cy="-35" r="7" fill="#fff"/><circle cx="9" cy="-35" r="6" fill="#fff"/><circle cx="-7" cy="-34" r="2.8" fill="#111"/><circle cx="9" cy="-34" r="2.4" fill="#111"/></g>`;
+  function scenery(W, H, g, hz, xs) {
+    const k = hz / 150, road = g + hz * 0.2, mid = (road + H) / 2, gaps = [0, ...xs.slice(0, -1).map((x, i) => (x + xs[i + 1]) / 2), W];
+    const room = W / xs.length - hz * 1.16; // the space between two houses
+    let s = cloud(W * 0.04, hz * 0.22, k * 0.7) + cloud(W * 0.62, hz * 0.16, k * 0.6);
+    s += `<path d="M-10 ${g - hz * 0.42} Q${W * 0.25} ${g - hz * 0.95} ${W * 0.5} ${g - hz * 0.5} T${W + 10} ${g - hz * 0.6} V${g + 4} H-10 Z" fill="#9ed67a"/><rect x="-10" y="${g - hz * 0.16}" width="${W + 20}" height="${hz * 0.18}" fill="#6cc04a"/>`;
+    gaps.forEach((x, i) => { if (room > 26 * k) s += i % 2 ? `<path d="M${x - room * 0.45} ${g} v${-hz * 0.2} q${room * 0.1} ${-hz * 0.14} ${room * 0.22} 0 q${room * 0.12} ${-hz * 0.14} ${room * 0.23} 0 q${room * 0.12} ${-hz * 0.14} ${room * 0.23} 0 q${room * 0.12} ${-hz * 0.14} ${room * 0.22} 0 V${g} Z" fill="#3f9d3c"/>` : tree(x, g, Math.min(k * 1.05, room / 74)); });
+    s += `<rect x="-10" y="${g}" width="${W + 20}" height="${hz * 0.14}" fill="#d9d5e0"/><rect x="-10" y="${g + hz * 0.14}" width="${W + 20}" height="${hz * 0.06}" fill="#a9a5b5"/><rect x="-10" y="${road}" width="${W + 20}" height="${H}" fill="#6f7082"/>`;
+    s += `<path d="M0 ${mid} H${W}" stroke="#ffe14d" stroke-width="${Math.max(5, 9 * k)}" stroke-dasharray="${46 * k} ${32 * k}" fill="none"/>`;
+    if (W > 560) s += car(W * 0.13, H - (H - road) * 0.16, k * 0.95, "#ff5a6e") + car(W * 0.86, H - (H - road) * 0.2, k * 0.95, "#4d8dff", true);
+    else s += car(W * 0.24, road + (H - road) * 0.32, k * 1.5, "#ff5a6e") + car(W * 0.78, road + (H - road) * 0.62, k * 1.5, "#4d8dff", true);
+    if (room > 40 * k && gaps.length > 3) s += cat(gaps[1], g + hz * 0.12, k * 0.8);
+    return `<g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+  }
+
   const CSS = `
+  .db-scn { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
   .db { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .db-pips { flex:none; display:flex; gap:14px; min-height:30px; align-items:center; }
   .db-row { display:flex; gap:5px; }
@@ -36,7 +57,7 @@
   .db-pip.on { background:#ffd400; } .db-pip.on::after { content:"📦"; }
   .db-pip.x.on { background:#a86a35; } .db-pip.x.on::after { content:"🐾"; }
   .db-street { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(180deg, #9fe0ff 0 12%, transparent 12%), linear-gradient(180deg, transparent 0 calc(var(--hy) + var(--hz) * 1.25), #b9b9c4 calc(var(--hy) + var(--hz) * 1.25) calc(var(--hy) + var(--hz) * 1.36), #7a7a86 calc(var(--hy) + var(--hz) * 1.36)), #9fe0ff; }
+    background:#9fe0ff; }
   /* A house (--hz wide): a wall, a roof, a window, a door with its sign above */
   .db-house { position:absolute; top:var(--hy); width:var(--hz); height:calc(var(--hz) * 1.25); margin-left:calc(var(--hz) / -2); z-index:1; }
   .db-roof { position:absolute; left:-8%; right:-8%; top:-34%; height:36%; background:#c0392b; border:4px solid #111; clip-path:polygon(50% 0, 100% 100%, 0 100%); }
@@ -85,6 +106,7 @@
   .db-mon.run .db-leg.l { animation:db-run .12s ease-in-out infinite alternate; } .db-mon.run .db-leg.r { animation:db-run .12s ease-in-out infinite alternate-reverse; }
   .db-box { left:22%; right:22%; top:58%; height:32%; z-index:3; display:flex; align-items:center; justify-content:center; font-size:calc(var(--dz) * .36); line-height:1; }
   .db-mon.empty .db-box { visibility:hidden; }
+  .db-mon.at .db-say { visibility:hidden; } /* (at a door: it would cover whoever answers) */
   .db-say { position:absolute; left:84%; top:-6%; padding:2px 8px; background:#fff; border:4px solid #111; border-radius:12px; font-size:calc(var(--dz) * .22); line-height:1.1;
     white-space:nowrap; z-index:5; animation:db-pop .25s cubic-bezier(.2,1.8,.4,1) both; }
   .db-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
@@ -142,7 +164,9 @@
       mon.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const fx = document.createElement("div");
       fx.className = "db-fx";
-      street.append(mon, fx);
+      const scn = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      scn.setAttribute("class", "db-scn"); scn.setAttribute("aria-hidden", "true");
+      street.append(scn, mon, fx);
       wrap.appendChild(street);
       ctx.root.appendChild(wrap);
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".db-pips").children[1].children;
@@ -162,8 +186,8 @@
       let W = 0, H = 0, hz = 100, dz = 90, home = { x: 0, y: 0 }, at = null;
       function layout() {
         W = street.clientWidth; H = street.clientHeight;
-        hz = Math.max(70, Math.min((W - 20) / N - 16, H * 0.4, 150));
-        dz = Math.max(70, Math.min(H * 0.3, W * 0.24, 130));
+        hz = Math.max(70, Math.min((W - 20) / N - 16, H * 0.38, 240));
+        dz = Math.max(70, Math.min(H * 0.3, W * 0.24, 190));
         street.style.setProperty("--hz", `${hz}px`); street.style.setProperty("--dz", `${dz}px`);
         const hy = Math.max(hz * 0.4, H * 0.1);
         street.style.setProperty("--hy", `${hy}px`);
@@ -174,9 +198,12 @@
         });
         home = { x: W / 2 - dz / 2, y: H - dz - 8 };
         if (!at) placeMon(home);
+        scn.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        scn.innerHTML = scenery(W, H, hy + hz * 1.25, hz, houses.map((o) => o.x));
       }
       function placeMon(p) { mon.style.transform = `translate(${p.x}px, ${p.y}px)`; }
-      function doorSpot(o) { return { x: o.x - dz / 2, y: Math.min(H - dz - 8, parseFloat(getComputedStyle(street).getPropertyValue("--hy")) + hz * 1.3 - dz * 0.7) }; }
+      // (to the left of the door, so you can see who answers)
+      function doorSpot(o) { return { x: Math.max(4, o.x - hz * 0.2 - dz * 0.85), y: Math.min(H - dz - 8, parseFloat(getComputedStyle(street).getPropertyValue("--hy")) + hz * 1.3 - dz * 0.7) }; }
 
       // A new parcel: the signs change, and the monster says the address.
       function deal() {
@@ -209,6 +236,7 @@
         // Dash to the door, ring the bell, the door opens.
         mon.classList.add("run");
         at = o;
+        mon.classList.add("at");
         const to = doorSpot(o), from = home;
         mon.animate([{ transform: `translate(${from.x}px, ${from.y}px)` }, { transform: `translate(${to.x}px, ${to.y}px)` }], { duration: reduceMotion ? 1 : 380, easing: "ease-out", fill: "forwards" });
         ctx.later(() => {
@@ -222,7 +250,7 @@
         const p = at ? doorSpot(at) : home;
         mon.classList.add("run");
         mon.animate([{ transform: `translate(${p.x}px, ${p.y}px)` }, { transform: `translate(${home.x}px, ${home.y}px)` }], { duration: reduceMotion ? 1 : 420, easing: "ease-in-out", fill: "forwards" });
-        ctx.later(() => { mon.classList.remove("run"); at = null; }, 430);
+        ctx.later(() => { mon.classList.remove("run", "at"); at = null; }, 430);
       }
       // The right door: a happy letter monster pops out and takes the parcel.
       function deliver(o) {

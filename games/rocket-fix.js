@@ -28,7 +28,18 @@
   const GOAL = 3, MISSES = 2, BEAT_MS = 900;
   const COLORS = ["#e8173c", "#ffffff", "#2f8fe0", "#ffd400", "#4dd36b", "#b04dff"];
 
+  // Out of the way behind it all: a ringed planet, a comet, a moon base with someone at the window (2026-12-28)
+  const SPACE = '<svg class="rk-view" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g stroke="#111" stroke-width="4" stroke-linejoin="round">' +
+    '<g class="rk-far"><circle cx="150" cy="120" r="46" fill="#ff9f6b"/><path d="M112 104 Q150 122 190 100 M108 132 Q150 152 192 134" fill="none" stroke="#e0733c" stroke-width="7"/><ellipse cx="150" cy="122" rx="82" ry="17" fill="none" stroke="#111" stroke-width="13" transform="rotate(-14 150 122)"/><ellipse cx="150" cy="122" rx="82" ry="17" fill="none" stroke="#ffe08a" stroke-width="6" transform="rotate(-14 150 122)"/>' +
+    '<circle cx="430" cy="70" r="24" fill="#7fe0c4"/><circle cx="422" cy="64" r="5" fill="#4fb89a" stroke="none"/><circle cx="438" cy="80" r="4" fill="#4fb89a" stroke="none"/></g>' +
+    '<path d="M-10 480 Q160 440 330 474 T680 468 T1010 474 V570 H-10 Z" fill="#8d86b8"/><path d="M-10 520 Q240 492 520 514 T1010 508 V570 H-10 Z" fill="#a9a2d0"/>' +
+    '<ellipse cx="500" cy="540" rx="42" ry="10" fill="#8d86b8"/><ellipse cx="250" cy="548" rx="30" ry="7" fill="#8d86b8"/><ellipse cx="930" cy="536" rx="34" ry="8" fill="#8d86b8"/>' +
+    '<path d="M56 506 V400 H92 V506 Z" fill="#dfe6f0"/><path d="M36 402 L48 352 H100 L112 402 Z" fill="#9fe3ff"/><path d="M42 352 H106 L98 338 H50 Z" fill="#e8173c"/><path d="M74 338 V308" fill="none"/><circle cx="74" cy="304" r="7" fill="#ffd400"/>' +
+    '<ellipse cx="74" cy="390" rx="19" ry="16" fill="#5fd932"/><circle cx="67" cy="378" r="8" fill="#fff"/><circle cx="83" cy="379" r="7" fill="#fff"/><circle cx="69" cy="379" r="3"/><circle cx="84" cy="380" r="2.6"/>' +
+    '<path d="M112 508 V474 Q112 450 146 450 Q180 450 180 474 V508 Z" fill="#dfe6f0"/><path d="M134 508 V484 H158 V508 Z" fill="#5b6b86"/></g></svg>';
+
   const CSS = `
+  .rk-view { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } .rk-sky.boss .rk-far { display:none; }
   .rk { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .rk-top { flex:none; display:flex; gap:10px; }
   .rk-pips { display:flex; gap:4px; }
@@ -38,8 +49,8 @@
     background:radial-gradient(circle at 20% 20%, #fff 0 1px, transparent 2px) 0 0 / 60px 50px, radial-gradient(circle at 70% 60%, #fff 0 1.5px, transparent 2.5px) 0 0 / 90px 70px,
       linear-gradient(#1b1f4d, #3b3f8f 70%, #6b5fb0); }
   .rk-pad { position:absolute; left:34%; bottom:0; width:calc(var(--sw) * 1.8); height:6%; transform:translateX(-50%); background:#666; border:4px solid #111; border-bottom:0; border-radius:8px 8px 0 0; }
-  .rk-moon { position:absolute; right:8%; top:6%; font-size:2.4rem; }
-  .rk-pic { position:absolute; right:8%; top:30%; padding:6px 12px; background:#fff; border:4px solid #111; border-radius:18px; font-size:calc(var(--sh) * 1.1); line-height:1; z-index:2; }
+  .rk-moon { position:absolute; left:2%; top:2%; font-size:2.4rem; }
+  .rk-pic { position:absolute; right:12%; top:7%; padding:6px 12px; background:#fff; border:4px solid #111; border-radius:18px; font-size:calc(var(--sh) * 1.1); line-height:1; z-index:2; }
   .rk-rocket { position:absolute; left:34%; bottom:6%; width:var(--sw); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; z-index:3; }
   .rk-sec { position:relative; width:100%; height:var(--sh); margin-top:-4px; display:flex; align-items:center; justify-content:center; border:4px solid #111; background:var(--c);
     font-size:calc(var(--sh) * .6); font-weight:900; color:#111; line-height:1; }
@@ -129,7 +140,7 @@
       const wrap = document.createElement("div");
       wrap.className = "rk";
       wrap.innerHTML = `<div class="rk-top"><div class="rk-pips hits">${'<span class="rk-pip"></span>'.repeat(GOAL)}</div><div class="rk-pips miss">${'<span class="rk-pip"></span>'.repeat(MISSES)}</div></div>` +
-        '<div class="rk-sky"><div class="rk-moon">🌙</div><div class="rk-pic"></div><div class="rk-pad"></div><div class="rk-rocket"></div><div class="rk-fx"></div></div>';
+        '<div class="rk-sky">' + SPACE + '<div class="rk-moon">🌙</div><div class="rk-pic"></div><div class="rk-pad"></div><div class="rk-rocket"></div><div class="rk-fx"></div></div>';
       ctx.root.appendChild(wrap);
       const sky = wrap.querySelector(".rk-sky"), rocket = wrap.querySelector(".rk-rocket"), pic = wrap.querySelector(".rk-pic"), fx = wrap.querySelector(".rk-fx");
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
@@ -186,8 +197,8 @@
       function layout() {
         W = sky.clientWidth; H = sky.clientHeight;
         const n = st.cells.length;
-        sh = Math.max(30, Math.min((H * 0.72) / (n + 0.6), 70));
-        sw = Math.min(sh * 1.7, W * 0.26);
+        sh = Math.max(30, Math.min((H * 0.72) / (n + 0.6), 100));
+        sw = Math.min(sh * 1.7, W * 0.22);
         sky.style.setProperty("--sh", `${sh}px`); sky.style.setProperty("--sw", `${sw}px`);
         if (alien) { bu = Math.max(70, Math.min(W * 0.26, H * 0.34, 190)); sky.style.setProperty("--bu", `${bu}px`); }
         placeSpares();
@@ -239,9 +250,11 @@
         if (st.prompt) ctx.say(st.prompt); else if (si === 0) ctx.say(TEXT.missing);
       }
       function placeSpares() {
-        // In a column on the right-hand side, under the picture.
+        // On the right-hand side, always under the picture card (it used to cover part of it).
+        const top = alien ? H * 0.46 : Math.max(H * 0.42, pic.offsetTop + pic.offsetHeight + 16);
+        const gap = Math.min(sh * 1.25, Math.max(sh * 0.95, (H - 8 - top - sh * 0.95) / Math.max(1, Math.ceil(spares.length / 2) - 1)));
         spares.forEach((s, k) => {
-          const x = W * 0.62 + (k % 2) * sw * 1.05, y = H * 0.46 + Math.floor(k / 2) * sh * 1.25;
+          const x = Math.min(W * 0.62, W - sw * 2) + (k % 2) * sw * 1.05, y = top + Math.floor(k / 2) * gap;
           s.el.style.left = `${Math.min(x, W - sw)}px`; s.el.style.top = `${Math.min(y, H - sh * 1.1)}px`;
         });
       }

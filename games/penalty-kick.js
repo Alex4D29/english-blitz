@@ -5,7 +5,9 @@
 // googly-eyed monster) waits by the ⚽. Tap a corner (or flick the ball towards one) to shoot. Right:
 // the keeper dives the wrong way, the ball bulges the net, GOAL!, your player jumps for joy. Wrong: the
 // keeper dives and catches it, then gloats (HA HA!, tongue out, a little dance) while your player cries;
-// the right corner glows. One kick decides the round. Faster speeds: the keeper sways faster and wider.
+// the right corner glows. 3 goals win, each with a new target (2026-12-28: it was over after one kick); the first
+// save costs a 🧤 (kick again, that corner is out), the second loses. The clock is held from each kick until the
+// ball is back on the spot. Faster speeds: the keeper sways faster and wider.
 (function () {
   const TEXT = {
     name: { en: "Penalty Kick" },
@@ -17,12 +19,12 @@
         steps: [
           ["👂", list.type === "phonics" ? "Listen to the letter, like \"B\"." : list.type === "letter" ? "Listen to the letter, like \"B for ball\"." : "Listen to the word, like \"cat\"."],
           ["🥅", `Find the corner of the goal with ${what}.`],
-          ["⚽\u2060", "Tap it to kick the ball there. GOAL!"],
+          ["⚽\u2060", "Tap it to kick the ball there. GOAL! Score 3 to win."],
         ],
         tips: [
           "Tap the monster or its 🔊 bubble to hear it again.",
           "You can also flick the ball towards a corner.",
-          "A wrong corner: the keeper catches it and laughs. Then the right corner glows.",
+          "A wrong corner: the keeper catches it and laughs. Two saves and it's over.",
         ],
       } };
     },
@@ -36,7 +38,35 @@
     answer: (spoken, word) => (word ? `${spoken} for ${word}` : spoken),
   };
 
+  const GOALS = 3, SAVES = 2;
+  // The stand behind the goal: rows of googly-eyed fans down to the advertising boards at y = b
+  const FANS = ["#ff8a1f", "#5fd932", "#ff5a9e", "#4d8dff", "#ffd400", "#b04dff", "#2ec4b6", "#ff5a6e"];
+  function crowd(W, b) {
+    const d = Math.max(34, Math.min(W / 16, 62)), ad = d * 0.55, top = b - ad, rows = Math.ceil(top / (d * 0.72)) + 1;
+    let s = "";
+    for (let j = rows - 1; j >= 0; j--) {
+      const y = top - j * d * 0.72;
+      s += `<rect x="-10" y="${(y - d * 0.1).toFixed(0)}" width="${W + 20}" height="${(d * 0.9).toFixed(0)}" fill="${j % 2 ? "#4a5170" : "#565e80"}" stroke="none"/>`;
+      for (let i = -1, x = (j % 2 ? 0 : d * 0.5); x < W + d; x += d, i++) {
+        const c = FANS[(i * 3 + j * 5 + 40) % FANS.length], e = d * 0.13, u = (i * 7 + j * 3) % 5;
+        s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})">${u === 0 ? `<path d="M${-d * 0.3} ${-d * 0.2} L${-d * 0.42} ${-d * 0.52} M${d * 0.3} ${-d * 0.2} L${d * 0.42} ${-d * 0.52}" stroke-width="${d * 0.12}"/>` : ""}` +
+          `<ellipse rx="${d * 0.36}" ry="${d * 0.44}" fill="${c}"/>${u === 2 ? `<path d="M${-d * 0.3} ${-d * 0.22} Q0 ${-d * 0.7} ${d * 0.3} ${-d * 0.22} Z" fill="#e8173c"/>` : ""}` +
+          `<circle cx="${-e}" cy="${-d * 0.12}" r="${e}" fill="#fff"/><circle cx="${e}" cy="${-d * 0.12}" r="${e * 0.85}" fill="#fff"/><circle cx="${-e * 0.8}" cy="${-d * 0.1}" r="${e * 0.42}" fill="#111" stroke="none"/><circle cx="${e}" cy="${-d * 0.1}" r="${e * 0.36}" fill="#111" stroke="none"/></g>`;
+      }
+    }
+    const n = Math.max(2, Math.round(W / 260)), w = W / n;
+    return `<g stroke="#111" stroke-width="2.5" stroke-linejoin="round"><g class="pen-fans">${s}</g><rect x="-10" y="-10" width="${W + 20}" height="${top + 10}" fill="rgba(30,34,80,.28)" stroke="none"/>` +
+      [...Array(n)].map((_, i) => `<rect x="${i * w}" y="${top}" width="${w}" height="${ad}" fill="${["#e8173c", "#1e6bff", "#ffd400"][i % 3]}" stroke-width="4"/><path d="M${i * w + w * 0.2} ${top + ad * 0.5} h${w * 0.6}" stroke="${i % 3 === 2 ? "#111" : "#fff"}" stroke-width="${ad * 0.24}" stroke-dasharray="${w * 0.09} ${w * 0.05}"/>`).join("") + "</g>";
+  }
+
   const CSS = `
+  .pen-bar { flex:none; display:flex; align-items:center; gap:18px; }
+  .pen-pips { display:flex; flex-direction:column; gap:4px; } .pen-pips div { display:flex; gap:4px; }
+  .pen-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; box-sizing:border-box; }
+  .pen-pip.on { background:#7ff08a; } .pen-pip.on::after { content:"⚽"; } .pen-pip.x { background:#ff8fa3; } .pen-pip.x::after { content:"🧤"; }
+  .pen-crowd { position:absolute; left:0; top:0; width:100%; pointer-events:none; } .pen-crowd.yay .pen-fans { animation:pen-fans .22s ease-in-out 6 alternate; }
+  @keyframes pen-fans { to { transform:translateY(-9px); } }
+  .pen-corner.out { opacity:.3; box-shadow:none; }
   .pen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:8px; }
   /* The announcer: a green monster with a megaphone and a 🔊 bubble */
   .pen-top { flex:none; display:flex; align-items:center; gap:10px; padding:0; border:0; background:none; font:inherit; cursor:pointer; touch-action:manipulation; }
@@ -56,7 +86,7 @@
     background:repeating-linear-gradient(180deg, #4cbf3a 0 34px, #43b032 34px 68px); touch-action:none; }
   .pen-fx { position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:9; }
   .pen-goal { position:absolute; border:9px solid #fff; border-bottom:0; border-radius:6px 6px 0 0; box-shadow:0 0 0 3px #111, inset 0 0 0 3px #111;
-    background:rgba(255,255,255,.12); background-image:repeating-linear-gradient(45deg, transparent 0 12px, rgba(255,255,255,.55) 12px 14px),
+    background-color:rgba(24,74,50,.9); background-image:repeating-linear-gradient(45deg, transparent 0 12px, rgba(255,255,255,.55) 12px 14px),
     repeating-linear-gradient(-45deg, transparent 0 12px, rgba(255,255,255,.55) 12px 14px); }
   .pen-goal.bulge { animation:pen-bulge .35s ease-out; }
   .pen-line { position:absolute; left:0; right:0; height:4px; background:rgba(255,255,255,.8); }
@@ -138,7 +168,7 @@
   @keyframes pen-pop { from { transform:translate(-50%, -50%) rotate(-8deg) scale(.2); } }
   @keyframes pen-impact { 50% { transform:translate(-50%, -50%) scale(1.1); opacity:1; } to { transform:translate(-50%, -50%) scale(1.3); opacity:0; } }
   @media (prefers-reduced-motion: reduce) {
-    .pen-aeye i, .pen-keye i, .pen-peye i, .pen-amouth, .pen-goal.bulge, .pen-corner.right, .pen-keeper.gloat, .pen-player.yay, .pen-word { animation:none !important; }
+    .pen-crowd.yay .pen-fans, .pen-aeye i, .pen-keye i, .pen-peye i, .pen-amouth, .pen-goal.bulge, .pen-corner.right, .pen-keeper.gloat, .pen-player.yay, .pen-word { animation:none !important; }
   }`;
 
   function injectCss() {
@@ -156,7 +186,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 8000,
+    duration: 18000, // 3 goals (from each kick until the ball is back on the spot doesn't count)
+    hardBonusMs: 3000,
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     listening: true, // the target is only ever spoken: left out when listening games are off (Settings)
@@ -171,31 +202,32 @@
       const letterName = (it) => it.say || it.text.toUpperCase();
       const walrus = !!(window.Boss && window.Boss.fighting(ctx) === "walrus");
 
-      // ---------- Content: four options, one per corner ----------
-      let prompt, answer, opts, answerItem;
-      if (type === "phonics") {
-        const letter = ctx.items.find((it) => ctx.phonics.pics(it).length) || ctx.items[0];
-        answerItem = letter;
-        const set = ctx.phonics.set(letter, 1, 3);
-        const right = set.right[0];
-        prompt = letterName(letter);
-        answer = TEXT.answer(letterName(letter), right.word);
-        opts = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right, spoken: p.word }));
-      } else if (type === "letter") {
-        const target = ctx.items[0];
-        answerItem = target;
-        prompt = answer = TEXT.answer(letterName(target), target.word);
-        opts = ctx.pickOptions(target, 4).map((o) => ({ text: o.text.toUpperCase(), kind: "letter", right: o === target, spoken: letterName(o) }));
-      } else {
-        const ok = (it) => it.text.length <= 6;
-        const target = ctx.items.find(ok) || ctx.items[0];
-        answerItem = target;
-        prompt = answer = target.say || target.text;
-        opts = ctx.pickOptions(target, 6).filter((o) => o === target || ok(o)).slice(0, 4)
-          .map((o) => ({ text: o.text, kind: "word", right: o === target, spoken: o.say || o.text }));
-        if (!opts.some((o) => o.right)) opts[0] = { text: target.text, kind: "word", right: true, spoken: prompt };
+      // ---------- Content: four options, one per corner; a new target each round, all made now (Versus) ----------
+      function makeRound(target) {
+        let prompt, answer, opts;
+        if (type === "phonics") {
+          const letter = ctx.phonics.pics(target).length ? target : ctx.items.find((it) => ctx.phonics.pics(it).length) || target;
+          target = letter;
+          const set = ctx.phonics.set(letter, 1, 3);
+          const right = set.right[0];
+          prompt = letterName(letter);
+          answer = TEXT.answer(letterName(letter), right.word);
+          opts = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right, spoken: p.word }));
+        } else if (type === "letter") {
+          prompt = answer = TEXT.answer(letterName(target), target.word);
+          opts = ctx.pickOptions(target, 4).map((o) => ({ text: o.text.toUpperCase(), kind: "letter", right: o === target, spoken: letterName(o) }));
+        } else {
+          const ok = (it) => it.text.length <= 6;
+          if (!ok(target)) target = ctx.items.find(ok) || target;
+          prompt = answer = target.say || target.text;
+          opts = ctx.pickOptions(target, 6).filter((o) => o === target || ok(o)).slice(0, 4)
+            .map((o) => ({ text: o.text, kind: "word", right: o === target, spoken: o.say || o.text }));
+          if (!opts.some((o) => o.right)) opts[0] = { text: target.text, kind: "word", right: true, spoken: prompt };
+        }
+        return { target, prompt, answer, opts: ctx.shuffle(opts) };
       }
-      opts = ctx.shuffle(opts);
+      const rounds = ctx.choiceSteps(GOALS, 2).map((s) => makeRound(s.target));
+      let goals = 0, saves = 0, { prompt, answer, opts } = rounds[0];
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
@@ -208,7 +240,7 @@
       top.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       const pitch = document.createElement("div");
       pitch.className = "pen-pitch";
-      pitch.innerHTML = '<div class="pen-line"></div><div class="pen-goal"></div><div class="pen-spot"></div><div class="pen-fx"></div>';
+      pitch.innerHTML = '<svg class="pen-crowd" aria-hidden="true"></svg><div class="pen-line"></div><div class="pen-goal"></div><div class="pen-spot"></div><div class="pen-fx"></div>';
       const goalEl = pitch.querySelector(".pen-goal"), line = pitch.querySelector(".pen-line"), spot = pitch.querySelector(".pen-spot"), fx = pitch.querySelector(".pen-fx");
       const keeper = document.createElement("div");
       keeper.className = "pen-keeper";
@@ -231,31 +263,53 @@
       ball.className = "pen-ball";
       ball.textContent = "⚽\u2060";
       pitch.append(keeper, player, ball);
-      wrap.append(top, pitch);
+      const bar = document.createElement("div");
+      bar.className = "pen-bar";
+      const pips = document.createElement("div");
+      pips.className = "pen-pips";
+      pips.innerHTML = `<div>${'<span class="pen-pip"></span>'.repeat(GOALS)}</div><div>${'<span class="pen-pip"></span>'.repeat(SAVES)}</div>`;
+      const goalPips = pips.children[0].children, savePips = pips.children[1].children;
+      bar.append(top, pips);
+      const stand = pitch.querySelector(".pen-crowd");
+      wrap.append(bar, pitch);
       ctx.root.appendChild(wrap);
 
       const corners = opts.map((o, i) => {
         const b = document.createElement("button");
-        b.className = "pen-corner" + (o.kind === "pic" ? " pic" : "");
-        b.textContent = o.text;
-        b.setAttribute("aria-label", TEXT.cornerLabel(o.spoken));
         b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); kick(c); });
         b.addEventListener("click", (e) => { if (e.detail === 0) kick(c); });
         pitch.appendChild(b);
-        const c = { el: b, o, i, x: 0, y: 0 }; // i: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
+        const c = { el: b, o, i, x: 0, y: 0, out: false }; // i: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
         return c;
       });
+
+      function sign() { // the round's options go on the corners
+        corners.forEach((c, i) => {
+          c.o = opts[i]; c.out = false;
+          c.el.className = "pen-corner" + (c.o.kind === "pic" ? " pic" : "");
+          c.el.style.fontSize = "";
+          c.el.textContent = c.o.text;
+          c.el.setAttribute("aria-label", TEXT.cornerLabel(c.o.spoken));
+        });
+      }
+      sign();
 
       // ---------- Layout ----------
       let W = 0, H = 0, gx = 0, gy = 0, gw = 0, gh = 0, cs = 60, kz = 80, pz = 70, bz = 44, spotX = 0, spotY = 0;
       function layout() {
         W = pitch.clientWidth; H = pitch.clientHeight;
-        gw = Math.min(W * 0.92, 520); gh = Math.min(gw * 0.5, H * 0.5);
+        gw = Math.min(W * 0.92, H, 760); gh = Math.min(gw * 0.5, H * 0.5);
         gx = (W - gw) / 2; gy = Math.max(10, H * 0.05);
         Object.assign(goalEl.style, { left: `${gx}px`, top: `${gy}px`, width: `${gw}px`, height: `${gh}px` });
         line.style.top = `${gy + gh}px`;
-        cs = Math.max(48, Math.min(gw * 0.2, gh * 0.4, 90));
-        kz = Math.min(gh * 0.8, 130); pz = Math.max(60, Math.min(H * 0.24, 110)); bz = Math.max(48, Math.min(H * 0.15, 80));
+        if (stand.dataset.k !== `${W}x${H}`) {
+          stand.dataset.k = `${W}x${H}`;
+          stand.setAttribute("viewBox", `0 0 ${W} ${gy + gh}`);
+          stand.style.height = `${gy + gh}px`;
+          stand.innerHTML = crowd(W, gy + gh);
+        }
+        cs = Math.max(48, Math.min(gw * 0.2, gh * 0.4, 110));
+        kz = Math.min(gh * 0.8, 155); pz = Math.max(60, Math.min(H * 0.24, 145)); bz = Math.max(48, Math.min(H * 0.15, 92));
         pitch.style.setProperty("--cs", `${cs}px`);
         pitch.style.setProperty("--kz", `${kz}px`);
         pitch.style.setProperty("--pz", `${pz}px`);
@@ -293,11 +347,13 @@
       // ---------- The kick ----------
       let done = false, kicked = false;
       function kick(c) {
-        if (done || kicked || ctx.ended) return;
+        if (done || kicked || ctx.ended || c.out) return;
         kicked = true;
-        done = true;
         const right = c.o.right;
-        if (right) ctx.win(); else ctx.lose();
+        if (right) goalPips[goals++].classList.add("on"); else savePips[saves++].classList.add("x");
+        done = goals >= GOALS || saves >= SAVES;
+        if (!done) ctx.pauseTimer(8000); // (held until the ball is back on the spot)
+        else if (right) ctx.win(); else ctx.lose();
         corners.forEach((x) => { x.el.disabled = true; });
         c.el.classList.add("hit");
         player.classList.add("kick");
@@ -332,8 +388,29 @@
         say(TEXT.goal, W / 2, gy + gh * 0.5, false);
         noise(0.9, "bandpass", 1200, 800, 0.35); // the crowd roars
         [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, "square", 0.07, 0.1 + i * 0.08));
-        ctx.confetti(fx, c.x, c.y, { count: 90 });
+        ctx.confetti(fx, c.x, c.y, { count: done ? 90 : 45 });
+        stand.classList.remove("yay"); void stand.getBoundingClientRect(); stand.classList.add("yay");
         ctx.say(answer);
+        if (!done) ctx.later(() => { ({ prompt, answer, opts } = rounds[goals]); sign(); again(); }, 1500);
+      }
+      // The ball goes back on the spot and everyone's ready for the next kick.
+      function again() {
+        if (done || ctx.ended) return;
+        fx.querySelectorAll(".pen-word").forEach((w) => w.remove());
+        goalEl.classList.remove("bulge");
+        keeper.classList.remove("flop", "holding", "gloat");
+        keeper.style.transition = "";
+        walMood(null);
+        player.classList.remove("kick", "yay", "cry");
+        dive = null;
+        ball.style.visibility = "";
+        if (!reduceMotion) ball.animate([{ opacity: 0, translate: "0 -30px" }, { opacity: 1, translate: "0 0" }], { duration: 220, easing: "ease-out" });
+        corners.forEach((x) => { x.el.disabled = x.out; x.el.classList.remove("hit"); x.el.classList.toggle("out", x.out); });
+        kicked = false;
+        layout();
+        if (!running) { running = true; ctx.raf(frame); }
+        ctx.pauseTimer(0);
+        ctx.say(prompt);
       }
 
       function saved(c, at) {
@@ -363,7 +440,8 @@
           sweep(400, 200, 0.6, "triangle", 0.1, 0.2); // waah
           tears();
         }, reduceMotion ? 10 : 420);
-        ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 20 : 800);
+        if (done) ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 20 : 800);
+        else { c.out = true; ctx.later(again, 1700); } // the same target again, without that corner
       }
       function tears() {
         const r = player.getBoundingClientRect(), p = pitch.getBoundingClientRect();
@@ -385,12 +463,12 @@
         fx.appendChild(w);
       }
       function showRight() { corners.forEach((c) => c.el.classList.add(c.o.right ? "right" : "dim")); }
-      function replay() { if (!done) ctx.say(prompt); }
+      function replay() { if (!done && !kicked) ctx.say(prompt); }
 
       // ---------- Flick the ball towards a corner ----------
       let flick = null;
       pitch.addEventListener("pointerdown", (e) => {
-        if (done) return;
+        if (done || kicked) return;
         e.preventDefault();
         flick = { id: e.pointerId, x: e.clientX, y: e.clientY };
       });
@@ -401,7 +479,7 @@
         if (dy > -30 || Math.abs(dy) < Math.abs(dx) * 0.4) return; // not an upward flick
         // Follow the flick line up to each corner's height, and take the nearest corner there.
         const p = pitch.getBoundingClientRect(), sx = f0.x - p.left, sy = f0.y - p.top;
-        const best = corners.slice().sort((a, b) => {
+        const best = corners.filter((c) => !c.out).sort((a, b) => {
           const at = (c) => Math.abs(sx + (dx / -dy) * (sy - c.y) - c.x) + (Math.hypot(dx, dy) > H * 0.35 ? (c.i < 2 ? 0 : 20) : (c.i < 2 ? 20 : 0));
           return at(a) - at(b);
         })[0];
@@ -417,10 +495,12 @@
       }
       document.addEventListener("keydown", onKey);
 
+      let running = true;
       function frame(now) {
-        if (keeper.classList.contains("gloat")) return; // standing still to gloat
+        running = false;
+        if (keeper.classList.contains("gloat")) return; // standing still to gloat (again() starts it off once more)
         placeKeeper(now);
-        if (!ctx.ended || dive) ctx.raf(frame);
+        if (!ctx.ended || dive) { running = true; ctx.raf(frame); }
       }
       layout();
       placeKeeper(performance.now());
@@ -431,12 +511,16 @@
       ctx.say(prompt);
 
       // Tutorial: point at the announcer (listen!), then at the right corner, and kick it there.
-      ctx.tutorial(answerItem, async (f) => {
-        const c = corners.find((x) => x.o.right);
-        await f.point(top, 1000);
-        await f.point(c.el, 800);
-        await f.tap(c.el);
-        await f.until(() => done, 1000);
+      ctx.tutorial(rounds.map((q) => q.target), async (f) => {
+        for (let n = 0; n < GOALS && !done; n++) {
+          await f.until(() => !kicked && goals === n, 4000);
+          const c = corners.find((x) => x.o.right);
+          await f.point(top, n ? 500 : 1000);
+          await f.point(c.el, 700);
+          await f.tap(c.el);
+          await f.until(() => goals > n || done, 1000);
+          await f.step(); // (a tutorial shows a step or two, then cuts to the child's turn)
+        }
       });
 
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

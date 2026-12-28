@@ -22,19 +22,44 @@
   };
   const GOAL = 3, MISSES = 3, BEAT_MS = 900;
 
+  // The canyon, drawn to fit (2026-12-28: it was a plain gap): rocky banks with grass on top, palms, mountains behind.
+  function canyon(W, H, rl) {
+    const g = H * 0.4, k = Math.max(0.5, Math.min(1.25, H / 560));
+    const palm = (x, s) => `<g transform="translate(${x} ${g}) scale(${s})"><path d="M-7 2 Q4 -50 -4 -96 L9 -96 Q18 -48 9 2 Z" fill="#a86d34"/><path d="M2 -98 Q-34 -128 -58 -92 Q-28 -104 2 -98 Q-40 -98 -46 -62 Q-20 -92 2 -98 Q42 -128 62 -92 Q34 -106 2 -98 Q44 -98 50 -60 Q24 -92 2 -98 Z" fill="#3f9d3c"/><circle cx="-3" cy="-90" r="7" fill="#6b3f1d"/><circle cx="9" cy="-89" r="7" fill="#6b3f1d"/></g>`;
+    const bank = (out, edge) => { // a rock face, stepped on the river side, with grass hanging over the top
+      const e = (d) => edge + (out < edge ? -d : d);
+      return `<path d="M${out} ${g} H${edge} L${e(10)} ${g + (H - g) * 0.34} L${e(-6)} ${g + (H - g) * 0.4} L${e(12)} ${g + (H - g) * 0.72} L${e(-4)} ${H + 8} H${out} Z" fill="#c98a4b"/>` +
+        `<path d="M${out} ${g + (H - g) * 0.36} H${e(16)} M${out} ${g + (H - g) * 0.7} H${e(18)}" stroke="#a86d34" stroke-width="7" fill="none"/>` +
+        `<path d="M${out} ${g - 3} H${edge} v${14 * k} q${(out - edge) / 12} ${16 * k} ${(out - edge) / 6} 0 q${(out - edge) / 12} ${16 * k} ${(out - edge) / 6} 0 q${(out - edge) / 12} ${16 * k} ${(out - edge) / 6} 0 q${(out - edge) / 12} ${16 * k} ${(out - edge) / 6} 0 q${(out - edge) / 12} ${16 * k} ${(out - edge) / 6} 0 q${(out - edge) / 12} ${16 * k} ${(out - edge) / 6} 0 Z" fill="#6cc04a"/>`;
+    };
+    return `<g stroke="#111" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="${W * 0.5}" cy="${H * 0.12}" r="${30 * k}" fill="#ffe14d"/>` +
+      `<path d="M${rl * 0.6} ${g + 8} L${W * 0.3} ${H * 0.17} L${W * 0.42} ${H * 0.3} L${W * 0.55} ${H * 0.2} L${W * 0.7} ${H * 0.32} L${W * 0.78} ${H * 0.24} L${W - rl * 0.5} ${g + 8} Z" fill="#e3a873"/>` +
+      `${palm(rl * 0.16, k * 0.95)}${bank(-8, rl)}${bank(W + 8, W - rl)}</g>`;
+  }
+  // A googly-eyed crocodile who waits underneath, hoping
+  const CROC = '<svg viewBox="0 0 260 130" stroke="#111" stroke-width="4.5" stroke-linejoin="round" aria-hidden="true"><path d="M250 104 Q222 62 176 62 Q150 34 112 60 L104 96 Q150 124 250 104 Z" fill="#3fae4a"/><path d="M176 62 l10 -16 l10 20 M202 68 l12 -13 l7 20" fill="#2f8a3a"/>' +
+    '<g class="jaw"><path d="M122 74 Q70 44 14 52 Q4 58 12 70 L118 90 Z" fill="#4fc45a"/><path d="M22 72 l7 13 l9 -10 l8 13 l9 -10 l8 13 l9 -10 l8 13 l9 -9" fill="#fff"/><circle cx="24" cy="56" r="3" fill="#111"/></g><path d="M118 88 L20 92 Q8 100 18 108 Q80 124 124 108 Z" fill="#4fc45a"/><path d="M34 93 l7 -11 l8 11 l8 -11 l8 11 l8 -11 l8 11" fill="#fff"/>' +
+    '<circle cx="112" cy="46" r="21" fill="#fff"/><circle cx="146" cy="42" r="17" fill="#fff"/><g class="pup" stroke="none"><circle cx="108" cy="40" r="9"/><circle cx="143" cy="37" r="7.5"/></g></svg>';
+
   const CSS = `
+  .bd-scn { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+  .bd-croc { position:absolute; left:50%; bottom:5%; width:var(--crz); margin-left:calc(var(--crz) / -2); z-index:2; pointer-events:none; transition:left .35s ease-out; animation:bd-bob 1.5s ease-in-out infinite alternate; }
+  .bd-croc svg { display:block; width:100%; overflow:visible; } .bd-croc .jaw { transform-origin:118px 90px; animation:bd-jaw 1.5s ease-in-out infinite alternate; }
+  .bd-croc.bonk .jaw { animation:bd-jaw .12s linear infinite alternate; }
+  .bd-wave { position:absolute; left:var(--rl); right:var(--rl); bottom:0; height:12%; background:#2f8fe0; opacity:.75; z-index:2; border-top:4px solid #bfe6ff; }
+  @keyframes bd-bob { from { transform:translateY(5px) rotate(-1.5deg); } to { transform:translateY(-5px) rotate(1.5deg); } }
+  @keyframes bd-jaw { from { transform:rotate(0); } to { transform:rotate(17deg); } }
   .bd { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:6px; padding-bottom:6px; }
   .bd-top { flex:none; display:flex; gap:10px; }
   .bd-pips { display:flex; gap:4px; }
   .bd-pip { width:24px; height:24px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
   .bd-pip.on { background:#ffd400; } .bd-pip.on::after { content:"🌉"; } .bd-pip.x { background:#5ec8ff; } .bd-pip.x::after { content:"💦"; }
   .bd-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111;
-    background:linear-gradient(#8fd8ff 0 40%, #6cc04a 40%); touch-action:none; }
-  .bd-river { position:absolute; left:var(--rl); right:var(--rl); top:40%; bottom:0; background:repeating-linear-gradient(180deg, #2f8fe0 0 20px, #3a9cf0 20px 40px); border-left:6px solid #3d8a2a;
-    border-right:6px solid #3d8a2a; animation:bd-flow 1s linear infinite; }
-  .bd-sign { position:absolute; right:3%; top:16%; padding:4px 10px; background:#f4d28a; border:4px solid #111; border-radius:10px; font-size:calc(var(--pz) * .9); line-height:1; z-index:2; }
-  .bd-sign::after { content:""; position:absolute; left:45%; top:100%; width:10%; height:60%; background:#6b4a1f; border:3px solid #111; z-index:-1; }
-  .bd-bridge { position:absolute; left:var(--rl); right:var(--rl); top:calc(40% - var(--pz) * .5); height:var(--pz); display:flex; z-index:2; }
+    background:#8fd8ff; touch-action:none; }
+  .bd-river { position:absolute; left:var(--rl); right:var(--rl); top:58%; bottom:0; background:repeating-linear-gradient(180deg, #2f8fe0 0 20px, #3a9cf0 20px 40px); border-top:5px solid #111; animation:bd-flow 1s linear infinite; }
+  .bd-sign { position:absolute; right:3%; bottom:calc(60% + var(--pz) * .3); padding:4px 10px; background:#f4d28a; border:4px solid #111; border-radius:10px; font-size:calc(var(--pz) * .8); line-height:1; z-index:2; }
+  .bd-sign::after { content:""; position:absolute; left:45%; top:100%; width:10%; height:calc(var(--pz) * .3); background:#6b4a1f; border:3px solid #111; z-index:-1; }
+  .bd-bridge { position:absolute; left:var(--rl); right:var(--rl); top:calc(40% - 5px); height:var(--pz); display:flex; z-index:2; }
   .bd-plank { flex:1; height:100%; margin:0 -2px; display:flex; align-items:center; justify-content:center; background:linear-gradient(#c98a4b, #a86d34); border:4px solid #111; border-radius:6px;
     font-size:calc(var(--pz) * .6); font-weight:900; color:#fff; -webkit-text-stroke:1.5px #111; paint-order:stroke fill; line-height:1; }
   .bd-plank.gap { background:transparent; border-style:dashed; border-color:#fff; color:transparent; -webkit-text-stroke:0; animation:bd-gap .5s ease-in-out infinite alternate; }
@@ -44,8 +69,8 @@
   .bd-me .ms { margin:calc(var(--mez) * -1) 0 0 calc(var(--mez) * -.5); }
   /* The pile of planks to choose from */
   .bd-pile { flex:none; display:flex; gap:10px; justify-content:center; padding:0 8px; min-height:66px; }
-  .bd-pick { width:84px; height:58px; display:flex; align-items:center; justify-content:center; background:linear-gradient(#c98a4b, #a86d34); border:5px solid #111; border-radius:10px;
-    box-shadow:0 5px 0 #111; font-size:2rem; font-weight:900; color:#fff; -webkit-text-stroke:1.5px #111; paint-order:stroke fill; line-height:1; touch-action:none; cursor:grab; }
+  .bd-pick { width:clamp(84px, 10vw, 118px); height:clamp(58px, 9vh, 76px); display:flex; align-items:center; justify-content:center; background:linear-gradient(#c98a4b, #a86d34); border:5px solid #111; border-radius:10px;
+    box-shadow:0 5px 0 #111; font-size:clamp(2rem, 6vh, 2.8rem); font-weight:900; color:#fff; -webkit-text-stroke:1.5px #111; paint-order:stroke fill; line-height:1; touch-action:none; cursor:grab; }
   .bd-pick.drag { position:fixed; z-index:200; pointer-events:none; box-shadow:0 12px 0 rgba(0,0,0,.4); }
   .bd-pick.gone { visibility:hidden; }
   .bd-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
@@ -56,7 +81,7 @@
   @keyframes bd-flow { to { background-position:0 40px; } }
   @keyframes bd-gap { to { border-color:#ffd400; } }
   @keyframes bd-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .bd-river, .bd-plank.gap, .bd-word { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .bd-croc, .bd-croc .jaw, .bd-river, .bd-plank.gap, .bd-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("bd-css")) return; const s = document.createElement("style"); s.id = "bd-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -83,9 +108,10 @@
       const wrap = document.createElement("div");
       wrap.className = "bd";
       wrap.innerHTML = `<div class="bd-top"><div class="bd-pips hits">${'<span class="bd-pip"></span>'.repeat(GOAL)}</div><div class="bd-pips miss">${'<span class="bd-pip"></span>'.repeat(MISSES)}</div></div>` +
-        '<div class="bd-scene"><div class="bd-river"></div><div class="bd-sign"></div><div class="bd-bridge"></div><div class="bd-me"></div><div class="bd-fx"></div></div><div class="bd-pile"></div>';
+        '<div class="bd-scene"><div class="bd-river"></div><svg class="bd-scn" aria-hidden="true"></svg><div class="bd-croc">' + CROC + '</div><div class="bd-wave"></div><div class="bd-sign"></div><div class="bd-bridge"></div><div class="bd-me"></div><div class="bd-fx"></div></div><div class="bd-pile"></div>';
       ctx.root.appendChild(wrap);
       const scene = wrap.querySelector(".bd-scene"), bridge = wrap.querySelector(".bd-bridge"), sign = wrap.querySelector(".bd-sign"), meBox = wrap.querySelector(".bd-me");
+      const scn = wrap.querySelector(".bd-scn"), croc = wrap.querySelector(".bd-croc");
       const pile = wrap.querySelector(".bd-pile"), fx = wrap.querySelector(".bd-fx");
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
       sign.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
@@ -96,13 +122,16 @@
       function layout() {
         W = scene.clientWidth; H = scene.clientHeight;
         rl = Math.max(50, W * 0.16);
-        pz = Math.max(34, Math.min((W - rl * 2) / (st.cells.length + 0.3), H * 0.2, 80));
+        pz = Math.max(34, Math.min((W - rl * 2) / (st.cells.length + 0.3), H * 0.2, 120));
         scene.style.setProperty("--rl", `${rl}px`); scene.style.setProperty("--pz", `${pz}px`);
-        scene.style.setProperty("--mez", `${Math.max(50, Math.min(rl * 1.1, H * 0.3, 100))}px`);
+        scene.style.setProperty("--mez", `${Math.max(50, Math.min(rl * 1.1, H * 0.32, 160))}px`);
+        scene.style.setProperty("--crz", `${Math.min((W - rl * 2) * 0.62, H * 0.62, 330)}px`);
+        scn.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        scn.innerHTML = canyon(W, H, rl);
         if (!walking) placeMe(rl * 0.55);
       }
       let walking = false;
-      const placeMe = (x, y) => { meBox.style.transform = `translate(${x}px, ${y != null ? y : H * 0.4 - pz * 0.5}px)`; };
+      const placeMe = (x, y) => { meBox.style.transform = `translate(${x}px, ${y != null ? y : H * 0.4 - 2}px)`; };
 
       let planks = [], picks = [];
       function showStep() {
@@ -193,7 +222,7 @@
         ctx.say(st.say);
         walking = true;
         window.Mascot.mood(me, "cheer");
-        const y = H * 0.4 - pz * 0.5;
+        const y = H * 0.4 - 2;
         if (!reduceMotion) meBox.animate([{ transform: `translate(${rl * 0.55}px, ${y}px)` }, { transform: `translate(${W - rl * 0.55}px, ${y}px)` }], { duration: 900, easing: "ease-in-out", fill: "forwards" });
         for (let k = 0; k < 6; k++) tone(500 + k * 60, 0.05, "square", 0.05, k * 0.14); // patter
         ctx.later(() => { word(TEXT.across[(hits - 1) % TEXT.across.length], false, W - rl, H * 0.25); ctx.confetti(fx, W - rl * 0.6, H * 0.3, { count: 40 }); }, 900);
@@ -211,11 +240,14 @@
         missPips[missN].classList.add("x");
         missN++;
         const g = planks[st.gap];
-        const y = H * 0.4 - pz * 0.5, gx = g.getBoundingClientRect().left - scene.getBoundingClientRect().left + g.clientWidth / 2;
+        const y = H * 0.4 - 2, gx = g.getBoundingClientRect().left - scene.getBoundingClientRect().left + g.clientWidth / 2;
         noise(0.15, "highpass", 2000, 3000, 0.4); // crack
+        croc.style.left = `${gx}px`; // (it scoots under you, and you land on its head)
+        ctx.later(() => { croc.classList.add("bonk"); tone(180, 0.12, "square", 0.1); }, 680);
+        ctx.later(() => { croc.classList.remove("bonk"); croc.style.left = ""; }, 1500);
         walking = true;
         if (!reduceMotion) {
-          meBox.animate([{ transform: `translate(${rl * 0.55}px, ${y}px)` }, { transform: `translate(${gx}px, ${y}px)`, offset: 0.5 }, { transform: `translate(${gx}px, ${H * 0.75}px)` }], { duration: 700, easing: "ease-in", fill: "forwards" });
+          meBox.animate([{ transform: `translate(${rl * 0.55}px, ${y}px)` }, { transform: `translate(${gx}px, ${y}px)`, offset: 0.5 }, { transform: `translate(${gx}px, ${H * 0.8}px)` }], { duration: 700, easing: "ease-in", fill: "forwards" });
           g.animate([{ transform: "none" }, { transform: "translateY(300%) rotate(60deg)", opacity: 0 }], { duration: 600, delay: 300, fill: "forwards" });
         }
         ctx.later(() => {
