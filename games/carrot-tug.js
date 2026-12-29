@@ -1,9 +1,9 @@
 // CARROT TUG (2026-12-29): a rhythm game (`choiceSteps`, 3 rounds): scrape, then pull. A vegetable patch with leaves poking out of
 // heaps of soil, each with an answer on a sign. Rub the soil off the right one, then drag it UP: it stretches… POP! An ENORMOUS
 // carrot. Pull up a wrong one and it's a grumpy worm, who yanks you back (✕, 2 lose). Scraping the wrong heap costs nothing.
-// Taps show RUB!, then PULL!.
+// Pulling needs a FRESH touch: the finger that dug can't pull it up by accident. Taps show RUB!, then PULL!.
 (function () {
-  const NEED = 3, DIG = 2.4, TAP = 0.25; // (DIG: in heap widths of rubbing)
+  const NEED = 3, DIG = 5, TAP = 0.25; // (DIG: in heap widths of rubbing)
   const TEXT = {
     name: { en: "Carrot Tug" }, icon: "🥕", instruction: { en: "DIG IT AND\nPULL IT UP!" },
     howTo: (list) => ({ en: {
@@ -36,17 +36,17 @@
   `;
   registerMicrogame({
     id: "carrot-tug", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 26000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 30000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "crt", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
       const land = mk("", k.stage); land.style.cssText = "position:absolute;left:0;right:0;top:0;height:var(--gy)"; window.Core.scenery(land, [["cloud", 20, 34, 30], ["cloud", 68, 24, 24], ["hills", 50, 101, 100, { h: 36, c: "#a6e08c" }], ["house", 8, 101, 46, { wide: true }], ["tree", 93, 101, 46], ["fence", 50, 101, 50, { wide: true }]]);
       mk("crt-g", k.stage); const glove = mk("crt-gl", k.stage, GLOVE), hint = window.WordKit.rubHint(k, "crt-gl", GLOVE); k.stage.lastChild.insertAdjacentHTML("beforeend", `<b>${TEXT.rub}</b>`); const up = mk("crt-pull", k.stage, `<u></u><i>👆</i><b>${TEXT.pull}</b>`);
-      let cs = [], vz = 150, hz = 170, gy = 200, pull = 90, c = null, knows = false, last = 0, creak = 0; // c: the finger { id, on, x, y, low, far }
+      let cs = [], vz = 150, hz = 170, gy = 200, pull = 90, c = null, knows = false, last = 0, creak = 0; // c: the finger { id, on, x, y, low, far, dug (it has been digging: it can't pull) }
       const showUp = (v) => { up.style.cssText = `display:block;left:${v.x}px;top:${gy - vz * 0.35}px`; }, hush = () => { hint.hide(); up.style.display = "none"; };
       const put = (v, y = 0) => { v.up = y; v.veg.style.transform = `translate(${v.x}px, ${gy - vz * 0.4 - y}px) scale(${1 - Math.min(0.12, y / vz * 0.16)}, ${1 + Math.min(0.2, y / vz * 0.25)})`; };
       function layout() {
-        gy = k.H * 0.55; vz = Math.min(k.W / N * 0.66, k.H * 0.3, 210); hz = Math.min(k.W / N * 0.86, vz * 1.35); pull = Math.min(k.H * 0.2, 130); const big = Math.max(vz * 0.58, Math.min(k.H * 0.31, 60)), sw = wordy ? Math.min(k.W / N * 0.88, Math.max(vz * 1.25, 100)) : big * 1.08, sh = wordy ? Math.max(sw * 0.38, 36) : big; k.vars({ "--gy": gy, "--vz": vz, "--hz": hz, "--sw": sw, "--sh": sh });
+        gy = k.H * 0.55; vz = Math.min(k.W / N * 0.66, k.H * 0.3, 210); hz = Math.min(k.W / N * 0.86, vz * 1.35); pull = Math.min(k.H * 0.2, 130); const big = Math.max(44, Math.min(k.H - gy - Math.max(18, vz * 0.38) - 18, k.W / N * 0.72, 190)), sw = wordy ? Math.min(k.W / N * 0.88, Math.max(vz * 1.25, 100)) : big * 1.08, sh = wordy ? Math.max(sw * 0.38, 36) : big; k.vars({ "--gy": gy, "--vz": vz, "--hz": hz, "--sw": sw, "--sh": sh });
         cs.forEach((v) => { v.x = (v.i + 0.5) * k.W / N; v.el.style.transform = `translate(${v.x}px, ${gy}px)`; put(v); label(v.sgn, v.o, sw - 16, sh - 12); });
       }
       const b = window.WordKit.beat(ctx, k, S, {
@@ -66,7 +66,8 @@
       k.stage.addEventListener("pointermove", (e) => {
         if (!c || e.pointerId !== c.id) return; const p = k.xy(e.clientX, e.clientY), m = Math.hypot(p.x - c.x, p.y - c.y), v0 = c.on; c.far += m; c.x = p.x; c.y = p.y; show(p.x, p.y);
         if (!b.free()) return; if (!v0 || !v0.up) { const v = at(p.x, p.y); if (v !== v0) { if (v0) v0.el.classList.remove("rub"); c.on = v; c.low = p.y; } } // (once it's being pulled, the finger keeps hold of it)
-        const v = c.on; if (!v) return; if (v.p < DIG) { v.el.classList.add("rub"); if (m > 3) hint.hide(); scrape(v, Math.min(0.5, m / hz), p.x, p.y); return; }
+        const v = c.on; if (!v) return; if (v.p < DIG) { v.el.classList.add("rub"); if (m > 3) hint.hide(); c.dug = true; scrape(v, Math.min(0.5, m / hz), p.x, p.y); return; }
+        if (c.dug) return;
         c.low = Math.max(c.low, p.y); const y = c.low - p.y; if (y > 8) up.style.display = "none"; put(v, y); const now = performance.now(); if (y > 12 && now - creak > 120) { creak = now; sweep(170 + y * 2, 230 + y * 2.4, 0.09, "sawtooth", 0.06); }
         if (y >= pull) { b.lock(); knows = true; hush(); v.el.classList.remove("rub"); c = null; glove.style.visibility = "hidden"; if (v.o.kind === "pic") ctx.say(v.o.spoken); if (v.o.right) good(v); else bad(v); }
       });

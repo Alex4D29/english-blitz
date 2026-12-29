@@ -79,8 +79,6 @@
   .tl-ink { fill:none; stroke:#ffe14d; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
   .tl.over .tl-guide { display:none; }
   .tl-ghost { font-size:22px; pointer-events:none; }
-  .tl-svg .tl-mark { pointer-events:none; animation:tl-mark .5s ease-in-out infinite alternate; }
-  @keyframes tl-mark { to { transform:scale(1.25); } }
 
   .tl-eye-ball { fill:#fff; stroke:#111; stroke-width:2.5; }
   .tl-pupil { transition:transform .1s linear; }
@@ -282,7 +280,7 @@
         later(crazyEyes, 280 + Math.random() * 200);
       })();
 
-      // ---------- Where to start: the same as the other letter games (js/tracer.js) ----------
+      // ---------- Where to start: the same as every tracing game (js/helper.js) ----------
       // A green arrow on the next line (where it starts, which way it goes), and a finger that traces that line when the
       // child hasn't started or has stopped. Always on the letter itself, never on a made-up line beside it.
       const markLayer = svgEl("g", {}, svg);
@@ -293,8 +291,7 @@
         markLayer.innerHTML = "";
         if (!q) return;
         const a = q.line[q.i], b = q.line[Math.min(q.line.length - 1, q.i + 2)], an = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-        markLayer.innerHTML = `<g transform="translate(${f1(a.x)} ${f1(a.y)})"><g class="tl-mark"><circle r="7" fill="#19c25b" stroke="#fff" stroke-width="1.4"/>${q.line.length < 4 ? '<circle r="2.4" fill="#fff"/>'
-          : `<path transform="rotate(${f1(an)}) scale(.35)" d="M-9 0H8M1 -8L9 0L1 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}</g></g>`;
+        markLayer.innerHTML = window.DrawHint.go(a.x, a.y, q.line.length < 4 ? null : an, 7);
       }
       const hush = () => { if (ghost) { ghost.remove(); ghost = null; } };
       later(function watch() {

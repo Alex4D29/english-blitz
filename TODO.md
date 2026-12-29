@@ -10,13 +10,14 @@ Tick one off once you've said how it is.
 - [ ] **Beam Knight** (changed 2026-12-29): the clock now runs steadily while you choose (25 seconds for 5 answers) and stops during the animations. Enough time? Is the dance better?
 - [ ] **Go-Kart Race, Space Blitz, Sneaky Thief** (clocks fixed 2026-12-29): the clock now really runs while you choose (28, 28 and 20 seconds). Enough time?
 - [ ] **Trace Monster** (2026-12-29): the zigzag is gone; a green arrow and a finger on the letter itself, like the other letter games. Clearer?
-- [ ] **Cutting games** (Gem Miner, Cartoon Saw, Crab Kaiju, Ice Sculptor, Party Cake): they still open with a practice ring or line away from the real ones. Do children touch it by mistake? Shall I take it out?
+- [ ] **One tracing pattern** (2026-12-29): every tracing and cutting game has the same green arrows, and a finger that carries on a line you stopped; no more practice ring or line. Clear for children? Too many arrows on Party Cake?
+- [ ] **Gem Miner** (2026-12-29): the 4 gems stand up, down, up, down. Can you cut every one now?
 - [ ] **Piano Cat, DJ Sloth, Monster Band** (new 2026-12-29): how do the tunes sound with the background music? (I can't hear them.) Do children get the spinning?
 - [ ] **Musical Chairs** (new 2026-12-29): does the cheeky monster get there too soon for your little ones (8.5 seconds)?
 - [ ] **Smelly Teeth** (new 2026-12-29): is that the right amount of rubbing for little arms?
 - [ ] **Balloon Hair** (changed 2026-12-29): nearly twice the rubbing, and 28 seconds (it was 24). Right now?
 - [ ] **Mole Rescue** (new 2026-12-29): do children get that they slide a finger through the ground? Is the digging fast enough?
-- [ ] **Carrot Tug** (new 2026-12-29): is rubbing and then pulling clear, or is it one step too many?
+- [ ] **Carrot Tug** (changed 2026-12-29): twice the digging, a fresh touch to pull, bigger pictures, 30 seconds (it was 26). Do children lift their finger, or get stuck?
 - [ ] **Pick a Game, re-sorted** (2026-12-29: new 🍕 COOK & FEED and 🤫 SNEAK & CATCH): can you find every game where you expect it? Do the jump buttons stop in the right place on the iPad?
 - [ ] **Sleeping Giant** (redrawn 2026-12-29: arms, ears, feet that show, a clearer face): does he look right now (his thumbs were on the wrong side: fixed)? His belly is a little smaller to make room: still big enough to draw on?
 - [ ] **Penalty Kick:** is 18 seconds for 3 goals right? Is the change between kicks smooth?

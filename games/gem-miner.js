@@ -134,7 +134,7 @@
           miner.classList.add("chop"); ctx.later(() => miner.classList.remove("chop"), 120);
         },
         spots: (n, W, H) => (n <= 3 ? [...Array(n)].map((_, i) => ({ x: W * (i + 0.5) / n, y: H * (i % 2 ? 0.52 : 0.4) }))
-          : [...Array(n)].map((_, i) => ({ x: W * (0.27 + 0.46 * (i % 2)), y: H * (0.24 + 0.36 * Math.floor(i / 2)) }))),
+          : [...Array(n)].map((_, i) => ({ x: W * (i + 0.5) / n, y: H * (i % 2 ? 0.62 : 0.28) }))),   // 4: up, down, up, down, so no rings overlap (2 x 2 did)
         piece: (i) => `<div class="gem-rock"></div><div class="gem-gem" style="--g:${GEMS[i % GEMS.length]}">${GEM}</div>`,
         onRight: (p, api) => {
           p.el.style.setProperty("--tx", `${api.W / 2 - p.x}px`); p.el.style.setProperty("--ty", `${api.H - 30 - p.y}px`);

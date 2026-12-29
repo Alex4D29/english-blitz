@@ -10,6 +10,7 @@
 //     cls, tool,               // CSS prefix; the cutting tool that follows the finger (an emoji, or html)
 //     scene(stage, api),       // draw the background (optional)
 //     piece(i),                // the HTML inside a piece (the frozen animal, the gem, the trapdoor, the hatch)
+//     start,                   // optional: where on the ring the green arrow starts, in degrees (default -90, the top)
 //     spots(n, W, H),          // optional: piece centres [{x, y}] (default: a row, or 2×2)
 //     teach,                   // optional: the html of the TRACE! hint's tool (default: the tool)
 //     onCut(p, api),           // optional: each bit of cutting (sounds are the engine's)
@@ -40,6 +41,7 @@
   .co-dash { position:absolute; left:50%; top:50%; width:calc(var(--pr) * .2); height:7px; margin:-3.5px 0 0 calc(var(--pr) * -.1); border-radius:3px; z-index:5;
     background:#fff; box-shadow:0 0 0 2px #111; }
   .co-dash.cut { background:#ffd400; box-shadow:0 0 0 2px #111, 0 0 8px 3px #ffd400; }
+  .co-go { position:absolute; inset:0; width:100%; height:100%; overflow:visible; z-index:6; } .co-piece.free .co-go, .co-piece.dud .co-go { display:none; }
   .co-piece.free { z-index:6; }
   .co-piece.free .co-dash, .co-piece.dud .co-dash { opacity:0; transition:opacity .2s; }
   .co-piece.dud { filter:grayscale(.8) brightness(.8); }
@@ -102,10 +104,21 @@
       api.W = W; api.H = H;
       api.R = Math.max(42, Math.min(W / (skin.cols || (N <= 3 ? N : 2)) * (skin.rW || 0.36), H * (skin.rH || (N <= 3 ? 0.3 : 0.19)), skin.maxR || 110));
       stage.style.setProperty("--pr", `${api.R}px`);
-      const sp = spots(N, W, H);
-      api.pieces.forEach((p, i) => { p.x = sp[i].x; p.y = sp[i].y; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; sizeLbl(p); });
+      const sp = spots(N, W, H), hold = (v, max) => Math.max(api.R + 8, Math.min(max - api.R - 8, v));
+      sp.forEach((s) => { s.x = hold(s.x, W); s.y = hold(s.y, H); });   // (whole rings on screen, and none touching: a narrow screen makes them smaller)
+      const near = Math.min(...sp.flatMap((a, i) => sp.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+      api.R = Math.min(api.R, Math.max(36, near / 2 - 2)); stage.style.setProperty("--pr", `${api.R}px`);
+      api.pieces.forEach((p, i) => { p.x = sp[i].x; p.y = sp[i].y; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; sizeLbl(p); arrow(p); });
     }
     function sizeLbl(p) { const l = p.el.querySelector(".co-lbl"); l.style.fontSize = `${p.o.kind === "pic" ? api.R * 0.6 : Math.min(api.R * 0.66, (api.R * 1.4) / ([...p.o.text].length * 0.62))}px`; }
+
+    // The green arrow (js/helper.js): on EVERY ring, where to start (or carry on) and which way. Any way round still counts.
+    const START = Math.round((((skin.start == null ? -90 : skin.start) + 360) % 360) / (360 / BUCKETS)) % BUCKETS, ang = (b) => (b / BUCKETS) * Math.PI * 2;
+    const next = (p) => { if (!p.cut.size) return START; for (let b = 0; b < BUCKETS; b++) if (!p.cut.has(b) && p.cut.has((b + BUCKETS - 1) % BUCKETS)) return b; return START; };
+    function arrow(p) {
+      const a = ang(next(p)), R = api.R;
+      p.el.querySelector(".co-go").innerHTML = p.state === "whole" ? window.DrawHint.go(R + Math.cos(a) * R, R + Math.sin(a) * R, a * 180 / Math.PI + 90, Math.max(13, Math.min(21, R * 0.19))) : "";
+    }
 
     // ---------- The pieces for a step ----------
     function deal() {
@@ -117,7 +130,7 @@
         const el = document.createElement("div");
         el.className = `co-piece ${skin.cls}-piece`;
         el.innerHTML = `<div class="co-in">${skin.piece(i)}</div><span class="co-lbl"></span>` +
-          [...Array(BUCKETS / 2)].map((_, k) => `<i class="co-dash" style="transform:rotate(${(k + 0.5) * (720 / BUCKETS)}deg) translateX(var(--pr)) rotate(90deg)"></i>`).join("");
+          [...Array(BUCKETS / 2)].map((_, k) => `<i class="co-dash" style="transform:rotate(${(k + 0.5) * (720 / BUCKETS)}deg) translateX(var(--pr)) rotate(90deg)"></i>`).join("") + '<svg class="co-go"></svg>';
         el.querySelector(".co-lbl").textContent = o.text;
         stage.insertBefore(el, tool);
         return { el, o, i, x: 0, y: 0, cut: new Set(), lastB: null, state: "whole" };
@@ -137,16 +150,28 @@
     // ---------- Cutting ----------
     let done = false, busy = true, hits = 0, missN = 0, last = null, lastSnd = 0;
     const local = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    stage.addEventListener("pointerdown", (e) => { e.preventDefault(); last = local(e); tool.classList.add("on"); moveTool(last); api.pieces.forEach((p) => (p.lastB = null)); cutAt(last); });
+    stage.addEventListener("pointerdown", (e) => { e.preventDefault(); last = local(e); hush(); stage.classList.add("dh-off"); tool.classList.add("on"); moveTool(last); api.pieces.forEach((p) => (p.lastB = null)); cutAt(last); });
     stage.addEventListener("pointermove", (e) => { if (!last) return; const p = local(e); moveTool(p); cutAt(p); last = p; });
-    const up = () => { last = null; tool.classList.remove("on"); };
+    const up = () => { if (last) { idle = performance.now(); if (!done) stage.classList.remove("dh-off"); api.pieces.forEach(arrow); } last = null; tool.classList.remove("on"); };
+    // Started a ring and stopped? A finger traces the rest of THAT one (never one they haven't chosen).
+    let idle = 0, ghost = null;
+    const hush = () => { if (ghost) ghost.remove(); ghost = null; };
+    (function watch() {
+      ctx.later(watch, 300);
+      if (ctx.demo || done || busy || last || performance.now() - idle < 3500 || stage.querySelector(".dh-teach")) return;
+      const p = api.pieces.filter((q) => q.state === "whole" && q.cut.size > 2).sort((a, b) => b.cut.size - a.cut.size)[0]; if (!p) return;
+      const pts = []; for (let b = next(p), k = 0; k < BUCKETS && !p.cut.has(b % BUCKETS); b++, k++) pts.push([p.x + Math.cos(ang(b)) * api.R, p.y + Math.sin(ang(b)) * api.R]);
+      if (pts.length < 2) return;
+      const ms = 500 + pts.length * 45; hush(); ghost = window.DrawHint.finger(ctx, stage, pts, ms); idle = performance.now() + ms;
+    })();
     stage.addEventListener("pointerup", up);
     stage.addEventListener("pointercancel", up);
     function moveTool(p) { tool.style.transform = `translate(${p.x - 12}px, ${p.y - 34}px) rotate(${Math.sin(performance.now() / 50) * 12}deg)`; }
     function cutAt(pt) {
       if (done || busy || ctx.ended) return;
-      for (const p of api.pieces) {
-        if (p.state !== "whole") continue;
+      // (the ring line nearest the finger first: where two rings come close, the first gem in the list used to take every cut)
+      const off = (p) => Math.abs(Math.hypot(pt.x - p.x, pt.y - p.y) - api.R);
+      for (const p of api.pieces.filter((q) => q.state === "whole").sort((a, b) => off(a) - off(b))) {
         const d = Math.hypot(pt.x - p.x, pt.y - p.y);
         if (Math.abs(d - api.R) > api.R * 0.34) { p.lastB = null; continue; }
         let a = Math.atan2(pt.y - p.y, pt.x - p.x) * 180 / Math.PI;
@@ -237,20 +262,13 @@
       ctx.later(() => el.remove(), ms + 20);
     }
 
-    ctx.onTimeout(() => { done = true; up(); teach.hide(); showAnswer(); });
+    ctx.onTimeout(() => { done = true; up(); teach.hide(); hush(); stage.classList.add("dh-off"); showAnswer(); });
 
     deal();
     layout();
     const ro = new ResizeObserver(layout);
     ro.observe(stage);
     ctx.say(st.prompt);
-    // The helper: a finger circles a ring at the top centre of the stage (skin.hint "side": on the left, for a column of pieces)
-    if (!ctx.demo && window.DrawHint) {
-      const size = Math.max(72, Math.min(96, api.W * 0.18)), m = size / 2 + 6;
-      window.DrawHint.circle(ctx, stage,
-        skin.hint === "side" ? Math.max(m, Math.min(api.W / 2 - api.R - m, api.W * 0.2)) : api.W / 2,
-        skin.hint === "side" ? Math.min(api.H * 0.22, api.H - m) : m, size);
-    }
     const rev = ctx.reveal(card);
     ctx.later(() => { busy = false; }, (rev || 0) + 100);
 

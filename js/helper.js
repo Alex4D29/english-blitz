@@ -1,66 +1,38 @@
-// DRAW HINTS — a little "this is how you play" animation at the start of the drawing games (the teacher: the 5-year-olds
-// didn't get that you draw). A finger circles a dashed ring (the Carve It Out cutting games) or slides along a dashed
-// line (Party Cake) for a few seconds, then fades. It never takes touches, so it can't get in the way.
-//   DrawHint.circle(ctx, parent, x, y, size?)   a ring centred on x, y (px inside `parent`, a positioned box)
-//   DrawHint.line(ctx, parent)                  a straight line across the top of `parent` (Party Cake)
-// (The letter tracing games don't use these: a green arrow and a finger on the letter itself, js/tracer.js.)
+// DRAW HINTS — ONE way of showing "trace here" in every tracing game, letters and cutting alike (you, 2026-12-29):
+//   a green ARROW on the real line: where to start and which way. Where the lines are answers, EVERY one has an arrow, so it
+//   never says which is right. A FINGER traces the rest of a line the child has started and left (3.5 s).
+//   Never a made-up practice line beside the real ones: children touched that instead.
+//   DrawHint.go(x, y, deg, r)                   the arrow, as svg (deg null: a dot)
+//   DrawHint.finger(ctx, stage, pts, ms)        the finger, once along pts (px in the stage); returns it
 //   DrawHint.teach(ctx, o)                      TRACE!: only when a child taps or scribbles instead (see below)
 // THE LINE TO TRACE looks the same in every cutting game (your idea, 2026-12-27): chunky white dashes with a black edge
-// that turn yellow as they're traced: DrawHint.LINE / DrawHint.DONE. (The letter tracing games keep their own colours.)
+// that turn yellow as they're traced. (The letter tracing games keep their own colours.)
 (function () {
-  const LINE = "#fff", DONE = "#ffd400";
   const CSS = `
-  .dh { position:absolute; z-index:30; pointer-events:none; transition:opacity .4s; }
-  .dh.out { opacity:0; }
-  .dh-ring { border-radius:50%; background:rgba(70,80,110,.55); box-sizing:border-box; }
-  .dh-ring svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-  .dh-ring i { position:absolute; inset:0; animation:dh-spin 1.2s linear infinite; }
-  .dh-ring b, .dh-zz b { position:absolute; font-style:normal; font-size:2.4rem; line-height:1; }
-  .dh-ring b { left:50%; top:0; transform:translate(-30%, -10%) rotate(-20deg); }
-  .dh-zz { left:18%; right:18%; bottom:2%; height:15%; min-height:56px; border-radius:16px; background:rgba(70,80,110,.55); }
-  .dh-zz svg { position:absolute; inset:0; width:100%; height:100%; }
-  .dh-zz b { left:0; top:0; transform:translate(-30%, -10%) rotate(-20deg); }
+  .dh-go { transform-box:fill-box; transform-origin:center; pointer-events:none; animation:dh-go .5s ease-in-out infinite alternate; }
+  .dh-off .dh-go { display:none; }
+  .dh-finger { position:absolute; left:0; top:0; z-index:18; margin:-4px 0 0 -22px; font-size:56px; line-height:1; pointer-events:none; filter:drop-shadow(0 3px 0 #0006); }
   .dh-teach { position:absolute; inset:0; z-index:19; pointer-events:none; }
   .dh-teach .mv { z-index:1; position:absolute; left:0; top:0; width:0; height:0; }
   .dh-teach .mv i { position:absolute; left:-12px; top:-34px; font-style:normal; font-size:2.8rem; line-height:1; white-space:nowrap; filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff); }
   .dh-teach b { position:absolute; transform:translate(-50%, -50%); padding:1px .5em; background:#ffe95c; color:#111; border:4px solid #111; border-radius:12px; font-size:22px; line-height:1.2; white-space:nowrap; }
-  @keyframes dh-spin { to { transform:rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .dh-ring i { animation:none !important; } }
+  @keyframes dh-go { to { transform:scale(1.25); } }
+  @media (prefers-reduced-motion: reduce) { .dh-go { animation:none !important; } }
   `;
   function css() { if (document.getElementById("dh-css")) return; const s = document.createElement("style"); s.id = "dh-css"; s.textContent = CSS; document.head.appendChild(s); }
-  function life(ctx, el, ms) { ctx.later(() => el.classList.add("out"), ms); ctx.later(() => el.remove(), ms + 500); }
-
-  function circle(ctx, parent, x, y, size = 80) {
-    if (ctx.demo) return null; // (the tutorial's ghost finger does the showing)
+  const f1 = (v) => Math.round(v * 10) / 10;
+  function go(x, y, deg, r) {
     css();
-    const el = document.createElement("div");
-    el.className = "dh dh-ring"; el.setAttribute("aria-hidden", "true");
-    el.style.cssText = `width:${size}px; height:${size}px; left:${x - size / 2}px; top:${y - size / 2}px;`;
-    const c = (col, w, d) => `<circle cx="50" cy="50" r="46" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${d}"/>`; // (12 dashes)
-    el.innerHTML = `<svg viewBox="0 0 100 100">${c("#111", 11, "17 7.08")}<g transform="rotate(2.5 50 50)">${c(LINE, 6, "13 11.08")}</g></svg><i><b>👆</b></i>`;
-    parent.appendChild(el);
-    life(ctx, el, 3600);
-    return el;
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${Math.round(r / 20 * 1000) / 1000})"><g class="dh-go"><circle r="20" fill="#19c25b" stroke="#fff" stroke-width="4"/>${deg === null ? '<circle r="7" fill="#fff" stroke="none"/>'
+      : `<path transform="rotate(${f1(deg)})" d="M-9 0H8M1 -8L9 0L1 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}</g></g>`;
   }
-
-  const line = (ctx, parent) => { const el = along(ctx, parent, [[8, 50], [92, 50]]); if (el) { el.style.top = "1%"; el.style.bottom = "auto"; el.style.height = "11%"; } return el; };
-  function along(ctx, parent, pts) {
-    if (ctx.demo) return null;
+  function finger(ctx, stage, pts, ms) {
     css();
-    const el = document.createElement("div");
-    el.className = "dh dh-zz"; el.setAttribute("aria-hidden", "true");
-    const pl = (col, w, d, o) => `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${d}" stroke-dashoffset="${o}" vector-effect="non-scaling-stroke"/>`;
-    el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${pl("#111", 12, "20 10", 0)}${pl(LINE, 7, "15 15", -2.5)}</svg><b>👆</b>`;
-    parent.appendChild(el);
-    const f = el.querySelector("b");
-    if (f.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // (the finger's offsets are fractions of the box, so it follows the line at any size)
-      requestAnimationFrame(() => {
-        const w = el.clientWidth, h = el.clientHeight;
-        f.animate(pts.map((p, k) => ({ left: `${p[0] / 100 * w}px`, top: `${p[1] / 100 * h}px`, offset: k / (pts.length - 1) })), { duration: 1300, iterations: 3, easing: "linear" });
-      });
-    }
-    life(ctx, el, 4000);
+    const el = document.createElement("div"), at = ([x, y]) => `translate(${x}px, ${y}px)`;
+    el.className = "dh-finger"; el.setAttribute("aria-hidden", "true"); el.textContent = "👆"; el.style.transform = at(pts[0]);
+    stage.appendChild(el);
+    if (el.animate) el.animate(pts.map((p) => ({ transform: at(p) })), { duration: ms, fill: "forwards" });
+    ctx.later(() => el.remove(), ms + 150);
     return el;
   }
 
@@ -97,5 +69,5 @@
     return { hide };
   }
 
-  window.DrawHint = { circle, line, teach, LINE, DONE };
+  window.DrawHint = { go, finger, teach };
 })();

@@ -149,7 +149,7 @@
         },
         // The weak points: on the claws and the belly.
         spots: (n, W, H) => (n <= 3 ? [{ x: W * 0.17, y: H * 0.27 }, { x: W * 0.83, y: H * 0.27 }, { x: W * 0.5, y: H * 0.6 }]
-          : [{ x: W * 0.17, y: H * 0.27 }, { x: W * 0.83, y: H * 0.27 }, { x: W * 0.37, y: H * 0.6 }, { x: W * 0.63, y: H * 0.6 }]),
+          : [{ x: W * 0.17, y: H * 0.27 }, { x: W * 0.83, y: H * 0.27 }, ...(W < H * 1.15 ? [{ x: W * 0.32, y: H * 0.54 }, { x: W * 0.68, y: H * 0.68 }] : [{ x: W * 0.37, y: H * 0.6 }, { x: W * 0.63, y: H * 0.6 }])]),   // (a narrow screen: staggered, so the rings don't touch)
         piece: () => '<div class="lzr-ring"></div><div class="lzr-core"></div>',
         onRight: (p, api) => {
           noise(0.5, "lowpass", 1200, 200, 0.4); tone(80, 0.4, "sawtooth", 0.1);   // KABOOM

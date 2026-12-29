@@ -24,7 +24,6 @@
   .trc .wk-card { font-size:46px; min-width:76px; justify-content:center; line-height:1.1; }
   .trc-host, .trc-svg { position:absolute; inset:0; width:100%; height:100%; } .trc-host { z-index:2; } .trc-svg { overflow:visible; z-index:4; pointer-events:none; }
   .trc-svg path { fill:none; stroke-linejoin:round; }
-  .trc-mark { transform-box:fill-box; transform-origin:center; animation:trc-mark .5s ease-in-out infinite alternate; }
   .trc-tool { position:absolute; left:0; top:0; width:0; height:0; z-index:12; visibility:hidden; pointer-events:none; font-size:56px; line-height:1; }
   .trc-ghost { position:absolute; left:0; top:0; z-index:13; margin:-4px 0 0 -22px; font-size:56px; line-height:1; pointer-events:none; filter:drop-shadow(0 3px 0 #0006); }
   .trc-bit { position:absolute; left:0; top:0; z-index:8; pointer-events:none; }
@@ -39,7 +38,6 @@
   .trc .wk-card { display:flex; flex-direction:column; gap:0; padding:3px 14px 4px; } .trc .wk-card small { font-size:15px; line-height:1; color:#e8173c; letter-spacing:.5px; } .trc .wk-card.watch small { color:#1e6bff; }
   .trc-help { animation:trc-help .9s ease-out; }
   @keyframes trc-help { from { opacity:0; } }
-  @keyframes trc-mark { to { transform:scale(1.25); } }
   @keyframes trc-say { from { transform:translate(-50%, -50%) scale(.3) rotate(-6deg); } 20% { transform:translate(-50%, -50%) scale(1.15) rotate(-6deg); opacity:1; } 80% { opacity:1; } to { transform:translate(-50%, -80%) rotate(-6deg); opacity:0; } }
   `;
   // A stroke's dots: every corner of the drawing, and enough points between them.
@@ -117,7 +115,7 @@
       const st = a.cur.strokes.find((s) => !s.done), i = st ? st.dots.findIndex((o) => !o.lit) : -1;
       if (a.free || busy || over || i < 0 || (c && c.st === st)) { gM.innerHTML = ""; return; }
       const [x, y] = px(st.dots[i].p), q = px(st.dots[Math.min(st.dots.length - 1, i + 2)].p), r = Math.max(15, Math.min(30, a.box.s * W0 * 0.58)), an = st.dots.length < 4 ? null : Math.atan2(q[1] - y, q[0] - x) * 180 / Math.PI;
-      gM.innerHTML = `<g transform="translate(${f1(x)} ${f1(y)})"><g class="trc-mark"><circle r="${f1(r)}" fill="#19c25b" stroke="#fff" stroke-width="4"/>${an === null ? `<circle r="${f1(r * 0.35)}" fill="#fff"/>` : `<path transform="rotate(${f1(an)}) scale(${f1(r / 20 * 10) / 10})" d="M-9 0H8M1 -8L9 0L1 8" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}</g></g>`;
+      gM.innerHTML = window.DrawHint.go(x, y, an, r);
     }
 
     // ---------- The finger ----------

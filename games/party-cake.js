@@ -130,7 +130,6 @@
       room.append(knife, fx);
       wrap.appendChild(room);
       ctx.root.appendChild(wrap);
-      if (window.DrawHint) window.DrawHint.line(ctx, room); // 👆 how to draw
       const hitPips = wrap.querySelector(".hits").children, missPips = wrap.querySelector(".miss").children;
 
       let W = 0, H = 0, cr = 100, cx = 0, cy = 0, mz = 100, mx = 0, my = 0;
@@ -188,6 +187,7 @@
         drawLines();
       }
       const dotAt = (j, f) => [cr + Math.cos(angOf(j)) * cr * f, cr + Math.sin(angOf(j)) * cr * f];
+      const todo = (l) => l.dots.map((d, i) => i).filter((i) => !l.dots[i].lit).reverse(); // (what's left of a line, from the edge in)
       function drawLines() {
         let h = "";
         cake.lines.forEach((l) => {
@@ -196,6 +196,8 @@
             return `<line class="${c}" x1="${(x0 - X).toFixed(1)}" y1="${(y0 - Y).toFixed(1)}" x2="${(x1 + X).toFixed(1)}" y2="${(y1 + Y).toFixed(1)}"/>`; };
           l.dots.forEach((d) => { h += seg(d, "edge", 2) + seg(d, `dash${d.lit ? " lit" : ""}`, 0); });
         });
+        // the green arrow (js/helper.js): on EVERY line still to cut, from the edge in
+        cake.lines.forEach((l) => { if (l.cut) return; const n = todo(l)[0], [x, y] = dotAt(l.j, n === l.dots.length - 1 ? 1 : l.dots[n].f); h += window.DrawHint.go(x, y, angOf(l.j) * 180 / Math.PI + 180, Math.max(11, Math.min(18, cr * 0.075))); });
         cake.svg.innerHTML = h;
       }
 
@@ -235,9 +237,19 @@
       // ---------- Cutting ----------
       let done = false, busy = true, hits = 0, missN = 0, last = null, lastSnd = 0;
       const local = (e) => { const r = room.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-      room.addEventListener("pointerdown", (e) => { e.preventDefault(); last = local(e); knife.classList.add("on"); moveKnife(last); cutAt(last); });
+      room.addEventListener("pointerdown", (e) => { e.preventDefault(); last = local(e); hush(); room.classList.add("dh-off"); knife.classList.add("on"); moveKnife(last); cutAt(last); });
       room.addEventListener("pointermove", (e) => { if (!last) return; const p = local(e), a = last; moveKnife(p); last = p; const n = Math.max(1, Math.ceil(Math.hypot(p.x - a.x, p.y - a.y) / 5)); for (let k = 1; k <= n && last; k++) cutAt({ x: a.x + (p.x - a.x) * k / n, y: a.y + (p.y - a.y) * k / n }); });
-      const up = () => { last = null; knife.classList.remove("on"); };
+      const up = () => { if (last) { idle = performance.now(); if (!done) room.classList.remove("dh-off"); } last = null; knife.classList.remove("on"); };
+      // Started a line and stopped? A finger traces the rest of THAT one.
+      let idle = 0, ghost = null;
+      const hush = () => { if (ghost) ghost.remove(); ghost = null; };
+      (function watch() {
+        ctx.later(watch, 300);
+        if (ctx.demo || done || busy || last || !cake || performance.now() - idle < 3500 || room.querySelector(".dh-teach")) return;
+        const l = cake.lines.find((q) => !q.cut && q.dots.some((d) => d.lit)); if (!l) return;
+        const pts = todo(l).map((i) => { const [x, y] = dotAt(l.j, l.dots[i].f); return [cx - cr + x, cy - cr + y]; }); if (pts.length < 2) return;
+        const ms = 700 + pts.length * 90; hush(); ghost = window.DrawHint.finger(ctx, room, pts, ms); idle = performance.now() + ms;
+      })();
       room.addEventListener("pointerup", up);
       room.addEventListener("pointercancel", up);
       function moveKnife(p) { knife.style.transform = `translate(${p.x - 8}px, ${p.y - 34}px) rotate(-20deg)`; }
@@ -327,7 +339,7 @@
         ctx.later(() => w.remove(), 1000);
       }
 
-      ctx.onTimeout(() => { done = true; up(); teach.hide(); showRight(); });
+      ctx.onTimeout(() => { done = true; up(); teach.hide(); hush(); room.classList.add("dh-off"); showRight(); });
 
       layout();
       const ro = new ResizeObserver(layout);

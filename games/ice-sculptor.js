@@ -180,7 +180,7 @@
         ctx.later(() => { if (bBub === s) { s.remove(); bBub = null; } if (!finished && mood && stage < 2) window.Boss.setMood(bEl, null); }, ms || 1200);
       }
       const api = window.CarveOut.start(ctx, {
-        hint: "side", cls: "ics", tool: "🪚", sound: "saw", text: sb ? BTEXT : TEXT,
+        start: 0, cls: "ics", tool: "🪚", sound: "saw", text: sb ? BTEXT : TEXT,
         cols: 1, rW: 0.3, rH: N === 4 ? 0.1 : 0.135,   // (a vertical line of chunks, on the block)
         scene: (st) => {
           st0 = st;
