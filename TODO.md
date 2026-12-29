@@ -4,6 +4,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
+- [ ] **Pick a Game, re-sorted** (2026-12-29: new 🍕 COOK & FEED and 🤫 SNEAK & CATCH): can you find every game where you expect it? Do the jump buttons stop in the right place on the iPad?
 - [ ] **Sleeping Giant** (redrawn 2026-12-29: arms, ears, feet that show, a clearer face): does he look right now? His belly is a little smaller to make room: still big enough to draw on?
 - [ ] **Penalty Kick:** is 18 seconds for 3 goals right? Is the change between kicks smooth?
 - [ ] **Samurai Slice:** is the timer better now (18 s, held between waves)?

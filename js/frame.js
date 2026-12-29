@@ -1903,19 +1903,21 @@
   // PICK A GAME / TUTORIALS are grouped by what you DO (2026-12-08), A-Z inside each group, with a row of big
   // emoji buttons at the top that jump to each group. A game missing from here goes in MORE GAMES at the end.
   const GAME_GROUPS = [
-    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "mouse-trap", "claw-catch", "stop-spinner", "pachinko", "snowball-fight", "seagull-snatch", "fire-rescue"] },
+    { id: "shoot", ico: "🎯", color: "#ff4d2e", games: ["balloon-pop", "shuriken-toss", "cowboy-shoot", "space-blitz", "beam-knight", "sling-smash", "whack-a-mole", "dragon-quest", "stop-spinner", "snowball-fight", "fire-rescue", "bubble-wrap"] },
     { id: "sports", ico: "🏆", color: "#ff9a1f", games: ["archery", "hoop-shot", "penalty-kick", "baseball-bash", "monster-golf", "belly-flop", "strength-test", "monster-boxing", "tug-of-war", "tennis-rally", "bowling", "sumo-smash"] },
-    { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "gem-miner", "cartoon-saw", "laser-rescue", "party-cake", "peel-away"] },
+    { id: "slice", ico: "✂️", color: "#9c4dff", games: ["samurai-slice", "shield-breaker", "wire-cut", "ice-sculptor", "cartoon-saw", "laser-rescue"] },
     { id: "write", ico: "✏️", color: "#00b86b", games: ["trace-monster", "pumpkin-carver", "yeti-haircut", "sleeping-giant", "choo-choo-letters", "firework-fuse", "cake-squirt", "monster-maker", "puzzle-runes", "police-sketch", "lower-case-lovers", "captain-capital"] },
-    { id: "rub", ico: "🧽", color: "#0fa3a3", games: ["window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "ghost-hunt", "treasure-dig"] },
-    { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "egg-catcher", "go-kart", "surfs-up"] },
-    { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep", "snake-snack"] },
-    { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw", "yarn-chase", "statue"] },
+    { id: "rub", ico: "🧽", color: "#0fa3a3", games: ["window-wiper", "fossil-dig", "scratch-sniff", "tickle-tummy", "treasure-dig", "gem-miner"] },
+    { id: "run", ico: "🏃", color: "#1e6bff", games: ["skateboard-dash", "ninja-rooftops", "penguin-slide", "rail-grind", "jungle-run", "chicken-flap", "dolphin-dive", "go-kart", "surfs-up"] },
+    { id: "hop", ico: "🐸", color: "#3fb54a", games: ["froggy-hop", "monkey-swing", "spider-swing", "lake-leap", "track-switch", "bunny-burrow", "maze-run", "sack-man", "shopping-sweep", "snake-snack", "vacuum-monster"] },
+    { id: "rhythm", ico: "🎵", color: "#ff2e88", games: ["dance-off", "bongo-bash", "conga-line", "chicken-choir", "chicken-banana", "six-seven-seesaw"] },
     { id: "rhyme", ico: "🎤", color: "#e0399b", games: ["rhyme-rap", "roll-over", "silly-soup", "rhyme-bubbles", "splash-slides", "muddy-pups", "rhyme-smoothie", "duck-shoot", "hungry-frog", "dino-twins"] },
     { id: "spell", ico: "🔤", color: "#2f9e44", games: ["star-path", "toilet-paper", "letter-swap", "spelling-sheep", "ketchup-splat", "sausage-chop", "pie-fight", "genie-lamp", "school-photo", "wrecking-ball"] },
-    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "burger-stack", "rocket-fix", "bridge-builder", "cookie-cutter", "dangerous-dentist", "snowman", "pizza-chef", "bubblegum-blow", "copy-me", "igloo-builder", "ice-cream-tower"] },
-    { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "lunch-lady", "recycling-robot", "clean-room", "find-my-baby", "feed-me", "smelly-socks", "polly-crackers", "doorbell-dash", "stop-sneeze", "count-aboard", "sushi-train", "vacuum-monster"] },
-    { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "sneaky-thief", "laser-spy", "box-sneak", "fishing", "light-up-night", "shadow-puppets", "ice-fishing"] },
+    { id: "build", ico: "🔧", color: "#d9822b", games: ["train-builder", "robot-repair", "rocket-fix", "bridge-builder", "dangerous-dentist", "snowman", "bubblegum-blow", "igloo-builder"] },
+    { id: "food", ico: "🍕", color: "#e8590c", games: ["burger-stack", "pizza-chef", "ice-cream-tower", "cookie-cutter", "party-cake", "peel-away", "lunch-lady", "feed-me", "polly-crackers", "sushi-train"] },
+    { id: "match", ico: "🔗", color: "#00b8c4", games: ["spaghetti-slurp", "plug-it-in", "flying-kites", "post-office", "recycling-robot", "clean-room", "find-my-baby", "smelly-socks", "doorbell-dash", "stop-sneeze", "count-aboard"] },
+    { id: "sneak", ico: "🤫", color: "#4a5a78", games: ["statue", "laser-spy", "box-sneak", "sneaky-thief", "mouse-trap", "claw-catch", "fishing", "ice-fishing", "seagull-snatch", "egg-catcher", "yarn-chase"] },
+    { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "light-up-night", "shadow-puppets", "junk-jumble", "copy-me", "ghost-hunt", "pachinko"] },
   ];
   // A section heading (also the target of its jump button)
   function gridHead(id, ico, name, color) {
@@ -1931,7 +1933,7 @@
     chip.textContent = ico;
     chip.setAttribute("aria-label", name);
     chip.title = name;
-    chip.addEventListener("click", () => { C.unlock(); C.sfx.tone(660, 0.06); head.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    chip.addEventListener("click", () => { C.unlock(); C.sfx.tone(660, 0.06); head.style.scrollMarginTop = `${els.groupBar.offsetHeight + 30}px`; /* (clear of the sticky bar, however many rows it has) */ head.scrollIntoView({ behavior: "smooth", block: "start" }); });
     els.groupBar.appendChild(chip);
   }
   function showPractice(kind = state.picker) {
