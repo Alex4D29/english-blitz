@@ -7,6 +7,9 @@ Tick one off once you've said how it is.
 - [ ] **Karate Chop, Timber!, Snip the String** (new 2026-12-29): do the swiping and sawing feel good on the iPad? Is sawing too long or too short?
 - [ ] **Piano Cat, DJ Sloth, Monster Band** (new 2026-12-29): how do the tunes sound with the background music? (I can't hear them.) Do children get the spinning?
 - [ ] **Musical Chairs** (new 2026-12-29): does the cheeky monster get there too soon for your little ones (8.5 seconds)?
+- [ ] **Smelly Teeth, Balloon Hair** (new 2026-12-29): is that the right amount of rubbing for little arms?
+- [ ] **Mole Rescue** (new 2026-12-29): do children get that they slide a finger through the ground? Is the digging fast enough?
+- [ ] **Carrot Tug** (new 2026-12-29): is rubbing and then pulling clear, or is it one step too many?
 - [ ] **Pick a Game, re-sorted** (2026-12-29: new 🍕 COOK & FEED and 🤫 SNEAK & CATCH): can you find every game where you expect it? Do the jump buttons stop in the right place on the iPad?
 - [ ] **Sleeping Giant** (redrawn 2026-12-29: arms, ears, feet that show, a clearer face): does he look right now? His belly is a little smaller to make room: still big enough to draw on?
 - [ ] **Penalty Kick:** is 18 seconds for 3 goals right? Is the change between kicks smooth?
@@ -115,6 +118,7 @@ The rule: ONE giant letter at a time, something silly happening under the finger
   - [x] Check for others where one thing needs lots of taps: none (Chicken Flap and Dolphin Dive need lots of taps too, but to steer)
 - [x] **4 general games** (you, 2026-12-26: fun themes, no rhyming or spelling): Sushi Train, Sumo Smash, Fire Rescue, Vacuum Monster (built 2026-12-26, try them on the iPad)
 - [x] **7 slicing and music games** (you, 2026-12-29: every group to at least 8): Karate Chop, Timber!, Snip the String, Piano Cat, DJ Sloth, Musical Chairs, Monster Band (built 2026-12-29, try them on the iPad)
+- [x] **4 rubbing and digging games** (you, 2026-12-29): Smelly Teeth, Balloon Hair, Mole Rescue, Carrot Tug (built 2026-12-29, try them on the iPad). Ideas left over: Snowed In (rub the snow off the right car), Sun Cream Panic
 - [ ] **Art for the other Explore places.** Each needs prompts and layout pictures first, then your paintings, then into the game:
   - [ ] Phonics Farm (6 screens)
   - [ ] 3 Letter Lake (4 screens)

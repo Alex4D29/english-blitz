@@ -155,4 +155,8 @@ window.GAME_FILES = [
   "dj-sloth",
   "musical-chairs",
   "monster-band",
+  "smelly-teeth",
+  "balloon-hair",
+  "mole-rescue",
+  "carrot-tug",
 ];
