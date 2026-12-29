@@ -64,7 +64,7 @@
     transform-origin:100% 50%; animation:nin-flap .25s ease-in-out infinite alternate; }
   .nin-me.poof .ms { filter:grayscale(.6) brightness(.8); }
   /* A paper lantern (--iz) with its sign */
-  .nin-lan { position:absolute; left:0; top:0; width:var(--iz); height:calc(var(--iz) * 1.1); z-index:3; pointer-events:none; animation:nin-sway 1.2s ease-in-out infinite alternate; }
+  .nin-lan { position:absolute; left:0; top:0; width:var(--iz); height:calc(var(--iz) * 1.1); z-index:3; pointer-events:none; will-change:transform; }   /* (its own layer, always on whole pixels: the pictures looked blurry going by) */
   .nin-lan > * { position:absolute; }
   .nin-paper { left:6%; right:6%; top:10%; bottom:10%; background:radial-gradient(circle at 50% 40%, #ffe08a 0 30%, #ff6a3d 70%); border:4px solid #111; border-radius:40%;
     background-image:repeating-linear-gradient(0deg, transparent 0 14%, rgba(0,0,0,.18) 14% 17%), radial-gradient(circle at 50% 40%, #ffe08a 0 30%, #ff6a3d 70%); box-shadow:0 0 22px 6px rgba(255,160,60,.55); }
@@ -79,9 +79,8 @@
     text-shadow:0 4px 0 #111; white-space:nowrap; animation:nin-word 1s ease-out forwards; }
   .nin-word.bad { color:#fff; }
   @keyframes nin-flap { from { transform:rotate(-14deg); } to { transform:rotate(14deg); } }
-  @keyframes nin-sway { from { translate:0 -4px; } to { translate:0 4px; } }   /* (no rotate: the lantern is placed with a transform, so a rotation would pivot far away) */
   @keyframes nin-word { from { opacity:1; scale:.5; } 25% { scale:1.15; } 75% { opacity:1; } to { opacity:0; translate:0 -40px; } }
-  @media (prefers-reduced-motion: reduce) { .nin-band::after, .nin-lan, .nin-word { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .nin-band::after, .nin-word { animation:none !important; } }
   `;
   function injectCss() { if (document.getElementById("nin-css")) return; const s = document.createElement("style"); s.id = "nin-css"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -92,7 +91,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 22000,
+    duration: 24000,
     input: "tap",
     tutorial: true,
 
@@ -146,7 +145,7 @@
       function layout() {
         W = night.clientWidth; H = night.clientHeight;
         mz = Math.max(50, Math.min(H * 0.25, W * 0.15, 150));
-        iz = Math.max(50, Math.min(H * 0.2, W * 0.15, 125));
+        iz = Math.max(50, Math.min(H * 0.24, W * 0.16, 150));
         gy = H * 0.8; mx = W * 0.22;
         night.style.setProperty("--nmz", `${mz}px`); night.style.setProperty("--iz", `${iz}px`); night.style.setProperty("--gy", `${gy}px`);
         town.fit();
@@ -168,7 +167,7 @@
       document.addEventListener("keydown", onKey);
 
       const things = [];
-      const cross = 2.8 / pace, gap = 1.55 / pace;
+      const cross = 4 / pace, gap = 1.55 / pace;
       function spawn() {
         if (!stream.length) refill();
         const o = stream.shift();
@@ -179,7 +178,7 @@
         sg.textContent = o.text;
         sg.style.fontSize = `${o.kind === "word" ? Math.min(iz * 0.36, (iz * 1.2) / ([...o.text].length * 0.62)) : iz * 0.4}px`;
         night.insertBefore(el, me);
-        things.push({ o, el, x: W + iz, judged: false });
+        things.push({ o, el, x: W + iz, bob: spawned * 2, judged: false });
         // Now and then a gap in the rooftops comes half-way between this lantern and the next (never with a lantern).
         spawned++;
         if (spawned >= 2 && !gapAt && Math.random() < 0.45) gapAt = performance.now() + gap * 500;
@@ -208,7 +207,7 @@
         last = ts;
         const now = performance.now();
         const v = (W + iz - mx) / cross;
-        gw = Math.max(40, Math.min(v * 0.32, mz * 1.1));
+        gw = Math.max(40, Math.min(v * 0.42, mz * 1.1));
         night.style.setProperty("--gw", `${gw}px`);
         // Fallen into a gap: everything waits while you scramble out (it only costs time).
         const moving = started && !done && fallT <= 0;
@@ -239,7 +238,7 @@
         for (let i = things.length - 1; i >= 0; i--) {
           const t = things[i];
           if (moving) t.x -= v * dt;
-          t.el.style.transform = `translate(${t.x - iz / 2}px, ${lanY()}px)`;
+          t.el.style.transform = `translate3d(${Math.round(t.x - iz / 2)}px, ${Math.round(lanY() + Math.sin(now / 380 + t.bob) * 4)}px, 0)`;
           if (!t.judged && t.x <= mx + iz * 0.15) judge(t);
           if (t.x < -iz * 2) { t.el.remove(); things.splice(i, 1); }
         }
@@ -304,7 +303,7 @@
       ctx.tutorial(C.target, async (f) => {
         await f.point(card, 800);
         while (!done) {
-          const lead = () => ((W + iz - mx) / (2.8 / pace)) * (jumpMs / 2000);   // (how far a gap travels in half a jump)
+          const lead = () => ((W + iz - mx) / cross) * (jumpMs / 2000);   // (how far a gap travels in half a jump)
           const ok = await f.until(() => jumpT < 0 && (things.some((t) => !t.judged && t.o.right && t.x - mx < iz * 1.3 && t.x - mx > iz * 0.6) ||
             gaps.some((g) => !g.fell && g.x - mx > 0 && g.x - mx < lead())), 9000);
           if (!ok || done) break;

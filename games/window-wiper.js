@@ -2,13 +2,15 @@
 // it. Below is a big, filthy window of panes, each with a little character hiding behind the grime.
 // Drag back and forth to scrub: each pass only takes some of the dirt off (the amount depends on how
 // far the finger travels, so a pane takes about 1–2 s of quick wiping). When a pane is mostly clean
-// its character is seen: the right one makes the whole window sparkle clean (win); a wrong one says
+// its character is seen: the right one makes the whole window sparkle clean, and you move along the wall to the next
+// window with a new target (3 win); a wrong one says
 // "Not me!" and runs off (no penalty, just time).
 //
 // Letter list: panes hold letters. Phonics: the card is a letter, the panes hold pictures, one
 // starts with it. CVC: the card is a word, the panes hold pictures. HFW: the card is 🔊, the panes
 // hold words. Faster speeds: 4 panes (2×2), 6 (2×3) from 1.5×.
 (function () {
+  const GOAL = 3;   // windows (you, 2026-12-29: from window to window, and filling the wide screen)
   const TEXT = {
     name: { en: "Window Wiper" },
     icon: "🪟",
@@ -23,7 +25,7 @@
         steps: [
           what,
           ["🧽", "The window is so dirty! Rub it fast, back and forth, to clean it."],
-          ["✨", "Found the right one? The whole window sparkles clean!"],
+          ["✨", "Found the right one? The window sparkles clean! Clean 3 windows to win."],
         ],
         tips: [
           "Tap the card to hear it again.",
@@ -53,7 +55,12 @@
   .wp-card .spk { font-size:1.3rem; opacity:.6; }
   .wp-card:active { transform:translateY(4px); box-shadow:0 2px 0 #111; }
 
-  .wp-frame { position:relative; flex:1; min-height:0; width:100%; max-width:520px; background:#c98a4b; border:6px solid #111; border-radius:14px;
+  .wp-pips { display:flex; gap:4px; align-self:center; } .wp-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; box-sizing:border-box; } .wp-pip.on { background:#ffe95c; } .wp-pip.on::after { content:"✨"; }
+  .wp-scene { position:relative; flex:1; min-height:0; width:100%; max-width:1200px; }
+  .wp-wall { position:absolute; inset:0; overflow:hidden; border:5px solid #111; border-radius:16px; box-shadow:0 7px 0 #111; background-color:#d9785c; transition:background-position .9s ease-in-out;
+    background-image:linear-gradient(#a9543d 0 4px, transparent 4px), linear-gradient(90deg, #a9543d 0 4px, transparent 4px), linear-gradient(90deg, #a9543d 0 4px, transparent 4px); background-size:80px 36px, 80px 72px, 80px 72px; background-position:var(--wx, 0px) 0, var(--wx, 0px) 0, calc(var(--wx, 0px) + 40px) 36px; background-repeat:repeat-x, repeat, repeat; }
+  .wp-wall::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(#a9543d 0 4px, transparent 4px 36px); }
+  .wp-frame { position:absolute; left:max(14px, 3%); right:max(14px, 3%); top:14px; bottom:30px; background:#c98a4b; border:6px solid #111; border-radius:14px;
     box-shadow:0 8px 0 #111, inset 0 0 0 6px #e0a866; padding:14px; }
   .wp-frame::after { content:""; position:absolute; left:-12px; right:-12px; bottom:-18px; height:16px; background:#c98a4b; border:5px solid #111; border-radius:6px; }
   .wp-glass { position:relative; width:100%; height:100%; border:5px solid #111; border-radius:4px; overflow:hidden; touch-action:none; cursor:grab;
@@ -151,7 +158,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 11000,
+    duration: 28000, // 3 windows (the clock stops from each find until the next window is there)
+    hardBonusMs: 6000,
     input: "drag",
     tutorial: true, // has a ctx.tutorial script
     bossArt: ["octopus"], // Boss Battle: Octopus Boss's stage 2 (he inks the window; wipe it off in time and he runs away)
@@ -162,50 +170,47 @@
       const speed = ctx.speed || 1;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const n = speed >= 1.5 ? 6 : 4;
-      const cols = 2, rows = n / cols;
+      let cols = 2, rows = n / cols; // (a wide window: 4 in a row, or 3 x 2)
       const letterName = (it) => it.say || it.text.toUpperCase();
       const { sweep, noise, tone } = ctx.sfx;
       const octo = !!(window.Boss && window.Boss.fighting(ctx) === "octopus");
 
-      // ---------- Content ----------
-      let cardText, prompt, answer, tags, answerItem; // answerItem: the list item the round is about (tutorial)
-      if (type === "phonics") {
-        const letter = ctx.items.find((it) => ctx.phonics.pics(it).length) || ctx.items[0];
-        answerItem = letter;
-        const set = ctx.phonics.set(letter, 1, n - 1);
-        const right = set.right[0];
-        cardText = letter.text.toUpperCase();
-        prompt = letterName(letter);
-        answer = TEXT.answer(letterName(letter), right.word);
-        tags = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right }));
-      } else if (type === "cvc") {
-        const pool = ctx.items.filter((it) => it.emoji);
-        const target = pool[0];
-        answerItem = target;
-        const picks = [];
-        for (const o of [...ctx.pickOptions(target, 12), ...ctx.shuffle(pool.slice())]) {
-          if (picks.length >= n - 1) break;
-          if (o !== target && o.emoji && !picks.includes(o)) picks.push(o);
+      // ---------- Content: a new target for each window, all made now (Versus) ----------
+      function makeRound(target) {
+        let cardText, prompt, answer, tags;
+        if (type === "phonics") {
+          target = ctx.phonics.pics(target).length ? target : ctx.items.find((it) => ctx.phonics.pics(it).length) || target;
+          const set = ctx.phonics.set(target, 1, n - 1), right = set.right[0];
+          cardText = target.text.toUpperCase();
+          prompt = letterName(target);
+          answer = TEXT.answer(letterName(target), right.word);
+          tags = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right }));
+        } else if (type === "cvc") {
+          const pool = ctx.items.filter((it) => it.emoji);
+          if (!target.emoji) target = pool[0];
+          const picks = [];
+          for (const o of [...ctx.pickOptions(target, 12), ...ctx.shuffle(pool.slice())]) {
+            if (picks.length >= n - 1) break;
+            if (o !== target && o.emoji && !picks.includes(o)) picks.push(o);
+          }
+          cardText = target.text;
+          prompt = answer = target.say || target.text;
+          tags = [target, ...picks].map((o) => ({ text: o.emoji, kind: "pic", right: o === target }));
+        } else if (type === "hfw") {
+          cardText = ctx.canSpeak ? TEXT.listen : target.text;
+          prompt = answer = target.say || target.text;
+          const others = ctx.pickOptions(target, n + 1).filter((o) => o !== target).slice(0, n - 1);
+          tags = [target, ...others].map((o) => ({ text: o.text, kind: "word", right: o === target }));
+        } else {
+          cardText = target.text;
+          prompt = letterName(target);
+          answer = target.word ? TEXT.answer(letterName(target), target.word) : prompt;
+          tags = ctx.pickOptions(target, n).map((o) => ({ text: o.text, kind: "letter", right: o === target }));
         }
-        cardText = target.text;
-        prompt = answer = target.say || target.text;
-        tags = [target, ...picks].map((o) => ({ text: o.emoji, kind: "pic", right: o === target }));
-      } else if (type === "hfw") {
-        const target = ctx.items[0];
-        answerItem = target;
-        cardText = ctx.canSpeak ? TEXT.listen : target.text;
-        prompt = answer = target.say || target.text;
-        const others = ctx.pickOptions(target, n + 1).filter((o) => o !== target).slice(0, n - 1);
-        tags = [target, ...others].map((o) => ({ text: o.text, kind: "word", right: o === target }));
-      } else {
-        const target = ctx.items[0];
-        answerItem = target;
-        cardText = target.text;
-        prompt = letterName(target);
-        answer = target.word ? TEXT.answer(letterName(target), target.word) : prompt;
-        tags = ctx.pickOptions(target, n).map((o) => ({ text: o.text, kind: "letter", right: o === target }));
+        return { target, cardText, prompt, answer, tags: ctx.shuffle(tags) };
       }
-      tags = ctx.shuffle(tags);
+      const rounds = ctx.choiceSteps(GOAL, 2).map((s) => makeRound(s.target));
+      let hits = 0, busy = false, { cardText, prompt, answer, tags } = rounds[0]; // busy: on the way to the next window
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
@@ -222,14 +227,19 @@
       if (ctx.canSpeak && cardText !== TEXT.listen) card.insertAdjacentHTML("beforeend", '<span class="spk">🔊</span>');
       card.addEventListener("pointerdown", (e) => { e.preventDefault(); replay(); });
       card.addEventListener("click", (e) => { if (e.detail === 0) replay(); });
-      top.appendChild(card);
+      const pips = document.createElement("div");
+      pips.className = "wp-pips"; pips.innerHTML = '<span class="wp-pip"></span>'.repeat(GOAL);
+      top.append(card, pips);
+      const scene = document.createElement("div"), wall = document.createElement("div");
+      scene.className = "wp-scene"; wall.className = "wp-wall"; scene.appendChild(wall);
       const frame = document.createElement("div");
       frame.className = "wp-frame";
       const glass = document.createElement("div");
       glass.className = "wp-glass";
       glass.innerHTML = '<div class="wp-items"></div><canvas class="wp-dirt"></canvas><div class="wp-mull"></div><div class="wp-fx"></div>';
       frame.appendChild(glass);
-      wrap.append(top, frame);
+      wall.appendChild(frame);
+      wrap.append(top, scene);
       ctx.root.appendChild(wrap);
       const itemsEl = glass.querySelector(".wp-items");
       const canvas = glass.querySelector(".wp-dirt");
@@ -244,20 +254,25 @@
         oct.className = "wp-oct in";
         ob = window.Boss.el("octopus", "min(70vw, 55vh, 340px)");
         oct.appendChild(ob);
-        frame.appendChild(oct);
-        canvas.style.opacity = "0";
+        scene.appendChild(oct);
+        inkIt();
+      }
+      function inkIt() {   // (every window)
+        oct.className = "wp-oct in";
+        canvas.classList.remove("squirt"); canvas.style.opacity = "0";
         ctx.later(() => {
           window.Boss.setMood(ob, "laugh");
           noise(0.45, "lowpass", 700, 150, 0.35); sweep(500, 140, 0.35, "sawtooth", 0.08);   // SPLOOSH
           canvas.style.opacity = ""; canvas.classList.add("squirt");
         }, 450);
-        ctx.later(() => { window.Boss.setMood(ob, null); oct.classList.remove("in"); oct.classList.add("down"); }, 1300);
+        ctx.later(() => { if (done) return; window.Boss.setMood(ob, null); oct.classList.remove("in"); oct.classList.add("down"); }, 1300);
       }
       const cloth = document.createElement("div");
       cloth.className = "wp-cloth";
       fx.appendChild(cloth);
 
-      const panes = tags.map((tag, i) => {
+      let panes = [];
+      const makePanes = () => tags.map((tag, i) => {
         const el = document.createElement("div");
         el.className = "wp-it" + (tag.kind === "word" ? " word" : "");
         el.style.setProperty("--rim", RIMS[i % RIMS.length]);
@@ -267,8 +282,9 @@
         t.textContent = tag.text;
         if (tag.kind === "pic") t.classList.add("pic");
         itemsEl.appendChild(el);
-        return { el, tagEl: t, tag, col: i % cols, row: Math.floor(i / cols), state: "dirty", r: null };
+        return { el, tagEl: t, tag, i, col: 0, row: 0, state: "dirty", r: null };
       });
+      panes = makePanes();
 
       // ---------- Layout + grime ----------
       const g2 = canvas.getContext("2d", { willReadFrequently: true });
@@ -276,11 +292,13 @@
       const MULL = 10; // mullion thickness, px
       function layout() {
         W = glass.clientWidth; H = glass.clientHeight;
+        cols = W > H * 1.3 ? (n === 4 ? 4 : 3) : 2; rows = n / cols;
         const pw = (W - MULL * (cols - 1)) / cols, ph = (H - MULL * (rows - 1)) / rows;
-        isz = Math.max(44, Math.min(pw * (tags[0].kind === "word" ? 0.6 : 0.68), ph * 0.66));
+        isz = Math.max(44, Math.min(pw * (tags[0].kind === "word" ? 0.6 : 0.78), ph * 0.66));
         brush = Math.max(34, Math.min(pw, ph) * 0.42);
         glass.style.setProperty("--is", `${isz}px`);
         panes.forEach((p) => {
+          p.col = p.i % cols; p.row = Math.floor(p.i / cols);
           p.r = { x: p.col * (pw + MULL), y: p.row * (ph + MULL), w: pw, h: ph };
           if (p.state !== "gone") {
             p.el.style.left = `${p.r.x + pw / 2}px`;
@@ -367,7 +385,7 @@
         if (now - lastCheck > 110) { lastCheck = now; checkPanes(); }
       }
       glass.addEventListener("pointerdown", (e) => {
-        if (done || ctx.ended) return;
+        if (done || busy || ctx.ended) return;
         e.preventDefault();
         try { glass.setPointerCapture(e.pointerId); } catch (err) { /* capture is a nicety */ }
         const p = local(e);
@@ -378,7 +396,7 @@
         if (!wiping || e.pointerId !== wiping.id || done) return;
         const p = local(e);
         wipe(wiping.last, p);
-        wiping.last = p;
+        if (wiping) wiping.last = p; // (that wipe may have finished the window)
         moveCloth(p, true);
       });
       const end = (e) => {
@@ -390,18 +408,18 @@
       glass.addEventListener("pointerup", end);
       glass.addEventListener("pointercancel", end);
       const hint = window.WordKit.rubTeach(ctx, { stage: glass, tool: "wp-cloth on", spot: (x, y) => {
-        const p = !done && panes.find((q) => q.state === "dirty" && x >= q.r.x && x <= q.r.x + q.r.w && y >= q.r.y && y <= q.r.y + q.r.h);
+        const p = !done && !busy && panes.find((q) => q.state === "dirty" && x >= q.r.x && x <= q.r.x + q.r.w && y >= q.r.y && y <= q.r.y + q.r.h);
         return p ? { x: p.r.x + p.r.w / 2, y: p.r.y + p.r.h * 0.45, w: Math.min(p.r.w * 0.8, 260) } : null;
       } });
       function moveCloth(p, on) {
-        cloth.classList.toggle("on", !!on && !done);
+        cloth.classList.toggle("on", !!on && !done && !busy);
         if (p) { cloth.style.left = `${p.x}px`; cloth.style.top = `${p.y}px`; }
       }
 
       // How clean is each pane (the middle 70%, where the character is)? Mostly clean → reveal it.
       function cleanFraction(p) {
-        const ix = Math.round(p.r.x + p.r.w * 0.15), iy = Math.round(p.r.y + p.r.h * 0.15);
-        const iw = Math.max(1, Math.round(p.r.w * 0.7)), ih = Math.max(1, Math.round(p.r.h * 0.7));
+        const iw = Math.max(1, Math.round(Math.min(p.r.w * 0.7, p.r.h * 0.95))), ih = Math.max(1, Math.round(Math.min(p.r.h * 0.7, p.r.w * 0.95)));   // (never the far ends of a long pane)
+        const ix = Math.round(p.r.x + (p.r.w - iw) / 2), iy = Math.round(p.r.y + (p.r.h - ih) / 2);
         const data = g2.getImageData(ix, iy, iw, ih).data;
         let clean = 0, total = 0;
         const step = 5;
@@ -414,12 +432,12 @@
         return total ? clean / total : 0;
       }
       function checkPanes() {
-        if (done) return;
+        if (done || busy) return;
         for (const p of panes) {
           if (p.state !== "dirty") continue;
           if (cleanFraction(p) < 0.58) continue;
           reveal(p);
-          if (done) return;
+          if (done || busy) return;
         }
       }
 
@@ -440,8 +458,8 @@
         ctx.later(() => {
           say.remove();
           p.el.classList.add("run");
-          const dir = p.col === 0 ? -1 : 1;
-          p.el.style.left = `${cx + dir * (W * 0.6 + isz)}px`;
+          const dir = p.col < cols / 2 ? -1 : 1;
+          p.el.style.left = `${cx + dir * (W + isz)}px`;
           noise(0.3, "bandpass", 1200, 600, 0.12);
         }, 650);
       }
@@ -458,10 +476,11 @@
       }
 
       function win(p) {
-        if (done || ctx.ended) return;
-        done = true;
+        if (done || busy || ctx.ended) return;
+        pips.children[hits].classList.add("on");
+        hits++; done = hits >= GOAL; wiping = null;
         p.state = "found";
-        ctx.win();
+        if (done) ctx.win(); else { busy = true; ctx.pauseTimer(8000); ctx.later(nextWindow, 1500); }
         canvas.classList.add("gone");
         moveCloth(null, false);
         bucket.classList.add("happy");
@@ -473,8 +492,31 @@
         if (oct) {   // clean! he pops up, gasps and runs off
           window.Boss.setMood(ob, "angry");
           sweep(900, 400, 0.3, "square", 0.06);
-          ctx.later(() => { oct.classList.add("run"); noise(0.3, "bandpass", 1200, 600, 0.12); }, 450);
+          ctx.later(() => { oct.classList.remove("in"); oct.classList.add("down", "run"); noise(0.3, "bandpass", 1200, 600, 0.12); }, 450);
         }
+      }
+
+      // Along the wall to the next window: this one slides away, a filthy one slides in, and the card has a new target.
+      function nextWindow() {
+        if (done || ctx.ended) return;
+        const go = wall.clientWidth, ms = reduceMotion ? 1 : 450;
+        wall.style.setProperty("--wx", `${-hits * 480}px`); sweep(300, 700, 0.35, "triangle", 0.07);
+        frame.animate([{ transform: "none" }, { transform: `translateX(${-go}px)` }], { duration: ms, easing: "ease-in", fill: "forwards" }).id = "out";
+        ctx.later(() => {
+          if (done || ctx.ended) return;
+          ({ cardText, prompt, answer, tags } = rounds[hits]);
+          panes.forEach((q) => q.el.remove()); fx.querySelectorAll(".wp-spark, .wp-say").forEach((s) => s.remove());
+          panes = makePanes(); layout(); paintGrime(); bucket.classList.remove("happy");
+          canvas.style.transition = "none"; canvas.classList.remove("gone"); void canvas.offsetWidth; canvas.style.transition = "";
+          frame.style.background = ["#c98a4b", "#5b9bd5", "#7cb668"][hits % 3];
+          frame.getAnimations().forEach((a) => { if (a.id === "out") a.cancel(); });
+          frame.animate([{ transform: `translateX(${go}px)` }, { transform: "none" }], { duration: ms, easing: "ease-out" });
+          card.firstChild.textContent = cardText;
+          card.animate([{ scale: 0.4 }, { scale: 1.25, offset: 0.6 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
+          [98, 98].forEach((q, i) => tone(q, 0.08, "square", 0.1, i * 0.16)); ctx.say(prompt);
+          if (oct) ctx.later(inkIt, ms);
+          ctx.later(() => { busy = false; ctx.pauseTimer(0); }, oct ? ms + 900 : ms);
+        }, ms);
       }
 
       ctx.onTimeout(() => {
@@ -488,7 +530,7 @@
         });
         ctx.say(answer);
         if (oct) {   // too slow: he jumps up in front and squirts ink right at YOU
-          oct.classList.remove("down"); oct.classList.add("front"); window.Boss.setMood(ob, "laugh");
+          oct.classList.remove("down", "in"); oct.classList.add("front"); window.Boss.setMood(ob, "laugh");
           ctx.later(() => {
             noise(0.5, "lowpass", 600, 150, 0.4); sweep(500, 120, 0.4, "sawtooth", 0.08);
             const ink = document.createElement("div");
@@ -504,12 +546,11 @@
         }
       });
 
-      function replay() { if (!done) ctx.say(prompt); }
-
+      function replay() { if (!done && !busy) ctx.say(prompt); }
 
       // Keyboard: 1–6 wipes that pane clean at once; space repeats the word.
       function onKey(e) {
-        if (done) return;
+        if (done || busy) return;
         if (e.key === " ") { e.preventDefault(); replay(); return; }
         const i = parseInt(e.key, 10) - 1;
         const p = panes[i];
@@ -526,21 +567,24 @@
       // Show the target big in the middle for a moment before play starts (ctx.reveal).
       ctx.reveal(card);
 
-
       // Tutorial: point at the card, then scrub the right pane back and forth until it's clean.
-      ctx.tutorial(answerItem, async (f) => {
-        const rp = panes.find((p) => p.tag.right);
-        const at = (fx, fy) => () => {
-          const gr = glass.getBoundingClientRect(), g0 = ctx.root.getBoundingClientRect();
-          return { x: gr.left - g0.left + rp.r.x + rp.r.w * fx, y: gr.top - g0.top + rp.r.y + rp.r.h * fy };
-        };
-        await f.point(card);
-        for (let pass = 0; pass < 3 && rp.state === "dirty" && !done; pass++) {
-          const zig = [];
-          for (let k = 0; k <= 8; k++) zig.push(at(k % 2 ? 0.85 : 0.15, 0.2 + (0.6 * k) / 8));
-          for (let k = 8; k >= 0; k--) zig.push(at(k % 2 ? 0.15 : 0.85, 0.25 + (0.5 * k) / 8));
-          await f.path(zig, 110);
-          await f.until(() => rp.state !== "dirty" || done, 400);
+      ctx.tutorial(rounds.map((q) => q.target), async (f) => {
+        for (let r = 0; r < GOAL && !done; r++) {
+          await f.until(() => !busy && hits === r, 6000);
+          const rp = panes.find((p) => p.tag.right);
+          const at = (fx, fy) => () => {
+            const gr = glass.getBoundingClientRect(), g0 = ctx.root.getBoundingClientRect();
+            return { x: gr.left - g0.left + rp.r.x + rp.r.w * fx, y: gr.top - g0.top + rp.r.y + rp.r.h * fy };
+          };
+          await f.point(card, r ? 600 : undefined);
+          for (let pass = 0; pass < 3 && rp.state === "dirty" && !done; pass++) {
+            const zig = [];
+            for (let k = 0; k <= 8; k++) zig.push(at(k % 2 ? 0.85 : 0.15, 0.2 + (0.6 * k) / 8));
+            for (let k = 8; k >= 0; k--) zig.push(at(k % 2 ? 0.15 : 0.85, 0.25 + (0.5 * k) / 8));
+            await f.path(zig, 110);
+            await f.until(() => rp.state !== "dirty" || done, 400);
+          }
+          await f.step();
         }
       });
 

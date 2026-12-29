@@ -13,7 +13,9 @@ Tick one off once you've said how it is.
 - [ ] **One tracing pattern** (2026-12-29): every tracing and cutting game has the same green arrows, and a finger that carries on a line you stopped; no more practice ring or line. Clear for children? Too many arrows on Party Cake?
 - [ ] **Gem Miner** (2026-12-29): the 4 gems stand up, down, up, down. Can you cut every one now?
 - [ ] **Piano Cat, DJ Sloth, Monster Band** (new 2026-12-29): how do the tunes sound with the background music? (I can't hear them.) Do children get the spinning?
-- [ ] **Musical Chairs** (new 2026-12-29): does the cheeky monster get there too soon for your little ones (8.5 seconds)?
+- [ ] **Musical Chairs** (2026-12-29): he has a clock over his head now, and the others sit down after you. Clear how long you have? Is 8.5 seconds enough?
+- [ ] **Window Wiper** (2026-12-29): 3 windows, filling the wide screen. Too much rubbing?
+- [ ] **Ninja Rooftops** (2026-12-29): slower, with bigger pictures. Sharp now, or still blurry? If better, should Penguin Slide and the other runners get the same?
 - [ ] **Smelly Teeth** (2026-12-29): nearly twice the rubbing now. Right amount for little arms?
 - [ ] **Treasure Dig** (2026-12-29): 3 treasures now, and one bomb allowed. Too long, or good?
 - [ ] **No finger at the start** (2026-12-29) in 13 games that show one after a touch: does any child sit there not knowing what to do?
