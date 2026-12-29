@@ -12,10 +12,11 @@
   .slg .wk-stage { background:radial-gradient(circle, #5cb84a 0 3px, #0000 4px) 0 0 / 46px 40px, #7fd162; }
   .slg-in { position:absolute; inset:0; } .slg-in > svg.gi { position:absolute; inset:0; width:100%; height:100%; overflow:visible; } .slg-in.zz { animation:slg-zz 1.5s ease-in-out infinite alternate; } .slg-in.jig { animation:slg-jig .09s linear infinite alternate; } .slg-in.mad { animation:slg-mad .07s linear infinite alternate; }
   .slg-foot { transform-box:fill-box; transform-origin:0 50%; } .jig .slg-foot { animation:slg-foot .1s linear infinite alternate; }
+  .slg-arm { transform-origin:0 0; } .jig .slg-arm, .mad .slg-arm { animation:slg-arm .12s linear infinite alternate; } .slg .trc-face:not(.scream) .mo { top:82%; }
   .slg-z { position:absolute; z-index:6; font-size:34px; color:#fff; -webkit-text-stroke:2px #111; paint-order:stroke fill; pointer-events:none; animation:slg-z 1.6s ease-out forwards; }
   .slg-pen { position:absolute; width:26px; height:104px; margin:-2px 0 0 -13px; transform:rotate(-28deg); transform-origin:50% 2px; }
   .slg-me { position:absolute; z-index:9; pointer-events:none; }
-  @keyframes slg-zz { to { transform:scale(1.018); } } @keyframes slg-jig { from { transform:translate(-3px, 2px); } to { transform:translate(3px, -2px); } } @keyframes slg-mad { from { transform:translateX(-8px); } to { transform:translateX(8px); } } @keyframes slg-foot { to { transform:rotate(12deg); } }
+  @keyframes slg-zz { to { transform:scale(1.018); } } @keyframes slg-jig { from { transform:translate(-3px, 2px); } to { transform:translate(3px, -2px); } } @keyframes slg-mad { from { transform:translateX(-8px); } to { transform:translateX(8px); } } @keyframes slg-arm { from { transform:rotate(-5deg); } to { transform:rotate(6deg); } } @keyframes slg-foot { to { transform:rotate(12deg); } }
   @keyframes slg-z { from { transform:scale(.4); opacity:1; } to { transform:translate(-40px, -90px) scale(1.4) rotate(-20deg); opacity:0; } }
   `;
   const PEN = '<svg viewBox="0 0 26 104"><g stroke="#111" stroke-width="3" stroke-linejoin="round"><path d="M10 2 h6 l3 14 h-12z" fill="#2b1b6b"/><path d="M4 16 h18 v10 h-18z" fill="#fff"/><rect x="2" y="26" width="22" height="74" rx="6" fill="#5a3fd6"/></g></svg>';
@@ -32,19 +33,29 @@
           mount: inn, w: 13, tool: `<div class="slg-pen">${PEN}</div>`, guide: ["#0000", "#8a5a3a"], layers: () => [{ c: "#2b1b6b", w: 13 }, { c: "#5a48b8", w: 3, off: -2.5 }],
           layout(W, H) {
             const wide = W > H * 1.05, S = '" stroke="#111" stroke-width="5" stroke-linejoin="round"'; pic.setAttribute("viewBox", `0 0 ${W} ${H}`); let cx = W / 2, cy = H / 2, rx, ry, box, g = "";
-            const foot = (x, y, r, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="slg-foot"><ellipse rx="${r}" ry="${r * 0.62}" fill="${L[0]}${S}/>${[-0.4, -0.18, 0.06, 0.3].map((q, i) => `<circle cx="${r * (0.95 - Math.abs(q) * 0.3)}" cy="${r * q * 1.2}" r="${r * (i ? 0.15 : 0.24)}" fill="${L[0]}${S}/>`).join("")}</g></g>`;
+            const foot = (x, y, r, rot, flip) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(1 ${flip ? -1 : 1})"><g class="slg-foot"><ellipse rx="${r}" ry="${r * 0.62}" fill="${L[0]}${S}/>${[-0.4, -0.18, 0.06, 0.3].map((q, i) => `<circle cx="${r * (0.95 - Math.abs(q) * 0.3)}" cy="${r * q * 1.2}" r="${r * (i ? 0.15 : 0.24)}" fill="${L[0]}${S}/>`).join("")}</g></g>`;
+            // an arm flung up beside his head: from the shoulder (x, y) to the hand (hx, hy); up = which side the thumb is on
+            const arm = (x, y, hx, hy, t, up) => {
+              const len = Math.hypot(hx - x, hy - y), rot = Math.atan2(hy - y, hx - x) * 180 / Math.PI, line = (d, c, w) => `<path d="${d}" fill="none" stroke="#111" stroke-width="${w + 10}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+              const tips = [[1.05, -0.5], [1.25, 0], [1.05, 0.5], [0.1, 0.95 * up]].map(([q, v]) => `M${len} 0 L${len + t * q} ${t * v}`).join(" ");
+              return `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="slg-arm"><circle cx="${len}" r="${t * 0.62}" stroke="#111" stroke-width="10"/>${line(tips, L[0], t * 0.36)}${line(`M0 0 H${len}`, L[0], t * 0.8)}<circle cx="${len}" r="${t * 0.62}" fill="${L[0]}"/>${line(`M0 0 H${len * 0.36}`, L[1], t * 1.2)}</g></g>`;
+            };
+            const leg = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${L[2]}${S}/>`;
             if (wide) {
-              const r = Math.min(H * 0.23, W * 0.13); ry = H * 0.49; rx = Math.min(W * 0.33, H * 0.66); cx = W * 0.5 + r * 0.35; head = { x: Math.max(r * 1.15, cx - rx - r * 0.72), y: H * 0.42, r };
-              g = `<rect x="${cx + rx * 0.5}" y="${cy - ry * 0.72}" width="${rx * 0.95}" height="${ry * 0.62}" rx="30" fill="${L[2]}${S}/><rect x="${cx + rx * 0.5}" y="${cy + ry * 0.1}" width="${rx * 0.95}" height="${ry * 0.62}" rx="30" fill="${L[2]}${S}/>${foot(cx + rx * 1.5, cy - ry * 0.4, r * 0.5, -14)}${foot(cx + rx * 1.5, cy + ry * 0.42, r * 0.5, 14)}<rect x="${cx - rx * 1.12}" y="${cy - ry * 0.86}" width="${rx * 1.1}" height="${ry * 1.72}" rx="${ry * 0.4}" fill="${L[1]}${S}/>`;
+              const r = Math.min(H * 0.18, W * 0.115), t = r * 0.52, fx = W - r * 0.72; ry = H * 0.47; rx = Math.min(W * 0.31, H * 0.64); cx = W * 0.5 + r * 0.2; head = { x: Math.max(r * 1.3, cx - rx - r * 0.72), y: H * 0.5, r };
+              const sx = cx - rx * 0.85, lx = cx + rx * 0.5;
+              g = `${[-1, 1].map((q) => leg(lx, cy + q * ry * 0.4 - ry * 0.27, fx - lx, ry * 0.54) + foot(fx, cy + q * ry * 0.4, r * 0.52, q * 12, q < 0)).join("")}${arm(sx, cy - ry * 0.66, head.x, H * 0.11, t, 1)}${arm(sx, cy + ry * 0.66, head.x + r * 0.45, H * 0.89, t, -1)}<rect x="${cx - rx * 1.08}" y="${cy - ry * 0.8}" width="${rx * 1.1}" height="${ry * 1.6}" rx="${ry * 0.36}" fill="${L[1]}${S}/>`;
               box = { x: cx, y: cy, w: rx * 1.4, h: ry * 1.62 };
             } else {
-              const r = Math.min(W * 0.2, H * 0.13); rx = W * 0.47; ry = Math.min(H * 0.33, W * 0.66); cy = r * 1.9 + ry; head = { x: cx, y: r * 1.12, r };
-              g = `<rect x="${cx - rx * 0.7}" y="${cy + ry * 0.5}" width="${rx * 0.6}" height="${ry}" rx="30" fill="${L[2]}${S}/><rect x="${cx + rx * 0.1}" y="${cy + ry * 0.5}" width="${rx * 0.6}" height="${ry}" rx="30" fill="${L[2]}${S}/>${foot(cx - rx * 0.42, Math.min(H - r * 0.4, cy + ry * 1.55), r * 0.5, 100)}${foot(cx + rx * 0.42, Math.min(H - r * 0.4, cy + ry * 1.55), r * 0.5, 80)}<rect x="${cx - rx * 0.95}" y="${cy - ry * 1.08}" width="${rx * 1.9}" height="${ry * 1.1}" rx="${ry * 0.4}" fill="${L[1]}${S}/>`;
+              const r = Math.min(W * 0.17, H * 0.125), t = r * 0.56, fy = H - r * 0.72; rx = W * 0.45; ry = Math.min(H * 0.31, W * 0.62); cy = r * 1.95 + ry; head = { x: cx, y: r * 1.25, r };
+              const ly = cy + ry * 0.6;
+              g = `${[-1, 1].map((q) => leg(cx + q * rx * 0.38 - rx * 0.27, ly, rx * 0.54, Math.max(10, fy - ly)) + foot(cx + q * rx * 0.38, fy, r * 0.52, 90 - q * 12, q > 0)).join("")}${[-1, 1].map((q) => arm(cx + q * rx * 0.74, cy - ry * 0.7, cx + q * Math.min(W / 2 - t * 1.3, r * 2.1), r * 0.95, t, q < 0 ? 1 : -1)).join("")}<rect x="${cx - rx * 0.88}" y="${cy - ry * 1.06}" width="${rx * 1.76}" height="${ry * 1.1}" rx="${ry * 0.36}" fill="${L[1]}${S}/>`;
               box = { x: cx, y: cy, w: rx * 1.6, h: ry * 1.55 };
             }
             const r = head.r, hx = head.x, hy = head.y;
             let hair = ""; for (let i = 0; i < 13; i++) { const t = Math.PI * (0.85 + i / 12 * 1.3); hair += `<circle cx="${hx + Math.cos(t) * r * 0.95}" cy="${hy + Math.sin(t) * r * 0.95}" r="${r * 0.24}" fill="${L[3]}${S}/>`; }
-            pic.innerHTML = `${g}${hair}<circle cx="${hx}" cy="${hy}" r="${r}" fill="${L[0]}${S}/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${L[0]}${S}/><ellipse cx="${cx - rx * 0.3}" cy="${cy - ry * 0.55}" rx="${rx * 0.3}" ry="${ry * 0.14}" fill="#fff5"/><circle cx="${hx}" cy="${hy + r * 0.16}" r="${r * 0.2}" fill="#ff9d8a${S}/>`;
+            const ears = [-1, 1].map((q) => `<circle cx="${hx + q * r * 0.98}" cy="${hy + r * 0.12}" r="${r * 0.2}" fill="${L[0]}${S}/>`).join("");
+            pic.innerHTML = `${g}${hair}${ears}<circle cx="${hx}" cy="${hy}" r="${r}" fill="${L[0]}${S}/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${L[0]}${S}/><ellipse cx="${cx - rx * 0.3}" cy="${cy - ry * 0.55}" rx="${rx * 0.3}" ry="${ry * 0.14}" fill="#fff5"/><circle cx="${hx}" cy="${hy + r * 0.25}" r="${r * 0.14}" fill="#ff9d8a${S}/>`;
             face.style.setProperty("--fw", `${r * 1.35}px`); face.style.transform = `translate(${hx}px, ${hy + r * 0.12}px)`; const h = home(); me.style.transform = `translate(${h.x}px, ${h.y}px)`;
             return box;
           },
