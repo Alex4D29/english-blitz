@@ -1,15 +1,15 @@
-// KARATE CHOP (2026-12-29): a rhythm game (`choiceSteps`, 4 rounds) with slicing. Very serious pandas in a dojo each hold up a
+// KARATE CHOP (2026-12-29): a rhythm game (`choiceSteps`, 3 rounds) with slicing. Very serious pandas in a dojo each hold up a
 // wooden board with an answer on it. Swipe through the right board: HI-YAH! it snaps in two. A wrong board only wobbles
 // (BOINNNG!) and your hand swells up like a balloon (✕, 2 lose). A tap shows SLICE! (`WordKit.slicer`).
 (function () {
-  const NEED = 4;
+  const NEED = 3;
   const TEXT = {
     name: { en: "Karate Chop" }, icon: "🥋", instruction: { en: "CHOP THE\nRIGHT BOARD!" },
     howTo: (list) => ({ en: {
       steps: [
         list.type === "hfw" ? ["👂", "Listen to the word, like \"the\". It's on the card too."] : ["👀", "Look at the card. Find it on a board."],
         ["🥋", "Swipe right through that board. HI-YAH!"],
-        ["🐼", "Chop 4 boards to win."],
+        ["🐼", "Chop 3 boards to win."],
       ],
       tips: ["Swipe any way you like: down, up or across.", "Chop a wrong one and OUCH, your hand swells up! Two of those and you lose.", "Tap the card to hear it again."],
     } }),

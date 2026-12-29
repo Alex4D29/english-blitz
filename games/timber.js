@@ -2,7 +2,7 @@
 // to its trunk. Saw back and forth across the right one: TIMBER! it crashes down, and a surprised squirrel floats down on a
 // leaf. Saw a wrong one and a beehive falls out: BZZZZ! the bees chase you (✕, 2 lose). A tap shows SAW! (`WordKit.rub`).
 (function () {
-  const NEED = 3, SAW = 5, WRONG = 2.2, TAP = 0.3; // (in trunk widths of sawing; lifting off a wrong tree forgets it)
+  const NEED = 3, SAW = 8, WRONG = 2.2, TAP = 0.3; // (in trunk widths of sawing; lifting off a wrong tree forgets it)
   const TEXT = {
     name: { en: "Timber!" }, icon: "🌲", instruction: { en: "SAW THE\nRIGHT TREE!" },
     howTo: (list) => ({ en: {
@@ -38,7 +38,7 @@
   `;
   registerMicrogame({
     id: "timber", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 28000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3, M = window.Mascot;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "tmb", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));

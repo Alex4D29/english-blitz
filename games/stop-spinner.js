@@ -96,11 +96,11 @@
   .spn-mouth::after { content:""; position:absolute; left:34%; bottom:-10%; width:32%; height:70%; background:#ff7a9c; border:3px solid #111; border-radius:50%; }
   .spn-wheel.sad .spn-mouth { border-radius:99px 99px 0 0; height:11%; top:70%; } .spn-wheel.sad .spn-mouth::after { display:none; }
   .spn-wheel.sad .spn-eye i { animation:none; left:36%; top:48%; }
-  .spn-me { position:absolute; z-index:7; pointer-events:none; width:var(--mez); height:var(--mez); right:10px; bottom:calc(var(--stz) + 22px); }
+  .spn-me { position:absolute; z-index:7; pointer-events:none; width:var(--mez); height:var(--mez); right:var(--mer, 10px); bottom:calc(var(--stz) + 26px); }
   .spn-me.press { animation:spn-press .25s ease-out; }
   @keyframes spn-press { 40% { transform:translate(10px, 8px) scale(.94); } }
-  .spn-stop { position:absolute; right:10px; bottom:14px; z-index:8; width:calc(var(--ws) * .3); height:calc(var(--ws) * .3); min-width:76px; min-height:76px; max-width:120px; max-height:120px;
-    border-radius:50%; border:6px solid #111; background:#ff2e3b; color:#fff; font:inherit; font-size:20px; line-height:1; box-shadow:0 7px 0 #111; cursor:pointer; touch-action:manipulation;
+  .spn-stop { position:absolute; right:var(--str, 10px); bottom:14px; z-index:8; width:var(--stz); height:var(--stz); box-sizing:border-box;
+    border-radius:50%; border:6px solid #111; background:#ff2e3b; color:#fff; font:inherit; font-size:max(18px, calc(var(--stz) * .19)); line-height:1; box-shadow:0 7px 0 #111; cursor:pointer; touch-action:manipulation;
     animation:spn-pulse .8s ease-in-out infinite alternate; }
   .spn-stop:active { transform:translateY(5px); box-shadow:0 2px 0 #111; }
   .spn-fx { position:absolute; inset:0; pointer-events:none; z-index:9; overflow:visible; }
@@ -130,7 +130,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 14000,       // 3 stops (the beats between them don't count)
+    duration: 17000,       // 3 stops (the beats between them don't count)
     input: "tap",
     tutorial: true,
 
@@ -192,7 +192,10 @@
       function layout() {
         const h = stage.clientHeight;
         const stz0 = Math.max(76, Math.min(Math.min(stage.clientHeight, stage.clientWidth) * 0.3, 120));
-        const colW = Math.max(stz0, Math.min(stz0 * 1.1, 120)) + 20; // right column: character above STOP, clear of the wheel
+        // Wide screen: the wheel in the middle, a BIG STOP and your character right beside it (as big as the host).
+        // Otherwise a narrow column on the right: character above STOP, clear of the wheel.
+        const side = (stage.clientWidth - Math.min(h - 34, 560)) / 2, wide = side >= 170;
+        const colW = wide ? 0 : Math.max(stz0, Math.min(stz0 * 1.1, 120)) + 20;
         stage.style.paddingRight = `${colW}px`;
         const w = stage.clientWidth - colW;
         WS = Math.max(150, Math.min(h - 34, w - 24, 560));
@@ -205,9 +208,12 @@
         const aw = Math.max(8, WS * 0.028);
         wheel.style.setProperty("--ws", `${WS}px`);
         stage.style.setProperty("--ws", `${WS}px`);
-        const stz = Math.max(76, Math.min(WS * 0.3, 120));
+        const stz = wide ? Math.min(side - 36, h * 0.38, 230) : Math.max(76, Math.min(WS * 0.3, 120));
+        const mez = wide ? Math.min(side - 36, h - stz - 70, 230) : Math.max(70, Math.min(stz * 1.1, 120));
         stage.style.setProperty("--stz", `${stz}px`);
-        stage.style.setProperty("--mez", `${Math.max(70, Math.min(stz * 1.1, 120))}px`);
+        stage.style.setProperty("--mez", `${mez}px`);
+        stage.style.setProperty("--str", `${wide ? (side - stz) / 2 : 10}px`);
+        stage.style.setProperty("--mer", `${wide ? (side - mez) / 2 : 10}px`);
         wheel.style.setProperty("--pw", `${pw}px`);
         wheel.style.setProperty("--aw", `${aw}px`);
         wheel.style.setProperty("--al", `${WS * 0.5 - pw * 0.8 - aw * 2.2}px`);

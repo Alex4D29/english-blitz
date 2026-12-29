@@ -3,8 +3,8 @@
 // with the right answer: the knight swings the beam sword at it and DEFLECTS its laser into one of the other droids,
 // which explodes for the rest of the game (5 droids, then 4, 3, 2). With one droid left, the knight slices it in half.
 // Tap a wrong droid and the right droid's laser hits the knight (shocked; 3 hits and the knight collapses and smokes).
-// Win: the knight throws the beam sword in the air, watches it spin, it slowly falls back, he looks scared, and the game
-// suddenly ends.
+// Win: the knight does a quick happy dance, waving the beam sword up and down.
+// The clock runs only while you can choose: it stops from each tap until the next droids are ready.
 (function () {
   const TEXT = {
     name: { en: "Beam Knight" },
@@ -20,7 +20,7 @@
     instruction: { en: "DEFLECT IT!" },
     cardLabel: "The card. Tap to hear it again.",
     droidLabel: (t) => `Droid ${t}`,
-    clang: "CLANG!", boom: "BOOM!", slice: "SLICE!", zap: "ZAP!", ouch: "OUCH!", oops: "OH NO!", win: "YOU WIN!", eek: "EEK!",
+    clang: "CLANG!", boom: "BOOM!", slice: "SLICE!", zap: "ZAP!", ouch: "OUCH!", oops: "OH NO!", win: "YOU WIN!",
   };
   const GOAL = 5;   // 4 deflections, then the slice
 
@@ -69,14 +69,13 @@
   .jd-k.sc .jd-mo { left:41%; width:18%; height:24%; border-radius:50%; bottom:10%; }
   .jd-k.sc .jd-ey i { scale:.4; animation:jd-shiv .09s linear infinite alternate; }
   .jd-k.sc .jd-ey { scale:1.18; }
-  .jd-k.lk .jd-ey i { animation:none; translate:0 -34%; }
   .jd-k.sk .jd-ey i, .jd-k.co .jd-ey i { animation:jd-spin .5s linear infinite; }
   .jd-k.co .jd-mo { height:22%; border-radius:50%; }
   .jd-sw { position:absolute; left:50%; top:46%; width:0; height:0; z-index:6; rotate:-52deg; transition:rotate .26s cubic-bezier(.3,1.5,.5,1); }
   .jd-ar { position:absolute; left:0; top:calc(var(--u) * -.11); width:calc(var(--u) * .5); height:calc(var(--u) * .22); background:var(--robe); border:4px solid #111; border-radius:40%; }
   .jd-hn { position:absolute; left:calc(var(--u) * .43); top:calc(var(--u) * -.08); width:calc(var(--u) * .16); height:calc(var(--u) * .16); background:#e8b88c; border:3px solid #111; border-radius:50%; z-index:2; }
   .jd-hilt { position:absolute; left:calc(var(--u) * .45); top:calc(var(--u) * -.07); width:calc(var(--u) * .3); height:calc(var(--u) * .14); background:linear-gradient(180deg, #e3e8f2, #8993a8); border:3px solid #111; border-radius:20%; z-index:3; }
-  .jd-bl, .jd-tbl { position:absolute; left:calc(var(--u) * .72); top:calc(var(--u) * -.08); width:calc(var(--u) * 1.2); height:calc(var(--u) * .16); border-radius:99px; transform-origin:0 50%; z-index:3;
+  .jd-bl { position:absolute; left:calc(var(--u) * .72); top:calc(var(--u) * -.08); width:calc(var(--u) * 1.2); height:calc(var(--u) * .16); border-radius:99px; transform-origin:0 50%; z-index:3;
     background:linear-gradient(180deg, #8ff 0, #fff 40% 60%, #8ff); box-shadow:0 0 10px 3px #3ee7ff, 0 0 26px 8px rgba(60,200,255,.55); animation:jd-on .35s cubic-bezier(.2,1.6,.4,1) both, jd-hum .12s linear .4s infinite alternate; }
   .jd-sw.off .jd-bl { display:none; }
   .jd-sw.swing { animation:jd-swing .4s ease-in-out; }
@@ -100,6 +99,7 @@
   .jd-en .ey { left:28%; top:15%; width:44%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; overflow:hidden; z-index:2; }
   .jd-en .ey i { position:absolute; left:30%; top:30%; width:42%; aspect-ratio:1; background:#111; border-radius:50%; translate:var(--px) var(--py); }
   .jd-en .pl { left:12%; right:12%; top:55%; height:30%; background:#fff; border:3px solid #111; border-radius:16%; display:flex; align-items:center; justify-content:center; color:#111; line-height:1; white-space:nowrap; z-index:3; }
+  .jd-en.pic .pl { left:18%; right:18%; top:43%; height:51%; } .jd-en.pic .ey { top:7%; left:31%; width:38%; }   /* (a picture gets a big plate) */
   .jd-en .gn { left:40%; width:20%; bottom:-6%; height:12%; background:#555; border:3px solid #111; border-radius:30%; z-index:0; }
   .jd-en.tgt::after { content:""; position:absolute; inset:-8%; border:4px dashed #ffe14d; border-radius:50%; animation:jd-spinr 1.2s linear infinite; }
   .jd-en.chg .bd { background:radial-gradient(circle at 50% 50%, #fff, #ff5a5a 50%), var(--ec); }
@@ -119,9 +119,6 @@
     background:linear-gradient(90deg, var(--bc), #fff 50%, var(--bc)); box-shadow:0 0 9px 3px var(--bc); }
   .jd-zp { position:absolute; width:calc(var(--u) * .16); height:calc(var(--u) * .5); background:#ffe14d; clip-path:polygon(60% 0, 10% 55%, 45% 55%, 25% 100%, 95% 40%, 55% 40%); z-index:60; animation:jd-zp .12s linear infinite alternate; }
   .jd-smk { position:absolute; border-radius:50%; background:#6a6a78; border:3px solid #111; z-index:60; }
-  .jd-tsw { position:absolute; left:0; top:0; width:calc(var(--u) * 1.9); height:calc(var(--u) * .2); margin:calc(var(--u) * -.1) 0 0 calc(var(--u) * -.95); z-index:82; }
-  .jd-tsw .jd-hilt { left:calc(var(--u) * .45); top:calc(var(--u) * .03); }
-  .jd-tsw .jd-tbl { left:calc(var(--u) * .74); top:calc(var(--u) * .02); width:calc(var(--u) * 1.1); animation:jd-hum .12s linear infinite alternate; }
   @keyframes jd-next { from { scale:.6; } }
   @keyframes jd-tw { to { opacity:.15; } }
   @keyframes jd-look { from { translate:-24% -10%; } to { translate:24% 12%; } }
@@ -154,7 +151,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 20000,   // the clock only really runs while droids pop in (it waits while you choose)
+    duration: 25000, hardBonusMs: 5000,   // 5 answers; the clock stops while anything is animating
     input: "tap",
     tutorial: true,
     tutorialSteps: 1, // (one answer is enough: each one is a long animation)
@@ -194,7 +191,7 @@
       let W = 0, H = 0, u = 80, CX = 0, CY = 0, RX = 0, RY = 0;
       function layout() {
         W = view.clientWidth; H = view.clientHeight;
-        u = Math.max(46, Math.min(H * 0.2, W * 0.13, 100));
+        u = Math.max(46, Math.min(H * 0.2, W * 0.13, 116));
         CX = W / 2; CY = H * 0.54; RX = W * 0.36; RY = H * 0.37;
         view.style.setProperty("--u", `${u}px`);
         knight.style.transform = `translate(${CX - u * 0.75}px, ${CY - u * 1.0}px)`;
@@ -217,13 +214,13 @@
       const aim = (deg) => { swordEl.style.rotate = `${deg}deg`; };
       const angleTo = (x, y) => Math.atan2(y - SHY(), x - SHX()) * 57.2958;
       const bladeTip = (deg, r) => ({ x: SHX() + Math.cos(deg / 57.2958) * u * r, y: SHY() + Math.sin(deg / 57.2958) * u * r });
-      const kmood = (m) => { ["ch", "sc", "sk", "co", "lk"].forEach((c) => knight.classList.remove(c)); if (m) knight.classList.add(m); };
+      const kmood = (m) => { ["ch", "sc", "sk", "co"].forEach((c) => knight.classList.remove(c)); if (m) knight.classList.add(m); };
       // the sword arm sits inside .jd-in, which is 1.5u wide: its pivot (left 50%, top 46%) is the shoulder
       aim(restDeg);
 
       // ---------- State ----------
       let phase = "intro";   // intro, choose, approach, event, final
-      let hits = 0, misses = 0, done = false, chosen = null, EN = [], finalWon = false, heldFor = 0, holdUntil = 0, rightDroid = null;
+      let hits = 0, misses = 0, done = false, chosen = null, EN = [], finalWon = false, rightDroid = null;
 
       // ---------- Helpers ----------
       function word(text, bad, x, y, big) {
@@ -312,8 +309,9 @@
         e.el.setAttribute("aria-label", TEXT.droidLabel(o.spoken || o.text));
         const pl = e.el.querySelector(".pl");
         pl.textContent = o.text;
+        e.el.classList.toggle("pic", o.kind === "pic");
         const len = [...o.text].length;
-        pl.style.fontSize = `calc(var(--u) * ${Math.min(0.32, 1.0 / (len * 0.62)).toFixed(3)})`;
+        pl.style.fontSize = `calc(var(--u) * ${(o.kind === "pic" ? 0.46 : Math.min(0.32, 1.0 / (len * 0.62))).toFixed(3)})`;
         e.el.classList.remove("flip"); void e.el.offsetWidth; e.el.classList.add("flip");
       }
       const alive = () => EN.filter((e) => !e.dead);
@@ -342,7 +340,7 @@
           dealPlates();
           ctx.later(() => {
             if (done) return;
-            phase = "choose";
+            phase = "choose"; ctx.pauseTimer(0);
             alive().forEach((e) => e.el.classList.add("live"));
             tone(659, 0.08, "triangle", 0.09); tone(880, 0.1, "triangle", 0.09, 0.09);
             ctx.say(st.prompt);
@@ -350,6 +348,7 @@
         }, delay / pace);
       }
       function popAll() {
+        ctx.pauseTimer(8000);   // (until the first plates are up)
         // 5 droids pop out around the knight, one after another
         for (let i = 0; i < 5; i++) {
           ctx.later(() => { EN.push(mkDroid(i)); tone(500 + i * 120, 0.08, "triangle", 0.08); sweep(200, 700, 0.15, "sine", 0.05); }, i * 130 / pace);
@@ -366,7 +365,7 @@
       }
       function pick(e) {
         if (phase !== "choose" || done || ctx.ended || e.dead) return;
-        phase = "approach"; chosen = e;
+        phase = "approach"; chosen = e; ctx.pauseTimer(8000);
         alive().forEach((q) => q.el.classList.remove("live"));
         e.el.classList.add("tgt");
         aim(angleTo(e.x, e.y));
@@ -468,38 +467,20 @@
           boom(e.x, e.y, u * 1.8);
           hits++;
         }, 350);
-        ctx.later(throwSword, 1500);
+        ctx.later(dance, 850);
       }
 
-      // ---------- Victory: throw the sword, watch it, look scared, SUDDEN END ----------
-      function throwSword() {
-        kmood("ch");
-        sweep(300, 1300, 0.8, "triangle", 0.09);
-        const hand = bladeTip(restDeg, 0.9);
-        const sw = document.createElement("div");
-        sw.className = "jd-tsw";
-        sw.innerHTML = '<i class="jd-hilt"></i><i class="jd-tbl"></i>';
-        fx.appendChild(sw);
-        swordEl.classList.add("off");
-        const topY = Math.max(u * 0.7, CY - u * 2.5), landY = CY - u * 1.25;
-        const T = 6200;   // up 1.1 s, spins 1.5 s, then falls slowly for 3.6 s
-        sw.style.transform = `translate(${hand.x}px, ${hand.y}px)`;
-        const tf = (x, y, r) => `translate(${x}px, ${y}px) rotate(${r}deg)`;
-        if (!reduce) sw.animate([
-          { transform: tf(hand.x, hand.y, -52), easing: "cubic-bezier(.1,.7,.3,1)" },
-          { transform: tf(CX, topY, 900), offset: 0.18, easing: "linear" },
-          { transform: tf(CX, topY - u * 0.12, 1700), offset: 0.42, easing: "ease-in" },
-          { transform: tf(CX, landY, 2500) },
-        ], { duration: T, fill: "forwards" });
-        else sw.style.transform = tf(CX, topY, 0);
-        // he watches it go up
-        ctx.later(() => { kmood("lk"); }, 500);
-        ctx.later(() => sweep(500, 900, 1.2, "sine", 0.04), 1100);
-        // ... and it starts coming down
-        ctx.later(() => { kmood("sc"); word(TEXT.eek, true, CX + u * 0.9, CY - u * 1.9, true); tone(900, 0.2, "triangle", 0.1); tone(700, 0.3, "triangle", 0.1, 0.2); }, T * 0.42 + 300);
-        // the game ends before it lands
-        ctx.later(() => { if (!finalWon) { finalWon = true; ctx.win(); ctx.say(st.answer); } }, T - 950);
-        phase = "final";
+      // ---------- Victory: a quick dance, waving the beam sword up and down ----------
+      function dance() {
+        phase = "final"; kmood("ch");
+        const BEAT = 260;
+        if (!reduce) {
+          swordEl.animate([{ rotate: "-100deg" }, { rotate: "-5deg" }], { duration: BEAT, iterations: 10, direction: "alternate", easing: "ease-in-out" });
+          inEl.animate([{ rotate: "-9deg" }, { rotate: "9deg" }], { duration: BEAT * 2, iterations: 5, direction: "alternate", easing: "ease-in-out" });
+        }
+        [523, 659, 784, 1047].forEach((f, i) => { tone(f, 0.12, "triangle", 0.1, i * BEAT / 1000); sweep(i % 2 ? 420 : 260, i % 2 ? 260 : 420, 0.2, "sawtooth", 0.05, i * BEAT / 1000); });
+        ctx.confetti(fx, CX, CY - u, { count: 60 });
+        ctx.later(() => { if (!finalWon) { finalWon = true; ctx.win(); ctx.say(st.answer); } }, BEAT * 4);
       }
 
       // ---------- Defeat ----------
@@ -516,18 +497,6 @@
         if (finalWon || ctx.ended) return;
         ctx.lose();
         ctx.say(st.answer);
-      }
-
-      // ---------- The loop (keeps the clock still while you choose and while things happen) ----------
-      function frame() {
-        const now = performance.now();
-        if ((phase === "choose" || phase === "approach" || phase === "event" || phase === "final") && !ctx.demo && !ctx.ended) {
-          if (phase !== "choose" || heldFor < 25) {
-            if (now >= holdUntil) { ctx.pauseTimer(300); holdUntil = now + 300; }
-            if (phase === "choose") heldFor += 0.016;
-          }
-        }
-        ctx.raf(frame);
       }
 
       // ---------- Go ----------
@@ -551,7 +520,6 @@
       const revealMs = ctx.reveal(card) || 0;
       ctx.later(popAll, (300 + revealMs * pace) / pace);
       startRound(300 + revealMs * pace + 900);
-      ctx.raf(frame);
 
       // Tutorial: point at the card, then tap the right droid, again and again.
       ctx.tutorial(S.map((s) => s.target), async (f) => {

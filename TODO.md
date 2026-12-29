@@ -4,7 +4,11 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
-- [ ] **Karate Chop, Timber!, Snip the String** (new 2026-12-29): do the swiping and sawing feel good on the iPad? Is sawing too long or too short?
+- [x] **Karate Chop, Timber!, Snip the String**: your feedback 2026-12-29, done: 3 chops to win, more sawing per tree, the monsters hold their strings.
+- [ ] **Timber!** (changed 2026-12-29): each tree takes 60% more sawing, and the clock is 28 seconds (it was 24). Right now?
+- [ ] **Stop the Spinner** (changed 2026-12-29): is the big STOP button in a good place? Is 17 seconds right?
+- [ ] **Beam Knight** (changed 2026-12-29): the clock now runs steadily while you choose (25 seconds for 5 answers) and stops during the animations. Enough time? Is the dance better?
+- [ ] **Go-Kart Race, Space Blitz, Sneaky Thief**: their clocks crawl while you choose, like Beam Knight's did. Shall I change them the same way?
 - [ ] **Piano Cat, DJ Sloth, Monster Band** (new 2026-12-29): how do the tunes sound with the background music? (I can't hear them.) Do children get the spinning?
 - [ ] **Musical Chairs** (new 2026-12-29): does the cheeky monster get there too soon for your little ones (8.5 seconds)?
 - [ ] **Smelly Teeth, Balloon Hair** (new 2026-12-29): is that the right amount of rubbing for little arms?
