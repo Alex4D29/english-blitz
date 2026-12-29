@@ -1,9 +1,9 @@
 // DRAW HINTS — a little "this is how you play" animation at the start of the drawing games (the teacher: the 5-year-olds
-// didn't get that you draw). A finger circles a dashed ring (the Carve It Out cutting games) or zig-zags along a dashed
-// line (the tracing games) for a few seconds, then fades. It never takes touches, so it can't get in the way.
+// didn't get that you draw). A finger circles a dashed ring (the Carve It Out cutting games) or slides along a dashed
+// line (Party Cake) for a few seconds, then fades. It never takes touches, so it can't get in the way.
 //   DrawHint.circle(ctx, parent, x, y, size?)   a ring centred on x, y (px inside `parent`, a positioned box)
-//   DrawHint.zigzag(ctx, parent)                a zig-zag across the bottom of `parent`
-//   DrawHint.line(ctx, parent)                  the same, but a straight line (Party Cake)
+//   DrawHint.line(ctx, parent)                  a straight line across the top of `parent` (Party Cake)
+// (The letter tracing games don't use these: a green arrow and a finger on the letter itself, js/tracer.js.)
 //   DrawHint.teach(ctx, o)                      TRACE!: only when a child taps or scribbles instead (see below)
 // THE LINE TO TRACE looks the same in every cutting game (your idea, 2026-12-27): chunky white dashes with a black edge
 // that turn yellow as they're traced: DrawHint.LINE / DrawHint.DONE. (The letter tracing games keep their own colours.)
@@ -43,7 +43,6 @@
     return el;
   }
 
-  const zigzag = (ctx, parent) => along(ctx, parent, [[8, 80], [24, 20], [40, 80], [56, 20], [72, 80], [88, 20], [96, 50]]);
   const line = (ctx, parent) => { const el = along(ctx, parent, [[8, 50], [92, 50]]); if (el) { el.style.top = "1%"; el.style.bottom = "auto"; el.style.height = "11%"; } return el; };
   function along(ctx, parent, pts) {
     if (ctx.demo) return null;
@@ -98,5 +97,5 @@
     return { hide };
   }
 
-  window.DrawHint = { circle, zigzag, line, teach, LINE, DONE };
+  window.DrawHint = { circle, line, teach, LINE, DONE };
 })();

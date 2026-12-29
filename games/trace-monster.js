@@ -79,6 +79,8 @@
   .tl-ink { fill:none; stroke:#ffe14d; stroke-width:6; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
   .tl.over .tl-guide { display:none; }
   .tl-ghost { font-size:22px; pointer-events:none; }
+  .tl-svg .tl-mark { pointer-events:none; animation:tl-mark .5s ease-in-out infinite alternate; }
+  @keyframes tl-mark { to { transform:scale(1.25); } }
 
   .tl-eye-ball { fill:#fff; stroke:#111; stroke-width:2.5; }
   .tl-pupil { transition:transform .1s linear; }
@@ -176,7 +178,6 @@
       pips.innerHTML = "<span></span>".repeat(picks.length);
       wrap.append(fx, pips);
       ctx.root.appendChild(wrap);
-      if (window.DrawHint) window.DrawHint.zigzag(ctx, wrap); // 👆 how to draw
       let cur = null;
 
       // One monster: built, traced, popped; then the next one comes (a beat between: the clock stops).
@@ -281,21 +282,37 @@
         later(crazyEyes, 280 + Math.random() * 200);
       })();
 
-      // ---------- Ghost finger: shows the first stroke once ----------
-      if (n === 0 && speed < 1.5 && !reduceMotion && !ctx.demo) { // (a tutorial has its own finger; only the first monster)
-        const path = dots[0];
-        const ghost = svgEl("text", { class: "tl-ghost", x: 0, y: 0 }, svg);
-        ghost.textContent = "👆";
-        const t0 = performance.now(), dur = 1000;
+      // ---------- Where to start: the same as the other letter games (js/tracer.js) ----------
+      // A green arrow on the next line (where it starts, which way it goes), and a finger that traces that line when the
+      // child hasn't started or has stopped. Always on the letter itself, never on a made-up line beside it.
+      const markLayer = svgEl("g", {}, svg);
+      let idle = performance.now(), ghost = null;
+      const nextLine = () => { const si = dots.findIndex((l, k) => strokeLit[k] < l.length * STROKE_DONE); return si < 0 ? null : { line: dots[si], i: Math.max(0, dots[si].findIndex((dt) => !dt.lit)) }; };
+      function mark() {
+        const q = done || ink ? null : nextLine();
+        markLayer.innerHTML = "";
+        if (!q) return;
+        const a = q.line[q.i], b = q.line[Math.min(q.line.length - 1, q.i + 2)], an = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+        markLayer.innerHTML = `<g transform="translate(${f1(a.x)} ${f1(a.y)})"><g class="tl-mark"><circle r="7" fill="#19c25b" stroke="#fff" stroke-width="1.4"/>${q.line.length < 4 ? '<circle r="2.4" fill="#fff"/>'
+          : `<path transform="rotate(${f1(an)}) scale(.35)" d="M-9 0H8M1 -8L9 0L1 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}</g></g>`;
+      }
+      const hush = () => { if (ghost) { ghost.remove(); ghost = null; } };
+      later(function watch() {
+        if (done) { hush(); return; }
+        later(watch, 300);
+        if (ctx.demo || ctx.ended || ink || ghost || performance.now() - idle < (n || all.some((dt) => dt.lit) ? 3500 : 700)) return;
+        const q = nextLine(); if (!q) return;
+        const path = q.line.slice(q.i), g = ghost = svgEl("text", { class: "tl-ghost" }, svg), t0 = performance.now(), dur = 500 + path.length * 45;
+        g.textContent = "👆";
         (function step() {
+          if (ghost !== g) return;
           const t = (performance.now() - t0) / dur;
-          if (done || tracking || t >= 1) { ghost.remove(); return; }
+          if (done || t >= 1) { hush(); idle = performance.now(); return; }
           const p = path[Math.min(path.length - 1, Math.floor(t * path.length))];
-          ghost.setAttribute("x", f1(p.x - 7));
-          ghost.setAttribute("y", f1(p.y + 18));
+          g.setAttribute("x", f1(p.x - 7)); g.setAttribute("y", f1(p.y + 18));
           ctx.raf(step);
         })();
-      }
+      }, 300);
 
       // ---------- Hunger: fatter, wider mouth, then trembling ----------
       (function grow() {
@@ -365,6 +382,7 @@
         last = null;
         inkPts = [];
         ink = svgEl("polyline", { class: "tl-ink" }, inkLayer);
+        hush(); mark();
         const p = toSvg(e);
         if (p) moveTo(p);
       }
@@ -378,7 +396,8 @@
           if (done) break;
         }
       }
-      function onUp() { ink = null; last = null; }
+      function onUp() { ink = null; last = null; idle = performance.now(); mark(); }
+      mark();
       svg.addEventListener("pointerdown", onDown);
       svg.addEventListener("pointermove", onMove);
       svg.addEventListener("pointerup", onUp);
@@ -397,7 +416,7 @@
           later(() => { if (ctx.ended) return; mon.remove(); cleanup(); cur = makeMonster(n + 1); }, 1300);
         }
         wrap.classList.remove("hungry", "scared");
-        wrap.classList.add("over");
+        wrap.classList.add("over"); hush(); mark();
         lookAt(50, -200); // eyes roll up in panic
         swellSound();
         if (reduceMotion) {

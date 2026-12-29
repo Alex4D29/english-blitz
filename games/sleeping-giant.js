@@ -34,7 +34,7 @@
           layout(W, H) {
             const wide = W > H * 1.05, S = '" stroke="#111" stroke-width="5" stroke-linejoin="round"'; pic.setAttribute("viewBox", `0 0 ${W} ${H}`); let cx = W / 2, cy = H / 2, rx, ry, box, g = "";
             const foot = (x, y, r, rot, flip) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(1 ${flip ? -1 : 1})"><g class="slg-foot"><ellipse rx="${r}" ry="${r * 0.62}" fill="${L[0]}${S}/>${[-0.4, -0.18, 0.06, 0.3].map((q, i) => `<circle cx="${r * (0.95 - Math.abs(q) * 0.3)}" cy="${r * q * 1.2}" r="${r * (i ? 0.15 : 0.24)}" fill="${L[0]}${S}/>`).join("")}</g></g>`;
-            // an arm flung up beside his head: from the shoulder (x, y) to the hand (hx, hy); up = which side the thumb is on
+            // an arm flung up beside his head: from the shoulder (x, y) to the hand (hx, hy); up = which side the thumb is on (always the side by his head: he's on his back, palms up)
             const arm = (x, y, hx, hy, t, up) => {
               const len = Math.hypot(hx - x, hy - y), rot = Math.atan2(hy - y, hx - x) * 180 / Math.PI, line = (d, c, w) => `<path d="${d}" fill="none" stroke="#111" stroke-width="${w + 10}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
               const tips = [[1.05, -0.5], [1.25, 0], [1.05, 0.5], [0.1, 0.95 * up]].map(([q, v]) => `M${len} 0 L${len + t * q} ${t * v}`).join(" ");
@@ -44,7 +44,7 @@
             if (wide) {
               const r = Math.min(H * 0.18, W * 0.115), t = r * 0.52, fx = W - r * 0.72; ry = H * 0.47; rx = Math.min(W * 0.31, H * 0.64); cx = W * 0.5 + r * 0.2; head = { x: Math.max(r * 1.3, cx - rx - r * 0.72), y: H * 0.5, r };
               const sx = cx - rx * 0.85, lx = cx + rx * 0.5;
-              g = `${[-1, 1].map((q) => leg(lx, cy + q * ry * 0.4 - ry * 0.27, fx - lx, ry * 0.54) + foot(fx, cy + q * ry * 0.4, r * 0.52, q * 12, q < 0)).join("")}${arm(sx, cy - ry * 0.66, head.x, H * 0.11, t, 1)}${arm(sx, cy + ry * 0.66, head.x + r * 0.45, H * 0.89, t, -1)}<rect x="${cx - rx * 1.08}" y="${cy - ry * 0.8}" width="${rx * 1.1}" height="${ry * 1.6}" rx="${ry * 0.36}" fill="${L[1]}${S}/>`;
+              g = `${[-1, 1].map((q) => leg(lx, cy + q * ry * 0.4 - ry * 0.27, fx - lx, ry * 0.54) + foot(fx, cy + q * ry * 0.4, r * 0.52, q * 12, q < 0)).join("")}${arm(sx, cy - ry * 0.66, head.x, H * 0.11, t, -1)}${arm(sx, cy + ry * 0.66, head.x + r * 0.45, H * 0.89, t, 1)}<rect x="${cx - rx * 1.08}" y="${cy - ry * 0.8}" width="${rx * 1.1}" height="${ry * 1.6}" rx="${ry * 0.36}" fill="${L[1]}${S}/>`;
               box = { x: cx, y: cy, w: rx * 1.4, h: ry * 1.62 };
             } else {
               const r = Math.min(W * 0.17, H * 0.125), t = r * 0.56, fy = H - r * 0.72; rx = W * 0.45; ry = Math.min(H * 0.31, W * 0.62); cy = r * 1.95 + ry; head = { x: cx, y: r * 1.25, r };

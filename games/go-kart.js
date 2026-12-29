@@ -194,7 +194,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 28000,   // (5 to win) the clock only really runs while the track is at full speed (it crawls while you choose)
+    duration: 28000, hardBonusMs: 5000,   // (5 to win) the clock only runs while you choose
     input: "tap",
     tutorial: true,
     tutorialSteps: 1, // (one answer is enough: each one is a long animation)
@@ -596,7 +596,8 @@
       }
 
       // ---------- The loop ----------
-      let last = null, bgx = 0, holdUntil = 0, heldFor = 0;
+      let last = null, bgx = 0;
+      const clock = window.Core.choiceClock(ctx); // (runs while you choose, stands still while you drive)
       function frame(t) {
         const now = performance.now();
         const dt = last == null ? 0 : Math.min(0.05, (t - last) / 1000);
@@ -609,13 +610,7 @@
         px += dx;
         wheelA += (Math.max(dx, V() * 0.06 * dt) / (u * 0.17)) * 57;
         cam += (px - W * 0.3 - cam) * Math.min(1, dt * 8);
-        // keep the clock (nearly) still while you choose and while things happen; a 25 s cap so a nap still times out
-        if ((phase === "choose" || phase === "approach" || phase === "event" || phase === "final") && !ctx.demo && !ctx.ended) {
-          if (phase !== "choose" || heldFor < 25) {
-            if (now >= holdUntil) { ctx.pauseTimer(300); holdUntil = now + 300; }
-            if (phase === "choose") heldFor += dt;
-          }
-        }
+        clock(phase === "choose");
         // background layers
         bgx = -cam;
         view.style.setProperty("--bx", `${(bgx % 5000).toFixed(1)}px`);

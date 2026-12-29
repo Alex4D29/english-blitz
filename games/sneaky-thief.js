@@ -305,7 +305,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 20000,   // the clock only runs while the thief walks in; it waits for everything else
+    duration: 20000, hardBonusMs: 4000,   // the clock only runs while you choose
     input: "tap",
     tutorial: true,
     tutorialSteps: 1, // (one answer is enough: each one is a long animation)
@@ -479,7 +479,8 @@
       };
 
       // ---------- State ----------
-      let phase = "intro", hits = 0, done = false, finalWon = false, heldFor = 0, holdUntil = 0;
+      let phase = "intro", hits = 0, done = false, finalWon = false;
+      const clock = window.Core.choiceClock(ctx);
       const rowY = () => yOf(IK[si] + 0.15);
       const thiefHome = (r) => ({ x: W / 2, y: yOf(IK[r] + 0.15), sc: scOf(IK[r] + 0.15) });
 
@@ -781,15 +782,9 @@
         ctx.later(() => { if (!finalWon) { finalWon = true; ctx.win(); ctx.say(st.answer); } }, 2900 / pace);
       }
 
-      // ---------- The loop (the clock only runs while the thief walks in; it waits while you choose) ----------
+      // ---------- The loop (the clock only runs while you choose) ----------
       function frame() {
-        const now = performance.now();
-        if (phase !== "intro" && !ctx.demo && !ctx.ended) {
-          if (phase !== "choose" || heldFor < 25) {
-            if (now >= holdUntil) { ctx.pauseTimer(300); holdUntil = now + 300; }
-            if (phase === "choose") heldFor += 0.016;
-          }
-        }
+        clock(phase === "choose");
         ctx.raf(frame);
       }
 

@@ -209,7 +209,7 @@
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
     bossDuration: 18000, // Astronaut Alien's battle: still 3 to win
-    duration: 28000,   // (5 to win) the clock only really runs while the next wave flies in (it waits while you choose)
+    duration: 28000, hardBonusMs: 5000,   // (5 to win) the clock only runs while you choose
     input: "tap",
     tutorial: true,
     bossArt: ["alien"], // Boss Battle: Alien Boss's finale (one big UFO with the answers on it)
@@ -336,7 +336,8 @@
       // ---------- State ----------
       let cam = 0, ts = 1, tsT = 1, camV = 1;
       let phase = "intro";   // intro, cruise, choose, approach, event, final
-      let hits = 0, misses = 0, done = false, chosen = null, EN = [], finalWon = false, heldFor = 0, holdUntil = 0, ejected = false;
+      let hits = 0, misses = 0, done = false, chosen = null, EN = [], finalWon = false, ejected = false;
+      const clock = window.Core.choiceClock(ctx); // (runs while you choose, stands still while things happen)
 
       // ---------- Helpers ----------
       function word(text, bad, x, y, big) {
@@ -881,13 +882,7 @@
         last = t;
         ts += (tsT - ts) * Math.min(1, dt * 5);
         cam += 520 * ts * camV * dt;
-        // keep the clock still while you choose and while things happen; a 25 s cap so a nap still times out
-        if ((phase === "choose" || phase === "approach" || phase === "event" || phase === "final") && !ctx.demo && !ctx.ended) {
-          if (phase !== "choose" || heldFor < 25) {
-            if (now >= holdUntil) { ctx.pauseTimer(300); holdUntil = now + 300; }
-            if (phase === "choose") heldFor += dt;
-          }
-        }
+        clock(phase === "choose");
         // the background drifts past
         layers.forEach(([el, f]) => { el.style.backgroundPosition = `${((-cam * f) % 4000).toFixed(1)}px 0`; });
         planA.style.left = `${(((W * 1.1 - cam * 0.035) % (W * 2.4)) + W * 2.4) % (W * 2.4) - W * 0.5}px`;

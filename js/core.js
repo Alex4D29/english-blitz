@@ -370,6 +370,19 @@
   // R one-row steps, each with a DIFFERENT target (rhythm games: "A"… tap a… "B"… tap b…). Each step is
   // what choiceRows(…, 1, N) gives (cardText, prompt, answer, target, listen) plus `row`. ABC games stay
   // all same-case or all capital → lowercase for the whole round.
+  // The clock for games with long animations (Go-Kart Race, Space Blitz, Sneaky Thief): call the function it returns every
+  // frame with "can the player choose now?". It runs steadily while they can and stands still while they can't. (Pausing
+  // 0.3 s at a time leaked a frame each time, so the bar crawled: you, 2026-12-29.)
+  function choiceClock(ctx) {
+    let until = 0;
+    return (choosing) => {
+      if (ctx.demo || ctx.ended) return;
+      const now = performance.now();
+      if (choosing) { if (until) { ctx.pauseTimer(0); until = 0; } }
+      else if (now > until - 1000 && (until || ctx.timeFrac() > 0)) { ctx.pauseTimer(5000); until = now + 5000; } // (renewed well before it ends; not during the start lock)
+    };
+  }
+
   function choiceSteps(pool, type, R, N, opts = {}) {
     const o = { ...opts, forceLower: opts.lowercase ? Math.random() < 0.5 : false };
     const used = new Set(), steps = [];
@@ -735,7 +748,7 @@
     textW, strip,
     MICROGAMES,
     shuffle, pick, pickOptions,
-    startPics, phonicsSet, lowerLookalikes, choiceRows, choiceSteps, matchPairs, sortSets, letterShapes: LETTER_SHAPES, soundsLike, gapSteps, gameType,
+    startPics, phonicsSet, lowerLookalikes, choiceRows, choiceSteps, choiceClock, matchPairs, sortSets, letterShapes: LETTER_SHAPES, soundsLike, gapSteps, gameType,
     unlock, audioCtx: () => actx, sfx,
     canSpeak, say, stopSpeech, isSpeaking,
     confetti,

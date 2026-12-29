@@ -2,7 +2,7 @@
 // its tummy. Rub the balloon on the right one's head: the hair rises, more and more, until ZAP! it stands straight up. Rub a wrong
 // one and the shock is YOURS: your character fizzes, with silly hair of its own (✕, 2 lose). A tap shows RUB! (`WordKit.rub`).
 (function () {
-  const NEED = 3, RUB = 5, WRONG = 2.2, TAP = 0.3; // (in half-monster widths; lifting off a wrong one forgets it)
+  const NEED = 3, RUB = 9, WRONG = 2.2, TAP = 0.3; // (in half-monster widths; lifting off a wrong one forgets it)
   const TEXT = {
     name: { en: "Balloon Hair" }, icon: "⚡", instruction: { en: "RUB THE\nRIGHT HEAD!" },
     howTo: (list) => ({ en: {
@@ -34,7 +34,7 @@
   `;
   registerMicrogame({
     id: "balloon-hair", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 28000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3, M = window.Mascot;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "blh", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
