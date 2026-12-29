@@ -3,7 +3,7 @@
 // more and the party gets wilder (lights, dancers). Spin a wrong one: WRRRKKK! and back to sleep it goes (✕, 2 lose).
 // A tap shows SPIN! (a finger going round that record).
 (function () {
-  const NEED = 3, SPIN = 3.4, WRONG = 1.6, TAP = 0.25; // (in record widths; lifting off a wrong one forgets it)
+  const NEED = 3, SPIN = 7, WRONG = 1.6, TAP = 0.25; // (in record widths; lifting off a wrong one forgets it)
   const TEXT = {
     name: { en: "DJ Sloth" }, icon: "🎧", instruction: { en: "SPIN THE\nRIGHT RECORD!" },
     howTo: (list) => ({ en: {
@@ -35,16 +35,22 @@
   `;
   registerMicrogame({
     id: "dj-sloth", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 29000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "djs", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
       const rays = [[-52, "#ff5da8"], [52, "#5dd6ff"], [-26, "#ffe95c"], [26, "#8dff7a"], [0, "#c79bff"], [70, "#ff9a5c"]].map(([a, c], i) => { const e = mk("djs-ray", k.stage); e.style.setProperty("--a", `${a}deg`); e.style.setProperty("--c", c); e.style.setProperty("--dl", `${-i * 0.4}s`); return e; }); ["17%", "83%"].forEach((x) => { mk("djs-ball", k.stage).style.left = x; });
       const sloth = mk("djs-s", k.stage, `<div class="in">${SLOTH}${EYES}</div><div class="djs-z">Zzz</div>`); mk("djs-desk", k.stage); const tool = mk("djs-f", k.stage), turn = mk("djs-turn", k.stage, `<div class="arm"><i>👆</i></div><b>${TEXT.spin}</b>`);
       let rs = [], rz = 140, dk = 160, sz = 200, ry = 0, last = null, beat8 = 0;
-      const dancers = [[13, "#8fe06a"], [87, "#ffb13d"], [27, "#ff8fc4"], [73, "#6fd6ff"]].map(([x, c]) => { const e = mk("djs-d", k.stage, DANCER); e.style.left = `${x}%`; e.style.marginLeft = "calc(var(--sz) * -.25)"; e.style.setProperty("--c", c); e.style.display = "none"; return e; });
+      const dancers = [[13, "#8fe06a"], [87, "#ffb13d"], [27, "#ff8fc4"], [73, "#6fd6ff"]].map(([x, c]) => { const e = mk("djs-d", k.stage, DANCER); e.style.left = `${x}%`; e.style.marginLeft = "calc(var(--sz) * -.25)"; e.style.setProperty("--c", c); e.style.display = "none"; return { e, x, on: false }; });
       const teach = (r) => { turn.style.cssText = `display:block;left:${r.x}px;top:${ry}px`; }, hush = () => { turn.style.display = "none"; };
-      const wake = (n) => { sloth.style.setProperty("--lid", ["92%", "62%", "34%", "0%"][n]); sloth.classList.toggle("awake", n > 0); rays.forEach((e, i) => e.classList.toggle("on", i < n * 2)); dancers.forEach((e, i) => { e.style.display = i < [0, 1, 2, 4][n] && (i < 2 || k.W > 560) ? "" : "none"; }); };
+      const wake = (n) => { sloth.style.setProperty("--lid", ["92%", "62%", "34%", "0%"][n]); sloth.classList.toggle("awake", n > 0); rays.forEach((e, i) => e.classList.toggle("on", i < n * 2)); dancers.forEach((d, i) => dance(d, i < [0, 1, 2, 4][n] && (i < 2 || k.W > 560), (i % 2) * 180)); };
+      // A dancer comes hopping in from the side of the stage, and hops off again when the music stops
+      function dance(d, on, wait) {
+        if (d.on === on) return; d.on = on; const out = `${d.x < 50 ? -(d.x / 100 * k.W + sz * 0.4) : (1 - d.x / 100) * k.W + sz * 0.4}px 0`, go = [{ translate: out }, { translate: "0 0" }];
+        d.e.getAnimations().forEach((a) => { if (a.id === "walk") a.cancel(); }); d.e.style.display = ""; const a = d.e.animate(on ? go : go.reverse(), { duration: on ? 900 : 600, delay: on ? wait : 0, easing: on ? "ease-out" : "ease-in", fill: "both" }); a.id = "walk";
+        if (on) [0, 0.2, 0.4, 0.6].forEach((t) => tone(330 + t * 300, 0.05, "square", 0.04, wait / 1000 + t)); else ctx.later(() => { if (!d.on) d.e.style.display = "none"; }, 620);
+      }
       function layout() {
         rz = Math.min(k.W / N * 0.84, k.H * 0.42, 260); dk = rz * 1.2; sz = Math.min((k.H - dk) * 1.02, k.W * 0.5, 330); ry = k.H - dk * 0.49; const lw = wordy ? rz * 0.86 : rz * 0.52, lh = wordy ? rz * 0.36 : rz * 0.52;
         k.vars({ "--rz": rz, "--dk": dk, "--sz": sz, "--lw": lw, "--lh": lh, "--bl": Math.min(k.H * 0.13, 90) }); rs.forEach((r) => { r.x = (r.i + 0.5) * k.W / N; r.el.style.transform = `translate(${r.x}px, ${ry}px)`; label(r.lab, r.o, lw - 16, lh - 10); });
@@ -62,7 +68,7 @@
         on(r, w, x, y, tapped) {
           if (tapped) { teach(r); if (!ctx.demo) ctx.say(TEXT.saySpin); } else if (w > 0.04) hush();
           const g = Math.atan2(y - ry, x - r.x), d = last === null || tapped ? 0.3 : Math.atan2(Math.sin(g - last), Math.cos(g - last)); last = g; r.a += Math.max(-0.7, Math.min(0.7, d)); r.disc.style.transform = `rotate(${r.a}rad)`; r.p += w; bar(r);
-          const now = performance.now(); if (now - beat8 > 120) { beat8 = now; sweep(260 + r.p * 90, 420 + r.p * 110, 0.09, "sawtooth", 0.05); noise(0.05, "bandpass", 1800, 900, 0.14); }
+          const now = performance.now(); if (now - beat8 > 120) { beat8 = now; sweep(260 + r.p * 50, 420 + r.p * 60, 0.09, "sawtooth", 0.05); noise(0.05, "bandpass", 1800, 900, 0.14); }
           if (r.o.right ? r.p >= SPIN : r.p >= WRONG) { b.lock(); letGo(); hush(); if (r.o.kind === "pic") ctx.say(r.o.spoken); if (r.o.right) good(r); else bad(r); }
         } });
       function groove(n, from, len) { // a little dance tune, busier each time

@@ -40,7 +40,7 @@
   `;
   registerMicrogame({
     id: "monster-band", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 22000, hardBonusMs: 5000, input: "tap", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 25000, hardBonusMs: 5000, input: "tap", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "mbd", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
@@ -79,7 +79,10 @@
         const i = band.length, p = seat(i), s = bs(), f = { x: m.x, y: m.y }; band.push(m); k.word(TEXT.up[i]); m.el.classList.add("on"); m.el.style.zIndex = 3; put(m, p.x, p.y, s); sweep(300, 900, 0.35, "sine", 0.18);
         m.el.animate([{ transform: `translate(${f.x}px, ${f.y}px)` }, { transform: `translate(${(f.x + p.x) / 2}px, ${p.y - k.H * 0.14}px) scale(${s}) rotate(${p.x > f.x ? 200 : -200}deg)`, offset: 0.6 }, { transform: `translate(${p.x}px, ${p.y}px) scale(${s}) rotate(${p.x > f.x ? 360 : -360}deg)` }], { duration: 560, easing: "ease-in-out" });
         ctx.later(() => { spots[i].classList.add("on"); noise(0.1, "lowpass", 400, 90, 0.5); step = 0; next = 0; }, 560); [523, 659, 784].forEach((q, j) => tone(q, 0.12, "triangle", 0.09, 0.5 + j * 0.08));
-        if (b.right(1300, 3000)) { loud = 1.5; ctx.later(() => { k.word(TEXT.win); k.party(); }, 1500); }
+        if (b.right(1300, 7000)) { // the whole band plays on for a while, each player taking a turn to show off
+          loud = 1.5; ctx.later(() => { k.word(TEXT.win); k.party(); }, 1500); ctx.later(() => k.party(), 5600);
+          band.forEach((q, j) => ctx.later(() => q.el.querySelector(".in").animate([{ transform: "none" }, { transform: "translateY(-34%) scale(1.15) rotate(-10deg)", offset: 0.3 }, { transform: "scale(1.1, .9)", offset: 0.55 }, { transform: "translateY(-24%) scale(1.15) rotate(10deg)", offset: 0.8 }, { transform: "none" }], { duration: 850, easing: "ease-in-out" }), 2000 + j * 920));
+        }
       }
       function honk(m) {
         m.el.classList.add("honk"); k.word(TEXT.honk, true); [0, 0.32].forEach((d) => { tone(155, 0.26, "sawtooth", 0.13, d); tone(164, 0.26, "square", 0.09, d); }); sweep(300, 70, 0.5, "sawtooth", 0.1, 0.64);

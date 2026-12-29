@@ -12,6 +12,7 @@
 //     cell(i),        // the HTML inside a closed cell (the hat, the bush…); the engine adds `.fc-face` with the label
 //     onOpen(cell), onClose(cell), onMatch(a, b, api), onMiss(a, b, api), onWin(api)   // (optional)
 //     preview,        // true: show every pair side by side first, then they scatter into the cells (optional)
+//     pvBack(k, j),   // optional: html drawn behind preview card j (0 left, 1 right) of pair k: the thing itself scatters, and lands as the cell (Glove Hunt)
 //     text: { found: [...], nope: "…", win: "…" }, cols(n) (optional), topPad (px, room for something above the grid)
 //   }
 //   api = { stage, fx, cells, W, H, word(text, bad, x, y), pop(emoji, x, y, size), centre(cell) }
@@ -32,6 +33,8 @@
   .fc-cell.hint .fc-face { transform:translate(-50%, -50%) scale(1); box-shadow:0 0 0 4px #fff, 0 0 0 8px #ffd400; }
   .fc-pvpair { position:absolute; transform:translate(-50%, -50%) scale(0); background:rgba(255,255,255,.35); border:4px dashed #111; border-radius:18px; animation:fc-pvin .35s cubic-bezier(.2,1.6,.4,1) forwards; }
   .fc-pv { position:absolute; transform:translate(-50%, -50%); padding:2px 8px; background:#fff; border:4px solid #111; border-radius:12px; box-shadow:0 4px 0 #111; font-weight:900; color:#111; line-height:1.1; white-space:nowrap; z-index:11; }
+  .fc-pv.thing { padding:0; border:0; background:none; box-shadow:none; display:flex; align-items:center; justify-content:center; } .fc-pv.thing > b { position:relative; padding:2px 8px; background:#fff; border:4px solid #111; border-radius:12px; transition:scale .25s; } .fc-pv.thing.hid > b { scale:0; }
+  .fc-hiding .fc-cell { visibility:hidden; }
   @keyframes fc-pvin { to { transform:translate(-50%, -50%) scale(1); } }
   .fc-fx { position:absolute; inset:0; pointer-events:none; z-index:9; overflow:visible; }
   .fc-pop { position:absolute; line-height:1; transform:translate(-50%, -50%); pointer-events:none; }
@@ -158,7 +161,8 @@
     // its (random) hiding place and vanishes into it. Taps are blocked until they're all hidden.
     function showPreview() {
       busy = true; ctx.pauseTimer(9000);
-      const cz = parseFloat(stage.style.getPropertyValue("--cz")) || 100, s = cz * 0.8;
+      const cz = parseFloat(stage.style.getPropertyValue("--cz")) || 100, s = skin.pvBack ? Math.min(cz * 0.8, api.W > 800 && P.length === 3 ? (api.W - 60) / 7.5 : 999, api.H * 0.3) : cz * 0.8;
+      if (skin.pvBack) stage.classList.add("fc-hiding");
       const perRow = Math.max(1, Math.min(P.length, Math.floor((api.W - 16) / (s * 2.5 + 12)), P.length === 4 ? 2 : 3));
       const rowsN = Math.ceil(P.length / perRow), gw = s * 2.5, gh = s * 1.3;
       const els = [];
@@ -173,7 +177,7 @@
         cells.filter((c) => c.h.pair === k).forEach((c, j) => {
           const f = document.createElement("div");
           f.className = "fc-pv";
-          f.textContent = c.h.text;
+          if (skin.pvBack) { f.classList.add("thing"); f.style.width = f.style.height = `${s * 1.12}px`; f.innerHTML = `${skin.pvBack(k, j)}<b></b>`; f.lastChild.textContent = c.h.text; } else f.textContent = c.h.text;
           const len = [...c.h.text].length;
           f.style.fontSize = `${c.h.kind === "pic" ? s * 0.42 : Math.min(s * 0.36, (s * 0.95) / (len * 0.62))}px`;
           f.style.left = `${x + (j ? 1 : -1) * gw * 0.24}px`; f.style.top = `${y}px`;
@@ -189,6 +193,13 @@
         if (done) return;
         sweep(900, 300, 0.4, "sine", 0.05);   // whoosh!
         els.forEach((e) => { if (e.className === "fc-pvpair") e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }); });
+        if (skin.pvBack) { // turned face down, then every one flies to its own place
+          cells.forEach((c, i) => {
+            c.pv.classList.add("hid"); const m = centre(c), x0 = parseFloat(c.pv.style.left), y0 = parseFloat(c.pv.style.top), z = c.el.offsetWidth / c.pv.offsetWidth;
+            c.pv.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(calc(-50% + ${(m.x - x0) * 0.5}px), calc(-50% + ${(m.y - y0) * 0.5 - 40}px)) scale(${(1 + z) / 2}) rotate(${i % 2 ? 200 : -200}deg)`, offset: 0.5 }, { transform: `translate(calc(-50% + ${m.x - x0}px), calc(-50% + ${m.y - y0}px)) scale(${z}) rotate(${i % 2 ? 360 : -360}deg)` }], { duration: reduceMotion ? 300 : 900, delay: reduceMotion ? 0 : 350 + i * 60, easing: "ease-in-out", fill: "forwards" });
+          });
+          return;
+        }
         cells.forEach((c, i) => {
           const m = centre(c), x0 = parseFloat(c.pv.style.left), y0 = parseFloat(c.pv.style.top);
           c.pv.animate([
@@ -198,7 +209,7 @@
           ], { duration: reduceMotion ? 300 : 750, delay: reduceMotion ? 0 : i * 60, easing: "ease-in-out", fill: "forwards" });
         });
       }, hold);
-      ctx.later(() => { els.forEach((e) => e.remove()); busy = false; ctx.pauseTimer(0); }, hold + (reduceMotion ? 350 : 800 + cells.length * 60));
+      ctx.later(() => { els.forEach((e) => e.remove()); stage.classList.remove("fc-hiding"); busy = false; ctx.pauseTimer(0); }, hold + (reduceMotion ? 350 : (skin.pvBack ? 1300 : 800) + cells.length * 60));
     }
 
     ctx.onTimeout(() => {

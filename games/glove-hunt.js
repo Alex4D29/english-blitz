@@ -9,13 +9,13 @@
     icon: "🧤",
     howTo: { en: {
       steps: [
-        ["🥶", "The monster has lots of cold hands! Find gloves that match."],
+        ["👀", "Look at the pairs of gloves. Then they all get mixed up!"],
         ["🧤", "Tap a glove to turn it over, then another. A matching pair goes on two hands!"],
         ["🙌", "Find every pair to warm up its hands!"],
       ],
       tips: ["Not a pair? BRRR! They turn back over. Remember where things were!", "Capitals go with small letters, letters with pictures, words with pictures (sight words: the same word).", "When the game speeds up, there are 8 gloves."],
     } },
-    instruction: { en: "FIND THE\nGLOVES!" },
+    instruction: { en: "FIND THE\nPAIRS!" },
     found: ["WARM!", "TOASTY!", "COSY!", "AHHH!"],
     nope: "BRRR!",
     win: "ALL WARM!",
@@ -44,11 +44,12 @@
   .glv-mon.cold .glv-mouth { border-radius:4px; background:repeating-linear-gradient(90deg, #fff 0 4px, #111 4px 6px); height:9%; top:58%; }   /* chattering teeth */
   .glv-mon.cold { animation:glv-shiver .06s linear 12 alternate; }
   /* Arms with hands, fanned out each side; a hand is bare (pink) until a glove goes on */
-  .glv-arm { left:50%; top:46%; width:44%; height:7%; transform-origin:0 50%; rotate:var(--a); z-index:1; }
-  .glv-arm::before { content:""; position:absolute; left:0; right:20%; top:0; bottom:0; background:#9c6bff; border:3px solid #111; border-radius:99px; }
-  .glv-hand { position:absolute; right:0; top:50%; width:22%; aspect-ratio:1; transform:translateY(-50%); background:#ffc9a8; border:3px solid #111; border-radius:50% 50% 45% 45%; transition:background .3s; }
-  .glv-hand::after { content:""; position:absolute; left:-30%; top:10%; width:40%; height:34%; background:inherit; border:3px solid #111; border-radius:50%; }   /* thumb */
-  .glv-hand.on { background:var(--gc); }
+  .glv-arm { left:50%; top:46%; width:46%; height:9%; transform-origin:0 50%; rotate:var(--a); z-index:1; }
+  .glv-arm::before { content:""; position:absolute; left:0; right:26%; top:0; bottom:0; background:#9c6bff; border:3px solid #111; border-radius:99px; }
+  .glv-hand { position:absolute; right:0; top:50%; width:var(--hw); box-sizing:border-box; aspect-ratio:1; transform:translateY(-50%); background:#ffc9a8; border:4px solid #111; border-radius:42% 50% 50% 42%; transition:background .3s; }
+  .glv-hand::after { content:""; position:absolute; left:12%; top:-30%; width:32%; height:46%; box-sizing:border-box; background:inherit; border:4px solid #111; border-bottom:0; border-radius:50% 50% 0 0; }   /* thumb */
+  .glv-arm.lf .glv-hand { transform:translateY(-50%) scaleY(-1); }   /* (thumbs up on both sides) */
+  .glv-hand.on { background:var(--gc); } .glv-hand.on::before { content:""; position:absolute; left:-20%; top:-6%; bottom:-6%; width:30%; box-sizing:border-box; background:#fff; border:4px solid #111; border-radius:8px; }   /* a woolly cuff */
   .glv-arm { animation:glv-wave .7s ease-in-out infinite alternate; }
   /* A mitten lying face down (all alike), that flips over when open */
   .glv-cell { perspective:400px; }
@@ -58,6 +59,10 @@
   .glv-back::after { content:""; position:absolute; left:-24%; top:30%; width:34%; height:30%; background:#a76ef0; border:4px solid #111; border-radius:50%; }   /* thumb */
   .glv-cell.open .glv-mit, .glv-cell.matched .glv-mit, .glv-cell.hint .glv-mit { transform:rotateY(180deg); opacity:.25; }
   .glv-cell.matched .glv-mit { opacity:0; }
+  /* The pairs of gloves you see first: a colour per pair, thumbs together; then they turn over (all alike) and scatter */
+  .glv-pv { position:absolute; inset:8% 14%; } .glv-pv.l { transform:scaleX(-1); } .glv-pv .glv-back { background:var(--gc); } .glv-pv .glv-back::after { background:var(--gc); }
+  .hid .glv-pv .glv-back { background:repeating-linear-gradient(45deg, #c38bff 0 10px, #a76ef0 10px 20px); } .hid .glv-pv .glv-back::after { background:#a76ef0; }
+  .glv-stage .fc-pvpair { background:rgba(255,255,255,.85); }
   @keyframes glv-snow { to { background-position:0 41px, 13px 67px, 0 0, 0 0; } }
   @keyframes glv-roll { from { transform:translate(-25%, -15%); } to { transform:translate(25%, 15%); } }
   @keyframes glv-shiver { from { translate:-3px 0; } to { translate:3px 0; } }
@@ -83,14 +88,14 @@
       let mon = null, hands = [], gloved = 0;
       // One hand per glove (6, or 8 from 1.5×), fanned out round the body.
       const NH = (ctx.speed || 1) >= 1.5 ? 8 : 6;
-      const ANG = [...Array(NH)].map((_, k) => -170 + (160 * k) / (NH - 1));
+      const ANG = [...Array(NH)].map((_, k) => -192 + (204 * k) / (NH - 1));
       const api = window.FlipCards.start(ctx, {
         cls: "glv",
         text: TEXT,
         scene: (stage) => {
           mon = document.createElement("div");
-          mon.className = "glv-mon";
-          mon.innerHTML = ANG.map((a) => `<div class="glv-arm" style="--a:${a.toFixed(0)}deg"><div class="glv-hand"></div></div>`).join("") +
+          mon.className = "glv-mon"; mon.style.setProperty("--hw", NH === 8 ? "32%" : "40%"); // (big hands: you, 2026-12-29)
+          mon.innerHTML = ANG.map((a) => `<div class="glv-arm${a < -90 ? " lf" : ""}" style="--a:${a.toFixed(0)}deg"><div class="glv-hand"></div></div>`).join("") +
             '<div class="glv-body"></div><div class="glv-eye l"><i></i></div><div class="glv-eye r"><i></i></div><div class="glv-mouth"></div>';
           stage.insertAdjacentHTML("afterbegin", SNOWY);
           stage.appendChild(mon);
@@ -100,6 +105,7 @@
           for (let k = 0; k < NH / 2; k++) order.push(k, NH - 1 - k);
           hands = order.map((k) => hands[k]);
         },
+        preview: true, pvBack: (k, j) => `<div class="glv-pv ${j ? "r" : "l"}" style="--gc:${COLS[k % COLS.length]}"><div class="glv-back"></div></div>`,
         cell: () => '<div class="glv-mit"><div class="glv-back"></div></div>',
         onOpen: () => tone(700, 0.05, "triangle", 0.05),
         onMatch: (a, b, api) => {
@@ -110,9 +116,9 @@
             if (!h) return;
             const m = api.centre(c), hr = h.getBoundingClientRect(), sr = api.stage.getBoundingClientRect();
             const g = document.createElement("div");
-            g.className = "fc-pop"; g.textContent = "🧤"; g.style.fontSize = "34px"; g.style.left = `${m.x}px`; g.style.top = `${m.y}px`;
+            g.className = "fc-pop"; g.textContent = "🧤"; g.style.fontSize = `${Math.round(hr.width * 1.1)}px`; g.style.left = `${m.x}px`; g.style.top = `${m.y}px`;
             api.fx.appendChild(g);
-            g.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(calc(-50% + ${hr.left - sr.left + hr.width / 2 - m.x}px), calc(-50% + ${hr.top - sr.top + hr.height / 2 - m.y}px)) scale(.6)` }],
+            g.animate([{ transform: "translate(-50%, -50%)" }, { transform: `translate(calc(-50% + ${hr.left - sr.left + hr.width / 2 - m.x}px), calc(-50% + ${hr.top - sr.top + hr.height / 2 - m.y}px)) scale(.9)` }],
               { duration: 500, easing: "ease-in", fill: "forwards" });
             ctx.later(() => { g.remove(); h.style.setProperty("--gc", col); h.classList.add("on"); }, 500);
           });
@@ -131,9 +137,9 @@
       function ring() {
         const st = api.stage, W = st.clientWidth, H = st.clientHeight, n = api.cells.length;
         const rx = W * 0.39, ry = H * 0.36;
-        const cz = Math.max(56, Math.min((2 * Math.PI * Math.sqrt((rx * rx + ry * ry) / 2)) / n * 0.72, H * 0.25, W * 0.2, 120));
+        const cz = Math.max(56, Math.min((2 * Math.PI * Math.sqrt((rx * rx + ry * ry) / 2)) / n * 0.72, H * 0.25, W * 0.2, 150));
         st.style.setProperty("--cz", `${cz}px`);
-        st.style.setProperty("--mh", `${Math.round(Math.min(H * 0.4, W * 0.28))}px`);
+        st.style.setProperty("--mh", `${Math.round(Math.min(H * 0.42, W * 0.34))}px`);
         api.cells.forEach((c, k) => {
           const a = (-Math.PI / 2) + (2 * Math.PI * (k + 0.5)) / n;
           c.el.style.left = `${W / 2 + Math.cos(a) * rx}px`; c.el.style.top = `${H / 2 + Math.sin(a) * ry}px`;

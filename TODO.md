@@ -12,6 +12,7 @@ Tick one off once you've said how it is.
 - [ ] **Trace Monster** (2026-12-29): the zigzag is gone; a green arrow and a finger on the letter itself, like the other letter games. Clearer?
 - [ ] **One tracing pattern** (2026-12-29): every tracing and cutting game has the same green arrows, and a finger that carries on a line you stopped; no more practice ring or line. Clear for children? Too many arrows on Party Cake?
 - [ ] **Gem Miner** (2026-12-29): the 4 gems stand up, down, up, down. Can you cut every one now?
+- [ ] **DJ Sloth, Monster Band, Glove Hunt** (changed 2026-12-29): is the spinning long enough now? Is the band's 7-second finish too long? Is it clear in Glove Hunt that the pairs get mixed up?
 - [ ] **Piano Cat, DJ Sloth, Monster Band** (new 2026-12-29): how do the tunes sound with the background music? (I can't hear them.) Do children get the spinning?
 - [ ] **Musical Chairs** (2026-12-29): he has a clock over his head now, and the others sit down after you. Clear how long you have? Is 8.5 seconds enough?
 - [ ] **Window Wiper** (2026-12-29): 3 windows, filling the wide screen. Too much rubbing?
