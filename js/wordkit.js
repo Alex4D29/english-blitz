@@ -6,6 +6,7 @@
 //   rub(k, { tool, at, on, … })            rubbing things on the stage
 //   slicer(k, ctx, { at, need, cut, … })   slicing things on the stage (a tap shows SLICE!)
 //   sliceHint(ctx, stage, blade)           SLICE!: a blade swiping across the thing they tapped
+//   beat(ctx, k, S, { deal, reveal, … })  a choice game's rounds: right, wrong, the next card, the tutorial
 //   sayInTurn(ctx, list, opts)             things say their words one after the other while the clock waits
 //   spell.*                                picking a word to spell, its boxes, and wrong letters
 (function () {
@@ -237,6 +238,45 @@
     } };
   }
 
+  // A choice game's rounds (S from choiceSteps), 2026-12-29, so a game is only its scene. o: deal(n): put round n's answers out;
+  // reveal(): glow the right one; inMs: how long the new answers take to arrive (taps locked, clock stopped); opened(): taps are on.
+  // right(ms, winMs): count it, the next round comes after ms; true = that was the last (the win is called after winMs).
+  // wrong(ms, tidy): count the ✕, then tidy() and the same card again after ms, or lose; true = that was the last one.
+  function beat(ctx, k, S, o) {
+    const b = {
+      n: 0, done: false, busy: true,
+      free: () => !b.busy && !b.done && !ctx.ended,
+      lock() { b.busy = true; ctx.pauseTimer(6000); },
+      open() { if (b.done || ctx.ended) return; b.busy = false; ctx.pauseTimer(0); if (o.opened) o.opened(); },
+      right(ms, winMs) {
+        k.hit(); if (b.n + 1 >= S.length) { b.done = true; k.win(winMs); ctx.say(S[b.n].answer); return true; }
+        ctx.later(() => {
+          if (b.done || ctx.ended) return; b.n++; o.deal(b.n); show(k, S[b.n], true); [98, 98].forEach((f, i) => ctx.sfx.tone(f, 0.08, "square", 0.1, i * 0.16));
+          ctx.say(S[b.n].prompt); ctx.later(b.open, o.inMs || 400);
+        }, ms); return false;
+      },
+      wrong(ms, tidy) {
+        const over = k.miss(); if (over) b.done = true;
+        ctx.later(() => { if (tidy) tidy(); if (over) { ctx.lose(); b.reveal(); } else if (!ctx.ended) { ctx.say(S[b.n].prompt); b.open(); } }, ms); return over;
+      },
+      reveal() { b.done = true; o.reveal(); ctx.say(S[b.n].answer); },
+      start(layout) { // returns the stopper for the cleanup
+        show(k, S[0]); o.deal(0); const stop = k.fit(layout);
+        k.card.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!b.done) ctx.say(S[b.n].prompt); });
+        ctx.onTimeout(b.reveal); ctx.say(S[0].prompt); const wait = ctx.reveal(k.card) || 0;
+        if (o.inMs) { ctx.pauseTimer(6000); ctx.later(b.open, wait + o.inMs); } else b.busy = false;
+        return () => { b.done = true; stop(); };
+      },
+      teach(step) { // step(f): the finger does this round
+        ctx.tutorial(S.map((s) => s.target), async (f) => {
+          await f.point(k.card, 800);
+          for (let r = 0; r < S.length && !b.done; r++) { await f.until(() => b.free() && b.n === r, 8000); await step(f); await f.until(() => k.hits > r, 4000); await f.step(); }
+        });
+      },
+    };
+    return b;
+  }
+
   // list: [{ el, say }]. Each gets .hey while it speaks. ok(): still wanted? Calls then() at the end. Returns the ms.
   function sayInTurn(ctx, list, { wait = 0, gap = 950, ok = () => true, then }) {
     const total = wait + gap * list.length, quiet = () => list.forEach((x) => x.el.classList.remove("hey"));
@@ -281,5 +321,5 @@
     fill(slots, i, l) { slots[i].textContent = l; slots[i].classList.remove("now"); slots[i].classList.add("on"); if (slots[i + 1]) slots[i + 1].classList.add("now"); },
     show(slots, text) { slots.forEach((s, i) => { s.textContent = text[i]; s.classList.remove("now"); s.classList.add("on"); }); },
   };
-  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, rubTeach, slicer, sliceHint, sayInTurn, spell, mk, EYES };
+  window.WordKit = { shell, show, label, tapHint, drag, rub, rubHint, rubTeach, slicer, sliceHint, beat, sayInTurn, spell, mk, EYES };
 })();
