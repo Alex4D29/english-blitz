@@ -2,7 +2,7 @@
 // an answer. A barefoot monster sits below holding up a sign with what it wants, wiggling two bare feet: find
 // THE PAIR (two socks on the line match the sign; phonics: two different pictures that start with the letter).
 // A right sock flies down onto a foot (it wiggles its toes: COMFY!). A wrong one is a STINKY sock: a green
-// cloud, the monster turns green and gags (PEE-YEW!), and the round is lost. Both feet socked: it dances.
+// cloud, the monster turns green and gags (PEE-YEW!) and that sock is out (✕); the second one loses. Both feet socked: it dances.
 (function () {
   const TEXT = {
     name: { en: "Smelly Socks" },
@@ -10,12 +10,12 @@
     howTo: { en: {
       steps: [
         ["👀", "The monster's sign shows what it wants."],
-        ["🧦", "Find the PAIR: tap the two socks that match the sign."],
+        ["🧦", "Find 2 socks that match the sign. Tap them!"],
         ["🦶", "Each one goes on a bare foot. Two socks on and it dances!"],
       ],
-      tips: ["A wrong sock is a stinky sock. PEE-YEW! That's the end of the round.", "Tap the sign to hear it again.", "When the game speeds up, there are more socks and the wind blows harder."],
+      tips: ["A wrong sock is a stinky sock. PEE-YEW! Two of those and you lose.", "Tap the sign to hear it again.", "When the game speeds up, there are more socks and the wind blows harder."],
     } },
-    instruction: { en: "FIND THE\nPAIR!" },
+    instruction: { en: "FIND\n2 SOCKS!" },
     cardLabel: "The sign. Tap to hear it again.",
     sockLabel: (t) => `Sock ${t}`,
     comfy: ["COMFY!", "AHHH!"],
@@ -83,6 +83,7 @@
     border-radius:14px; box-shadow:0 5px 0 #111; font:inherit; font-size:calc(var(--mz) * .26); line-height:1.05; color:#111; cursor:pointer; touch-action:manipulation; white-space:nowrap;
     display:flex; align-items:center; justify-content:center; gap:4px; }
   .sox-card .spk { font-size:.5em; }
+  .sox-miss { position:absolute; left:10px; bottom:10px; display:flex; gap:6px; z-index:4; pointer-events:none; } .sox-miss i { width:30px; height:30px; box-sizing:border-box; border:4px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:18px; font-weight:900; line-height:1; color:#fff; } .sox-miss i.x { background:#ff3b4e; } .sox-miss i.x::after { content:"✕"; }
   .sox-fx { position:absolute; inset:0; pointer-events:none; z-index:8; overflow:visible; }
   .sox-pop { position:absolute; line-height:1; transform:translate(-50%, -50%); pointer-events:none; }
   .sox-word { position:absolute; transform:translate(-50%, -50%) rotate(-8deg); font-size:2rem; color:#ffd400; -webkit-text-stroke:2px #111; paint-order:stroke fill;
@@ -143,7 +144,9 @@
       mon.appendChild(card);
       const fx = document.createElement("div");
       fx.className = "sox-fx";
-      yard.append(mon, fx);
+      const miss = document.createElement("div");
+      miss.className = "sox-miss"; miss.innerHTML = "<i></i><i></i>";
+      yard.append(miss, mon, fx);
       wrap.appendChild(yard);
       ctx.root.appendChild(wrap);
       const feet = [...mon.querySelectorAll(".sox-ft")];
@@ -184,7 +187,7 @@
         card.style.fontSize = C.cardText && [...C.cardText].length > 3 ? `${Math.min(mz * 0.26, (mz * 1.2) / ([...C.cardText].length * 0.6))}px` : "";
       }
 
-      let got = 0, done = false, busy = false;
+      let got = 0, misses = 0, done = false, busy = false;
       function pick(s) {
         if (done || busy || ctx.ended || s.taken) return;
         if (s.o.right) putOn(s); else stinky(s);
@@ -221,10 +224,11 @@
         ctx.confetti(fx, W / 2, H * 0.5, { count: 80 });
         ctx.later(() => ctx.say(C.answer), 500);
       }
-      // A wrong sock: STINKY. A green cloud, the monster gags, and the round is lost.
+      // A wrong sock: STINKY. A green cloud, the monster gags, and that sock is out; the second one loses the round.
       function stinky(s) {
-        done = true;
-        ctx.lose();
+        miss.children[misses++].classList.add("x"); s.taken = true;
+        const lost = misses >= 2;
+        if (lost) { done = true; ctx.lose(); } else { busy = true; ctx.pauseTimer(6000); }
         s.b.classList.add("dim");
         const yr = yard.getBoundingClientRect(), a = s.b.getBoundingClientRect(), m = mon.getBoundingClientRect();
         const cx = a.left - yr.left + a.width / 2, cy = a.top - yr.top + a.height / 2;
@@ -246,6 +250,7 @@
         });
         noise(0.5, "lowpass", 500, 200, 0.3); sweep(220, 90, 0.6, "sawtooth", 0.1, 0.1);   // phhhbbbt
         ctx.later(() => { mon.classList.add("gag"); sweep(700, 300, 0.4, "square", 0.07); word(TEXT.stinky, true, W / 2, H * 0.4); }, 350);
+        if (!lost) { ctx.later(() => { mon.classList.remove("gag"); busy = false; ctx.pauseTimer(0); ctx.say(C.prompt); }, 1500); return; }
         ctx.later(() => { socks.forEach((x) => { if (!x.taken && x !== s) x.b.classList.add(x.o.right ? "right" : "dim"); }); ctx.say(C.answer); }, 900);
       }
       function word(text, bad, x, y) {
