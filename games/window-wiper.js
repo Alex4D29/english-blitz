@@ -506,12 +506,6 @@
 
       function replay() { if (!done) ctx.say(prompt); }
 
-      // A small finger-only hint: a wipe along the middle bar of the window (never over one pane's centre).
-      ctx.later(() => {
-        const gr = ctx.root.getBoundingClientRect(), r = glass.getBoundingClientRect();
-        const y = r.top - gr.top + H / rows - MULL / 2; // on the first horizontal bar
-        ctx.hint({ x: r.left - gr.left + W * 0.2, y }, { x: r.left - gr.left + W * 0.8, y }, { noWord: true, scale: 0.7 });
-      }, 80);
 
       // Keyboard: 1–6 wipes that pane clean at once; space repeats the word.
       function onKey(e) {

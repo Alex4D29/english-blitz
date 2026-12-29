@@ -54,7 +54,7 @@
       const k = window.WordKit.shell(ctx, { id: "mud", css: CSS, need: S.length, misses: 2 });
       window.Core.scenery(k.stage, [["cloud", 20, 14, 20], ["cloud", 72, 10, 16], ["hills", 50, 43, 100, { h: 16 }], ["house", 33, 44, 20], ["tree", 6, 48, 22], ["tree", 94, 48, 24], ["fence", 62, 47, 32], ["flowers", 48, 56, 10]]);
       const sponge = mk("mud-sp", k.stage), hint = window.WordKit.rubHint(k, "mud-sp");
-      let n = 0, done = false, busy = true, token = 0, pups = [], dz = 150, lastFoam = 0, knows = false; // knows: has really rubbed, so no more hint
+      let n = 0, done = false, busy = true, token = 0, pups = [], dz = 150, lastFoam = 0;
       const home = (p) => { p.x = (p.i + 0.5) * k.W / pups.length; p.y = k.H - dz * 0.68; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; };
       const stop = k.fit(() => { dz = Math.min(k.W / N * 0.94, k.H * 0.72, 330); k.vars({ "--dz": dz }); pups.forEach(home); });
       function deal() {
@@ -74,7 +74,7 @@
         const mine = ++token, s = S[n], ok = () => mine === token && !done && !ctx.ended;
         busy = true; letGo();
         ctx.later(() => ok() && ctx.say(TEXT.ask(sayOf(s.it))), wait);
-        sayInTurn(ctx, pups.filter((p) => !p.off).map((p) => ({ el: p.el, say: sayOf(p.o) })), { wait: wait + 1500, ok, then: () => { busy = false; if (!knows) hint.show(k.W / 2, Math.max(48, (k.H - dz * 1.28) * 0.5), Math.min(k.W * 0.6, 260)); } });
+        sayInTurn(ctx, pups.filter((p) => !p.off).map((p) => ({ el: p.el, say: sayOf(p.o) })), { wait: wait + 1500, ok, then: () => { busy = false; } });
       }
       const pupAt = (x, y) => pups.find((p) => !p.off && Math.abs(x - p.x) < dz * 0.52 && Math.abs(y - p.y) < dz * 0.68);
       const isRight = (p) => p.o === S[n].right;
@@ -82,7 +82,7 @@
         if (busy || done || ctx.ended) return;
         if (tapped) { hint.show(p.x, p.y - dz * 0.12, dz * 0.9); k.word(TEXT.rub); ctx.say(TEXT.rubSay); } // (only a tap: show how, on that pup)
         else hint.hide();
-        p.rub += by; if (!tapped && p.rub > 1) knows = true; const now = performance.now();
+        p.rub += by; const now = performance.now();
         if (now - lastFoam > 70) {
           lastFoam = now; const f = mk("foam", p.inn); f.style.left = `${50 + (x - p.x) / dz * 100}%`; f.style.top = `${50 + (y - p.y) / (dz * 1.2) * 100}%`; ctx.later(() => f.remove(), 700);
           noise(0.06, "bandpass", 1800 + Math.random() * 900, 1200, 0.12);

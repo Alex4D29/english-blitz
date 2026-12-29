@@ -485,8 +485,6 @@
       ctx.say(C.prompt);
       const rev = ctx.reveal(card) || 0;
       if (grumpyOn) ctx.later(() => grumpLoop(true), rev);
-      // A small finger-only rub along the bottom of the tummy (never on a patch).
-      ctx.later(() => ctx.hint({ x: cx - pr, y: cy + bh * 0.42 }, { x: cx + pr, y: cy + bh * 0.42 }, { small: true }), rev + 120);
 
       // Tutorial: point at the card, then rub the right patch back and forth (the card changes each time).
       ctx.tutorial(S.map((s) => s.target), async (f) => {

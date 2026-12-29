@@ -42,7 +42,7 @@
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "crt", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
       const land = mk("", k.stage); land.style.cssText = "position:absolute;left:0;right:0;top:0;height:var(--gy)"; window.Core.scenery(land, [["cloud", 20, 34, 30], ["cloud", 68, 24, 24], ["hills", 50, 101, 100, { h: 36, c: "#a6e08c" }], ["house", 8, 101, 46, { wide: true }], ["tree", 93, 101, 46], ["fence", 50, 101, 50, { wide: true }]]);
       mk("crt-g", k.stage); const glove = mk("crt-gl", k.stage, GLOVE), hint = window.WordKit.rubHint(k, "crt-gl", GLOVE); k.stage.lastChild.insertAdjacentHTML("beforeend", `<b>${TEXT.rub}</b>`); const up = mk("crt-pull", k.stage, `<u></u><i>👆</i><b>${TEXT.pull}</b>`);
-      let cs = [], vz = 150, hz = 170, gy = 200, pull = 90, c = null, knows = false, last = 0, creak = 0; // c: the finger { id, on, x, y, low, far, dug (it has been digging: it can't pull) }
+      let cs = [], vz = 150, hz = 170, gy = 200, pull = 90, c = null, last = 0, creak = 0; // c: the finger { id, on, x, y, low, far, dug (it has been digging: it can't pull) }
       const showUp = (v) => { up.style.cssText = `display:block;left:${v.x}px;top:${gy - vz * 0.35}px`; }, hush = () => { hint.hide(); up.style.display = "none"; };
       const put = (v, y = 0) => { v.up = y; v.veg.style.transform = `translate(${v.x}px, ${gy - vz * 0.4 - y}px) scale(${1 - Math.min(0.12, y / vz * 0.16)}, ${1 + Math.min(0.2, y / vz * 0.25)})`; };
       function layout() {
@@ -69,7 +69,7 @@
         const v = c.on; if (!v) return; if (v.p < DIG) { v.el.classList.add("rub"); if (m > 3) hint.hide(); c.dug = true; scrape(v, Math.min(0.5, m / hz), p.x, p.y); return; }
         if (c.dug) return;
         c.low = Math.max(c.low, p.y); const y = c.low - p.y; if (y > 8) up.style.display = "none"; put(v, y); const now = performance.now(); if (y > 12 && now - creak > 120) { creak = now; sweep(170 + y * 2, 230 + y * 2.4, 0.09, "sawtooth", 0.06); }
-        if (y >= pull) { b.lock(); knows = true; hush(); v.el.classList.remove("rub"); c = null; glove.style.visibility = "hidden"; if (v.o.kind === "pic") ctx.say(v.o.spoken); if (v.o.right) good(v); else bad(v); }
+        if (y >= pull) { b.lock(); hush(); v.el.classList.remove("rub"); c = null; glove.style.visibility = "hidden"; if (v.o.kind === "pic") ctx.say(v.o.spoken); if (v.o.right) good(v); else bad(v); }
       });
       const end = (e) => {
         if (!c || e.pointerId !== c.id) return; const v = c.on, tap = c.far < 14, was = v ? v.up : 0; drop(); if (!v || !b.free()) return;
@@ -91,7 +91,7 @@
         v.veg.animate([{ transform: from }, { transform: T(vz * 0.95) }, { transform: T(vz * 0.95, 1.06, 0.96) }, { transform: T(vz * 0.95, 0.96, 1.04) }, { transform: T(vz * 0.95, 1.06, 0.96) }, { transform: T(vz * 0.95) }, { transform: T(-vz * 0.6) }], { duration: 1250, fill: "forwards" });
         b.wrong(1400, () => { v.off = true; v.el.classList.add("off"); v.veg.style.visibility = "hidden"; });
       }
-      const stop = b.start(layout); if (!ctx.demo) ctx.later(() => { if (!knows && b.free() && cs.every((v) => !v.p)) hint.show(k.W / 2, Math.max(36, k.H * 0.1), Math.min(k.W * 0.45, 230)); }, 1700);
+      const stop = b.start(layout);
       b.teach(async (f) => {
         const v = cs.find((q) => q.o.right), P = (dx, dy) => () => { const g = ctx.root.getBoundingClientRect(), r = k.stage.getBoundingClientRect(); return { x: r.left - g.left + k.stage.clientLeft + v.x + dx * hz, y: r.top - g.top + k.stage.clientTop + gy + dy }; };
         for (let q = 0; q < 3 && b.free() && v.p < DIG; q++) await f.path([P(-0.35, -hz * 0.15), P(0.35, -hz * 0.15), P(-0.35, -hz * 0.15), P(0.35, -hz * 0.15), P(-0.35, -hz * 0.15), P(0, -hz * 0.15)], 230);

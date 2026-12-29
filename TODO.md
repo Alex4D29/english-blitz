@@ -14,9 +14,11 @@ Tick one off once you've said how it is.
 - [ ] **Gem Miner** (2026-12-29): the 4 gems stand up, down, up, down. Can you cut every one now?
 - [ ] **Piano Cat, DJ Sloth, Monster Band** (new 2026-12-29): how do the tunes sound with the background music? (I can't hear them.) Do children get the spinning?
 - [ ] **Musical Chairs** (new 2026-12-29): does the cheeky monster get there too soon for your little ones (8.5 seconds)?
-- [ ] **Smelly Teeth** (new 2026-12-29): is that the right amount of rubbing for little arms?
+- [ ] **Smelly Teeth** (2026-12-29): nearly twice the rubbing now. Right amount for little arms?
+- [ ] **Treasure Dig** (2026-12-29): 3 treasures now, and one bomb allowed. Too long, or good?
+- [ ] **No finger at the start** (2026-12-29) in 13 games that show one after a touch: does any child sit there not knowing what to do?
 - [ ] **Balloon Hair** (changed 2026-12-29): nearly twice the rubbing, and 28 seconds (it was 24). Right now?
-- [ ] **Mole Rescue** (new 2026-12-29): do children get that they slide a finger through the ground? Is the digging fast enough?
+- [ ] **Mole Rescue** (2026-12-29): slower digging, smaller moles further down. Is the digging the right speed now?
 - [ ] **Carrot Tug** (changed 2026-12-29): twice the digging, a fresh touch to pull, bigger pictures, 30 seconds (it was 26). Do children lift their finger, or get stuck?
 - [ ] **Pick a Game, re-sorted** (2026-12-29: new 🍕 COOK & FEED and 🤫 SNEAK & CATCH): can you find every game where you expect it? Do the jump buttons stop in the right place on the iPad?
 - [ ] **Sleeping Giant** (redrawn 2026-12-29: arms, ears, feet that show, a clearer face): does he look right now (his thumbs were on the wrong side: fixed)? His belly is a little smaller to make room: still big enough to draw on?

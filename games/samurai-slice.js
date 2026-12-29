@@ -489,12 +489,6 @@
       });
 
       ctx.say(prompt);
-      // A small 👆 SLICE! on the samurai's lower edge, once the bandits have rushed in. It belongs to the
-      // samurai, never sits next to a bandit, so it can't look like it means one of them. (Spots out on the
-      // ring always ended up near some bandit on a crowded board.)
-      ctx.later(() => {
-        if (!done) ctx.hint({ x: cx, y: cy + S * 0.5 }, null, { small: true }); // bottom edge, below the plate
-      }, 450);
 
       // ---------- Slicing ----------
       function slice(f, angle) {

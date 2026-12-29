@@ -302,7 +302,6 @@
       ro.observe(sheet);
       ctx.say(C.prompt);
       ctx.reveal(card);
-      ctx.later(() => { const a = stickers[0], b = stickers[1], x = (a.x + b.x) / 2, y = sheet.offsetTop + (a.y + stickers[stickers.length - 1].y) / 2; ctx.hint({ x: x - sz * 0.5, y }, { x: x + sz * 0.5, y }, { small: true }); }, 80);
 
       // Tutorial: point at the card, then rub the right sticker back and forth until it's done.
       ctx.tutorial(S.map((q) => q.target), async (f) => {

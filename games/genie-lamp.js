@@ -44,7 +44,7 @@
       const S = spell.items(ctx, NEED), N = Math.max(2, (ctx.speed >= 1.75 ? 4 : 3) - (window.Core.fewer ? 1 : 0)), HFW = ctx.list.type === "hfw";
       const k = window.WordKit.shell(ctx, { id: "gen", css: CSS, need: S.length, misses: 2 }), rag = mk("gen-rag", k.stage); mk("gen-ledge", k.stage); const hint = window.WordKit.rubHint(k, "gen-rag");
       window.Core.scenery(k.stage, [["arch", 17, 62, 28], ["arch", 83, 62, 28], ["lamp", 34, 0, 10, { hang: true }], ["lamp", 66, 0, 10, { hang: true, c: "#5cd6c8" }]]);
-      let n = 0, done = false, busy = true, lamps = [], slots = [], seq = [], gap = 0, lz = 200, lastPuff = 0, genie = null, foot = 20, knows = false;
+      let n = 0, done = false, busy = true, lamps = [], slots = [], seq = [], gap = 0, lz = 200, lastPuff = 0, genie = null, foot = 20;
       const home = (p) => { p.x = (p.i + 0.5) * k.W / lamps.length; p.y = k.H - lz * 0.31 - foot; p.el.style.left = `${p.x}px`; p.el.style.top = `${p.y}px`; };
       const stop = k.fit(() => { lz = Math.min(k.W / N * 0.94, k.H * 0.62, 340); foot = k.H * 0.05 + Math.max(0, k.H * 0.95 - lz * 1.9) * 0.35; k.vars({ "--lh": foot + lz * 0.07, "--lz": lz, "--pz": lz * 0.16, "--gz": Math.min(lz * 1.1, k.H - foot - lz * 0.47 - 84) }); lamps.forEach(home); });
       // Which letter is missing: a vowel in the middle most of the time, or the first or last one.
@@ -62,14 +62,14 @@
           const el = mk("gen-l", k.stage, `<div class="in"><div class="hand"></div><div class="spout"></div><div class="foot"></div><div class="lid"></div><div class="pot"></div>${EYES}<div class="let"><span></span></div></div>`);
           el.querySelector(".let span").textContent = l; el.setAttribute("aria-label", l); return { el, l, i, rub: 0 };
         });
-        lamps.forEach(home); busy = false; ctx.pauseTimer(0); ctx.say(sayOf(it)); if (!knows) hint.show(k.W / 2, Math.max(50, (k.H - foot - lz * 0.62) * 0.55), Math.min(k.W * 0.6, 280));
+        lamps.forEach(home); busy = false; ctx.pauseTimer(0); ctx.say(sayOf(it));
       }
       const letGo = window.WordKit.rub(k, { tool: rag, size: () => lz, tap: TAP, can: () => !busy && !done && !ctx.ended,
         at: (x, y) => lamps.find((p) => !p.off && Math.abs(x - p.x) < lz * 0.5 && Math.abs(y - p.y) < lz * 0.38),
         enter: (p) => p.el.classList.add("rub"), leave: (p) => { p.el.classList.remove("rub"); },
         on(p, by, x, y, tapped) {
           if (tapped) { hint.show(p.x, p.y, lz * 0.8); k.word(TEXT.rub); ctx.say(TEXT.rubSay); } else hint.hide(); // (only a tap: show how, on that lamp)
-          p.rub += by; if (!tapped && p.rub > 1) knows = true; p.el.classList.toggle("hot", p.rub > RUB * 0.4); const now = performance.now();
+          p.rub += by; if (!tapped && p.rub > 1) p.el.classList.toggle("hot", p.rub > RUB * 0.4); const now = performance.now();
           if (now - lastPuff > 110) { lastPuff = now; puff(p.x + lz * 0.38, p.y - lz * 0.2); tone(300 + p.rub / RUB * 500, 0.05, "sine", 0.06); }
           lamps.forEach((q) => { if (q !== p) { q.rub = 0; q.el.classList.remove("hot"); } }); // (a new lamp: the others cool down)
           if (p.rub >= RUB) out(p);

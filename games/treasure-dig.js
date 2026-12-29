@@ -6,8 +6,9 @@
 // Dig the right X all the way: a shiny treasure chest pops up, the lid flies open and dozens of
 // bananas burst out. Dig a wrong X all the way: a bomb comes up, its fuse fizzes, it shakes… BOOM
 // (flash, shake), and the right X glows. Each X keeps its own depth, so switching is allowed, but the
-// first X dug all the way decides the round. Faster speeds: more taps to dig, and 4 X marks from 2×.
+// first X dug all the way decides. 3 treasures win (2026-12-29), a new target each; the 2nd bomb loses. Faster speeds: more taps to dig, and 4 X marks from 2×.
 (function () {
+  const GOAL = 3, MISSES = 2;
   const TEXT = {
     name: { en: "Treasure Dig" },
     icon: "🏴‍☠️",
@@ -19,11 +20,11 @@
           ["👂", list.type === "phonics" ? "Listen to the letter, like \"B\"." : list.type === "letter" ? "Listen to the letter, like \"B for ball\"." : "Listen to the word, like \"cat\"."],
           ["❌", `Find the X with ${what}.`],
           ["👆", "Tap it again and again to dig. Faster, faster!"],
-          ["💰", "Treasure! Full of bananas!"],
+          ["💰", "Treasure! Full of bananas! Dig up 3 to win."],
         ],
         tips: [
           "Tap the map to hear it again.",
-          "Dig the wrong X and you find a bomb… BOOM! Then the right X glows.",
+          "Dig the wrong X and you find a bomb… BOOM! Two of those and you lose.",
           "When the game speeds up, digging takes more taps.",
         ],
       } };
@@ -84,6 +85,9 @@
   @keyframes td-bob { 50% { transform:translateY(3px) scaleY(.94); } }
   @keyframes td-hop { 50% { transform:translateY(-22%); } }
   @keyframes td-saypop { from { transform:scale(.2); } }
+  .td-pips { align-self:center; display:flex; flex-direction:column; gap:4px; } .td-pips div { display:flex; gap:4px; }
+  .td-pip { width:26px; height:26px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; box-sizing:border-box; }
+  .td-pip.on { background:#ffe95c; } .td-pip.on::after { content:"💰"; } .td-pip.x.on { background:#ff8fa3; } .td-pip.x.on::after { content:"💣"; }
   .td-map { flex:none; position:relative; width:min(62%, 240px); height:78px; padding:0; border:5px solid #111; border-radius:12px; cursor:pointer; touch-action:manipulation;
     background:#f3d9a4; background-image:radial-gradient(circle at 20% 30%, rgba(160,110,50,.25) 0 10%, transparent 11%), radial-gradient(circle at 80% 70%, rgba(160,110,50,.2) 0 12%, transparent 13%);
     box-shadow:0 6px 0 #111; transform:rotate(-2deg); font:inherit; }
@@ -214,7 +218,8 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 9000,
+    duration: 26000, // 3 treasures (the clock stops from each find until the next X marks are up)
+    hardBonusMs: 5000,
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     listening: true, // the target is only ever spoken: left out when listening games are off (Settings)
@@ -232,31 +237,30 @@
       const letterName = (it) => it.say || it.text.toUpperCase();
       const crab = !!(window.Boss && window.Boss.fighting(ctx) === "crab");
 
-      // ---------- Content: spots = [{ text, kind: "letter" | "pic" | "word", right }] ----------
-      let prompt, answer, spots, answerItem;
-      if (type === "phonics") {
-        const letter = ctx.items.find((it) => ctx.phonics.pics(it).length) || ctx.items[0];
-        answerItem = letter;
-        const set = ctx.phonics.set(letter, 1, n - 1);
-        const right = set.right[0];
-        prompt = letterName(letter);
-        answer = TEXT.answer(letterName(letter), right.word);
-        spots = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right }));
-      } else if (type === "letter") {
-        const target = ctx.items[0];
-        answerItem = target;
-        prompt = answer = TEXT.answer(letterName(target), target.word);
-        spots = ctx.pickOptions(target, n).map((o) => ({ text: o.text.toUpperCase(), kind: "letter", right: o === target }));
-      } else {
-        const ok = (it) => it.text.length <= 6;
-        const target = ctx.items.find(ok) || ctx.items[0];
-        answerItem = target;
-        prompt = answer = target.say || target.text;
-        spots = ctx.pickOptions(target, n + 2).filter((o) => o === target || ok(o)).slice(0, n)
-          .map((o) => ({ text: o.text, kind: "word", right: o === target }));
-        if (!spots.some((s) => s.right)) spots[0] = { text: target.text, kind: "word", right: true };
+      // ---------- Content: spots = [{ text, kind: "letter" | "pic" | "word", right }]; a new target each round, all made now (Versus) ----------
+      function makeRound(target) {
+        let prompt, answer, spots;
+        if (type === "phonics") {
+          target = ctx.phonics.pics(target).length ? target : ctx.items.find((it) => ctx.phonics.pics(it).length) || target;
+          const set = ctx.phonics.set(target, 1, n - 1), right = set.right[0];
+          prompt = letterName(target);
+          answer = TEXT.answer(letterName(target), right.word);
+          spots = [right, ...set.wrong].map((p) => ({ text: p.emoji, kind: "pic", right: p === right }));
+        } else if (type === "letter") {
+          prompt = answer = TEXT.answer(letterName(target), target.word);
+          spots = ctx.pickOptions(target, n).map((o) => ({ text: o.text.toUpperCase(), kind: "letter", right: o === target }));
+        } else {
+          const ok = (it) => it.text.length <= 6;
+          if (!ok(target)) target = ctx.items.find(ok) || target;
+          prompt = answer = target.say || target.text;
+          spots = ctx.pickOptions(target, n + 2).filter((o) => o === target || ok(o)).slice(0, n)
+            .map((o) => ({ text: o.text, kind: "word", right: o === target }));
+          if (!spots.some((s) => s.right)) spots[0] = { text: target.text, kind: "word", right: true };
+        }
+        return { target, prompt, answer, spots: ctx.shuffle(spots) };
       }
-      spots = ctx.shuffle(spots);
+      const rounds = ctx.choiceSteps(GOAL, 2).map((s) => makeRound(s.target));
+      let hits = 0, misses = 0, busy = false, { prompt, answer, spots } = rounds[0]; // busy: a chest or a bomb is coming up
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
@@ -294,7 +298,10 @@
         pirate.appendChild(cb);
       }
       const crabMood = (m) => { if (cb) window.Boss.setMood(cb, m); };
-      top.append(map);
+      const pips = document.createElement("div");
+      pips.className = "td-pips";
+      pips.innerHTML = `<div>${'<span class="td-pip"></span>'.repeat(GOAL)}</div><div>${'<span class="td-pip x"></span>'.repeat(MISSES)}</div>`;
+      top.append(map, pips);
       const pspot = document.createElement("div");
       pspot.className = "td-pspot";
       pspot.appendChild(pirate);
@@ -310,7 +317,8 @@
       ctx.root.appendChild(wrap);
 
       const tilts = ["-4deg", "3deg", "-2deg", "4deg"];
-      const holes = spots.map((s, i) => {
+      let holes = [];
+      const makeHoles = () => spots.map((s, i) => {
         const el = document.createElement("button");
         el.className = "td-spot live";
         el.setAttribute("aria-label", TEXT.spotLabel(s.text));
@@ -325,6 +333,7 @@
         const h = { el, sign, s, depth: 0, x: 0, y: 0, ground: el.querySelector(".td-ground") };
         return h;
       });
+      holes = makeHoles();
 
       // ---------- Layout ----------
       let W = 0, H = 0, sp = 90;
@@ -394,7 +403,7 @@
       let tip = null, lastDig = 0;
       const noTip = () => { if (tip) { tip.parentNode.classList.remove("tip"); tip.remove(); } tip = null; };
       function dig(h) {
-        if (done || ctx.ended) return;
+        if (done || busy || h.out || ctx.ended) return;
         noTip(); const id = ++lastDig;
         if (!ctx.demo) ctx.later(() => { if (id === lastDig && !done && !ctx.ended) { tip = window.WordKit.tapHint(ctx, h.el, sp); h.el.classList.add("tip"); } }, 900);
         h.depth = Math.min(TAPS, h.depth + 1);
@@ -439,16 +448,44 @@
       }
 
       function found(h) {
-        done = true;
+        busy = true; lastDig++; ctx.pauseTimer(8000);
+        if (h.s.right) hits++; else misses++;
+        pips.children[h.s.right ? 0 : 1].children[(h.s.right ? hits : misses) - 1].classList.add("on");
+        done = hits >= GOAL || misses >= MISSES;
         holes.forEach((x) => { x.el.classList.remove("live"); x.el.disabled = true; x.el.querySelector(".td-shovel")?.remove(); });
         if (h.s.right) treasure(h); else bomb(h);
+        if (!done) ctx.later(() => (h.s.right ? next() : goOn(h)), h.s.right ? 2000 : 2100);
+      }
+      function calm() {
+        pirate.querySelector(".td-say")?.remove();
+        pirate.classList.remove("yay", "sooty", "dig"); wrap.classList.remove("shake"); beach.classList.remove("flash");
+        if (cb) { cb.warned = false; cb.classList.remove("fast"); crabMood(null); }
+        busy = false; ctx.pauseTimer(0); ctx.say(prompt);
+      }
+      // The next treasure: a new target, fresh X marks.
+      function next() {
+        if (done || ctx.ended) return;
+        ({ prompt, answer, spots } = rounds[hits]);
+        holes.forEach((x) => x.el.remove());
+        holes = makeHoles(); layout();
+        if (!reduceMotion) holes.forEach((x, i) => x.sign.animate([{ scale: 0 }, { scale: 1.12, offset: 0.7 }, { scale: 1 }], { duration: 320, delay: i * 60, fill: "backwards" }));
+        calm();
+      }
+      // After the first bomb: that X is finished with, the others keep the holes they had.
+      function goOn(h) {
+        if (done || ctx.ended) return;
+        fx.querySelectorAll(".td-boom, .td-boomtxt").forEach((x) => x.remove());
+        h.el.querySelector(".td-claw")?.remove();
+        h.out = true; h.el.classList.add("dim");
+        holes.forEach((x) => { x.el.disabled = !!x.out; x.el.classList.toggle("live", !x.out); });
+        calm();
       }
 
       function treasure(h) {
         if (cb) { cb.classList.remove("fast"); crabMood("hurt"); pirateSays(TEXT.crabMine); ctx.later(() => crabMood("cry"), 800); }
         else pirate.classList.add("yay");
         if (!cb) pirateSays(TEXT.arr);
-        ctx.win();
+        if (done) ctx.win();
         const chest = document.createElement("div");
         chest.className = "td-chest rise";
         chest.innerHTML = '<div class="td-glow"></div><div class="td-cbox"></div><div class="td-clid"></div>';
@@ -458,9 +495,9 @@
           chest.classList.add("open");
           [0, 0.07, 0.14, 0.21].forEach((t, i) => tone(784 + i * 196, 0.12, "triangle", 0.1, t)); // ta-da-da-da
           noise(0.4, "highpass", 3000, 6000, 0.15); // shimmer
-          bananas(h, reduceMotion ? 8 : 36, cb ? "🍦" : "🍌");
+          bananas(h, reduceMotion ? 8 : done ? 36 : 18, cb ? "🍦" : "🍌");
           sparkles(h);
-          ctx.confetti(fx, h.x, h.y - sp * 0.6, { count: 70 });
+          ctx.confetti(fx, h.x, h.y - sp * 0.6, { count: done ? 70 : 35 });
         }, reduceMotion ? 10 : 380);
         ctx.say(answer);
       }
@@ -500,7 +537,7 @@
 
       function bomb(h) {
         if (cb) { snap(h); return; }
-        ctx.lose();
+        if (done) ctx.lose();
         const b = document.createElement("div");
         b.className = "td-bomb rise";
         b.innerHTML = '<div class="ball"></div><div class="cap"></div><div class="fuse"></div><div class="spark"></div>';
@@ -508,7 +545,7 @@
         noise(0.6, "highpass", 4000, 2500, 0.12); // fizz
         ctx.later(() => { b.classList.remove("rise"); b.classList.add("shake"); sweep(400, 1200, 0.4, "square", 0.05); }, reduceMotion ? 10 : 350);
         ctx.later(() => explode(h, b), reduceMotion ? 20 : 800);
-        ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 30 : 1050);
+        if (done) ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 30 : 1050);
       }
       function explode(h, b) {
         const c = centerOf(b);
@@ -530,7 +567,7 @@
       }
       // Crabby's version of a wrong X: his giant claw comes up out of the hole, clacks… and SNAPs; he laughs.
       function snap(h) {
-        ctx.lose();
+        if (done) ctx.lose();
         const c = document.createElement("div");
         c.className = "td-claw rise open";
         c.innerHTML = '<i class="c"></i><i class="b"></i><i class="a"></i>';
@@ -550,12 +587,12 @@
           cb.classList.remove("fast"); crabMood("laugh"); pirateSays(TEXT.crabHaha);
           [0, 0.15, 0.3].forEach((d) => tone(330, 0.1, "square", 0.08, d));
         }, reduceMotion ? 10 : 650);
-        ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 30 : 1050);
+        if (done) ctx.later(() => { showRight(); ctx.say(answer); }, reduceMotion ? 30 : 1050);
       }
       function showRight() {
         holes.forEach((x) => x.el.classList.add(x.s.right ? "right" : "dim"));
       }
-      function replay() { if (!done) ctx.say(prompt); }
+      function replay() { if (!done && !busy) ctx.say(prompt); }
 
       ctx.onTimeout(() => { done = true; noTip(); if (cb) { cb.classList.remove("fast"); crabMood("laugh"); pirateSays(TEXT.crabSlow); } else pirate.classList.add("sad"); holes.forEach((x) => { x.el.classList.remove("live"); x.el.disabled = true; }); showRight(); ctx.say(answer); });
       function onKey(e) {
@@ -566,20 +603,22 @@
       document.addEventListener("keydown", onKey);
 
       ctx.say(prompt);
-      // 👆 TAP! between the X marks (never on one), since "tap again and again" isn't obvious.
-      ctx.later(() => ctx.hint(holes.map((h) => h.ground), null, { gap: true, scale: 0.7 }), 80);
 
       // Tutorial: point at the map (listen!), then at the right X, then dig it with quick taps.
-      ctx.tutorial(answerItem, async (f) => {
-        const h = holes.find((x) => x.s.right);
-        await f.point(map, 1000);
-        await f.point(h.sign, 900);
-        await f.move(h.ground, 450);
-        for (let k = 0; k < TAPS + 2 && !done; k++) {
-          await f.tapNow(h.ground);
-          await f.wait(90);
+      ctx.tutorial(rounds.map((q) => q.target), async (f) => {
+        for (let r = 0; r < GOAL && !done; r++) {
+          await f.until(() => !busy && hits === r, 6000);
+          const h = holes.find((x) => x.s.right);
+          await f.point(map, r ? 600 : 1000);
+          await f.point(h.sign, r ? 500 : 900);
+          await f.move(h.ground, 450);
+          for (let k = 0; k < TAPS + 2 && !done && hits === r; k++) {
+            await f.tapNow(h.ground);
+            await f.wait(90);
+          }
+          await f.until(() => done || hits > r, 1000);
+          await f.step();
         }
-        await f.until(() => done, 1000);
       });
 
       return () => { done = true; ro.disconnect(); document.removeEventListener("keydown", onKey); };

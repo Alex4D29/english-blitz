@@ -3,7 +3,7 @@
 // tunnel). Reach the right mole and it zooms up the tunnel and out: FREE! Reach a wrong one and water squirts out: SPLOOSH!
 // (✕, 2 lose). Only a tap? DIG! (a finger going down from the grass).
 (function () {
-  const NEED = 3;
+  const NEED = 3, SPEED = 0.36; // (digging: stage heights a second; 0.55 got there too fast)
   const TEXT = {
     name: { en: "Mole Rescue" }, icon: "🕳️", instruction: { en: "DIG TO THE\nRIGHT MOLE!" },
     howTo: (list) => ({ en: {
@@ -31,7 +31,7 @@
   `;
   registerMicrogame({
     id: "mole-rescue", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 26000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3, M = window.Mascot;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "mol", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
@@ -39,13 +39,14 @@
       [[8, 40, 5], [27, 62, 4], [46, 36, 6], [64, 58, 4], [88, 42, 5], [15, 90, 6], [52, 93, 5], [80, 92, 6]].forEach(([x, y, w]) => { const e = mk("mol-bit", k.stage); e.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${w * 0.7}%`; });
       mk("mol-grass", k.stage); k.stage.insertAdjacentHTML("beforeend", '<svg class="mol-t"><path stroke="#111"/><path stroke="#3b2213"/></svg>'); const paths = k.stage.querySelectorAll(".mol-t path");
       const me = mk("mol-me", k.stage, `<div class="sp">${SPADE}</div>`), who = M.el("var(--yz)"); me.prepend(who); const tip = mk("mol-hint", k.stage, `<u></u><i>👆</i><b>${TEXT.dig}</b>`);
-      let ms = [], cz = 130, yz = 70, gy = 100, nodes = [], head = null, finger = null, last = 0, dug = 0, d = "", knows = false, wide = 40;
+      let ms = [], cz = 130, yz = 70, gy = 100, nodes = [], head = null, finger = null, last = 0, dug = 0, d = "", wide = 40;
       const put = (x, y) => { me.style.transform = `translate(${x}px, ${y}px)`; }, home = () => put(k.W / 2, gy - yz * 0.5), draw = () => paths.forEach((p, i) => { p.setAttribute("d", d); p.style.strokeWidth = wide + (i ? 0 : 11); });
-      const hint = (x) => { const far = Math.max(60, k.H * 0.72 - gy - cz * 0.55); tip.style.cssText = `display:block;left:${x}px;top:${gy - 4}px;--far:${far}px`; }, hush = () => { tip.style.display = "none"; };
+      const hint = (x) => { const far = Math.max(60, k.H * 0.77 - gy - cz * 0.55); tip.style.cssText = `display:block;left:${x}px;top:${gy - 4}px;--far:${far}px`; }, hush = () => { tip.style.display = "none"; };
       const clear = () => { nodes = []; head = null; d = ""; draw(); };
       function layout() {
-        const old = gy; cz = Math.min(k.W / N * 0.8, k.H * 0.36, 230); yz = Math.min(cz * 0.6, k.H * 0.17, 100); gy = k.H * 0.23; wide = yz * 0.95; const sw = wordy ? Math.min(k.W / N * 0.96, Math.max(cz * 1.1, 92)) : Math.max(cz * 0.58, 48), sh = wordy ? Math.max(cz * 0.38, 32) : Math.max(cz * 0.44, 42); k.vars({ "--cz": cz, "--yz": yz, "--gy": gy, "--sw": sw, "--sh": sh }); if (old !== gy) clear();
-        ms.forEach((m) => { m.x = (m.i + 0.5) * k.W / N; m.y = k.H * (m.i % 2 ? 0.79 : 0.72); m.el.style.transform = `translate(${m.x}px, ${m.y}px)`; label(m.sgn, m.o, sw - 14, sh - 10); }); if (!head) home(); draw();
+        const old = gy, big = Math.min(k.W / N * 0.8, k.H * 0.36, 230); cz = big * 0.8; yz = Math.min(big * 0.6, k.H * 0.17, 100); gy = k.H * 0.23; wide = yz * 0.95; const sw = wordy ? Math.min(k.W / N * 0.96, Math.max(big * 1.1, 92)) : Math.max(big * 0.58, 48), sh = wordy ? Math.max(big * 0.38, 32) : Math.max(big * 0.44, 42), low = k.H - 10 - Math.max(cz * 0.56, cz * 0.27 + sh / 2); // (small caves, deep down; the signs keep their size)
+        k.vars({ "--cz": cz, "--yz": yz, "--gy": gy, "--sw": sw, "--sh": sh }); if (old !== gy) clear();
+        ms.forEach((m) => { m.x = (m.i + 0.5) * k.W / N; m.y = low - (m.i % 2 ? 0 : k.H * 0.05); m.el.style.transform = `translate(${m.x}px, ${m.y}px)`; label(m.sgn, m.o, sw - 14, sh - 10); }); if (!head) home(); draw();
       }
       const b = window.WordKit.beat(ctx, k, S, {
         deal(n) {
@@ -67,13 +68,13 @@
       function frame() {
         const t = performance.now(), dt = last ? Math.min(50, t - last) : 16; last = t;
         if (finger && head && b.free()) {
-          const fy = Math.max(gy + 4, finger.y), dx = finger.x - head.x, dy = fy - head.y, far = Math.hypot(dx, dy), go = Math.min(far, k.H * 0.55 * dt / 1000);
+          const fy = Math.max(gy + 4, finger.y), dx = finger.x - head.x, dy = fy - head.y, far = Math.hypot(dx, dy), go = Math.min(far, k.H * SPEED * dt / 1000);
           if (far > 3) {
             const q = { x: head.x + dx / far * go, y: Math.max(gy, head.y + dy / far * go), prev: head }; nodes.push(q); head = q; d += `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`; draw(); if (t - finger.t > 350) hush();
             if (t - dug > 95) { dug = t; noise(0.07, "lowpass", 700 + Math.random() * 400, 250, 0.35); const e = mk("mol-dirt", k.stage); e.style.left = `${q.x}px`; e.style.top = `${q.y}px`; e.animate([{ transform: "none" }, { transform: `translate(${(Math.random() - 0.5) * cz * 0.8}px, ${-cz * 0.35}px) rotate(120deg)`, offset: 0.5 }, { transform: `translate(${(Math.random() - 0.5) * cz}px, ${cz * 0.1}px) rotate(240deg)`, opacity: 0 }], { duration: 480 }); ctx.later(() => e.remove(), 480); }
           }
           put(head.x, head.y); const m = ms.find((q) => !q.off && Math.hypot(q.x - head.x, q.y - head.y) < cz * 0.5 + wide * 0.2);
-          if (m) { b.lock(); knows = true; stopDig(); hush(); if (m.o.kind === "pic") ctx.say(m.o.spoken); if (m.o.right) good(m); else bad(m); }
+          if (m) { b.lock(); stopDig(); hush(); if (m.o.kind === "pic") ctx.say(m.o.spoken); if (m.o.right) good(m); else bad(m); }
         }
         ctx.raf(frame);
       }
@@ -90,8 +91,8 @@
         me.animate([{ transform: `translate(${n.x}px, ${n.y}px)` }, ...w.map((q) => ({ transform: `translate(${q.x}px, ${q.y}px) rotate(180deg)` })), { transform: `translate(${top.x}px, ${gy * 0.05}px) rotate(300deg)` }, { transform: `translate(${top.x}px, ${gy - yz * 0.5}px) rotate(360deg)` }], { duration: 1050 }); head = top; put(top.x, gy - yz * 0.5);
         b.wrong(1600, () => { drops.forEach((e) => e.remove()); m.off = true; m.el.classList.add("off"); M.mood(who, null); });
       }
-      const stop = b.start(layout); ctx.raf(frame); if (!ctx.demo) ctx.later(() => { if (!knows && b.free() && !finger && !nodes.length) hint(k.W / N); }, 1700);
-      b.teach(async (f) => { const m = ms.find((q) => q.o.right), at = (y) => () => { const g = ctx.root.getBoundingClientRect(), r = k.stage.getBoundingClientRect(); return { x: r.left - g.left + k.stage.clientLeft + m.x, y: r.top - g.top + k.stage.clientTop + y() }; }; await f.drag(at(() => gy + 6), at(() => m.y), 1300, 700); });
+      const stop = b.start(layout); ctx.raf(frame);
+      b.teach(async (f) => { const m = ms.find((q) => q.o.right), at = (y) => () => { const g = ctx.root.getBoundingClientRect(), r = k.stage.getBoundingClientRect(); return { x: r.left - g.left + k.stage.clientLeft + m.x, y: r.top - g.top + k.stage.clientTop + y() }; }; await f.drag(at(() => gy + 6), at(() => m.y), 1300, 1300); });
       return stop;
     },
   });

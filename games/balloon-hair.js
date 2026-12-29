@@ -40,7 +40,7 @@
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "blh", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
       mk("blh-wall", k.stage); window.Core.scenery(k.stage.lastChild, [["bunting", 50, 0, 100, { hang: true, h: 15 }]]);
       const me = mk("blh-me", k.stage, `<div class="blh-h">${HAIR}</div>`), who = M.el("var(--yz)"); me.prepend(who); const bal = mk("blh-b", k.stage, BAL), hint = window.WordKit.rubHint(k, "blh-b", BAL); k.stage.lastChild.insertAdjacentHTML("beforeend", `<b>${TEXT.rub}</b>`);
-      let ms = [], qz = 180, yz = 80, foot = 300, knows = false, last = 0;
+      let ms = [], qz = 180, yz = 80, foot = 300, last = 0;
       function layout() {
         qz = Math.min(k.W / N * 0.8, k.H * 0.56, 320); yz = Math.min(k.H * 0.2, k.W * 0.18, 110); foot = Math.min(k.H * 0.9, k.H * 0.5 + qz * 0.9); const sw = wordy ? qz * 0.98 : Math.max(qz * 0.5, 54), sh = wordy ? qz * 0.34 : Math.max(qz * 0.42, 46); k.vars({ "--wl": Math.min(k.H * 0.72, foot - qz * 0.25), "--qz": qz, "--yz": yz, "--sw": sw, "--sh": sh, "--bw": Math.min(qz * 0.5, 120) });
         ms.forEach((m) => { m.x = (m.i + 0.5) * k.W / N; m.y = foot - qz * 1.02; m.el.style.transform = `translate(${m.x}px, ${foot}px)`; label(m.sgn, m.o, sw - 14, sh - 10); }); me.style.transform = `translate(${yz * 0.6}px, ${k.H - 3}px)`;
@@ -59,7 +59,7 @@
           if (tapped) { hint.show(m.x, m.y, qz * 0.8); if (!ctx.demo) ctx.say(TEXT.sayRub); } else if (w > 0.03) hint.hide();
           m.p += w; bar(m); const now = performance.now();
           if (now - last > 100) { last = now; sweep(500 + m.p * 120, 760 + m.p * 160, 0.07, "triangle", 0.1); noise(0.03, "highpass", 5000, 7000, 0.12); const s = mk("blh-spark", k.stage); s.style.left = `${x}px`; s.style.top = `${y}px`; s.animate([{ transform: "scale(.4)" }, { transform: `translate(${(Math.random() - 0.5) * qz * 0.7}px, ${-Math.random() * qz * 0.45}px) scale(1.5) rotate(120deg)`, opacity: 0 }], { duration: 420 }); ctx.later(() => s.remove(), 420); }
-          if (m.p >= (m.o.right ? RUB : WRONG)) { b.lock(); knows = true; letGo(); hint.hide(); if (m.o.kind === "pic") ctx.say(m.o.spoken); if (m.o.right) good(m); else bad(m); }
+          if (m.p >= (m.o.right ? RUB : WRONG)) { b.lock(); letGo(); hint.hide(); if (m.o.kind === "pic") ctx.say(m.o.spoken); if (m.o.right) good(m); else bad(m); }
         } });
       const crackle = (n) => { for (let i = 0; i < n; i++) { noise(0.05, "highpass", 2500 + Math.random() * 2500, 5000, 0.28, i * 0.07); tone(90 + (i % 3) * 40, 0.05, "square", 0.09, i * 0.07); } };
       function bolts(x, y, z) { [-1, 0, 1].forEach((d, i) => { const e = mk("blh-bolt", k.stage, BOLT); e.style.left = `${x + d * z * 0.55}px`; e.style.top = `${y - (d ? 0 : z * 0.25)}px`; e.animate([{ transform: `rotate(${d * 24}deg) scale(0)` }, { transform: `rotate(${d * 24}deg) scale(1.2)`, offset: 0.3 }, { transform: `rotate(${d * 24}deg) scale(1)`, offset: 0.7 }, { transform: `rotate(${d * 24}deg) scale(0)` }], { duration: 520, delay: i * 80, fill: "both" }); ctx.later(() => e.remove(), 720); }); }
@@ -71,7 +71,7 @@
         me.classList.add("zap"); M.mood(who, "sad"); k.word(TEXT.ow, true); crackle(12); bolts(yz * 0.9, k.H - yz * 1.1, yz * 1.4); sweep(900, 200, 0.6, "sawtooth", 0.07, 0.1);
         b.wrong(1450, () => { me.classList.remove("zap"); M.mood(who, null); m.p = 0; bar(m); m.off = true; m.el.classList.add("off"); });
       }
-      const stop = b.start(layout); if (!ctx.demo) ctx.later(() => { if (!knows && b.free()) hint.show(k.W / 2, k.H - 32, Math.min(k.W * 0.45, 230)); }, 1700);
+      const stop = b.start(layout);
       b.teach(async (f) => { const m = ms.find((q) => q.o.right), at = (d) => () => { const g = ctx.root.getBoundingClientRect(), r = k.stage.getBoundingClientRect(); return { x: r.left - g.left + k.stage.clientLeft + m.x + d * qz * 0.36, y: r.top - g.top + k.stage.clientTop + m.y }; }; for (let q = 0; q < 3 && b.free(); q++) await f.path([at(-1), at(1), at(-1), at(1), at(-1), at(1), at(-1)], 230); });
       return stop;
     },

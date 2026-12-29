@@ -45,7 +45,7 @@
       window.Core.scenery(k.stage, [["cloud", 16, 18, 18], ["cloud", 78, 13, 14], ["hills", 50, 71, 100, { h: 24, c: "#9fdc85" }], ["pine", 6, 72, 15], ["pine", 33, 71, 12], ["pine", 67, 71, 12], ["pine", 95, 72, 15], ["cabin", 50, 72, 15, { wide: true }]]);
       const meBox = mk("tmb-me", k.stage), me = M.el("var(--yz)"); meBox.appendChild(me); const saw = mk("tmb-saw", k.stage, SAWPIC), hint = window.WordKit.rubHint(k, "tmb-saw", SAWPIC);
       k.stage.lastChild.insertAdjacentHTML("beforeend", `<b>${TEXT.saw}</b>`);
-      let ts = [], tw = 150, th = 300, mz = 80, trunk = 60, foot = 300, knows = false, dusted = 0;
+      let ts = [], tw = 150, th = 300, mz = 80, trunk = 60, foot = 300, dusted = 0;
       const home = () => { meBox.style.transform = `translate(${mz * 0.62}px, ${k.H - 4}px)`; };
       function layout() {
         tw = Math.min(k.W / N, k.H * 0.62, 320); th = k.H * 0.86; trunk = tw * 0.4; foot = k.H * 0.9; mz = Math.min(k.H * 0.19, k.W * 0.17, 110);
@@ -71,7 +71,7 @@
           if (tapped) { hint.show(t.x, foot - th * 0.2, Math.max(90, trunk * 1.7)); if (!ctx.demo) ctx.say(TEXT.saySaw); } else if (w > 0.03) hint.hide();
           t.p += w; bar(t); const now = performance.now();
           if (now - dusted > 110) { dusted = now; noise(0.09, "bandpass", 1100 + Math.random() * 500, 700, 0.3); const d = mk("tmb-dust", k.stage); d.style.left = `${t.x}px`; d.style.top = `${foot - th * 0.15}px`; d.animate([{ transform: "none" }, { transform: `translate(${(Math.random() - 0.5) * tw}px, ${-20 - Math.random() * 30}px)`, offset: 0.4 }, { transform: `translate(${(Math.random() - 0.5) * tw * 1.4}px, 30px)`, opacity: 0 }], { duration: 480 }); ctx.later(() => d.remove(), 480); }
-          if (t.o.right ? t.p >= SAW : t.p >= WRONG) { b.lock(); knows = true; letGo(); hint.hide(); if (t.o.kind === "pic") ctx.say(t.o.spoken); if (t.o.right) good(t); else bad(t); }
+          if (t.o.right ? t.p >= SAW : t.p >= WRONG) { b.lock(); letGo(); hint.hide(); if (t.o.kind === "pic") ctx.say(t.o.spoken); if (t.o.right) good(t); else bad(t); }
         } });
       function good(t) {
         const d = t.x < k.W / 2 ? 1 : -1; t.el.style.zIndex = 6; t.el.classList.add("down"); M.mood(me, "cheer"); k.word(TEXT.fall[b.n % 3]); sweep(260, 90, 0.6, "sawtooth", 0.09);
@@ -88,7 +88,7 @@
         const bees = Array.from({ length: 7 }, (_, i) => { const e = mk("tmb-bee", k.stage, BEE), r = (s) => (Math.sin(i * 7 + s) * mz * 0.5); e.animate([{ transform: `translate(${t.x}px, ${down}px) scale(.2)` }, { transform: `translate(${mz * 0.9 + r(1)}px, ${y - mz + r(2)}px)`, offset: 0.3 }, { transform: `translate(${far - mz * 0.8 + r(3)}px, ${y - mz + r(4)}px)`, offset: 0.66 }, { transform: `translate(${mz + r(5)}px, ${y - mz + r(6)}px)`, offset: 0.95 }, { transform: `translate(${k.W * (i / 6)}px, -60px)` }], { duration: 1750, delay: 300, fill: "both" }); return e; });
         b.wrong(2000, () => { h.remove(); bees.forEach((e) => e.remove()); M.mood(me, null); t.off = true; t.el.classList.add("off"); });
       }
-      const stop = b.start(layout); if (!knows && !ctx.demo) ctx.later(() => { if (!knows && b.free()) hint.show(k.W / 2, k.H - 32, Math.min(k.W * 0.5, 240)); }, 1700);
+      const stop = b.start(layout);
       b.teach(async (f) => { const t = ts.find((q) => q.o.right), at = (d) => () => { const g = ctx.root.getBoundingClientRect(), r = k.stage.getBoundingClientRect(); return { x: r.left - g.left + k.stage.clientLeft + t.x + d * trunk * 0.62, y: r.top - g.top + k.stage.clientTop + foot - th * 0.2 }; }; for (let q = 0; q < 3 && b.free(); q++) await f.path([at(-1), at(1), at(-1), at(1), at(-1), at(1), at(-1)], 210); });
       return stop;
     },

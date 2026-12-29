@@ -2,7 +2,7 @@
 // tongue and filthy teeth. Scrub the right one's teeth with the toothbrush until they sparkle: DING! Scrub a wrong one and it
 // lets out a giant green BUUURP (✕, 2 lose). A tap shows SCRUB! (`WordKit.rub`).
 (function () {
-  const NEED = 3, SCRUB = 5, WRONG = 2.2, TAP = 0.3; // (in half-crocodile widths; lifting off a wrong one forgets it)
+  const NEED = 3, SCRUB = 9, WRONG = 2.2, TAP = 0.3; // (in half-crocodile widths; lifting off a wrong one forgets it)
   const TEXT = {
     name: { en: "Smelly Teeth" }, icon: "🪥", instruction: { en: "SCRUB THE\nRIGHT TEETH!" },
     howTo: (list) => ({ en: {
@@ -37,13 +37,13 @@
   const GAS = '<svg viewBox="0 0 120 100"><path d="M24 84 Q-4 78 6 54 Q0 30 28 30 Q36 4 62 12 Q92 4 96 32 Q122 38 112 62 Q114 86 86 82 Q70 100 52 86 Q36 96 24 84Z" fill="#a9d84a" stroke="#111" stroke-width="5"/><path d="M42 46 l12 7 M78 46 l-12 7 M48 68 q12 -10 24 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>';
   registerMicrogame({
     id: "smelly-teeth", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction,
-    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 24000, hardBonusMs: 5000, input: "drag", tutorial: true,
+    contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"], duration: 28000, hardBonusMs: 5000, input: "drag", tutorial: true,
     start(ctx) {
       const { mk, EYES, label } = window.WordKit, { tone, sweep, noise } = ctx.sfx, N = (ctx.speed || 1) >= 1.75 ? 4 : 3;
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "smt", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
       mk("smt-floor", k.stage); window.Core.scenery(k.stage, [["daywin", 33.3, 26, 20, { wide: true }], ["daywin", 66.7, 26, 20, { wide: true }], ["potions", 12, 20, 18, { wide: true }], ["potions", 88, 20, 18, { wide: true }]]);
       const brush = mk("smt-br", k.stage, BRUSH), hint = window.WordKit.rubHint(k, "smt-br", BRUSH); k.stage.lastChild.insertAdjacentHTML("beforeend", `<b>${TEXT.scrub}</b>`);
-      let cs = [], cz = 200, foot = 300, knows = false, foamed = 0;
+      let cs = [], cz = 200, foot = 300, foamed = 0;
       function layout() {
         cz = Math.min(k.W / N * 0.92, k.H * 0.72, 380); foot = Math.min(k.H * 0.95, k.H * 0.5 + cz * 1.0); const sw = cz * (wordy ? 0.78 : 0.42), sh = cz * (wordy ? 0.3 : 0.38); k.vars({ "--fl": Math.max(k.H * 0.16, k.H - foot + cz * 0.2), "--cz": cz, "--sw": sw, "--sh": sh, "--bw": Math.min(cz * 0.8, 200) });
         cs.forEach((c) => { c.x = (c.i + 0.5) * k.W / N; c.y = foot - cz * 0.52; c.el.style.transform = `translate(${c.x}px, ${foot}px)`; label(c.sgn, c.o, sw - 16, sh - 12); });
@@ -62,7 +62,7 @@
           if (tapped) { hint.show(c.x, c.y - cz * 0.12, cz * 0.8); if (!ctx.demo) ctx.say(TEXT.sayScrub); } else if (w > 0.03) hint.hide();
           c.p += w; bar(c); const now = performance.now();
           if (now - foamed > 90) { foamed = now; noise(0.07, "highpass", 2500 + Math.random() * 1200, 3500, 0.16); const f = mk("smt-foam", k.stage), r = () => (Math.random() - 0.5) * cz * 0.4; f.style.left = `${x + r()}px`; f.style.top = `${y + r() * 0.5}px`; f.animate([{ transform: "scale(.3)" }, { transform: "scale(1.2)", offset: 0.4 }, { transform: `translateY(${-cz * 0.15}px) scale(1.4)`, opacity: 0 }], { duration: 650 }); ctx.later(() => f.remove(), 650); }
-          if (c.p >= (c.o.right ? SCRUB : WRONG)) { b.lock(); knows = true; letGo(); hint.hide(); if (c.o.kind === "pic") ctx.say(c.o.spoken); if (c.o.right) good(c); else bad(c); }
+          if (c.p >= (c.o.right ? SCRUB : WRONG)) { b.lock(); letGo(); hint.hide(); if (c.o.kind === "pic") ctx.say(c.o.spoken); if (c.o.right) good(c); else bad(c); }
         } });
       function good(c) {
         c.el.classList.add("happy"); k.word(TEXT.clean[b.n % 3]); [1568, 2093, 2637].forEach((f, i) => tone(f, 0.5, "sine", 0.12, i * 0.09)); [523, 659, 784].forEach((f, i) => tone(f, 0.12, "triangle", 0.09, 0.3 + i * 0.08));
@@ -74,7 +74,7 @@
         const gs = [0, 1, 2].map((i) => { const g = mk("smt-gas", k.stage, GAS); g.style.left = `${c.x}px`; g.style.top = `${c.y}px`; g.animate([{ transform: "scale(.1)", opacity: 1 }, { transform: `translate(${(k.W / 2 - c.x) * 0.5 + (i - 1) * cz * 0.45}px, ${-cz * (0.15 + (i % 2) * 0.25)}px) scale(1.25)`, opacity: 1, offset: 0.6 }, { transform: `translate(${(k.W / 2 - c.x) * 0.7 + (i - 1) * cz * 0.7}px, ${-cz * 0.6}px) scale(1.7)`, opacity: 0 }], { duration: 1200, delay: 300 + i * 90, fill: "both", easing: "ease-out" }); return g; });
         b.wrong(1650, () => { gs.forEach((g) => g.remove()); c.el.classList.remove("burp"); c.off = true; c.el.classList.add("off"); });
       }
-      const stop = b.start(layout); if (!ctx.demo) ctx.later(() => { if (!knows && b.free()) hint.show(k.W / 2, Math.max(74, (foot - cz * 1.2) * 0.75), Math.min(k.W * 0.5, 240)); }, 1700);
+      const stop = b.start(layout);
       b.teach(async (f) => { const c = cs.find((q) => q.o.right), at = (d) => () => { const g = ctx.root.getBoundingClientRect(), r = k.stage.getBoundingClientRect(); return { x: r.left - g.left + k.stage.clientLeft + c.x + d * cz * 0.34, y: r.top - g.top + k.stage.clientTop + c.y - cz * 0.2 }; }; for (let q = 0; q < 3 && b.free(); q++) await f.path([at(-1), at(1), at(-1), at(1), at(-1), at(1), at(-1)], 230); });
       return stop;
     },

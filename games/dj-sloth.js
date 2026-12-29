@@ -41,7 +41,7 @@
       const S = ctx.choiceSteps(NEED, N, { lowercase: true }), k = window.WordKit.shell(ctx, { id: "djs", css: CSS, need: NEED, misses: 2 }), wordy = S.some((s) => s.row.some((o) => o.kind === "word"));
       const rays = [[-52, "#ff5da8"], [52, "#5dd6ff"], [-26, "#ffe95c"], [26, "#8dff7a"], [0, "#c79bff"], [70, "#ff9a5c"]].map(([a, c], i) => { const e = mk("djs-ray", k.stage); e.style.setProperty("--a", `${a}deg`); e.style.setProperty("--c", c); e.style.setProperty("--dl", `${-i * 0.4}s`); return e; }); ["17%", "83%"].forEach((x) => { mk("djs-ball", k.stage).style.left = x; });
       const sloth = mk("djs-s", k.stage, `<div class="in">${SLOTH}${EYES}</div><div class="djs-z">Zzz</div>`); mk("djs-desk", k.stage); const tool = mk("djs-f", k.stage), turn = mk("djs-turn", k.stage, `<div class="arm"><i>👆</i></div><b>${TEXT.spin}</b>`);
-      let rs = [], rz = 140, dk = 160, sz = 200, ry = 0, knows = false, last = null, beat8 = 0;
+      let rs = [], rz = 140, dk = 160, sz = 200, ry = 0, last = null, beat8 = 0;
       const dancers = [[13, "#8fe06a"], [87, "#ffb13d"], [27, "#ff8fc4"], [73, "#6fd6ff"]].map(([x, c]) => { const e = mk("djs-d", k.stage, DANCER); e.style.left = `${x}%`; e.style.marginLeft = "calc(var(--sz) * -.25)"; e.style.setProperty("--c", c); e.style.display = "none"; return e; });
       const teach = (r) => { turn.style.cssText = `display:block;left:${r.x}px;top:${ry}px`; }, hush = () => { turn.style.display = "none"; };
       const wake = (n) => { sloth.style.setProperty("--lid", ["92%", "62%", "34%", "0%"][n]); sloth.classList.toggle("awake", n > 0); rays.forEach((e, i) => e.classList.toggle("on", i < n * 2)); dancers.forEach((e, i) => { e.style.display = i < [0, 1, 2, 4][n] && (i < 2 || k.W > 560) ? "" : "none"; }); };
@@ -63,7 +63,7 @@
           if (tapped) { teach(r); if (!ctx.demo) ctx.say(TEXT.saySpin); } else if (w > 0.04) hush();
           const g = Math.atan2(y - ry, x - r.x), d = last === null || tapped ? 0.3 : Math.atan2(Math.sin(g - last), Math.cos(g - last)); last = g; r.a += Math.max(-0.7, Math.min(0.7, d)); r.disc.style.transform = `rotate(${r.a}rad)`; r.p += w; bar(r);
           const now = performance.now(); if (now - beat8 > 120) { beat8 = now; sweep(260 + r.p * 90, 420 + r.p * 110, 0.09, "sawtooth", 0.05); noise(0.05, "bandpass", 1800, 900, 0.14); }
-          if (r.o.right ? r.p >= SPIN : r.p >= WRONG) { b.lock(); knows = true; letGo(); hush(); if (r.o.kind === "pic") ctx.say(r.o.spoken); if (r.o.right) good(r); else bad(r); }
+          if (r.o.right ? r.p >= SPIN : r.p >= WRONG) { b.lock(); letGo(); hush(); if (r.o.kind === "pic") ctx.say(r.o.spoken); if (r.o.right) good(r); else bad(r); }
         } });
       function groove(n, from, len) { // a little dance tune, busier each time
         for (let i = 0; i < len; i++) { const t = from + i * 0.16; if (i % 2 === 0) sweep(150, 50, 0.13, "sine", 0.42, t); if (i % 4 === 2) noise(0.09, "highpass", 1800, 3000, 0.22, t); if (n > 0) noise(0.03, "highpass", 7000, 8000, 0.1, t); tone([110, 110, 165, 110, 131, 131, 196, 131][i % 8], 0.13, "sawtooth", 0.05, t); if (n > 0) tone([440, 523, 659, 523, 587, 659, 784, 880][i % 8], 0.1, "square", 0.04 + n * 0.01, t); }
@@ -76,7 +76,7 @@
         r.el.classList.add("crack"); wake(0); sloth.classList.add("zonk"); k.word(TEXT.bad, true); sweep(900, 120, 0.25, "sawtooth", 0.12); sweep(200, 1100, 0.18, "sawtooth", 0.1, 0.25); sweep(700, 60, 0.6, "sawtooth", 0.1, 0.45); noise(0.4, "bandpass", 2500, 500, 0.3);
         b.wrong(1400, () => { sloth.classList.remove("zonk"); r.el.classList.remove("crack"); wake(k.hits); r.off = true; r.el.classList.add("off"); });
       }
-      wake(0); const stop = b.start(layout); if (!ctx.demo) ctx.later(() => { if (!knows && b.free() && rs.every((r) => !r.p)) { turn.style.cssText = `display:block;left:${k.W / 2}px;top:${Math.max(rz * 0.62 + 20, (k.H - dk) * 0.55)}px`; } }, 1700);
+      wake(0); const stop = b.start(layout);
       b.teach(async (f) => { const r = rs.find((q) => q.o.right), at = (a) => () => { const g = ctx.root.getBoundingClientRect(), s = k.stage.getBoundingClientRect(); return { x: s.left - g.left + k.stage.clientLeft + r.x + Math.cos(a) * rz * 0.4, y: s.top - g.top + k.stage.clientTop + ry + Math.sin(a) * rz * 0.4 }; }; for (let q = 0; q < 4 && b.free(); q++) await f.path(Array.from({ length: 13 }, (_, i) => at(i * Math.PI / 6)), 85); });
       return stop;
     },
