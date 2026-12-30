@@ -6,7 +6,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 Tick one off once you've said how it is.
 - [ ] **Bongo Bash** (clock fixed 2026-12-30): on HARD there's now time for all 7 hits and a few misses. Fair, or too easy?
 - [ ] **Monkey Swing** (2026-12-30): much bigger signs, always 3 levels, at least 10 seconds. Better?
-- [ ] **Ice Fishing** (2026-12-30): bigger fish and signs, always 3 fish. Big enough? Is the clock OK on HARD (5.6 seconds for 3 catches)?
+- [ ] **Ice Fishing** (2026-12-30): bigger fish and signs, always 3 fish. Big enough? Is the clock OK on HARD (8 seconds for 3 catches, it was 5.6)?
 - [ ] **ABC Town quests** (2026-12-30): 12 things to find, a letter monster in every area. Are the things easy to spot and tap? Do the children understand where to look?
 - [ ] **Explore challenge portal + 3 doors** (2026-12-30): does the spiral portal run smoothly on the iPad? Do 3 doors (9 games) per building feel right?
 - [x] **Karate Chop, Timber!, Snip the String**: your feedback 2026-12-29, done: 3 chops to win, more sawing per tree, the monsters hold their strings.

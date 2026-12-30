@@ -110,6 +110,7 @@
     start(ctx) {
       injectCss();
       const speed = ctx.speed || 1;
+      ctx.needTime(8000);   // never under 8 s (you, 2026-12-30: 5.6 s on HARD was a little fast)
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
       const N = 3;   // (4 at fast speeds made the fish too small to tap: you, 2026-12-30)
