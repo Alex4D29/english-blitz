@@ -125,8 +125,7 @@
     howTo: TEXT.howTo,
     instruction: TEXT.instruction,
     contentTypes: ["letter", "phonics", "cvc", "hfw", "sounds", "vocab"],
-    duration: 10000,
-    hardBonusMs: 2000,   // +2 s on HARD (you asked: it was very hard)
+    duration: 14000,     // (never under 10 s: see needTime; you, 2026-12-30: far too fast)
     input: "tap",
     tutorial: true, // has a ctx.tutorial script
     bossRival: true, // Boss Battle showdown: the boss climbs its own lane of vines
@@ -142,7 +141,8 @@
       // Gorilla Boss climbs his own lane the whole way, getting there just as time runs out.
       const gorillaMode = !!(window.Boss && window.Boss.fighting(ctx) === "gorilla");
       const SECT = gorillaMode ? 3 : 1;
-      const R = gorillaMode ? 3 : speed >= 1.5 ? 4 : 3, N = speed >= 2 ? 4 : 3;
+      const R = 3, N = speed >= 2 && ctx.root.clientWidth >= 600 ? 4 : 3;   // (4 signs swing into each other on a phone)
+      if (!gorillaMode) ctx.needTime(10000);
       const { tone, sweep, noise } = ctx.sfx;
       const SECTIONS = gorillaMode ? ctx.choiceSteps(SECT, N, { lowercase: true, rowsPer: R }) : [ctx.choiceRows(R, N, { lowercase: true })];
       let sec = 0, C = SECTIONS[0];
@@ -209,13 +209,13 @@
       function layout() {
         const lane = rv ? Math.max(52, Math.min(90, jungle.clientWidth * 0.18)) : 0; // the boss's lane
         W = jungle.clientWidth - lane; H = jungle.clientHeight;
-        topY = Math.max(96, H * 0.22);
+        topY = Math.max(84, H * 0.17);
         // The monkey starts in its own space at the bottom, below the lowest vines, so it never
         // covers an option.
-        const sz0 = Math.max(44, Math.min(W / (N + 0.8), 86));
-        groundY = H - (sz0 * 1.5 + 10);
-        const gap = (groundY - topY) / (R + 0.3);
-        sz = Math.max(42, Math.min(sz0, gap * 0.56));
+        // The signs are as big as the height allows (3 levels, short ropes; they were about 43 px on an iPad on HARD).
+        sz = Math.max(44, Math.min(W / (N * 1.32), ((H - topY - 10) / (R + 0.3 + 0.72 * 1.5)) * 0.72, 120));
+        groundY = H - (sz * 1.5 + 10);
+        const gap = (groundY - topY) / (R + 0.3), rope = Math.min(gap * 0.35, Math.max(gap * 0.2, gap - sz * 1.1));
         jungle.style.setProperty("--sz", `${sz}px`);
         jungle.style.setProperty("--mz", `${sz * 1.9}px`);
         jungle.style.setProperty("--bn", `${Math.min(W * 0.22, topY * 1.05, 96)}px`); // big, but not so big it crowds the jungle (the teacher found 55% of the width too much)
@@ -231,16 +231,16 @@
           b.style.top = `${ay - 6}px`;
           if (bvines[r]) {
             const b = bvines[r];
-            b.ax = W + (jungle.clientWidth - W) / 2; b.ay = ay; b.L = gap * 0.5;
+            b.ax = W + (jungle.clientWidth - W) / 2; b.ay = ay; b.L = rope;
             b.el.style.left = `${b.ax}px`; b.el.style.top = `${b.ay}px`;
             b.rope.style.height = `${b.L}px`;
           }
           vines[r].forEach((v) => {
-            v.ax = (W / N) * (v.i + 0.5); v.ay = ay; v.L = gap * 0.5;
+            v.ax = (W / N) * (v.i + 0.5); v.ay = ay; v.L = rope;
             v.el.style.left = `${v.ax}px`; v.el.style.top = `${v.ay}px`;
             v.rope.style.height = `${v.L}px`;
             v.sign.style.top = `${v.L}px`;
-            if (v.item.kind === "word") v.sign.style.fontSize = `${Math.min(sz * 0.5, (sz * 1.7) / (v.item.text.length * 0.6))}px`;
+            if (v.item.kind === "word") v.sign.style.fontSize = `${Math.min(sz * 0.5, Math.min(sz * 1.7, (W / N) * 0.92 - 24) / (v.item.text.length * 0.6))}px`;
           });
         });
       }

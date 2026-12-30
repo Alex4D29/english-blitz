@@ -256,6 +256,10 @@
         stage.style.setProperty("--gz", `${Math.max(120, Math.min(H - ty - ns * 0.9, W * 0.55, 250))}px`);
       }
       layout();
+      // The notes come at a fixed rate, so the clock must fit them: the 7th right one can be the 14th note, plus time to
+      // miss two and catch two later ones. (You, 2026-12-30: on HARD a perfect game could still run out of time.)
+      const firstX = () => Math.min(W, W / 2 + 280) + ns;
+      if (!babyMode) ctx.needTime(300 + ((firstX() - W / 2 + (NEED * 2 - 1 + 4) * gap) / v) * 1000);
       const ro = new ResizeObserver(layout);
       ro.observe(stage);
 
@@ -282,7 +286,7 @@
         if (!started && performance.now() >= holdUntil) {
           started = true;
           // The first notes are already on their way in from the right.
-          for (let x = Math.min(W, W / 2 + 280) + ns; x < W + ns + gap * 2; x += gap) spawn(x); // (on a wide screen they start part-way in, so there's no long wait)
+          for (let x = firstX(); x < W + ns + gap * 2; x += gap) spawn(x); // (on a wide screen they start part-way in, so there's no long wait)
         }
         if (started && !done) {
           notes.forEach((n) => { if (!n.done) { n.x -= v * dt; placeNote(n); } });

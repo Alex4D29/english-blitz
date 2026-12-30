@@ -50,15 +50,17 @@
   .icf-fish { position:absolute; left:0; top:0; width:var(--fw); height:calc(var(--fw) * .62); margin:calc(var(--fw) * -.31) 0 0 calc(var(--fw) * -.5); background:none; border:none; padding:0; cursor:pointer;
     touch-action:manipulation; font:inherit; z-index:2; }
   .icf-fish .flip { position:absolute; inset:0; }
-  .icf-fish.left .flip { transform:scaleX(-1); }
+  .icf-fish.turn .flip { transform:scaleX(-1); }
   .icf-fish .bod { position:absolute; left:0; right:22%; top:0; bottom:0; background:var(--fc); border:5px solid #111; border-radius:50% 46% 46% 50%; }
   .icf-fish .tail { position:absolute; right:0; top:14%; width:30%; height:72%; background:var(--fc); border:5px solid #111; clip-path:polygon(0 50%, 100% 0, 84% 50%, 100% 100%); }
   .icf-fish .tail::after { content:""; }
-  .icf-fish .eye { position:absolute; left:10%; top:14%; width:22%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; z-index:2; }
+  .icf-fish .eye { position:absolute; left:5%; top:16%; width:18%; aspect-ratio:1; background:#fff; border:3px solid #111; border-radius:50%; z-index:2; }
   .icf-fish .eye i { position:absolute; left:20%; top:24%; width:50%; aspect-ratio:1; background:#111; border-radius:50%; animation:icf-goggle 1.2s ease-in-out infinite; }
   .icf-fish .mouth { position:absolute; left:-3%; top:52%; width:14%; height:16%; background:#5a0f1e; border:3px solid #111; border-radius:50%; z-index:2; }
-  .icf-fish .plate { position:absolute; left:28%; right:26%; top:18%; bottom:18%; background:#fff; border:4px solid #111; border-radius:10px; display:flex; align-items:center; justify-content:center;
-    font-size:calc(var(--fw) * .26); line-height:1; color:#111; white-space:nowrap; z-index:3; }
+  .icf-fish .plate { position:absolute; left:23%; right:21%; top:9%; bottom:9%; background:#fff; border:4px solid #111; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--fw) * .36); line-height:1; color:#111; white-space:nowrap; z-index:3; }
+  .icf-fish .plate.word { right:6%; }   /* (over the tail: room for a long word) */
+  .icf-fish.turn .plate.word { left:6%; right:23%; }
   .icf-fish .spikes { display:none; position:absolute; inset:-14%; border-radius:50%; background:repeating-conic-gradient(#111 0 6deg, transparent 6deg 30deg); z-index:-1; }
   .icf-fish.puff .bod { border-radius:50%; background:#ffe08a; }
   .icf-fish.puff .flip { animation:icf-puff .3s cubic-bezier(.2,1.8,.4,1) forwards; }
@@ -110,7 +112,7 @@
       const speed = ctx.speed || 1;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { tone, sweep, noise } = ctx.sfx;
-      const N = speed >= 1.75 ? 4 : 3;
+      const N = 3;   // (4 at fast speeds made the fish too small to tap: you, 2026-12-30)
       const S = ctx.choiceSteps(NEED, N, { lowercase: true });
       let C = S[0];
 
@@ -139,9 +141,9 @@
       function layout() {
         W = scene.clientWidth; H = scene.clientHeight;
         sky = H * 0.27; ih = Math.max(18, H * 0.08);
-        fw = Math.max(80, Math.min(W * 0.26, (H - sky - ih) / (N * 0.62 + 0.8), 150));
+        fw = Math.max(90, Math.min(W * 0.36, ((H - sky - ih) / (N + 0.2)) * 1.55, 230));   // each fish fills its lane
         scene.style.setProperty("--sky", `${sky}px`); scene.style.setProperty("--ih", `${ih}px`);
-        scene.style.setProperty("--fw", `${fw}px`); scene.style.setProperty("--hw", `${Math.max(30, fw * 0.4)}px`);
+        scene.style.setProperty("--fw", `${fw}px`); scene.style.setProperty("--hw", `${Math.max(30, Math.min(fw * 0.4, 64))}px`);
         scene.style.setProperty("--mez", `${Math.max(50, Math.min(W * 0.16, sky * 0.9, 100))}px`);
         if (!meX) meX = W * 0.15;
         placeMe(meX);
@@ -166,8 +168,11 @@
           el.innerHTML = '<div class="flip"><div class="spikes"></div><div class="tail"></div><div class="bod"></div><div class="eye"><i></i></div><div class="mouth"></div></div><div class="plate"></div>';
           const plate = el.querySelector(".plate");
           plate.textContent = o.text;
-          if (o.kind === "word") plate.style.fontSize = `calc(var(--fw) * ${Math.min(0.24, 0.6 / Math.max(2, o.text.length * 0.6))})`;
           water.parentNode.insertBefore(el, ice);
+          if (o.kind === "word") { // as big as fits its sign (sized in fish widths, so it still fits after a resize)
+            plate.classList.add("word");
+            plate.style.fontSize = `calc(var(--fw) * ${Math.min(0.34, 0.6 / window.Core.textW(o.text, plate))})`;
+          }
           const f = { o, el, lane: i, x: W * (0.15 + Math.random() * 0.7), dir: Math.random() < 0.5 ? -1 : 1, v: (0.06 + Math.random() * 0.05) * speed, caught: false, gone: false };
           el.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(f); });
           return f;
@@ -177,7 +182,7 @@
       function place() {
         fish.forEach((f) => {
           if (f.caught) return;
-          f.el.classList.toggle("left", f.dir < 0);
+          f.el.classList.toggle("turn", f.dir > 0);
           f.el.style.transform = `translate(${f.x}px, ${laneY(f.lane)}px)`;
         });
       }
