@@ -49,7 +49,7 @@
 
   // ---------- Kinds of things (any of the right kind works, from any place's machines) ----------
   const KINDS = {
-    food: ["ham", "cob", "pot", "can", "fish", "chip", "egg", "cake", "apple", "pizza", "jam", "nut", "pear", "watermelon"],
+    food: ["ham", "cob", "pot", "can", "fish", "chip", "egg", "cake", "apple", "pizza", "jam", "nut", "pear", "watermelon", "pumpkin", "banana", "sandwich", "honey"],
     drink: ["cup", "mug", "sip", "milk"],
     hat: ["hat", "cap"],
     ride: ["car", "bus", "boat", "bike", "taxi", "ship", "train", "plane", "truck", "rocket", "jet", "van"],
@@ -95,14 +95,19 @@
     lines: ["Waaah!"], bub: ["WAAAH!"], burst: "💧" };
 
   // 🅱️ the B monster (ABC Town): a round blue monster with a big B on its belly; it bounces higher with every B thing
-  const letterMon = (L, body, belly) => S(`<ellipse cx="38" cy="96" rx="10" ry="4" fill="#222"/><ellipse cx="62" cy="96" rx="10" ry="4" fill="#222"/>
+  const letterMon = (L, body, belly, extra = "") => S(`<ellipse cx="38" cy="96" rx="10" ry="4" fill="#222"/><ellipse cx="62" cy="96" rx="10" ry="4" fill="#222"/>
       <rect x="32" y="80" width="11" height="15" rx="5" fill="${body}"/><rect x="57" y="80" width="11" height="15" rx="5" fill="${body}"/>
       <path d="M20 56L8 46M80 56L92 46" stroke="${body}" stroke-width="8"/><path d="M20 56L8 46M80 56L92 46" fill="none" stroke-width="2.5" opacity=".0"/>
       <ellipse class="bp-mbody" cx="50" cy="54" rx="32" ry="30" fill="${body}"/>
       <ellipse cx="50" cy="66" rx="17" ry="15" fill="${belly}"/><text x="50" y="76" font-size="26" font-weight="900" text-anchor="middle" fill="#333" stroke="none" font-family="'Dash A',Arial Black,sans-serif">${L}</text>
-      ${eye(38, 30, 9)}${eye(62, 28, 11)}<path d="M36 44Q50 56 64 44Z" fill="#7a1a2a"/><path d="M42 45L45 50L48 45M52 45L55 50L58 45" fill="#fff" stroke-width="1.5"/>`);
+      ${eye(38, 30, 9)}${eye(62, 28, 11)}<path d="M36 44Q50 56 64 44Z" fill="#7a1a2a"/><path d="M42 45L45 50L48 45M52 45L55 50L58 45" fill="#fff" stroke-width="1.5"/>${extra}`);
   TF.FOLK.bmon = { art: () => letterMon("B", "#42a5f5", "#bbdefb"), lines: ["B! B! B!"], bub: ["B?"], burst: "🅱️" };
   TF.FOLK.pmon = { art: () => letterMon("P", "#ec407a", "#f8bbd0"), lines: ["P! P! P!"], bub: ["P?"], burst: "🎈" };
+  // (2026-12-30: one letter monster in every ABC Town area. H: wild hair, gets the giggles; K: a crown, takes off; S: a scarf, spins; W: little wings, wobbles)
+  TF.FOLK.hmon = { art: () => letterMon("H", "#66bb6a", "#c8e6c9", `<path d="M36 22L28 4L42 14L46 -4L54 13L66 -2L64 17Z" fill="#ff7043"/>`), lines: ["H! H! H!"], bub: ["H?"], burst: "😂" };
+  TF.FOLK.kmon = { art: () => letterMon("K", "#ab47bc", "#e1bee7", `<path d="M34 19L30 -3L42 8L50 -5L58 8L70 -3L66 17Q50 12 34 19Z" fill="#ffd54f"/><circle cx="50" cy="9" r="3" fill="#e53935"/>`), lines: ["K! K! K!"], bub: ["K?"], burst: "👑" };
+  TF.FOLK.smon = { art: () => letterMon("S", "#ffa726", "#ffe0b2", `<path d="M24 74Q50 96 76 74L73 82Q50 102 27 82Z" fill="#e53935"/><path d="M66 82L78 98L68 100L60 87Z" fill="#e53935"/><path d="M38 84L36 91M50 87V94M61 85L63 91" stroke="#fff" stroke-width="3"/>`), lines: ["S! S! S!"], bub: ["S?"], burst: "🌀" };
+  TF.FOLK.wmon = { art: () => letterMon("W", "#26c6da", "#b2ebf2", `<path d="M34 20Q20 4 30 -2Q40 2 42 17ZM66 17Q62 0 72 -3Q82 4 72 20Z" fill="#fff59d"/>`), lines: ["W! W! W!"], bub: ["W?"], burst: "👋" };
   // 💪 the giant (Sight City): a huge purple giant with one tooth; he lifts BIG things over his head
   TF.FOLK.giant = { art: () => S(`<rect x="33" y="74" width="14" height="22" rx="5" fill="#5d4037"/><rect x="53" y="74" width="14" height="22" rx="5" fill="#5d4037"/>
       <ellipse cx="40" cy="97" rx="10" ry="4" fill="#222"/><ellipse cx="60" cy="97" rx="10" ry="4" fill="#222"/>
@@ -216,22 +221,58 @@
       after: ["Shh! The baby is sleeping!", "Zzz... zzz..."],
     },
     {
-      id: "b-monster", place: "abc", folk: "bmon", at: { s: 0, x: 85, y: 84, z: 1.3 }, takes: startsWith("b"), pics: ["🚌", "🐝", "🐻", "🛏️"], max: 3,
-      ask: "B! B! B! I only eat B things! Bus! Bee! Bear! Give me a B thing!",
+      id: "b-monster", place: "abc", folk: "bmon", at: { s: 0, x: 85, y: 84, z: 1.3 }, takes: startsWith("b"), things: ["ball", "banana"], pics: ["⚽", "🍌"], max: 2,
+      ask: "B! B! B! I want B things! Ball! Banana!",
       wait: "B! B! A B thing, please!",
       no: "That's not a B thing! B! B! B!",
-      yum: ["B! Boing!", "B! B! Boing boing!", "B! B! B! Boing boing boing!"],
-      bub: ["BOING!", "BOING!", "BOING!!!"],
+      yum: ["B! Boing!", "B! B! Boing boing!"],
+      bub: ["BOING!", "BOING!!!"],
       after: ["B! B! Thank you!", "Boing!"],
     },
     {
-      id: "p-monster", place: "abc", folk: "pmon", at: { s: 3, x: 50, y: 74, z: 1.3 }, takes: startsWith("p"), pics: ["🐷", "🍕", "🖊️", "🍐"], max: 3,
-      ask: "P! P! P! I only eat P things! Pig! Pizza! Pen! Give me a P thing!",
+      id: "h-monster", place: "abc", folk: "hmon", at: { s: 1, x: 50, y: 86, z: 1.3 }, takes: startsWith("h"), things: ["hat", "honey"], pics: ["🎩", "🍯"], max: 2,
+      ask: "H! H! H! I want H things! Hat! Honey!",
+      wait: "H! H! An H thing, please!",
+      no: "That's not an H thing! H! H! H!",
+      yum: ["H! Ha ha!", "H! H! Ha ha ha ha!"],
+      bub: ["HA HA!", "HA HA HA!!!"],
+      after: ["H! H! Thank you!", "Ha ha ha!"],
+    },
+    {
+      id: "k-monster", place: "abc", folk: "kmon", at: { s: 2, x: 85, y: 81, z: 1.3 }, takes: startsWith("k"), things: ["kite", "key"], pics: ["🪁", "🔑"], max: 2,
+      ask: "K! K! K! I want K things! Kite! Key!",
+      wait: "K! K! A K thing, please!",
+      no: "That's not a K thing! K! K! K!",
+      yum: ["K! Kick kick!", "K! K! Wheee! Look at me fly!"],
+      bub: ["KICK!", "WHEEE!!!"],
+      after: ["K! K! Thank you!", "I am the K king!"],
+    },
+    {
+      id: "p-monster", place: "abc", folk: "pmon", at: { s: 3, x: 50, y: 74, z: 1.3 }, takes: startsWith("p"), things: ["pumpkin", "pear"], pics: ["🎃", "🍐"], max: 2,
+      ask: "P! P! P! I want P things! Pumpkin! Pear!",
       wait: "P! P! A P thing, please!",
       no: "That's not a P thing! P! P! P!",
-      yum: ["P! Puff!", "P! P! Puff puff!", "P! P! P! POP!"],
-      bub: ["PUFF!", "PUFF!", "POP!"],
+      yum: ["P! Puff!", "P! P! Puff puff! POP!"],
+      bub: ["PUFF!", "POP!!!"],
       after: ["P! P! Thank you!", "Pop!"],
+    },
+    {
+      id: "s-monster", place: "abc", folk: "smon", at: { s: 4, x: 50, y: 86, z: 1.3 }, takes: startsWith("s"), things: ["sock", "sandwich"], pics: ["🧦", "🥪"], max: 2,
+      ask: "S! S! S! I want S things! Sock! Sandwich!",
+      wait: "S! S! An S thing, please!",
+      no: "That's not an S thing! S! S! S!",
+      yum: ["S! Spin!", "S! S! Spin spin spin!"],
+      bub: ["SPIN!", "SPIN!!!"],
+      after: ["S! S! Thank you!", "Spin!"],
+    },
+    {
+      id: "w-monster", place: "abc", folk: "wmon", at: { s: 5, x: 84, y: 81, z: 1.3 }, takes: startsWith("w"), things: ["worm", "watch"], pics: ["🪱", "⌚"], max: 2,
+      ask: "W! W! W! I want W things! Worm! Watch!",
+      wait: "W! W! A W thing, please!",
+      no: "That's not a W thing! W! W! W!",
+      yum: ["W! Wobble!", "W! W! Wobble wobble wobble!"],
+      bub: ["WOBBLE!", "WOBBLE!!!"],
+      after: ["W! W! Thank you!", "Wobble!"],
     },
     {
       id: "giant-big", place: "city", folk: "giant", at: { s: 1, x: 50, y: 40, z: 1.5 }, takes: KINDS.big, pics: ["🚌", "🐘", "🚢", "🐄"], max: 3,
@@ -270,6 +311,18 @@
       after: ["Boo! Thank you!", "The crows are scared of me now!"],
     },
   ];
+  // 🔎 Things lying about in ABC Town (2026-12-30, your idea): two in every area; tap one and it goes in your backpack.
+  // Each is wanted by a letter monster in ANOTHER area (`things` above), so you explore the town. [word, picture, x, y, size]
+  const AREAS = ["park", "market", "playground", "funfair", "town square", "woods"];
+  const THINGS = [
+    [["sandwich", "🥪", 67, 38, 1], ["worm", "🪱", 95, 47, 0.9]],
+    [["pumpkin", "🎃", 34.5, 37, 1.25], ["banana", "🍌", 11, 82, 1]],
+    [["ball", "⚽", 48, 36, 1], ["sock", "🧦", 10, 81, 1]],
+    [["hat", "🎩", 43, 37, 1.05], ["kite", "🪁", 58, 41, 1.2]],
+    [["key", "🔑", 39, 50, 0.95], ["watch", "⌚", 60, 47, 0.95]],
+    [["honey", "🍯", 39, 47, 1], ["pear", "🍐", 60, 47, 1]],
+  ];
+  const areaOf = (w) => THINGS.findIndex((a) => a.some((t) => t[0] === w));
   const BLANKS = 1; // empty sticker spaces after the real ones: more friends to help one day
 
   const load = () => { const v = C().storage.get(KEY, {}); return v && typeof v === "object" ? v : {}; };
@@ -280,6 +333,9 @@
   const UP = (w) => String(w).toUpperCase();
   let api = null; // the town's helpers (bubble, burst, hud…), from the last place built
   const stage = {}; // how far each helper got this visit
+  const gifts = {}; // [[word, picture]…] they've had this visit
+  // The pictures in the thought cloud: in ABC Town, only the things they haven't had yet
+  const wants = (q) => { const p = q.things ? q.pics.filter((_, k) => !(gifts[q.id] || []).some((g) => g[0] === q.things[k])) : q.pics; return p.length ? p : q.pics; };
   const done = (q) => (q.keep ? state(q) === "done" : (stage[q.id] || 0) >= q.max);
   const ok = (q, w) => (typeof q.takes === "function" ? q.takes(w) : q.takes.includes(w));
 
@@ -306,6 +362,8 @@
       { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)` }], { duration: 900, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { f.remove(); if (done2) done2(); };
   }
 
+  let placeId = "";
+  const inTown = () => placeId === "abc";
   // Open the backpack. With `q`: someone wants something, so tapping a thing gives it to them.
   function openPack(q, el) {
     const root = document.getElementById("explore");
@@ -313,10 +371,10 @@
     const items = pack();
     const box = document.createElement("div"); box.className = "bp" + (q ? " give" : "");
     box.innerHTML = `<div class="bp-page">
-      ${q ? `<div class="bp-who"><span class="bp-face">${art(q.folk)}</span><span class="bp-wants">${q.pics.map((p) => `<i>${p}</i>`).join("")}<b>?</b></span></div>` : ""}
+      ${q ? `<div class="bp-who"><span class="bp-face">${art(q.folk)}</span><span class="bp-wants">${wants(q).map((p) => `<i>${p}</i>`).join("")}<b>?</b></span></div>` : ""}
       <div class="bp-head">🎒</div>
-      ${items.length ? `<div class="bp-grid">${items.map(([w, p]) => `<button class="bp-it" data-w="${w}"><span class="bp-pic">${p}</span><span class="bp-word">${red(w)}</span></button>`).join("")}</div>` :
-        `<div class="bp-empty"><span>🎒</span><span class="bp-hint">🎰 ➜ 🍖 🎩 🥤</span></div>`}
+      ${items.length ? `<div class="bp-grid">${items.map(([w, p]) => `<button class="bp-it" data-w="${w}"><span class="bp-pic">${p}</span><span class="bp-word"${w.length > 5 ? ` style="font-size:calc(min(4vw,4.6vh,30px) * ${(5 / w.length).toFixed(2)});letter-spacing:0"` : ""}>${red(w)}</span></button>`).join("")}</div>` :
+        `<div class="bp-empty"><span>🎒</span><span class="bp-hint">${inTown() ? "👀 ➜ ⚽ 🍌 🔑" : "🎰 ➜ 🍖 🎩 🥤"}</span></div>`}
       <button class="qx-x" aria-label="close">✕</button></div>`;
     box.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === box || e.target.closest(".qx-x")) box.remove(); });
     box.querySelectorAll(".bp-it").forEach((b) => b.addEventListener("click", () => {
@@ -326,7 +384,7 @@
       give(q, el, w, p);
     }));
     root.appendChild(box);
-    if (!items.length) C().say(q ? "Your backpack is empty! Make something in a word machine!" : "Your backpack is empty! Make things in the word machines!");
+    if (!items.length) C().say(inTown() ? "Your backpack is empty! Look around the town for things!" : q ? "Your backpack is empty! Make something in a word machine!" : "Your backpack is empty! Make things in the word machines!");
     else if (!q) C().say("My backpack!");
   }
 
@@ -335,12 +393,13 @@
     el.querySelectorAll(":scope > .qx-think").forEach((t) => t.remove());
     clearInterval(el._qcyc);
     if (done(q)) return;
+    const pics = wants(q);
     const t = document.createElement("span"); t.className = "qx-think";
-    t.innerHTML = `<i class="d1"></i><i class="d2"></i><span class="qx-pic">${q.pics[0]}</span><b>?</b>`;
+    t.innerHTML = `<i class="d1"></i><i class="d2"></i><span class="qx-pic">${pics[0]}</span><b>?</b>`;
     el.appendChild(t);
-    if (q.pics.length > 1) { // show every kind of thing they'd take, one after another
+    if (pics.length > 1) { // show every kind of thing they'd take, one after another
       let k = 0;
-      el._qcyc = setInterval(() => { if (!t.isConnected) return clearInterval(el._qcyc); t.querySelector(".qx-pic").textContent = q.pics[++k % q.pics.length]; }, 1300);
+      el._qcyc = setInterval(() => { if (!t.isConnected) return clearInterval(el._qcyc); t.querySelector(".qx-pic").textContent = pics[++k % pics.length]; }, 1300);
     }
   }
   function flagMachine(world, q) {
@@ -400,19 +459,52 @@
   // The new folk stand in the lake (the pirate is already in PLACES.lake.folks)
   QUESTS.forEach((q) => { const P = X.PLACES[q.place]; if (q.at && P && !(P.folks || []).some((f) => f.id === q.folk)) (P.folks = P.folks || []).push({ id: q.folk, ...q.at }); });
 
-  X.hooks.town.push((P, world, a) => {
-    api = a;
+  X.hooks.town.push((P, world, a, opts) => {
+    api = a; placeId = P.id;
+    // ABC Town's quests go all over town, so popping into a house doesn't start them again; coming in from the map or the bus does.
+    const fresh = P.id !== "abc" || !!(opts && opts.arrive);
     QUESTS.filter((q) => q.place === P.id).forEach((q) => {
       const el = world.querySelector(`.fo-${q.folk}`);
       if (!el) return;
-      if (!q.keep) { stage[q.id] = 0; el._got = []; }
+      if (!q.keep) { if (fresh || !stage[q.id]) { stage[q.id] = 0; gifts[q.id] = []; } el._got = gifts[q.id].map((g) => g[1]); }
       el.classList.add("bp-folk");
       look(el, q, q.keep ? 0 : stage[q.id]);
       think(el, q);
       flagMachine(world, q);
       if (q.keep && state(q) === "done") { el.classList.add("qx-happy"); el.insertAdjacentHTML("beforeend", `<span class="qx-hold">${q.pics[0]}</span>`); chest(q).classList.add("qx-stay"); }
     });
+    if (P.id === "abc") THINGS.forEach((list, i) => list.forEach((t) => lay(i, t)));
   });
+
+  // 🔎 One thing lying in town (not if it's in your backpack, or someone has already had it this visit)
+  function lay(i, [w, pic, x, y, k]) {
+    if (has(w) || QUESTS.some((q) => q.things && (gifts[q.id] || []).some((g) => g[0] === w))) return;
+    const a = api, el = document.createElement("button");
+    el.className = "ex-spot ready bp-thing"; el.dataset.w = w; el.setAttribute("aria-label", w); el.style.setProperty("--k", k);
+    el.innerHTML = `<span class="sp">${pic}</span>`;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (el.disabled) return;
+      el.disabled = true;
+      add(w, pic);
+      a.bubble(el, `${UP(w)}!`);
+      C().say(`${w}! ${w[0].toUpperCase()} for ${w}!`);
+      [660, 880, 1320].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.08, j * 0.08));
+      el.classList.remove("ready"); el.classList.add("got");
+      a.flyTo(el, pic, ".bp-btn");
+      setTimeout(() => { a.hud(); bump(); }, 800);
+      setTimeout(() => el.remove(), 1500);
+    });
+    a.place(el, i, x, y);
+  }
+  // Nothing right in your backpack yet: they say which area to look in, and it flashes on the little map.
+  function pointTo(q, el) {
+    const w = q.things.find((t) => !(gifts[q.id] || []).some((g) => g[0] === t)), i = areaOf(w), pic = q.pics[q.things.indexOf(w)];
+    C().say(`Look for the ${w}! It's in the ${AREAS[i]}!`);
+    api.bubble(el, `${pic} ${AREAS[i].toUpperCase()}!`);
+    const b = api.root.querySelectorAll(".ex-map button")[i];
+    if (b) { b.classList.remove("bp-look"); void b.offsetWidth; b.classList.add("bp-look"); }
+  }
 
   // 🎒 The backpack button and the sticker book, in the HUD
   X.hooks.hud.push((P, h, a) => {
@@ -440,11 +532,12 @@
     }
     const first = q.keep ? state(q) !== "ask" : !el._asked;
     C().say(first ? q.ask : q.wait);
-    a.bubble(el, `${q.pics[0]}?`);
+    a.bubble(el, `${wants(q)[0]}?`);
     a.act(el, 700);
     [520, 390].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.08, j * 0.12));
     el._asked = true;
     if (q.keep && state(q) !== "ask") { setState(q, "ask"); flagMachine(el.parentElement, q); }
+    if (q.things && !pack().some((x) => ok(q, x[0]))) { setTimeout(() => { if (el.isConnected) pointTo(q, el); }, first ? 4600 : 2600); return true; }
     setTimeout(() => { if (el.isConnected) openPack(q, el); }, 900);
     return true;
   });
@@ -461,7 +554,7 @@
       if (!right) return nope(q, el, w, pic);
       if (q.keep) return pirate(q, el);
       const n = (stage[q.id] = (stage[q.id] || 0) + 1);
-      (el._got = el._got || []).push(pic);
+      (el._got = el._got || []).push(pic); (gifts[q.id] = gifts[q.id] || []).push([w, pic]);
       look(el, q, n);
       el.classList.remove("bp-yum"); void el.offsetWidth; el.classList.add("bp-yum");
       C().say(`${UP(w) === "SIP" ? "Juice" : w}! ${q.yum[n - 1]}`);
@@ -473,6 +566,10 @@
       else if (q.folk === "petkid") { a.burst(el, "💕", 3); [660, 880, 990].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.08, j * 0.1)); }
       else if (q.folk === "bmon") { el.style.setProperty("--hop", `${-40 - n * 40}%`); el.classList.remove("bp-bounce"); void el.offsetWidth; el.classList.add("bp-bounce"); [300, 450, 600].slice(0, n).forEach((f, j) => C().sfx.sweep(f, f * 2, 0.25, "sine", 0.08, j * 0.45)); }
       else if (q.folk === "pmon") { if (last) { setTimeout(() => { if (!el.isConnected) return; el.classList.add("bp-popped"); a.burst(el, "🎉", 6); C().sfx.tone(90, 0.2, "square", 0.12); setTimeout(() => { el.dataset.st = 0; el.classList.remove("bp-popped"); }, 900); }, 900); } C().sfx.sweep(200, 420 + n * 120, 0.4, "triangle", 0.07); }
+      else if (q.folk === "hmon") { a.burst(el, "😂", 2 + n); [500, 620, 500, 620, 500, 620].slice(0, n * 3).forEach((f, j) => C().sfx.tone(f, 0.09, "square", 0.05, j * 0.14)); }
+      else if (q.folk === "kmon") { a.burst(el, last ? "🪁" : "👑", 3); if (last) { el.classList.remove("bp-fly"); void el.offsetWidth; el.classList.add("bp-fly"); C().sfx.sweep(300, 1200, 1.2, "triangle", 0.07); } else C().sfx.sweep(200, 500, 0.2, "square", 0.05); }
+      else if (q.folk === "smon") { a.burst(el, "🌀", 3); el.style.setProperty("--turns", `${n * 720}deg`); el.classList.remove("bp-spin"); void el.offsetWidth; el.classList.add("bp-spin"); C().sfx.sweep(300, 900, 0.9, "sine", 0.08); }
+      else if (q.folk === "wmon") { a.burst(el, last ? "🎉" : "👋", 3); el.classList.remove("bp-wob"); void el.offsetWidth; el.classList.add("bp-wob"); [300, 360, 300, 360, 300].forEach((f, j) => C().sfx.sweep(f, f * 1.3, 0.15, "sine", 0.07, j * 0.18)); }
       else if (q.folk === "giant") { a.burst(el, "💪", 2); [110, 90].forEach((f, j) => C().sfx.tone(f, 0.2, "square", 0.08, j * 0.2)); }
       else if (q.folk === "fairy") { a.burst(el, "✨", 4); [1047, 1319, 1568, 2093].forEach((f, j) => C().sfx.tone(f, 0.08, "sine", 0.06, j * 0.07)); }
       else if (q.folk === "piggy") { a.burst(el, last ? "🟤" : "😋", last ? 6 : 3); [180, 140].forEach((f, j) => C().sfx.tone(f, 0.12, "sawtooth", 0.06, j * 0.15)); if (last) { el.classList.remove("bp-roll"); void el.offsetWidth; el.classList.add("bp-roll"); } }
@@ -678,6 +775,18 @@
 /* 🅱️ 🅿️ letter monsters: B bounces higher each time; P puffs up and POPS */
 #explore .fo-bmon.bp-bounce .fo-face{animation:bpBounce 1.3s ease-out}
 @keyframes bpBounce{15%{translate:0 var(--hop)}30%{translate:0 0}45%{translate:0 calc(var(--hop) * .6)}60%{translate:0 0}75%{translate:0 calc(var(--hop) * .3)}90%{translate:0 0}}
+#explore .fo-hmon.bp-yum .fo-in{animation:bpChomp .35s ease-in-out 5}
+#explore .fo-kmon.bp-fly .fo-face{animation:bpLoop 2.6s ease-in-out}
+#explore .fo-smon.bp-spin .fo-face{animation:bpSpin 1.6s cubic-bezier(.3,.1,.3,1)}
+@keyframes bpSpin{to{rotate:var(--turns)}}
+#explore .fo-wmon svg{transform-origin:50% 100%}
+#explore .fo-wmon.bp-wob svg{animation:bpWob .4s ease-in-out 5}
+@keyframes bpWob{25%{rotate:-16deg}75%{rotate:16deg}}
+/* 🔎 things to find */
+#explore .bp-thing .sp{animation:qxBob 1.3s ease-in-out infinite alternate;filter:drop-shadow(0 4px 0 rgba(0,0,0,.22))}
+#explore .bp-thing.got .sp{animation:none;opacity:0}
+#explore .ex-map button.bp-look{animation:bpLook .5s ease-in-out 8 alternate}
+@keyframes bpLook{to{background:#ff7043;box-shadow:inset 0 0 0 4px #fff}}
 #explore .fo-pmon svg{transition:scale .5s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
 #explore .fo-pmon[data-st="1"] svg{scale:1.18}
 #explore .fo-pmon[data-st="2"] svg{scale:1.36}

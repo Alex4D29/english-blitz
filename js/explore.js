@@ -715,7 +715,7 @@
     cam = { c: pos.c, r: pos.r };
     pan(true);
     townPut = (el, s, x, y, z) => put(el, at(s, x, y), z);
-    hooks.town.forEach((f) => f(P, world, hookApi()));
+    hooks.town.forEach((f) => f(P, world, hookApi(), opts));
     hud();
     busy = false;
     if (opts.arrive === "map") { // 🛣️ walking in along the main road from the map
