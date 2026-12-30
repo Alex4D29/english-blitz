@@ -86,11 +86,11 @@
 
   function open(t) {
     const root = document.getElementById("explore");
-    if (!root || root.querySelector(".st")) return;
+    if (!root || root.querySelector(".stn")) return;
     const f0 = done(t);
     const order = shuffle(t.lines.map((_, k) => k)).sort((a, b) => f0.has(keyOf(t.lines[a])) - f0.has(keyOf(t.lines[b])));
     let n = 0, busy = false, ln = null;
-    const box = document.createElement("div"); box.className = "st";
+    const box = document.createElement("div"); box.className = "stn";
     box.innerHTML = `<div class="st-in">
       <div class="st-top"><button class="st-sign"><span class="st-pic"></span></button><button class="st-say" aria-label="read it again">🔊</button></div>
       <div class="st-track"><div class="st-train"><div class="st-wagons"></div>${ENGINE(t.color)}</div></div>
@@ -215,11 +215,11 @@
   const css = document.createElement("style");
   const U = "min(.9vw,1.25vh)";
   css.textContent = `
-#explore .st{position:absolute;inset:0;z-index:985;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;--u:${U};touch-action:none}
-#explore .st button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#explore .stn{position:absolute;inset:0;z-index:985;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;--u:${U};touch-action:none}
+#explore .stn button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #explore .st-in{position:relative;width:min(94vw,1100px);background:#f1f8e9;border:6px solid #333;border-radius:32px;padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*2.4);box-shadow:0 10px 0 rgba(0,0,0,.25);animation:dmIn .35s cubic-bezier(.3,1.5,.5,1)}
 #explore .st-top{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*3)}
-#explore .st .st-sign{position:relative;width:calc(var(--u)*24);height:calc(var(--u)*17);background:#fff;border:5px solid #333;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center}
+#explore .stn .st-sign{position:relative;width:calc(var(--u)*24);height:calc(var(--u)*17);background:#fff;border:5px solid #333;border-radius:16px;padding:0;display:flex;align-items:center;justify-content:center}
 #explore .st-pic{font-size:calc(var(--u)*11);line-height:1}
 #explore .st-pic > span{display:inline-block}
 #explore .st-pic .pic-img{width:1.1em;height:1.1em}
@@ -227,7 +227,7 @@
 #explore .st-pic.shake > span{animation:dmNo .4s 2}
 @keyframes stJump{0%{transform:scale(.3)}50%{transform:translateY(-18%) scale(1.25)}}
 #explore .st-q{position:absolute;right:4%;top:4%;font-size:calc(var(--u)*7);animation:dmPop .4s}
-#explore .st .st-say{width:calc(var(--u)*9);height:calc(var(--u)*9);border:4px solid #333;border-radius:50%;background:#ffeb3b;font-size:calc(var(--u)*4.4);padding:0;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#explore .stn .st-say{width:calc(var(--u)*9);height:calc(var(--u)*9);border:4px solid #333;border-radius:50%;background:#ffeb3b;font-size:calc(var(--u)*4.4);padding:0;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 #explore .st-track{position:relative;overflow:hidden;margin:calc(var(--u)*2) calc(var(--u)*-3) 0;padding:0 calc(var(--u)*2) calc(var(--u)*2.6);display:flex;justify-content:center;
   background:linear-gradient(transparent calc(100% - var(--u)*2.6),#8d6e63 0,#8d6e63 calc(100% - var(--u)*1.6),#bcaaa4 0),repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*3),#6d4c41 0 calc(var(--u)*4.4)) bottom/100% calc(var(--u)*1.6) no-repeat}
 #explore .st-train{display:flex;align-items:flex-end;gap:calc(var(--u)*.4)}
@@ -257,14 +257,14 @@
 #explore .st-cpic .pic-img{width:1.1em;height:1.1em}
 #explore .st-plat{margin:calc(var(--u)*1.2) calc(var(--u)*-3) 0;padding:calc(var(--u)*1.6) 0 calc(var(--u)*.6);background:#cfd8dc;border-top:4px solid #333;border-bottom:4px solid #333}
 #explore .st-crates{display:flex;justify-content:center;gap:calc(var(--u)*3);min-height:calc(var(--u)*13)}
-#explore .st .st-crate{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);background:repeating-linear-gradient(0deg,#d7a86e 0 calc(var(--u)*2.2),#c08a4e 0 calc(var(--u)*2.5));border:4px solid #333;border-radius:8px;padding:calc(var(--u)*.8) calc(var(--u)*1.6);box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;animation:stHop 1s var(--d,0s) ease-in-out infinite alternate}
+#explore .stn .st-crate{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);background:repeating-linear-gradient(0deg,#d7a86e 0 calc(var(--u)*2.2),#c08a4e 0 calc(var(--u)*2.5));border:4px solid #333;border-radius:8px;padding:calc(var(--u)*.8) calc(var(--u)*1.6);box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;animation:stHop 1s var(--d,0s) ease-in-out infinite alternate}
 @keyframes stHop{to{transform:translateY(-5%)}}
 #explore .st-crate .st-word{background:#fff;border:3px solid #333;border-radius:8px;padding:0 calc(var(--u)*.8);font-size:calc(var(--u)*4.4)}
 #explore .st-crate.gone{visibility:hidden}
 #explore .st-crate.off{opacity:.3;animation:none}
 #explore .st-crate.lift{opacity:.35}
 #explore .st-ghost{position:fixed;z-index:999;transform:translate(-50%,-50%) scale(1.1);pointer-events:none;animation:none !important}
-#explore .st .dm-shelf{margin-top:calc(var(--u)*1.6)}
+#explore .stn .dm-shelf{margin-top:calc(var(--u)*1.6)}
 `;
   document.head.appendChild(css);
   window.SentenceTrain = { TRAINS, open };

@@ -317,7 +317,7 @@
 #explore .ex-big{font-size:min(30vw,200px);font-weight:900;color:#fff;-webkit-text-stroke:5px #333;line-height:1}
 #explore .ex-doors{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
 #explore .ex-door{width:min(16vw,120px);height:min(24vw,170px);border:5px solid #333;border-radius:60px 60px 10px 10px;background:#8d6e63;color:#fff;font-size:min(9vw,56px);font-weight:900;-webkit-text-stroke:2px #333;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#explore .ex-door .st{font-size:min(4vw,24px);-webkit-text-stroke:0;color:#ffd54f}
+#explore .ex-door .ex-st{font-size:min(4vw,24px);-webkit-text-stroke:0;color:#ffd54f}
 #explore .ex-door:disabled{filter:grayscale(1) brightness(.8)}
 /* 🏘️ ABC Town: backgrounds, props, secrets, folk, pals, the HUD */
 #explore .ex-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1428,7 +1428,7 @@
     for (let j = 0; j < LEVELS; j++) {
       const s = p[`${L}-${j}`] || 0, open = j === 0 || (p[`${L}-${j - 1}`] || 0) > 0;
       const d = document.createElement("button"); d.className = "ex-door"; d.disabled = !open;
-      d.innerHTML = `${open ? j + 1 : "🔒"}<span class="st">${"★".repeat(s)}</span>`;
+      d.innerHTML = `${open ? j + 1 : "🔒"}<span class="ex-st">${"★".repeat(s)}</span>`;
       d.addEventListener("click", () => {
         C().storage.set(LOOT_KEY, []); // 🎁 trying a challenge fills the town's secret item spots again
         root.hidden = true;

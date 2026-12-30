@@ -69,7 +69,7 @@
     '<circle r="8" fill="#3b2a6a" stroke="#111" stroke-width="4"/></svg>';
 
   const CSS = `
-  .st { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .st-wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
 
   /* ---- top bar: hits | target | strikes ---- */
   .st-top { flex:none; width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; }
@@ -168,7 +168,7 @@
     animation:st-pow .35s ease-out forwards; }
   .st-x { position:absolute; font-size:var(--s); line-height:1; color:#e8173c; -webkit-text-stroke:4px #111; paint-order:stroke fill;
     transform:translate(-50%, -50%); pointer-events:none; z-index:4; animation:st-x .55s ease-out forwards; }
-  .st.shake { animation:st-shake .45s linear; }
+  .st-wrap.shake { animation:st-shake .45s linear; }
 
   @keyframes st-in      { from { transform:scale(.6); opacity:0; } }
   @keyframes st-bump    { 50% { transform:scale(1.12); } }
@@ -186,7 +186,7 @@
     45% { transform:translate(-7px,-5px); } 60% { transform:translate(6px,7px); } 80% { transform:translate(-3px,2px); } }
   @media (prefers-reduced-motion: reduce) {
     .st-target, .st-pip.on, .st-bad .st-icon, .st-cannon.fire .st-barrel, .st-ninja.throw, .st-ninja.cheer, .st-neye i, .st-ntail,
-    .st.shake, .st-star svg { animation:none; }
+    .st-wrap.shake, .st-star svg { animation:none; }
   }`;
 
   function injectCss() {
@@ -254,7 +254,7 @@
 
       // ---------- DOM ----------
       const wrap = document.createElement("div");
-      wrap.className = "st";
+      wrap.className = "st-wrap";
 
       const top = document.createElement("div");
       top.className = "st-top";
