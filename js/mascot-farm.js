@@ -1,7 +1,7 @@
 // 🚜 PHONICS FARM PALS (2026-12-15): a character for every Phonics Farm building, like the ABC Town and Sound
 // Sands pals. The body is the lowercase letter (drawn like the ABC Town pals), dressed as a farm-and-country word
 // that starts with that letter's SOUND (X: the x is at the end, six). They're never the building's own animal, an
-// A–Z character or an ABC Town pal. Won by beating the building's CHALLENGE (all 5 doors); each stands by its door.
+// A–Z character or an ABC Town pal. Won by beating the building's CHALLENGE (all 3 doors); each stands by its door.
 // Loaded before js/mascot.js, which adds `chars` to its list, `css` to its styles and draws `deco` (behind the
 // letter) and `over` (over the face). Every part must touch the letter.
 (function () {

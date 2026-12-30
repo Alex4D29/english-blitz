@@ -49,7 +49,7 @@
     { id: "zombie", name: "Zombie", letter: "Z", word: "zombie", color: "#8fd16a", unlock: "island", island: "cottage", hint: "Beat 🏡 COSY COTTAGE in Adventure!" },
     // 🏘️ ABC TOWN PALS (the teacher's idea, 2026-11-30): a second character for every letter. Each lives by its
     // house in ABC Town (inside or just outside), says something silly when tapped (`jokes`), and is unlocked by
-    // beating its house's CHALLENGE (all 5 doors: js/explore.js).
+    // beating its house's CHALLENGE (all 3 doors: js/explore.js).
     ...[
       ["alligator", "A", "#4caf50", ["A for alligator! Snap snap!", "See you later, alligator!"]],
       ["bee", "B", "#ffd400", ["B for bee! Buzz buzz!", "Bee happy! Buzz!"]],

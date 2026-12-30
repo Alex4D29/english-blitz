@@ -1,7 +1,7 @@
 // 🏜️ SOUND SANDS PALS (your idea, 2026-12-01): a character for every house in Sound Sands. The body is the
 // special sound itself, in lowercase ("sh", "ee"; magic e is a‿e), dressed as a word with that sound. They're
 // never the house's own letter-monster words (no Bee, King, Snake, Star…: those are A–Z characters or pals
-// already). Won by beating the house's CHALLENGE (all 5 doors), like the ABC Town pals; each stands by its door.
+// already). Won by beating the house's CHALLENGE (all 3 doors), like the ABC Town pals; each stands by its door.
 // Loaded before js/mascot.js, which adds `chars` to its list, `css` to its styles and draws `deco` (behind the
 // letters) and `over` (over the face) for them (Mascot's soundPal()). Every part must touch the letters.
 (function () {

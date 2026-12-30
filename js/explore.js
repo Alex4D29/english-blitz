@@ -4,12 +4,12 @@
 // a ball, a cat's head…), drawn in SVG with googly-eye windows. Tap a house: you walk to its door and go in.
 // Inside is a room you can walk around: the big capital and lowercase letter on the wall, the letter's pictures
 // spread over the floor (tap: you walk over and it says its word), the CHALLENGE portal at the top centre and the
-// door out at the bottom. The CHALLENGE is 5 levels where every question is about that letter (ABC/PHONICS: the
+// door out at the bottom. The CHALLENGE is 3 levels where every question is about that letter (ABC/PHONICS: the
 // letter; CVC: words with it; HFW: words starting with it; done in frame.js prepItems via adv.letter).
 (function () {
   "use strict";
   const KEY = "wwe.explore";
-  const LEVELS = 5;
+  const LEVELS = 3; // (it was 5 until 2026-12-30: 5 × 3 games for every letter was tedious)
   const C = () => window.Core;
   const F = () => window.FrameAPI;
 
@@ -244,7 +244,16 @@
     const c = palOf(adv.bld || adv.letter);
     if (adv.level === LEVELS - 1 && stars > 0 && c) { const n = window.Mascot.unlock(c.id); if (n) pending.push(n); }
   }
-  const starsFor = (L, p = load()) => [...Array(LEVELS).keys()].reduce((n, j) => n + (p[`${L}-${j}`] || 0), 0);
+  // Saves from when there were 5 doors: a house whose 3rd door is already beaten has earned its pal.
+  function catchUp() {
+    const p = load();
+    Object.keys(BLDS).forEach((id) => {
+      const c = p[`${id}-${LEVELS - 1}`] > 0 && palOf(id);
+      if (c && !window.Mascot.isUnlocked(c.id)) { const n = window.Mascot.unlock(c.id); if (n) pending.push(n); }
+    });
+  }
+  function cheerPals(ms) { if (pending.length) { const list = pending; pending = []; setTimeout(() => window.Mascot.celebrate(list), ms); } }
+  const starsFor = (L, p = load()) => [0, 1, 2, 3, 4] /* (old saves keep the stars from doors 4 and 5) */.reduce((n, j) => n + (p[`${L}-${j}`] || 0), 0);
   const letterItem = (L) => { const list = (window.WORD_LISTS || []).find((l) => l.id === "letters-az"); return list && list.items.find((x) => x.text === L); };
   const sayLetter = (L) => { const it = letterItem(L); C().say((it && it.say) || L); };
 
@@ -297,9 +306,24 @@
 #explore .ex-let .ey i::after{content:"";position:absolute;width:48%;height:48%;left:26%;top:30%;background:#222;border-radius:50%;animation:exRoll 2.6s ease-in-out infinite}
 #explore .ex-let .tag{display:block;margin-top:4px;font-weight:900;font-size:clamp(14px,2.2vw,20px);background:#fff;border:3px solid #333;border-radius:10px;padding:0 8px;white-space:nowrap}
 #explore .ex-let.hop .gl{animation:exHop .5s}
-#explore .ex-portal{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);z-index:6;width:min(22vw,24vh);aspect-ratio:1;border-radius:50%;border:6px solid #1b5e20;background:radial-gradient(circle,#b9f6ca,#00c853 55%,#1b5e20);color:#fff;font-weight:900;font-size:clamp(14px,2.4vw,24px);-webkit-text-stroke:1px #1b5e20;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#explore .ex-portal .in{animation:exSpin 2.4s ease-in-out infinite;display:flex;flex-direction:column;align-items:center}
-#explore .ex-portal small{color:#ffeb3b;-webkit-text-stroke:.5px #333}
+#explore .ex-portal{position:absolute;left:50%;top:23%;transform:translate(-50%,-50%);z-index:6;--po:min(24vw,26vh);width:var(--po);height:var(--po);border:none;background:none;padding:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#explore .ex-portal i{position:absolute;display:block;pointer-events:none;font-style:normal}
+#explore .po-rays{inset:-55%;border-radius:50%;background:repeating-conic-gradient(rgba(255,240,130,.95) 0 8deg,rgba(255,240,130,0) 14deg 23deg,rgba(130,235,255,0) 23deg,rgba(130,235,255,.85) 29deg 35deg,rgba(130,235,255,0) 41deg 53deg,rgba(255,240,130,0) 53deg,rgba(255,240,130,.95) 60deg);-webkit-mask:radial-gradient(closest-side,#000 45%,transparent);mask:radial-gradient(closest-side,#000 45%,transparent);animation:poSpin 16s linear infinite}
+#explore .po-rays.b{inset:-38%;opacity:.7;animation-duration:11s;animation-direction:reverse}
+#explore .po-glow{inset:-24%;border-radius:50%;background:radial-gradient(closest-side,#fff 55%,rgba(190,120,255,.75) 72%,rgba(190,120,255,0));animation:poPulse 1.6s ease-in-out infinite alternate}
+#explore .po-hole{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#7a2cff,#2a0a6b 75%);border:5px solid #333}
+#explore .po-hole::after{content:"";position:absolute;inset:0;border-radius:50%;border:5px solid #ffe94d}
+#explore .po-spin{inset:-6%;animation:poSpin 3.2s linear infinite reverse;will-change:transform}
+#explore .po-spin svg{width:100%;height:100%;display:block}
+#explore .po-core{inset:22%;border-radius:50%;background:radial-gradient(closest-side,#fff 30%,rgba(255,255,200,.85) 50%,rgba(255,255,200,0));animation:poPulse .9s ease-in-out infinite alternate}
+#explore .ex-portal .po-bit{left:50%;top:50%;width:0;height:0;transform:rotate(var(--a));animation:poFade 2.4s linear infinite}
+#explore .po-bit b{position:absolute;left:-.5em;top:-.5em;line-height:1;font-size:calc(var(--po)*.13);color:#fff27a;-webkit-text-stroke:1px #333;animation:poFly 2.4s ease-out infinite;animation-delay:inherit}
+#explore .po-txt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-weight:900;font-size:calc(var(--po)*.14);line-height:1.1;-webkit-text-stroke:calc(var(--po)*.035) #333;paint-order:stroke fill;white-space:nowrap;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#explore .po-txt small{color:#ffeb3b;font-size:1em}
+@keyframes poSpin{to{transform:rotate(360deg)}}
+@keyframes poPulse{from{transform:scale(.88);opacity:.75}to{transform:scale(1.08);opacity:1}}
+@keyframes poFade{0%{opacity:0}15%,60%{opacity:1}100%{opacity:0}}
+@keyframes poFly{from{transform:translateX(calc(var(--po)*.15)) scale(.3) rotate(0)}to{transform:translateX(calc(var(--po)*.95)) scale(1.1) rotate(200deg)}}
 @keyframes exSpin{50%{transform:scale(1.1) rotate(5deg)}}
 #explore .ex-exit{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:4;width:min(16vw,15vh);height:min(13vw,12vh);border:5px solid #333;border-bottom:none;border-radius:60px 60px 0 0;background:#8d6e63;padding:0;font-size:min(6vw,40px)}
 #explore .ex-exit::after{content:"";position:absolute;right:18%;top:45%;width:10%;aspect-ratio:1;border-radius:50%;background:#ffd54f;border:2px solid #333}
@@ -454,7 +478,7 @@
 @keyframes owCloud{to{left:110%}}
 @media (prefers-reduced-motion:reduce){#explore .ow-cloud,#explore .ex-bus *{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#explore .fo-in,#explore .fo-face,#explore .ex-spot::after{animation:none!important}}
-@media (prefers-reduced-motion:reduce){#explore .pp,#explore .ex-arrow,#explore .ex-portal .in,#explore .ex-mat{animation:none}}
+@media (prefers-reduced-motion:reduce){#explore .pp,#explore .ex-arrow,#explore .ex-portal *,#explore .ex-mat{animation:none}}
 `;
     document.head.appendChild(s);
   }
@@ -1247,6 +1271,24 @@
     watchSizes();
   }
 
+  // 🌀 The CHALLENGE portal: a spiral swirling into a bright middle, light rays and stars pouring out of it.
+  // (Only transforms and opacity move, each on its own layer, so it's easy on the iPad.)
+  const SPIRAL = (() => {
+    const at = (a, t) => { const r = 3 + 47 * Math.pow(t, 1.25), g = a + t * 4.4; return `${(50 + r * Math.cos(g)).toFixed(1)} ${(50 + r * Math.sin(g)).toFixed(1)}`; };
+    const T = [...Array(41).keys()].map((k) => k / 40);
+    const arm = (k, w, c) => { const a = (k * Math.PI) / 3; return `<path fill="${c}" d="M${T.map((t) => at(a, t)).join("L")}L${[...T].reverse().map((t) => at(a + w, t)).join("L")}Z"/>`; };
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((k) => arm(k, 0.62, k % 2 ? "#40e0ff" : "#c04dff") + arm(k, 0.16, "#fff")).join("")}</svg>`;
+  })();
+  function addPortal(id, go) {
+    const st = starsFor(id), portal = document.createElement("button");
+    portal.className = "ex-portal"; portal.setAttribute("aria-label", "Challenge");
+    portal.innerHTML = `<i class="po-rays"></i><i class="po-rays b"></i><i class="po-glow"></i><span class="po-hole"><i class="po-spin">${SPIRAL}</i><i class="po-core"></i></span>` +
+      [...Array(8).keys()].map((k) => `<i class="po-bit" style="--a:${k * 45 + 12}deg;animation-delay:${-((k * 5) % 8) * 0.3}s"><b>${k % 2 ? "✦" : "★"}</b></i>`).join("") +
+      `<span class="po-txt">CHALLENGE${st ? `<small>★${st}</small>` : ""}</span>`;
+    portal.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 46 }, () => doors(id)); });
+    root.appendChild(portal);
+  }
+
   // ---------- 🏠 Inside a house ----------
   const ROOM_SPOTS = [[17, 62], [83, 62], [27, 92], [73, 92]];
   const ROOM_SPOTS6 = [[16, 62], [84, 62], [34, 76], [66, 76], [17, 96], [83, 96]];
@@ -1288,11 +1330,7 @@
       root.appendChild(el);
     });
     // The CHALLENGE portal at the top centre.
-    const st = starsFor(L);
-    const portal = document.createElement("button"); portal.className = "ex-portal"; portal.setAttribute("aria-label", "Challenge");
-    portal.innerHTML = `<span class="in">⭐<span>CHALLENGE</span><small>${st ? "★" + st : ""}</small></span>`;
-    portal.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 46 }, () => doors(L)); });
-    root.appendChild(portal);
+    addPortal(L, go);
     // The door out at the bottom.
     const ex = document.createElement("button"); ex.className = "ex-exit"; ex.setAttribute("aria-label", "Go outside");
     ex.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 100 }, () => leave(L)); });
@@ -1356,11 +1394,7 @@
       wallLet(b.sound.replace("_", "‿"), 13, b.say, b.sound.includes("_") ? "MAGIC E" : b.sound.toUpperCase(), "snd");
       wallLet(chunkHtml(b.word, b.sound).replace(/class="vw"/g, 'style="color:#e53935"'), 87, b.word, b.word.toUpperCase(), "wd");
     } else wallLet(b.ico, 13, b.say || b.name, b.short, "emo");
-    const st = starsFor(id);
-    const portal = document.createElement("button"); portal.className = "ex-portal"; portal.setAttribute("aria-label", "Challenge");
-    portal.innerHTML = `<span class="in">⭐<span>CHALLENGE</span><small>${st ? "★" + st : ""}</small></span>`;
-    portal.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 46 }, () => doors(id)); });
-    root.appendChild(portal);
+    addPortal(id, go);
     const ex = document.createElement("button"); ex.className = "ex-exit"; ex.setAttribute("aria-label", "Go outside");
     ex.addEventListener("click", (e) => { e.stopPropagation(); go({ x: 50, y: 100 }, () => leave(id)); });
     root.appendChild(ex);
@@ -1417,7 +1451,7 @@
     town();
   }
 
-  // 🌀 The CHALLENGE: 5 doors, each a level; a door opens once the one before has a star. Beat the last door
+  // 🌀 The CHALLENGE: 3 doors, each a level; a door opens once the one before has a star. Beat the last door
   // and the house's letter pal is yours (shown beside the doors: a 🔒 until then).
   function doors(L) {
     const b = BLDS[L], big = b.kind === "letter" ? `${L}${L.toLowerCase()}` : signOf(b);
@@ -1445,7 +1479,7 @@
       box.querySelector(".ex-doors").appendChild(pr);
     }
     root.appendChild(box);
-    if (pending.length) { const list = pending; pending = []; setTimeout(() => window.Mascot.celebrate(list), 500); }
+    cheerPals(500);
   }
 
   // One challenge door's level (the settings frame.js plays it with).
@@ -1461,11 +1495,13 @@
   }
 
   function open(id) {
+    catchUp();
     const L = id && String(id).startsWith("town-") && id.slice(5);
     if (L && BLDS[L]) { P = placeOf(L); const h = housePos(L); pos = { ...h, y: h.y + 4 }; doors(L); return; } // (back from a level: the challenge doors)
     palInside = {}; // from the title menu: each pal is out by its door or at home, new each visit
     Object.keys(HOUSES).forEach((k) => { palInside[k] = Math.random() < 0.4; });
     overworld(lastPlace);
+    cheerPals(900);
   }
 
   // js/explore-places.js adds 3 Letter Lake and Vocabulary Village with this.

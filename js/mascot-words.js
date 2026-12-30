@@ -1,5 +1,5 @@
 // 🏙️🏡 SIGHT CITY + VOCABULARY VILLAGE PALS (your idea, 2026-12-02): a character for every building, won by beating its
-// house's CHALLENGE (all 5 doors), like the ABC Town and Sound Sands pals (js/explore.js `palOf` finds them by `bld`).
+// house's CHALLENGE (all 3 doors), like the ABC Town and Sound Sands pals (js/explore.js `palOf` finds them by `bld`).
 //  • Sight City (8): the BODY is a sight word, lowercase, in its colours (red is a rainbow), with silly extras.
 //  • Vocabulary Village (11): the body is a PICTURE of a word from the topic (a fish, a cow, a giraffe…), drawn as
 //    an SVG with googly eyes put on by the usual face (`face`: left eye x, right eye x from the right, eye y, eye

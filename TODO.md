@@ -4,6 +4,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
+- [ ] **Explore challenge portal + 3 doors** (2026-12-30): does the spiral portal run smoothly on the iPad? Do 3 doors (9 games) per building feel right?
 - [x] **Karate Chop, Timber!, Snip the String**: your feedback 2026-12-29, done: 3 chops to win, more sawing per tree, the monsters hold their strings.
 - [ ] **Timber!** (changed 2026-12-29): each tree takes 60% more sawing, and the clock is 28 seconds (it was 24). Right now?
 - [ ] **Stop the Spinner** (changed 2026-12-29): is the big STOP button in a good place? Is 17 seconds right?
