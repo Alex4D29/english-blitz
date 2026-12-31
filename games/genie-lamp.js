@@ -62,7 +62,9 @@
           const el = mk("gen-l", k.stage, `<div class="in"><div class="hand"></div><div class="spout"></div><div class="foot"></div><div class="lid"></div><div class="pot"></div>${EYES}<div class="let"><span></span></div></div>`);
           el.querySelector(".let span").textContent = l; el.setAttribute("aria-label", l); return { el, l, i, rub: 0 };
         });
-        lamps.forEach(home); busy = false; ctx.pauseTimer(0); ctx.say(sayOf(it));
+        lamps.forEach(home); ctx.say(sayOf(it)); if (!n) { busy = false; ctx.pauseTimer(0); return; }
+        // (a new word: shown big in the middle first, so it's clear which letter is missing; the clock and the rubbing wait)
+        const ms = ctx.showAgain(k.card); ctx.pauseTimer(ms + 200); ctx.later(() => { if (!done && !ctx.ended) { busy = false; ctx.pauseTimer(0); } }, ms);
       }
       const letGo = window.WordKit.rub(k, { tool: rag, size: () => lz, tap: TAP, can: () => !busy && !done && !ctx.ended,
         at: (x, y) => lamps.find((p) => !p.off && Math.abs(x - p.x) < lz * 0.5 && Math.abs(y - p.y) < lz * 0.38),
