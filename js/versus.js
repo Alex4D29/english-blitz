@@ -217,8 +217,8 @@
   @keyframes vx-turn { to { filter:brightness(1.15); } }
   /* 😈 Versus items */
   .vt-pad { position:relative; }
-  .vs-item { position:fixed; top:calc(max(6px, env(safe-area-inset-top)) + 56px); z-index:80; width:62px; height:62px; border-radius:50%; border:5px solid #111; background:#ffd400;
-    box-shadow:0 5px 0 #111; font:inherit; font-size:2rem; line-height:1; cursor:pointer; touch-action:manipulation; animation:vs-itemp .6s ease-in-out infinite alternate; }
+  .vs-item { pointer-events:none; display:flex; align-items:center; justify-content:center; position:fixed; top:calc(max(6px, env(safe-area-inset-top)) + 56px); z-index:80; width:62px; height:62px; border-radius:50%; border:5px solid #111; background:#ffd400;
+    box-shadow:0 5px 0 #111; font:inherit; font-size:2rem; line-height:1; animation:vs-itemp .6s ease-in-out infinite alternate; }
   .vs-item.l { left:14px; } .vs-item.r { right:14px; }
   .vfx-slip { animation:vfx-slip .25s ease-in-out infinite alternate; pointer-events:none; }
   .vfx-flip .vs-game { transform:scaleX(-1); }
@@ -438,7 +438,7 @@
     const ban = el("div", "vs-banner", `<div class="ico">${pick.game.icon || "🎮"}</div><div class="w"><span class="sub">${TEXT.round(match.round)}</span>\n${(ins && ins.en) || ""}</div>`);
     root.appendChild(ban);
     if (window.Music) Music.jingle(match.round - 1); // (over the match's loop, which keeps going)
-    later(() => { ban.remove(); startRound(pick.game, pick.list); }, 1700);
+    later(() => { ban.remove(); startRound(pick.game, pick.list); fireItems(); }, 1700);
   }
 
   function startRound(game, list) {
@@ -604,8 +604,8 @@
   }
 
   // ---------- 😈 Silly Versus items (the teacher's idea; Settings → Items) ----------
-  // Whoever's BEHIND gets an item box after a point (a catch-up: it keeps it close): it appears as a big pulsing
-  // button at the top of their side; tap it during a round to mess with the other player:
+  // Whoever's BEHIND gets an item after a point (a catch-up: it keeps it close): it waits at the top of their
+  // side, then goes off BY ITSELF at the start of the next round (2026-12-31: no time to tap it mid-game):
   //   🍌 BANANA PEEL  their buttons slip and wobble (no tapping) for 2 s
   //   🐙 INK SPLAT    a blob of ink covers their screen for 3 s
   //   🌪️ SHUFFLE STORM their answers swap places (a shared game) or their screen flips round (3 s)
@@ -627,22 +627,27 @@
     root.querySelectorAll(".vs-item").forEach((x) => x.remove());
     (match.vitems || []).forEach((it, i) => {
       if (!it) return;
-      const b = el("button", `vs-item ${i ? "r" : "l"}`);
+      const b = el("div", `vs-item ${i ? "r" : "l"}`);
       b.textContent = it.icon;
       b.setAttribute("aria-label", it.name);
-      b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); useVItem(i); });
       root.appendChild(b);
     });
+  }
+  // As the round starts (once the start lock is off, so they can see what they're missing).
+  function fireItems() {
+    if (!match || match.coop || !(match.vitems || []).some(Boolean)) return;
+    const token = match.token;
+    later(() => { if (match && token === match.token) [0, 1].forEach((i) => useVItem(i)); }, START_LOCK + 300);
   }
   function useVItem(i) {
     const it = match.vitems && match.vitems[i];
     const inRound = (match.sides || match.shared) && match.result == null;
-    if (!it || !inRound) { C().sfx.tone(200, 0.08, "square", 0.06); return; }
-    match.vitems[i] = null;
-    drawVItems();
+    if (!it || !inRound) return;
     const o = 1 - i;
     const target = match.shared ? match.shared.querySelector(o ? ".vt-pad.r" : ".vt-pad.l") : match.sideEls[o].box;
-    if (!target) return;
+    if (!target) return; // (a shared game with no side of their own: it waits for the next round)
+    match.vitems[i] = null;
+    drawVItems();
     window.Items.toast(`${it.icon} ${it.name}!`);
     C().say(it.name.toLowerCase() + "!");
     const fx = (cls, ms, html) => {

@@ -223,7 +223,7 @@
   .ad-shopwin .mine { display:flex; gap:8px; }
   .ad-shopwin .mine .sl { width:44px; height:44px; border:3px solid #111; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
   .ad-shopwin .mine .sl.empty { border-style:dashed; background:rgba(255,255,255,.5); }
-  .ad-shopwin .stock { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; width:100%; }
+  .ad-shopwin .stock { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; }
   .ad-shopwin .it { font:inherit; border:4px solid #111; border-radius:16px; background:#fff; box-shadow:0 4px 0 #111; padding:6px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; touch-action:manipulation; }
   .ad-shopwin .it .ic { font-size:2rem; line-height:1; } .ad-shopwin .it .nm { font-size:.7rem; } .ad-shopwin .it .pr { font-size:1rem; background:#ffd400; border:2px solid #111; border-radius:10px; padding:0 6px; }
   .ad-shopwin .it.no { opacity:.5; }
@@ -1062,11 +1062,11 @@
 
   // 🏪 The shop: a silly shopkeeper (an original: a round green monster in a striped apron with a curly moustache
   // and googly eyes) behind a counter of items with ⭐ prices. Stars come from every star earned in Adventure,
-  // less what's been spent (`spent`); an item goes into your 3 item slots (js/items.js), used in Adventure levels
-  // and island boss battles. Shield and Continue work in island boss battles (they have hearts).
+  // less what's been spent (`spent`); an item goes into your bag (3 at most, js/items.js); each game you
+  // play next in Adventure uses one up by itself.
   const SHOP_AFTER = 3;                  // the shop opens once level 4 (index 3) is passed
   const SHOP_AT = [40, 63];              // where it stands on the map (%), beside the path between levels 4 and 5
-  const STOCK = [["time", 2], ["slow", 2], ["reroll", 2], ["fifty", 3], ["shield", 3], ["glow", 4]];
+  const STOCK = [["time", 2], ["pick", 2], ["fifty", 3], ["glow", 4]];
   const wallet = (p) => {
     let n = 0;
     ISLANDS.forEach((_, a) => { for (let j = 0; j < LEVELS; j++) n += Math.min(3, starsOf(p, a, j)); });
@@ -1103,8 +1103,9 @@
           if (I.full()) { line("Your bag is full!", "Your bag is full!"); C().sfx.tone(200, 0.1, "square", 0.08); keeper.classList.remove("no"); void keeper.offsetWidth; keeper.classList.add("no"); return; }
           if (price > wallet(load())) { line("Not enough stars!", "Not enough stars!"); C().sfx.tone(200, 0.1, "square", 0.08); keeper.classList.remove("no"); void keeper.offsetWidth; keeper.classList.add("no"); return; }
           const q = load(); q.spent = (q.spent || 0) + price; C().storage.set(KEY, q);
-          const s = I.slots(); s.push(id); C().storage.set("wwe.items", s);
-          line(`${d.icon} ${d.name}! THANK YOU!`, `${d.say} Thank you!`);
+          I.give(id);
+          line("FOR YOUR NEXT GAME!");
+          if (id === "pick") C().say(d.say); else I.show(id); // (what it does)
           [523, 659, 784, 1047].forEach((f, k) => C().sfx.tone(f, 0.09, "triangle", 0.09, k * 0.06));
           C().sfx.noise(0.15, "highpass", 3000, 2000, 0.25); // ka-ching
           keeper.classList.remove("yay"); void keeper.offsetWidth; keeper.classList.add("yay");

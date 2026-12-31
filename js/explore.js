@@ -620,7 +620,7 @@
   ];
   // 🎁 One secret item spot per screen: tap it for an item (it's back after you try a CHALLENGE).
   const LOOT = [["⛲", 50, 86, 1.8], ["crate", 34, 52, 1.1], ["🧸", 91, 91, 1.2], ["🎁", 50, 86, 1.2], ["📮", 8, 94, 1.4], ["🍄", 50, 86, 1.5]];
-  const LOOT_IDS = ["time", "slow", "fifty", "reroll", "shield", "glow"]; // (no ❤️/🔄: those are Endless things)
+  const LOOT_IDS = ["time", "fifty", "pick", "glow"]; // (no ❤️: that's an Endless thing)
   // 🌟 One hidden SUPER STAR per screen (found once, for good). Find all 6 for the SUPER STAR character.
   const STARS = [
     { p: "bush", x: 34, y: 52, s: 1.4, word: "RUSTLE!" },
@@ -1181,7 +1181,7 @@
     if (!I || !I.on()) { C().sfx.tone(300, 0.1, "triangle", 0.08); return; }
     if (loadList(LOOT_KEY).includes(spotKey(i))) { bubble(el, "EMPTY!"); C().say("Empty! Play a challenge, then come back!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
     const id = rnd(LOOT_IDS);
-    if (!I.give(id)) { bubble(el, "BAG FULL!"); C().say("Your bag is full! Use an item first!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
+    if (!I.give(id)) { bubble(el, "BAG FULL!"); C().say("Your bag is full! Play a game first!"); C().sfx.tone(200, 0.12, "square", 0.05); return; }
     C().storage.set(LOOT_KEY, [...loadList(LOOT_KEY), spotKey(i)]);
     el.classList.remove("ready");
     flyTo(el, I.ITEMS[id].icon, ".ex-bag");

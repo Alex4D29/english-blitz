@@ -121,7 +121,10 @@
     tutorial: C.storage.get(TUTORIAL_KEY, true) !== false, // show each game once before it's played (Fun, Challenge)
     seen: new Set(),            // games whose tutorial this run has already shown
     played: new Set(),          // games played this run (no repeats: chooseRound)
-    itemNext: {},               // 🎁 items waiting for the next game: { slow, fifty }
+    itemNow: null,              // 🎁 the item working on the game about to start (js/items.js)
+    boxItem: null,              // the one just out of the ❓ box, for the next game
+    itemWait: false,            // an item's pop-up is up: nextRound waits for it
+    choice: null,               // the next game, when an item has already picked it
     pendingBox: false,          // ❓ an item box to open before the next round
     forceDemo: null,            // a game id whose tutorial the next round must show (Tutorials menu)
     picker: "practice",         // what the game grid is for: "practice" or "tutorial"
@@ -285,11 +288,12 @@
     const types = game.contentTypes || [];
     return listsInPlay().filter((l) => types.includes(l.type));
   }
-  // 🎁 Items are on in Endless (Challenge in the code), Boss Battle (an item box every 3 wins) and Adventure (levels and
-  // island bosses: the item shop) when switched on in Settings.
-  const itemsHere = () => !!state.mode && (state.mode.id === "challenge" || state.mode.id === "boss" || !!state.adv) && !!window.Items && window.Items.on();
-  // ❓ How often the item box comes (in points / games won), by mode. Adventure has the shop instead.
-  const boxEvery = () => (state.adv ? 0 : state.mode.id === "challenge" ? 5 : state.mode.id === "boss" ? 3 : 0);
+  // 🎁 Items are on in Endless (Challenge in the code) and Adventure (levels, island bosses, Explore's challenges: what's
+  // in the bag) when switched on in Settings.
+  const itemsHere = () => !!state.mode && (state.mode.id === "challenge" || !!state.adv) && !!window.Items && window.Items.on();
+  // ❓ How often the item box comes (in points): Endless only. Adventure has the shop instead.
+  const boxEvery = () => (!state.adv && state.mode.id === "challenge" ? 5 : 0);
+  const maxLives = () => state.mode.lives + 2; // (❤️ Extra Heart goes this far past the start)
   const isPractice = () => !!state.mode && state.mode.id === "practice";
   const isBoss = () => !!state.mode && state.mode.id === "boss" && !!state.boss;
   const bossFight = () => isBoss() && state.boss.phase !== "levels"; // the showdown or the final battle
@@ -308,16 +312,17 @@
   const inMix = (g, list) => !g.skill || (g.skill === "spell" && ["letter", "phonics"].includes(list.type)) || skillOn(g.skill);
   // Pick the content type first, so each ticked type comes up about equally often,
   // then a game that can use it (never the same game twice in a row when there's a choice).
-  function chooseRound() {
-    // 🐢 Slow-Mo / 💡 50/50 used mid-game: the same game again, straight away (`replayNow`).
+  // `need(game, list)`: only games that pass (💡 50/50: ones it works in); null when there are none.
+  function chooseRound(need) {
+    // FUN style's TRY AGAIN: the same game again, straight away (`funRetry`).
     if (state.replay) { const r = state.replay; state.replay = null; return r; }
     const only = isPractice() ? state.practiceGame : onlyGame;
     // 🗺️ Adventure: only that island's games (any game, if none of them can use the content in play).
     let island = state.mode && state.mode.id === "adventure" && state.adv ? state.adv.games : null;
     const usable = (g) => (!only || g.id === only) && !state.broken.has(g.id) && allowed(g) && (!island || island.includes(g.id));
-    const gamesFor = (list) => C.MICROGAMES.filter((g) => usable(g) && (g.contentTypes || []).includes(list.type) && (only || inMix(g, list)));
+    const gamesFor = (list) => C.MICROGAMES.filter((g) => usable(g) && (g.contentTypes || []).includes(list.type) && (only || inMix(g, list)) && (!need || need(g, list)));
     let lists = listsInPlay().filter((l) => gamesFor(l).length);
-    if (!lists.length && island) { island = null; lists = listsInPlay().filter((l) => gamesFor(l).length); }
+    if (!lists.length && island && !need) { island = null; lists = listsInPlay().filter((l) => gamesFor(l).length); }
     if (!lists.length) return null;
     // Boss Battle: the showdown picks from the games the boss can race in, and each battle stage
     // from its own short list (in order of preference), as long as the content in play suits it.
@@ -332,15 +337,16 @@
         const g = C.MICROGAMES.find((x) => x.id === id);
         // (a boss version can take more content than the game itself: `bossContentTypes`, e.g. Feed Me)
         const types = (b.phase === "battle" && g && g.bossContentTypes) || (g && g.contentTypes) || [];
-        const ls = g && usable(g) ? listsInPlay().filter((l) => types.includes(l.type)) : [];
+        const ls = g && usable(g) ? listsInPlay().filter((l) => types.includes(l.type) && (!need || need(g, l))) : [];
         if (ls.length) { state.lastGame = g.id; state.played.add(g.id); return { game: g, list: C.pick(ls) }; }
       }
+      if (need) return null;
     }
     // No game twice in a run (the teacher: there are enough games now). Endless mode starts over once every game
     // has been played; elsewhere, if the content in play runs out of new games, a repeat is allowed (never the last one).
     const unplayed = (gs) => gs.filter((g) => !state.played.has(g.id));
     let freshLists = lists.filter((l) => unplayed(gamesFor(l)).length);
-    if (!freshLists.length && state.mode && state.mode.id === "challenge") { state.played.clear(); freshLists = lists; }
+    if (!freshLists.length && !need && state.mode && state.mode.id === "challenge") { state.played.clear(); freshLists = lists; }
     const list = C.pick(freshLists.length ? freshLists : lists);
     const playable = gamesFor(list);
     let fresh = unplayed(playable);
@@ -349,6 +355,50 @@
     state.lastGame = game.id;
     state.played.add(game.id);
     return { game, list };
+  }
+  // ---------- 🎁 Items: which one works on the next game (js/items.js) ----------
+  // 💡 50/50 only does something in games that offer 3 or more answers (data/fifty.js, made by tools/fifty-check.mjs).
+  const fiftyFits = (g, l) => ((window.FIFTY || {})[g.id] || []).includes(C.gameType(l.type));
+  // Try out choosing without using up the games.
+  function peek(fn) {
+    const played = new Set(state.played), last = state.lastGame, r = fn();
+    state.played = played; state.lastGame = last;
+    return r;
+  }
+  // 🎲 up to 3 different games to pick from.
+  const threeGames = () => peek(() => {
+    const out = [];
+    for (let k = 0; k < 12 && out.length < 3; k++) { const c = chooseRound(); if (c && !out.some((o) => o.game === c.game)) out.push(c); }
+    return out;
+  });
+  // The first item that can work now: the one from the ❓ box, then the bag's in order (the others wait).
+  // Returns { id, box, choice | options } and uses it up.
+  function readyItem() {
+    const all = [...(state.boxItem ? [{ id: state.boxItem, box: true }] : []), ...window.Items.slots().map((id) => ({ id }))];
+    for (const it of all) {
+      if (it.id === "pick") { // (a boss picks its own games)
+        it.options = bossFight() ? [] : threeGames();
+        if (it.options.length < 2) continue;
+      } else if (!(it.choice = chooseRound(it.id === "fifty" ? fiftyFits : null))) continue;
+      if (it.box) state.boxItem = null; else window.Items.take(it.id);
+      return it;
+    }
+    return null;
+  }
+  // Show it (🎲: the cards to choose from), then nextRound carries on with the game it's for.
+  function useItem(it) {
+    const go = (choice) => { state.itemWait = false; state.choice = choice; if (state.screen === "play") nextRound(); };
+    state.itemWait = true;
+    if (it.id === "pick") {
+      window.Items.choose(it.options.map((o) => ({ icon: o.game.icon, name: nameFor(o.game) })), (k) => {
+        const c = it.options[k];
+        state.lastGame = c.game.id; state.played.add(c.game.id);
+        go(c);
+      });
+      return;
+    }
+    state.itemNow = it.id;
+    if (it.box) go(it.choice); else window.Items.show(it.id, () => go(it.choice)); // (the box has shown it already)
   }
   function instructionFor(game, list) {
     const ins = typeof game.instruction === "function" ? game.instruction(list) : game.instruction;
@@ -517,7 +567,7 @@
       els.roundPill.textContent = T.watchPill;
     }
     els.roundPill.classList.toggle("watch", state.phase === "demo");
-    // 🎁 Items (js/items.js): the slots, in Endless (and when items are switched on).
+    // 🎁 Items (js/items.js): the one working now and what's in the bag (nothing: no tray).
     els.itemBar.hidden = !itemsHere();
     if (itemsHere() && window.Items) window.Items.render();
   }
@@ -562,28 +612,37 @@
   }
 
   function nextRound() {
+    if (state.itemWait) return; // (an item's pop-up is up: it calls nextRound itself)
     clearRound();
     if (state.screen !== "play") return;
     if (document.hidden) { state.phase = "paused"; return; }
-    if (isBoss() && !state.boss.scened && !isOver()) { // the boss's cut-scenes come before the next round
+    if (isBoss() && !state.choice && !state.boss.scened && !isOver()) { // the boss's cut-scenes come before the next round
       const scenes = bossScenes();
       if (scenes.length) return playScenes(scenes);
     }
     if (isBoss()) state.boss.scened = false;
-    // 🔄 Continue (an item): out of hearts in Endless, keep going once.
-    if (itemsHere() && state.mode.lives && state.lives <= 0 && window.Items.useAuto("cont")) { state.lives = 1; renderHud(); }
     if (isOver()) return finishRun();
-    // ❓ The item box, between rounds.
-    // (Boss Battle has no hearts to add or continue, so no ❤️ or 🔄 there.)
-    if (state.pendingBox) { state.pendingBox = false; window.Items.box(() => { if (state.screen === "play") nextRound(); }, state.mode.lives ? [] : ["heart", "cont"]); return; }
+    // ❓ The item box, between rounds (leaving out what would do nothing: ❤️ when full, 💡 with no game for it).
+    if (state.pendingBox) { 
+      state.pendingBox = false; state.itemWait = true;
+      const skip = [];
+      if (state.lives >= maxLives()) skip.push("heart");
+      if (!peek(() => chooseRound(fiftyFits))) skip.push("fifty");
+      if (threeGames().length < 2) skip.push("pick");
+      window.Items.box((id) => { state.itemWait = false; if (id !== "heart") state.boxItem = id; if (state.screen === "play") nextRound(); }, skip);
+      return;
+    }
+    // 🎁 An item for this game? It shows itself, then comes back here with the game chosen.
+    if (!state.choice && !state.replay && itemsHere()) { const it = readyItem(); if (it) return useItem(it); }
 
-    const choice = chooseRound();
+    const choice = state.choice || chooseRound();
+    state.choice = null;
     if (!choice) {
       console.error("frame: no playable microgames", { onlyGame, list: listParam, types: state.types });
       return goTitle();
     }
     const { game, list } = choice;
-    const quick = !!choice.quick; // (a mid-game Slow-Mo / 50/50 restart: no ROUND banner, no tutorial)
+    const quick = !!choice.quick; // (FUN style's TRY AGAIN: no ROUND banner, no tutorial)
     state.round++;
     const speed = speedFor(state.round);
     const speedUp = speed > state.speed && !bossFight(); // boss rounds have their own SHOWDOWN / STAGE banners
@@ -706,7 +765,6 @@
     } else if (last && last.phase === "battle") {
       if (last.won && b.hp <= 0) { b.done = "won"; const finished = (b.id === "gorilla" && state.lastGame === "tug-of-war") || (b.id === "banana" && state.lastGame === "shield-breaker") || (b.id === "robot" && state.lastGame === "wire-cut") || (b.id === "baby" && state.lastGame === "bongo-bash"); out.push((r) => Bs.defeat(r, B, env, { finished })); } // (the finale game already sliced Banana Boss in two / blew Robot Boss up)
       else if (last.won) out.push((r) => Bs.hit(r, B, b.hp, b.stage + 1, env));
-      else if (last.shielded) { /* 🛡️ no heart lost: straight back into the stage */ }
       else {
         out.push((r) => Bs.miss(r, B, b.hp, b.hearts, env));
         if (b.hearts <= 0) { b.done = "lost"; out.push((r) => Bs.gloat(r, B, env)); }
@@ -1141,7 +1199,7 @@
       hide() { rings.forEach((r) => r.remove()); rings.clear(); },
     };
   }
-  // Start the glow on the game being played (the item, tapped now or saved for this game).
+  // Start the glow on the game being played.
   function startGlow() {
     const c = state.current;
     if (!c || !c.script || c.glowing || state.reported) return false;
@@ -1226,10 +1284,10 @@
     const token = ++state.token;
     const alive = () => token === state.token;
     const demo = !!opts.demo;
-    // 🐢 Slow-Mo (an item): this game at 1×; 💡 50/50: fewer answers in it (Core.fewer, read by the shared answer pickers).
-    const itemNext = !demo && state.itemNext ? state.itemNext : {};
-    if (!demo) state.itemNext = {};
-    const speed = demo || itemNext.slow ? 1 : state.speed; // demos always play at 1×, so they're easy to follow
+    // 🎁 The item for this game. 💡 50/50: fewer answers in it (Core.fewer, read by the shared answer pickers).
+    const item = demo ? null : state.itemNow;
+    if (!demo) state.itemNow = null;
+    const speed = demo ? 1 : state.speed; // demos always play at 1×, so they're easy to follow
     // A boss version of a game can have its own time limit (`bossDuration`: Wire Cut's robot finale needs 3 cuts).
     // (and a showdown game can have its own too: `showdownDuration`, e.g. Archery: kids wait for the power bar)
     const bossDur = !demo && bossFight() && ((state.boss.phase === "battle" && game.bossDuration) || (state.boss.phase === "showdown" && game.showdownDuration));
@@ -1245,7 +1303,7 @@
     state.phase = demo ? "demo" : "playing";
     if (window.Music) playRunMusic(game); // one track for the whole run (js/music.js), or a star game's own
     // The clock starts after the start lock, so the lock doesn't eat into the time limit.
-    state.current = { game, list, timeLimit, t0: performance.now() + START_LOCK_MS, onTimeout: [], onEnd: [], demo };
+    state.current = { game, list, timeLimit, t0: performance.now() + START_LOCK_MS, onTimeout: [], onEnd: [], demo, item };
 
     // Items with several pictures (`pics`) get one picked at random for this round,
     // so "A" can be apple, ant or arrow. pickOptions uses these same objects.
@@ -1367,7 +1425,7 @@
     els.game.classList.add("locked");
 
     let demoScript = null, revealMs = 0;
-    C.fewer = !!itemNext.fifty;
+    C.fewer = item === "fifty";
     try {
       state.cleanup = game.start(ctx) || null;
       C.fewer = false;
@@ -1376,6 +1434,7 @@
       // Skip a broken game without costing a life, and don't pick it again.
       console.error(`${game.id} start:`, err);
       state.broken.add(game.id);
+      if (item) state.boxItem = item; // (its item goes to the next one)
       endGame();
       state.round--;
       later(nextRound, 300);
@@ -1414,7 +1473,9 @@
     }
     if (state.reported) return; // the game reported straight away
     state.current.script = demoScript; state.current.ctx = ctx;
-    if (itemNext.glow) startGlow(); // ✨ Magic Glow saved for this game
+    if (item === "glow") startGlow();                                       // ✨ the right answers sparkle
+    if (item === "time" && !opts.timeLeft) state.current.timeLimit *= 1.5; // ⏰ 50% more time (a TRY AGAIN keeps what was left of it)
+    if (item) renderHud();
 
     // Boss Battle: in the showdown the game puts the boss into its own scene (`bossRival`: Boss.rival);
     // a game without that gets the boss in the corner with a race bar (a third of the time at a time;
@@ -1430,7 +1491,7 @@
     const tick = () => {
       if (!alive() || state.reported || state.current.frozenAt) return;
       const elapsed = elapsedOf(state.current, performance.now());
-      const TL = state.current.timeLimit; // (live: ⏰ Time Bonus can add to it)
+      const TL = state.current.timeLimit; // (live: a game can ask for more, ctx.needTime)
       setBar(Math.min(1, 1 - elapsed / TL));
       if (seat) seat.progress(elapsed / TL);
       const secs = Math.ceil((TL - elapsed) / 1000);
@@ -1471,7 +1532,6 @@
       b.last = { phase: b.phase, won };
       if (b.phase === "showdown") { if (won) b.you++; else b.them++; }
       else if (won) { b.hp--; b.stage++; }
-      else if (itemsHere() && window.Items.useAuto("shield")) b.last.shielded = true; // 🛡️ the shield takes the hit (no heart-lost scene)
       else b.hearts--; // (this was once swallowed by the comment above, so a lost stage never cost a heart: the teacher noticed)
       if (state.seat) { if (timedOut) state.seat.progress(1); state.seat.result(won); }
     }
@@ -1482,12 +1542,10 @@
     onEnd.forEach((fn) => guard(`${game.id} onEnd`, () => fn(won, timedOut)));
 
     const skipped = !!state.current.skipped; // FUN style ⏭️ SKIP: no heart lost (a boss round still counts as lost)
-    let loseLife = !won && !skipped && state.mode.lives > 0;
-    if (loseLife && itemsHere() && window.Items.useAuto("shield")) loseLife = false; // 🛡️ the shield takes the hit
+    const loseLife = !won && !skipped && state.mode.lives > 0;
     if (loseLife) state.lives--;
-    // ❓ An item box every 5 points in Endless, every 3 wins in Boss Battle (the teacher's idea, so winning more
-    // pays; it opens before the next round, after any boss cut-scenes).
-    if (won && itemsHere() && boxEvery() && state.results.filter((r) => r.won).length % boxEvery() === 0 && !window.Items.full()) state.pendingBox = true;
+    // ❓ An item box every 5 points in Endless (it opens before the next round).
+    if (won && itemsHere() && boxEvery() && state.results.filter((r) => r.won).length % boxEvery() === 0) state.pendingBox = true;
     if (won) C.sfx.happy(); else C.sfx.buzz();
     vibrate(won ? 30 : [60, 40, 60]);
     renderHud(loseLife);
@@ -1660,7 +1718,7 @@
     clearRound();
     const mode = window.MODES[id];
     Object.assign(state, {
-      mode, round: 0, lives: mode.lives, speed: 1, results: [], lastGame: null, phase: "transition", seen: new Set(), played: new Set(), itemNext: {}, pendingBox: false,
+      mode, round: 0, lives: mode.lives, speed: 1, results: [], lastGame: null, phase: "transition", seen: new Set(), played: new Set(), itemNow: null, boxItem: null, itemWait: false, choice: null, pendingBox: false,
     });
     if (id === "adventure" && state.adv) state.speed = state.adv.speed || 1; // (later levels on an island are a bit faster)
     // Boss Battle: a random boss waits at the end (?boss=banana|baby|robot picks one, for testing).
@@ -2070,6 +2128,7 @@
     if (state.screen !== "play") return;
     if (document.hidden) {
       if (state.phase === "transition" || state.phase === "playing" || state.phase === "demo") {
+        state.boxItem = state.itemNow || (state.current && state.current.item) || state.boxItem; state.itemNow = null; // 🎁 (its item isn't lost)
         clearRound();
         if (state.round > state.results.length) state.round--;
         state.phase = "paused";
@@ -2210,6 +2269,7 @@
       if (token !== state.token) return;
       state.retryAsk = { token, retry: () => {
         state.replay = { game: c.game, list: c.list, quick: true, timeLeft: left };
+        state.itemNow = c.item; // (its item still works on the second try)
         endGame(); state.round--;
         later(nextRound, 300);
       }, skip: () => { c.skipped = true; report(token, false); } };
@@ -2254,30 +2314,10 @@
   }
   els.swFun.addEventListener("click", () => pickStyle("fun"));
   els.swChal.addEventListener("click", () => pickStyle("challenge"));
-  // 🐢 💡 These are built into a game when it starts, so using one mid-game restarts the same game with it (no
-  // penalty; quick: no ROUND banner). Between games they're saved for the next one.
-  function replayNow(fx) {
-    const c = state.current;
-    const playing = state.phase === "playing" && c && !state.reported && !c.demo;
-    state.itemNext = { ...state.itemNext, ...fx, glow: state.itemNext.glow || (playing && c.glowing) };
-    if (!playing) return true;
-    state.replay = { game: c.game, list: c.list, quick: true };
-    endGame(); state.round--;
-    later(nextRound, 300);
-    return true;
-  }
-  // 🎁 What each item does when tapped (true: it was used). The automatic ones (🛡️ 🔄) are in report / nextRound.
+  // 🎁 For the tray: the item working now; ❤️ Extra Heart lands on the HUD as the box opens.
   if (window.Items) window.Items.bind(els.itemBar, {
-    use(id) {
-      const playing = state.phase === "playing" && state.current && !state.reported && !state.current.demo;
-      if (id === "time") { if (!playing) return false; state.current.timeLimit *= 1.5; return true; }   // ⏰ more time on this game
-      if (id === "slow") return replayNow({ slow: true });   // 🐢 this game again, at 1×
-      if (id === "fifty") return replayNow({ fifty: true }); // 💡 this game again, with fewer answers
-      if (id === "glow") { if (playing) return startGlow(); state.itemNext = { ...state.itemNext, glow: true }; return true; } // ✨ the right answer sparkles (now, or next game)
-      if (id === "reroll") { if (!playing) return false; endGame(); state.round--; later(nextRound, 300); return true; } // 🎲 a different game
-      return false;
-    },
-    instant(id) { if (id === "heart" && state.mode && state.mode.lives) { state.lives = Math.min(state.lives + 1, state.mode.lives + 2); renderHud(); } }, // ❤️
+    now: () => state.itemNow || (state.current && state.current.item) || null,
+    instant(id) { if (id === "heart" && state.mode && state.mode.lives) { state.lives = Math.min(state.lives + 1, maxLives()); renderHud(); } },
   });
   els.playerBtn.addEventListener("click", () => { C.unlock(); window.Players.openPicker({ onDone: playerReady }); });
   // After WHO'S PLAYING?: their character on the menu, and their FUN / CHALLENGE choice (the switch on WHAT TO PLAY?).
