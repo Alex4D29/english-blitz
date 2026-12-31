@@ -4,7 +4,8 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
-- [ ] **New ABC Town park** (2026-12-31): redrawn in the game's own style instead of the painting. Does it match the characters better? Is the grass too bright behind the letters? If you like it: the other five ABC Town screens next, then the other Explore places, then the Adventure maps.
+- [x] **New ABC Town park** (2026-12-31): you love it; blocky grass and hidden hill outlines fixed.
+- [ ] **New ABC Town market, playground, funfair, town square and woods** (2026-12-31): redrawn to match the park. Any screen too busy to spot the letters and things to find? Next: the other Explore places, then the Adventure maps.
 - [ ] **Bongo Bash** (clock fixed 2026-12-30): on HARD there's now time for all 7 hits and a few misses. Fair, or too easy?
 - [ ] **Monkey Swing** (2026-12-30): much bigger signs, always 3 levels, at least 10 seconds. Better?
 - [ ] **Ice Fishing** (2026-12-30): bigger fish and signs, always 3 fish. Big enough? Is the clock OK on HARD (8 seconds for 3 catches, it was 5.6)?

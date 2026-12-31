@@ -644,9 +644,9 @@
   // (made by tools/make-bg.py) and the painting covers the drawn ground, and that screen's
   // DECOR emojis go (the painting has its own trees). It is stretched to fit, so its road stays under your feet.
   // If the file can't load, the drawn ground and the emojis are still there. null = not painted yet.
-  // The park is now drawn in the game's own style (a trial, 2026-12-31: flat colours, chunky outlines; an SVG with
-  // preserveAspectRatio="none" so it stretches like the paintings). The old painting is still there: abc-park.webp.
-  const ART = ["park.svg", "market.webp", "playground.webp", "funfair.webp", "townsquare.webp", "woods.webp"].map((n) => `img/bg/abc-${n}`);
+  // 2026-12-31: all six are now drawn in the game's own style (flat colours, chunky outlines) by tools/town-art/*.py:
+  // SVGs with preserveAspectRatio="none", so they stretch like the paintings did. The old paintings are still in img/bg (.webp).
+  const ART = ["park.svg", "market.svg", "playground.svg", "funfair.svg", "townsquare.svg", "woods.svg"].map((n) => `img/bg/abc-${n}`);
 
   PLACES.abc = {
     id: "abc", name: "ABC TOWN", ico: "🏘️", cols: 3, rows: 2,
