@@ -6,6 +6,9 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 Tick one off once you've said how it is.
 - [ ] **Snake Charmer** (new 2027-01-01, two letters, trace the one you hear): do children listen first, or just trace one? Is a third of a letter the right moment to say "wrong one"? Is the bitten flute funny?
 - [ ] **Word Doctor** (new 2027-01-01, write the missing vowel): can they hear the middle sound? Are the words without a picture too hard? Any letters it misreads?
+- [ ] **Jam Toast, Ant Trail** (new 2027-01-01, two letters to trace): do they work out the sound, or guess? Is toast in the face funny, or a shock?
+- [ ] **Abracadabra** (new 2027-01-01, write the first letter): there's no picture, only the voice. Too hard? Do they like what pops out when it's wrong?
+- [ ] **Spell Book** (new 2027-01-01, write a whole word): are 2 words (6 letters) too much writing? Is 75 seconds enough?
 - [ ] **TRACE LETTERS and WRITE LETTERS are separate groups now** (2027-01-01): clear in Pick a Game?
 - [ ] **PLAY ALL THESE!** (2027-01-01): beside each group in Pick a Game; every game in the group once, then stars. Is a whole group (8 to 13 games) the right length, or too long for the little ones?
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
@@ -99,13 +102,13 @@ Snake Charmer and Word Doctor came first to test the two new ideas: hear how the
   - [x] Snake Charmer (ABC): hear the letter.
   - [ ] Robot Wake-Up (ABC): hear it, with look-alikes (b/d, m/n); the wires light up and it boogies, or it goes haywire.
   - [ ] Crop Circles (ABC): see BIG, trace little, or the other way round; aliens land for a party, or an angry farmer chases you.
-  - [ ] Ant Trail (PHONICS): what does the picture start with? Ants steal the picnic, or your pants.
-  - [ ] Jam Toast (CVC): c_t, a or u? CHOMP, or toast in the face.
+  - [x] Ant Trail (PHONICS): what does the picture start with? Ants steal the picnic, or your pants.
+  - [x] Jam Toast (CVC): c_t, a or u? CHOMP, or toast in the face.
 - **Writing, no dots:**
   - [x] Word Doctor (CVC): the missing vowel.
   - [ ] Wave Goodbye (ABC): a letter in the sand is washed away; write it from memory.
-  - [ ] Abracadabra (PHONICS): the first letter of _og, and the dog bursts out of the hat.
-  - [ ] Spell Book (CVC): the whole word, one big letter at a time; it pops out of the cauldron.
+  - [x] Abracadabra (PHONICS): the first letter of _og, and the dog bursts out of the hat.
+  - [x] Spell Book (CVC): the whole word, one big letter at a time; it pops out of the cauldron.
   - [ ] Three-Legged Race (SOUNDS): both letters of the sound, then they run tied together. sh, ch, th, ng, nk from memory. Vowel teams (you: "ee could be ea"): two teams on show that NEVER make the same sound, pick and write one; a sensible other spelling isn't a mistake ("Good idea! But tree uses double E", then the dots). No magic e.
 
 ## Letter tracing and writing (agreed 2026-12-27, all built)

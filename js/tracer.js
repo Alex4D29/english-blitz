@@ -256,5 +256,23 @@
   // What every tracing game's registration shares
   const base = { contentTypes: ["letter"], duration: 30000, hardBonusMs: 5000, input: "drag", tutorial: true, tutorialSteps: 1 };
   const tips = ["Start at the green arrow. (Any way round still counts!)", "Stuck? Wait a moment and a finger shows you.", "Tap the card to hear the letter again."];
-  window.Tracer = { start, base, tips };
+  // FIRST SOUNDS (Ant Trail, Abracadabra; PHONICS): n picks { it, key, word, emoji, … } with a fair clue: never a word whose first sound isn't its
+  // letter's usual one (giraffe, shark), short words first. alike(a, b): could either letter be a sensible answer for the same sound (c / k)?
+  const ALIKE = ["CKQSXZ", "GJ", "AEIOU", "FV", "MN", "BP", "DT", "VW"], alike = (a, b) => ALIKE.some((g) => g.includes(a.toUpperCase()) && g.includes(b.toUpperCase()));
+  // same(a, b): can they really spell the same sound? Writing one for the other is a good idea, not a mistake (b for p is a mistake)
+  const same = (a, b) => ["CKQ", "GJ"].some((g) => g.includes(a.toUpperCase()) && g.includes(b.toUpperCase()));
+  const fairPics = (it) => window.Core.startPics(it).filter((p) => !/^(sh|ch|th|ph|wh|kn|wr|ge|gi|gy|ce|ci|cy|[bp]ear$)/i.test(p.word) && p.emoji !== "❓"); // (bear / pear: too alike to tell by ear)
+  function sounds(ctx, n, size) {
+    const out = [];
+    for (const it of ctx.items) { const all = fairPics(it), short = all.filter((p) => p.word.length <= 6), q = all.length && ctx.pick(short.length ? short : all); if (!q || out.length >= n) continue; const big = size ? size === "big" : Math.random() < 0.5, L = it.text.toUpperCase(); out.push({ it, key: big ? L : L.toLowerCase(), big, word: q.word, emoji: q.emoji, name: q.word, sound: q.word }); }
+    return out;
+  }
+  // The picture, the word with a hole at `gap` (`full`: filled in), for the card. No picture (or `ear`): listen.
+  const gapCard = (word, gap, emoji, full, ear) => { const s = word.length > 6 ? ` style="font-size:${Math.round(276 / word.length)}px"` : ""; return `${emoji && !ear ? "" : "<small>LISTEN</small>"}<span${s}>${emoji && (!ear || full) ? `<span>${emoji}</span> ` : full ? "" : "👂 "}${word.slice(0, gap)}<b>${full ? word[gap] : "_"}</b>${word.slice(gap + 1)}</span>`; };
+  // Three words with three different vowels when there are (MY WORDS always first)
+  function cvcWords(ctx, n, ok = () => true) {
+    const all = ctx.items.filter((it) => /^[a-z][aeiou][a-z]$/.test(String(it.text)) && (it.emoji || ctx.canSpeak !== false) && ok(it)), F = window.Core.focus, out = all.filter((it) => F && F.has(it.text)).slice(0, n);
+    for (const any of [false, true]) for (const it of all) if (out.length < n && !out.includes(it) && (any || !out.some((q) => q.text[1] === it.text[1]))) out.push(it); return out;
+  }
+  window.Tracer = { start, base, tips, sounds, alike, same, fairPics, gapCard, cvcWords };
 })();

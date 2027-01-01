@@ -27,9 +27,7 @@
   registerMicrogame({
     id: "word-doctor", name: TEXT.name, icon: TEXT.icon, howTo: TEXT.howTo, instruction: TEXT.instruction, ...window.Tracer.base, contentTypes: ["cvc"], skill: "spell", duration: 48000, hardBonusMs: 8000,
     start(ctx) {
-      const { spell } = window.WordKit, cvc = (it) => /^[a-z][aeiou][a-z]$/.test(String(it.text)) && (it.emoji || ctx.canSpeak !== false), pick = (it) => ({ it, key: it.text[1], v: it.text[1], word: it.text, name: it.say || it.text, sound: it.say || it.text, big: false });
-      // Three words with three different vowels when there are (the chosen words of MY WORDS always come first, whatever their vowels)
-      const picks = (n) => { const all = ctx.items.filter(cvc), F = window.Core.focus, out = all.filter((it) => F && F.has(it.text)).slice(0, n); for (const any of [false, true]) for (const it of all) if (out.length < n && !out.includes(it) && (any || !out.some((q) => q.text[1] === it.text[1]))) out.push(it); return out.map(pick); };
+      const { spell } = window.WordKit, pick = (it) => ({ it, key: it.text[1], v: it.text[1], word: it.text, name: it.say || it.text, sound: it.say || it.text, big: false }), picks = (n) => window.Tracer.cvcWords(ctx, n).map(pick);
       const example = (P) => { const free = (w) => !P.some((p) => p.word === w), find = (w) => ctx.items.find((it) => it.text === w); return pick(["cat", "dog", "sun", "bed", "pig"].filter(free).map(find).find(Boolean) || { text: "cat", emoji: "🐱" }); };
       return window.Tracer.start(ctx, "doc", CSS, (a) => {
         const { mk, host, k } = a, { tone, sweep, noise, slam } = ctx.sfx, back = mk("", null, '<div class="doc-pad"></div><div class="doc-chart"></div><div class="doc-bed"><i class="lg a"></i><i class="lg b"></i><i class="hd"></i><i class="pl"></i></div>'), [pad, chart, bed] = back.children, duck = mk("doc-duck", k.stage, DUCK), blk = mk("doc-blk", k.stage), gap = mk("doc-gap", k.stage, "?"), says = window.Alive.talk(a), saved = []; k.stage.insertBefore(back, host);
