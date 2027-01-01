@@ -148,6 +148,8 @@ window.GAME_FILES = [
   "police-sketch",
   "lower-case-lovers",
   "captain-capital",
+  "snake-charmer",
+  "word-doctor",
   "karate-chop",
   "timber",
   "snip-string",

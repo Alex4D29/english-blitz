@@ -9,6 +9,12 @@
 //   letter it turned out to be, when either size will do).
 //   "part" (a line is missing: an A with no bar) → the drawing stays and only the missing line gets dots. skin.asks(big, name, letter, i) the
 //   new letter, skin.helps("part" | "dots") when the dots come. skin.intro(): what happens after the opening example's drawing, returns ms.
+// OWN PICKS (Word Doctor): opts.picks(n) → [{ it, key, name, sound, … }] instead of letters from the list; opts.example(picks) → one for the opening example.
+// TWO LETTERS (2027-01-01, your idea: "2 options to trace, and you have to trace the correct one"; Snake Charmer): opts.two(pick) → the wrong
+//   letter's key. The two stand side by side, both dotted, both with a green arrow. A third of a letter traced = that's your choice (a stray
+//   touch is free). The right one: skin.lock(side), the other one goes. The wrong one: skin.bad(key, side), returns ms, then it goes and the right
+//   one is left to trace. Never a loss. Until a choice is made the finger shows the start of BOTH. a.slot(side) where a letter stands (0 left,
+//   1 right; px), a.lines(side) its lines, a.cur.side the right one's side.
 // a (the kit): ctx, k (WordKit's shell), host (a full-stage layer that holds the letter; put the thing you draw on in it, and
 //   animate it to move both), face(parent, cls), bit({...}) a flying crumb, word(text, x, y, bad), anim(ms, fn, end), route()
 //   (the strokes in stage px, in writing order), box (the letter's middle and size in px), draw(), cur (the letter now)
@@ -19,7 +25,7 @@
 //   good enough → done; can't tell (or nothing drawn for a while) → the drawing fades and the dots appear, then it's a tracing game;
 //   SURE it's another letter → skin.wrong(that letter), returns ms, then the dots. Never a loss. a.drawing(): the finished lines in px.
 (function () {
-  const GOAL = 3, STEP = 5, DONE = 0.86;
+  const GOAL = 3, STEP = 5, DONE = 0.86, CHOICE = 0.34, APART = 62; // (CHOICE: how much of a letter counts as choosing it; APART: two letters, from the middle)
   const CSS = `
   .trc .wk-card { font-size:46px; min-width:76px; justify-content:center; line-height:1.1; }
   .trc-host, .trc-svg { position:absolute; inset:0; width:100%; height:100%; } .trc-host { z-index:2; } .trc-svg { overflow:visible; z-index:4; pointer-events:none; }
@@ -59,13 +65,13 @@
     if (!document.getElementById("trc-css")) { const s = document.createElement("style"); s.id = "trc-css"; s.textContent = CSS; document.head.appendChild(s); }
     const picks = [];
     const pool = opts.use ? ctx.items.filter(opts.use) : ctx.items, order = opts.first && !window.Core.focus ? [...pool.filter(opts.first), ...pool.filter((it) => !opts.first(it))] : pool;
-    for (const it of order) {
+    if (opts.picks) picks.push(...opts.picks(GOAL)); else for (const it of order) {
       const t = String(it.text), up = t.toUpperCase(); if (picks.length >= GOAL) break;
       if (!LET[up] || picks.some((p) => p.key.toUpperCase() === up)) continue;
       picks.push({ it, key: (opts.size ? opts.size === "little" : t === t.toLowerCase() || Math.random() < 0.5) ? t.toLowerCase() : up, name: it.say || up });
     }
     if (!picks.length) throw new Error("no traceable letter in list");
-    picks.forEach((p) => { p.big = p.key !== p.key.toLowerCase(); p.name = `${p.big ? "Big" : "little"} ${p.sound = p.name}`; });
+    if (!opts.picks) picks.forEach((p) => { p.big = p.key !== p.key.toLowerCase(); p.name = `${p.big ? "Big" : "little"} ${p.sound = p.name}`; });
     const k = shell(ctx, { id, css, need: picks.length, misses: 0 }); k.wrap.classList.add("trc");
     const host = mk("trc-host", k.stage);
     let own = [], look = 0, shown = 0, n = -1, busy = true, over = false, paid = 0, bits = 0, c = null, idle = performance.now(), ghost = null, open = null;
@@ -82,8 +88,10 @@
         ctx.later(() => { bits--; e.remove(); }, o.ms || 700);
       },
       anim(ms, fn, end) { const t0 = performance.now(); (function go() { const t = Math.min(1, (performance.now() - t0) / ms); fn(t); if (t < 1) ctx.raf(go); else if (end) end(); })(); },
-      route: () => a.cur.strokes.map((st) => st.dots.map((o) => px(o.p))),
-      drawing: () => (a.keep ? [...a.keep, ...a.cur.strokes.filter((s) => !s.mine).map((st) => st.dots.map((o) => px(o.p)))] : own.length && a.free ? own.map((s) => s.slice()) : a.route()),
+      slot: (i) => ({ x: a.box.x + (i ? 1 : -1) * APART * a.box.s, y: a.box.y, w: 92 * a.box.s, h: a.box.h }),
+      lines: (i) => a.cur.strokes.filter((st) => st.side === i).map((st) => st.dots.map((o) => px(o.p))),
+      route: () => mine().map((st) => st.dots.map((o) => px(o.p))),
+      drawing: () => (a.keep ? [...a.keep, ...mine().filter((s) => !s.mine).map((st) => st.dots.map((o) => px(o.p)))] : own.length && a.free ? own.map((s) => s.slice()) : a.route()),
       draw,
     };
     const skin = make(a), W0 = skin.w || 17;
@@ -91,7 +99,7 @@
     const [gG, gI, gM] = svg.children; a.guideEl = gG; a.inkEl = gI;
     const tool = mk("trc-tool", k.stage, skin.tool);
     const px = (p) => [a.box.x + (p[0] - a.cur.mx) * a.box.s, a.box.y + (p[1] - a.cur.my) * a.box.s];
-    const isDone = (st) => st.done;
+    const isDone = (st) => st.done, mine = () => a.cur.strokes.filter((st) => !st.no); // (no: the wrong one of two letters; off: it's gone)
     const wipe = mk("", null, '<button class="trc-wipe" aria-label="Start again" hidden>🧽</button>').firstChild; if (skin.free) k.stage.appendChild(wipe);
     wipe.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); if (busy || over || !a.free) return; clearTimeout(look); own = []; wipe.hidden = true; idle = performance.now(); ctx.sfx.noise(0.2, "bandpass", 1500, 700, 0.2); draw(); });
 
@@ -104,25 +112,27 @@
     function draw() {
       const cur = a.cur; if (!cur) return;
       if (a.free) { gG.innerHTML = gM.innerHTML = ""; gI.innerHTML = own.length ? skin.layers().map((L) => paths([own], L)).join("") : ""; return; }
-      const whole = [cur.strokes.filter((st) => !st.mine).map((st) => st.dots.map((o) => px(o.p)))], runs = a.keep ? a.keep.slice() : [];
-      cur.strokes.forEach((st) => { if (st.mine) return; let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) runs.push(r = []); r.push(px(o.p)); } else r = null; }); });
+      const whole = [cur.strokes.filter((st) => !st.mine && !st.off).map((st) => st.dots.map((o) => px(o.p)))], runs = a.keep ? a.keep.slice() : [];
+      cur.strokes.forEach((st) => { if (st.mine || st.off) return; let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) runs.push(r = []); r.push(px(o.p)); } else r = null; }); });
       gG.innerHTML = skin.guide ? paths(whole, { c: skin.guide[0], w: W0 }) + paths(whole, { c: skin.guide[1], w: 2.4, dash: [0.1, 6.5] }) : "";
       gI.innerHTML = runs.length ? skin.layers().map((L) => paths([runs], L)).join("") : "";
       mark();
     }
     // The green arrow: where the next line starts, and which way it goes (hidden while the finger is drawing that line)
     function mark() {
-      const st = a.cur.strokes.find((s) => !s.done), i = st ? st.dots.findIndex((o) => !o.lit) : -1;
-      if (a.free || busy || over || i < 0 || (c && c.st === st)) { gM.innerHTML = ""; return; }
+      gM.innerHTML = a.free || busy || over ? "" : opts.two && !a.locked ? [0, 1].map((side) => arrow(a.cur.strokes.filter((s) => s.side === side))).join("") : arrow(mine());
+    }
+    function arrow(list) {
+      const st = list.find((s) => !s.done), i = st ? st.dots.findIndex((o) => !o.lit) : -1; if (i < 0 || (c && c.st === st)) return "";
       const [x, y] = px(st.dots[i].p), q = px(st.dots[Math.min(st.dots.length - 1, i + 2)].p), r = Math.max(15, Math.min(30, a.box.s * W0 * 0.58)), an = st.dots.length < 4 ? null : Math.atan2(q[1] - y, q[0] - x) * 180 / Math.PI;
-      gM.innerHTML = window.DrawHint.go(x, y, an, r);
+      return window.DrawHint.go(x, y, an, r);
     }
 
     // ---------- The finger ----------
     function touch(x, y) {
       const s = a.box.s, tol = Math.min(20, Math.max(speed >= 1.75 ? 11.5 : 14, 24 / s)), r2 = (tol * s) ** 2; let any = false;
       a.cur.strokes.forEach((st) => {
-        if (st.done) return; let hit = false;
+        if (st.done || st.off) return; let hit = false;
         st.dots.forEach((o) => { if (o.lit) return; const [dx, dy] = px(o.p); if ((dx - x) ** 2 + (dy - y) ** 2 < r2) { o.lit = hit = true; } });
         if (!hit) return; any = true;
         st.dots.forEach((o, i) => { if (!o.lit && i && st.dots[i + 1] && st.dots[i - 1].lit && st.dots[i + 1].lit) o.lit = true; });
@@ -131,14 +141,23 @@
       });
       return any;
     }
-    const progress = () => { const all = a.cur.strokes.filter((s) => !s.mine).flatMap((s) => s.dots); return all.filter((o) => o.lit).length / all.length; };
+    // Two letters: has one of them been chosen?
+    const share = (list) => { const d = list.flatMap((s) => s.dots); return d.filter((o) => o.lit).length / d.length; };
+    function choose() {
+      const no = a.cur.strokes.filter((s) => s.no), gone = () => { a.locked = true; no.forEach((s) => { s.off = true; s.done = false; s.dots.forEach((o) => { o.lit = false; }); }); };
+      if (share(mine()) >= CHOICE) { gone(); if (skin.lock) skin.lock(a.cur.side); return true; }
+      if (share(no) < CHOICE) return true;
+      busy = true; lift(); hush(); ctx.pauseTimer(9000); gone(); mine().forEach((s) => { s.done = false; s.dots.forEach((o) => { o.lit = false; }); }); gG.style.display = "none"; draw();
+      ctx.later(() => { if (over) return; busy = false; ctx.pauseTimer(0); gG.style.display = ""; draw(); idle = performance.now() - 1500; }, skin.bad(a.cur.other, 1 - a.cur.side)); return false;
+    }
+    const progress = () => { const all = mine().filter((s) => !s.mine).flatMap((s) => s.dots); return all.filter((o) => o.lit).length / all.length; };
     function go(x, y) {
       if (a.free) { const l = own[own.length - 1]; if (!l.length || Math.hypot(x - c.x, y - c.y) > 2) { l.push([x, y]); c.x = x; c.y = y; draw(); skin.paint(x, y, 0.5); } tool.style.transform = `translate(${x}px, ${y}px)`; idle = performance.now(); return; }
       let any = false; const d = Math.hypot(x - c.x, y - c.y), m = Math.max(1, Math.ceil(d / 6)), x0 = c.x, y0 = c.y;
       for (let i = 1; i <= m; i++) if (touch(x0 + (x - x0) * i / m, y0 + (y - y0) * i / m)) any = true;
       c.x = x; c.y = y; tool.style.transform = `translate(${x}px, ${y}px)`; idle = performance.now();
-      if (!any) return; draw(); skin.paint(x, y, progress());
-      if (a.cur.strokes.every(isDone)) finish();
+      if (!any) return; if (opts.two && !a.locked && !choose()) return; draw(); skin.paint(x, y, progress());
+      if (mine().every(isDone)) finish();
     }
     k.stage.addEventListener("pointerdown", (e) => {
       e.preventDefault(); if (c || over || ctx.ended) return; if (busy && open && skin.hurry && skin.hurry()) open(); if (busy) return; hush(); // (skin.hurry: an eager child can write before the entrance is over)
@@ -178,20 +197,27 @@
     // ---------- Stuck? A finger traces the next line ----------
     function hush() { if (ghost) { ghost.remove(); ghost = null; } }
     (function watch() {
-      ctx.later(watch, 300); if (ctx.demo || busy || over || c || ghost || !a.cur || performance.now() - idle < (a.free ? 5000 : n || progress() || skin.free ? 3500 : 700)) return;
+      ctx.later(watch, 300); if (ctx.demo || busy || over || c || ghost || !a.cur || performance.now() - idle < (a.free ? 5000 : opts.two && !a.locked ? 4500 : n || progress() || skin.free ? 3500 : 700)) return;
       if (a.free && (own.length || shown++ > 0)) { if (!own.length) help(); return; } // (freehand: the finger shows it once in the air, then the dots come)
-      const st = a.cur.strokes.find((s) => !s.done); if (!st) return;
-      const pts = st.dots.slice(Math.max(0, st.dots.findIndex((o) => !o.lit))).map((o) => px(o.p)), g = ghost = mk("trc-ghost", k.stage, "👆");
+      const st = mine().find((s) => !s.done); if (!st) return; const rest = (s) => s.dots.slice(Math.max(0, s.dots.findIndex((o) => !o.lit))).map((o) => px(o.p)), both = opts.two && !a.locked;
+      if (both && skin.hear) skin.hear(a.cur); // (two letters: say it again, and show how to trace either of them: never which)
+      const pts = both ? [0, 1].flatMap((side) => { const q = a.cur.strokes.find((s) => s.side === side && !s.done); return q ? rest(q).slice(0, 14) : []; }) : rest(st), g = ghost = mk("trc-ghost", k.stage, "👆");
       a.anim(500 + pts.length * 45, (t) => { if (ghost !== g) return; const p = pts[Math.min(pts.length - 1, Math.floor(t * pts.length))]; g.style.transform = `translate(${p[0]}px, ${p[1]}px)`; }, () => { if (ghost === g) { hush(); idle = performance.now(); } });
     })();
 
     // ---------- Letter by letter ----------
     function card(p, text) { k.card.innerHTML = skin.card ? skin.card(p, text, text === "WATCH!") : `<small>${text}</small><span>${p.key}</span>`; k.card.dataset.key = p.key; k.card.setAttribute("aria-label", skin.card ? "Hear it again" : p.name); }
     const load = (p, strokes) => { const all = strokes.flatMap((s) => s.dots.map((o) => o.p)), x = all.map((q) => q[0]), y = all.map((q) => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y); a.cur = { ...p, strokes, mx: (x0 + x1) / 2, my: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; };
+    // Two letters side by side, each in the middle of its own half
+    function pair(p, strokes) {
+      p.other = opts.two(p); p.side = Math.random() < 0.5 ? 0 : 1; const no = LET[p.other].map((st) => ({ done: false, no: true, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) }));
+      [strokes, no].forEach((list, i) => { const side = i ? 1 - p.side : p.side, x = list.flatMap((s) => s.dots.map((o) => o.p[0])), mid = (Math.min(...x) + Math.max(...x)) / 2; list.forEach((s) => { s.side = side; s.dots.forEach((o) => { o.p = [o.p[0] - mid + (side ? APART : -APART), o.p[1]]; }); }); });
+      load(p, [...strokes, ...no]); a.cur.mx = 0; a.cur.w = APART * 2 + 92;
+    }
     // Freehand games open with an example, like the rhyming games: the crayon draws a letter (never one of this round's) by itself, and
     // the skin shows what happens. The clock waits. (Not in the tutorial: that shows it with the ghost finger.)
     function intro() {
-      const key = (opts.eg || ["T", "o", "L", "c", "V", "x"]).find((q) => !picks.some((p) => p.key.toUpperCase() === q.toUpperCase())), p = { key, it: ctx.items.find((q) => String(q.text).toUpperCase() === key.toUpperCase()) || { text: key }, big: key !== key.toLowerCase(), name: key };
+      const own1 = opts.example && opts.example(picks), key = own1 ? own1.key : (opts.eg || ["T", "o", "L", "c", "V", "x"]).find((q) => !picks.some((p) => p.key.toUpperCase() === q.toUpperCase())), p = own1 || { key, it: ctx.items.find((q) => String(q.text).toUpperCase() === key.toUpperCase()) || { text: key }, big: key !== key.toLowerCase(), name: key };
       ctx.pauseTimer(15000); load(p, LET[key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) }))); a.free = true; own = []; card(p, "WATCH!"); k.card.classList.add("watch"); const wait = skin.next(0, true); fit(); if (skin.asks) skin.asks(p.big, p.name, key, -1);
       const R = a.route(), total = R.reduce((t, l) => t + l.length, 0), finger = mk("trc-ghost", k.stage, "👆"); finger.style.visibility = "hidden";
       ctx.later(() => {
@@ -201,7 +227,7 @@
       }, wait + 700);
     }
     function next() {
-      n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })); load(p, strokes); a.keep = null; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
+      n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })); a.locked = false; if (opts.two) pair(p, strokes); else load(p, strokes); a.keep = null; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
       card(p, p.big ? "BIG" : "little"); gG.style.display = "";
       const ms = skin.next(n); fit(); if (skin.asks) skin.asks(p.big, p.name, p.key, n); else ctx.say(p.name);
       const go1 = open = () => { if (over || open !== go1) return; open = null; busy = false; idle = performance.now(); mark(); if (n || skin.free) ctx.pauseTimer(0); }; ctx.later(go1, ms);
@@ -219,7 +245,7 @@
       for (let i = 0; i < picks.length; i++) {
         await f.until(() => !busy && n === i, 5000);
         for (let j = 0; j < a.cur.strokes.length; j++) {
-          const st = a.cur.strokes[j]; if (st.done || n !== i) continue;
+          const st = a.cur.strokes[j]; if (st.done || st.no || n !== i) continue;
           await f.path(st.dots.filter((_, m, l) => m % 3 === 0 || m === l.length - 1).map((o) => () => { const [x, y] = px(o.p), g = k.stage.getBoundingClientRect(), r = ctx.root.getBoundingClientRect(); return { x: g.left + k.stage.clientLeft - r.left + x, y: g.top + k.stage.clientTop - r.top + y }; }), 70);
         }
         await f.until(() => paid > i || ctx.ended, 6000); await f.step();

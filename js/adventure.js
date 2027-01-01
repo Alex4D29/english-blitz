@@ -22,7 +22,7 @@
     { id: "nursery", name: "TOY NURSERY", icon: "🧸", boss: "baby", bg: ["#ffe0b8", "#f5a95c"], art: "img/maps/nursery.webp", deco: ["🧸", "🪀", "🧩", "🍼", "🚂", "🎈"],
       games: ["feed-me", "clean-room", "ghost-hunt", "find-my-baby", "stop-sneeze", "train-builder", "window-wiper",
         "smelly-socks", "bubblegum-blow", "cookie-cutter", "glove-hunt", "spaghetti-slurp", "bubble-wrap", "junk-jumble",
-        "roll-over", "party-cake", "sack-man", "puzzle-reveal", "shadow-puppets", "school-photo", "fire-rescue", "vacuum-monster", "choo-choo-letters", "musical-chairs", "balloon-hair"] },
+        "roll-over", "party-cake", "sack-man", "puzzle-reveal", "shadow-puppets", "school-photo", "fire-rescue", "vacuum-monster", "choo-choo-letters", "word-doctor", "musical-chairs", "balloon-hair"] },
     { id: "cottage", name: "COSY COTTAGE", icon: "🏡", boss: "kitty", bg: ["#bfe9ff", "#4aa8e8"], art: "img/maps/cottage.webp", deco: ["🏡", "🐟", "🧶", "🌻", "🐔", "🦜"],
       games: ["fishing", "mouse-trap", "yarn-chase", "polly-crackers", "tickle-tummy", "chicken-choir", "pizza-chef",
         "burger-stack", "lunch-lady", "doorbell-dash", "egg-catcher", "shopping-sweep", "bubble-wrap",
@@ -42,7 +42,7 @@
         "statue", "yeti-haircut", "snowball-fight", "igloo-builder", "ice-fishing", "timber"] },
     // 2026-12-09: the two islands that were waiting for bosses (10 in all)
     { id: "sands", name: "SUNNY SANDS", icon: "🏖️", boss: "crab", bg: ["#fff1b8", "#f2b84b"], art: "img/maps/sands.webp", deco: ["🏖️", "🌵", "🐚", "🦀", "🍦", "🐫"],
-      games: ["treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",
+      games: ["snake-charmer", "treasure-dig", "sling-smash", "belly-flop", "fossil-dig", "conga-line", "snake-snack", "fishing",
         "polly-crackers", "cowboy-shoot", "dolphin-dive", "bubblegum-blow", "egg-catcher",
         "scratch-sniff", "ice-cream-tower", "seagull-snatch", "surfs-up", "splash-slides", "genie-lamp", "dino-twins", "dj-sloth"] },
     { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], art: "img/maps/stadium.webp", deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],

@@ -4,6 +4,9 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
+- [ ] **Snake Charmer** (new 2027-01-01, two letters, trace the one you hear): do children listen first, or just trace one? Is a third of a letter the right moment to say "wrong one"? Is the bitten flute funny?
+- [ ] **Word Doctor** (new 2027-01-01, write the missing vowel): can they hear the middle sound? Are the words without a picture too hard? Any letters it misreads?
+- [ ] **TRACE LETTERS and WRITE LETTERS are separate groups now** (2027-01-01): clear in Pick a Game?
 - [ ] **PLAY ALL THESE!** (2027-01-01): beside each group in Pick a Game; every game in the group once, then stars. Is a whole group (8 to 13 games) the right length, or too long for the little ones?
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
 - [x] **New ABC Town park** (2026-12-31): you love it; blocky grass and hidden hill outlines fixed.
@@ -89,7 +92,23 @@ Tick one off once you've said how it is.
 ## Games
 - [x] **Cowboy Shoot becomes a saloon shootout.** (2026-12-21: windows, porch slide, eagle, barrel.) Targets pop out of windows, slide past, get carried across the sky by an eagle, and so on.
 
-## START HERE: letter tracing and writing (agreed 2026-12-27, to build next session)
+## START HERE: 5 more tracing games and 5 more writing games (agreed 2027-01-01)
+Snake Charmer and Word Doctor came first to test the two new ideas: hear how they play on the iPad, then build the rest.
+- [x] Split the group in two: 👆 TRACE LETTERS, ✏️ WRITE LETTERS.
+- **Tracing, two letters, trace the right one** (`opts.two` in js/tracer.js):
+  - [x] Snake Charmer (ABC): hear the letter.
+  - [ ] Robot Wake-Up (ABC): hear it, with look-alikes (b/d, m/n); the wires light up and it boogies, or it goes haywire.
+  - [ ] Crop Circles (ABC): see BIG, trace little, or the other way round; aliens land for a party, or an angry farmer chases you.
+  - [ ] Ant Trail (PHONICS): what does the picture start with? Ants steal the picnic, or your pants.
+  - [ ] Jam Toast (CVC): c_t, a or u? CHOMP, or toast in the face.
+- **Writing, no dots:**
+  - [x] Word Doctor (CVC): the missing vowel.
+  - [ ] Wave Goodbye (ABC): a letter in the sand is washed away; write it from memory.
+  - [ ] Abracadabra (PHONICS): the first letter of _og, and the dog bursts out of the hat.
+  - [ ] Spell Book (CVC): the whole word, one big letter at a time; it pops out of the cauldron.
+  - [ ] Three-Legged Race (SOUNDS): both letters of the sound, then they run tied together. sh, ch, th, ng, nk from memory. Vowel teams (you: "ee could be ea"): two teams on show that NEVER make the same sound, pick and write one; a sensible other spelling isn't a mistake ("Good idea! But tree uses double E", then the dots). No magic e.
+
+## Letter tracing and writing (agreed 2026-12-27, all built)
 The rule: ONE giant letter at a time, something silly happening under the finger, a payoff after each letter. A "start here" dot, but never fail a child for going the wrong way.
 (The six tracing games and Monster Maker were built 2026-12-27: try them on the iPad. The other four writing games were built the same day.)
 - [x] **Letter shapes first** (`LETTER_SHAPES` in js/core.js): some strokes run the wrong way for handwriting (M and N start at the bottom, so does the stem of P; check them all). Trace Monster and Pumpkin Carver share them, so test both after.
