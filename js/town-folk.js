@@ -13,6 +13,9 @@
   const S = (inner) => `<svg viewBox="0 -6 100 106" aria-hidden="true"><g stroke="#222" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
 
   const FOLK = {
+    // 🦥 DJ Sloth (from his game): so slow that he falls asleep before the beat drops
+    djsloth: { art: () => `<svg viewBox="0 -8 220 210" aria-hidden="true"><g stroke="#111" stroke-width="6" stroke-linejoin="round"><path d="M34 200 Q30 118 110 114 Q190 118 186 200Z" fill="#a5805a"/><ellipse cx="110" cy="78" rx="82" ry="66" fill="#a5805a"/><ellipse cx="110" cy="86" rx="64" ry="48" fill="#f3dfbd"/><path d="M40 78 Q60 60 92 76 Q88 104 62 104 Q46 100 40 78Z M180 78 Q160 60 128 76 Q132 104 158 104 Q174 100 180 78Z" fill="#6e4f33"/><path d="M26 82 Q18 2 110 2 Q202 2 194 82" fill="none" stroke-width="15"/><path d="M26 82 Q18 2 110 2 Q202 2 194 82" fill="none" stroke="#ff3d8b" stroke-width="6"/><rect x="8" y="62" width="30" height="48" rx="13" fill="#ff3d8b"/><rect x="182" y="62" width="30" height="48" rx="13" fill="#ff3d8b"/></g><ellipse cx="110" cy="96" rx="13" ry="9"/><path class="zz" d="M94 116 Q110 122 126 116" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>${`<g stroke="#111" stroke-width="5">${eye(78, 88, 15)}${eye(142, 88, 15)}<path d="M62 86Q78 66 94 86ZM126 86Q142 66 158 86Z" fill="#6e4f33"/><rect x="14" y="150" width="192" height="46" rx="10" fill="#37474f"/><ellipse cx="62" cy="168" rx="34" ry="13" fill="#ff9ac8"/><ellipse cx="158" cy="168" rx="34" ry="13" fill="#8fe3ff"/></g><circle cx="62" cy="168" r="4"/><circle cx="158" cy="168" r="4"/>`}</svg>`,
+      lines: ["Drop... the... beat... zzz!", "Party... time... zzz!"], bub: ["DROP... THE... ZZZ!", "PARTY... ZZZ!"], burst: "🎵", sfx: "bongo" },
     // 🪙 Sneaky Thief: green, an eye mask, a dark beanie with a pink pompom, a striped top, a loot sack
     thief: { art: () => S(`${legs("#2a2438")}
       <ellipse cx="80" cy="56" rx="15" ry="17" fill="#b98a54"/><path d="M74 41L86 41L80 47Z" fill="#8a6234"/><text x="80" y="63" font-size="13" text-anchor="middle" fill="#4a2f10" stroke="none" font-weight="900">$</text>
@@ -29,7 +32,7 @@
       <circle cx="50" cy="32" r="20" fill="#ffd2a8"/>${eyes(42, 30, 7, 58, 30, 8)}<ellipse cx="50" cy="39" rx="6" ry="4.5" fill="#ff8fa3"/>
       <path d="M37 45Q43 40 50 44Q57 40 63 45Q57 49 50 46Q43 49 37 45Z" fill="#7a4a1c"/>
       <rect x="31" y="6" width="38" height="13" rx="4" fill="#2f3f86"/><path d="M27 20Q50 13 73 20Q50 25 27 20Z" fill="#1c2554"/><circle cx="50" cy="12" r="3.5" fill="#ffd23f" stroke-width="1.5"/>`),
-      lines: ["Stop! Have you seen a thief?", "Hello! I'm on patrol!"], bub: ["STOP!", "HELLO!"], burst: "🚨", sfx: "whistle" },
+      lines: ["Stop! Have you seen a thief?", "Hello! I'm on patrol!", "Who ate my doughnut?"], bub: ["STOP!", "HELLO!", "MY DOUGHNUT!"], burst: "🚨", sfx: "whistle" },
     // 🥷 the ninja: black hood, a skin-coloured eye slit with googly eyes, a red headband with tails
     ninja: { art: () => S(`${legs("#1a1a22")}
       <rect x="27" y="48" width="46" height="36" rx="14" fill="#23232c"/><path d="M28 66H72" stroke="#e8173c" stroke-width="5"/>
@@ -52,7 +55,7 @@
       <path d="M26 86L34 46H66L74 86Z" fill="#c9a26b"/><path d="M50 50V86" stroke="#8d6e3f"/><rect x="34" y="66" width="32" height="5" fill="#5d4024" stroke="none"/>
       <circle cx="78" cy="68" r="7" fill="#c9a26b"/><circle cx="22" cy="68" r="7" fill="#c9a26b"/>
       <path d="M24 46Q26 6 50 2Q74 6 76 46Z" fill="#8d6e3f"/><ellipse cx="50" cy="32" rx="17" ry="15" fill="#3b2a1a"/>${eyes(43, 31, 6.5, 58, 31, 7)}<path d="M44 40Q50 44 56 40" fill="none" stroke="#fff" stroke-width="2"/>`),
-      lines: ["Vrrrm! Beam sword!", "Hello! I'm the Beam Knight!"], bub: ["VRRRM!", "HELLO!"], burst: "✨", sfx: "beam" },
+      lines: ["Vrrrm! Beam sword!", "Hello! I'm the Beam Knight!", "Good knight! Zzz!"], bub: ["VRRRM!", "HELLO!", "GOOD KNIGHT!"], burst: "✨", sfx: "beam" },
     // 🏴‍☠️ the pirate (Treasure Dig): teal, a black tricorn with a skull, an eye patch, a curly moustache, a gold tooth
     pirate: { art: () => S(`${legs("#5d4037")}
       <ellipse cx="50" cy="60" rx="30" ry="28" fill="#26a69a"/><circle cx="20" cy="62" r="7" fill="#26a69a"/><circle cx="80" cy="62" r="7" fill="#26a69a"/>
@@ -77,7 +80,7 @@
       <ellipse cx="50" cy="48" rx="20" ry="18" fill="#d7b98a"/>${eyes(42, 40, 7, 58, 40, 8)}<ellipse cx="46" cy="50" rx="2.5" ry="2" fill="#222"/><ellipse cx="54" cy="50" rx="2.5" ry="2" fill="#222"/>
       ${grin(50, 56, 18, 4)}<path d="M28 30Q50 18 72 30" fill="none" stroke="#424242" stroke-width="6"/>
       <g class="drum"><path d="M18 76H44L40 98H22Z" fill="#a1683a"/><ellipse cx="31" cy="76" rx="13" ry="4" fill="#f5e6c8"/><path d="M56 78H82L78 98H60Z" fill="#8a5530"/><ellipse cx="69" cy="78" rx="13" ry="4" fill="#f5e6c8"/></g>`),
-      lines: ["Bongo bongo!", "Ooh ooh! Bongo!"], bub: ["BONGO!", "OOH OOH!"], burst: "🎵", sfx: "bongo" },
+      lines: ["Bongo bongo!", "Ooh ooh! Bongo!", "I go bananas!"], bub: ["BONGO!", "OOH OOH!", "BANANAS!"], burst: "🎵", sfx: "bongo" },
     // 🗡️ the samurai: a red headband with tails, angry brows, a blue robe, a katana
     samurai: { art: () => S(`${legs("#2b2b3a")}
       <g class="sword"><path d="M76 70L94 12" stroke="#e0e0e0" stroke-width="5"/><path d="M73 74L79 66" stroke="#5d4037" stroke-width="7"/><path d="M71 64L83 70" stroke="#ffd23f" stroke-width="3"/></g>
@@ -85,18 +88,18 @@
       <circle cx="78" cy="68" r="7" fill="#ffd2a8"/><circle cx="22" cy="66" r="7" fill="#ffd2a8"/>
       <circle cx="50" cy="30" r="20" fill="#ffd2a8"/><path d="M36 22L46 26M64 22L54 26" stroke-width="3.5"/>${eyes(42, 31, 6.5, 58, 31, 7)}<path d="M42 41Q50 38 58 41" fill="none"/>
       <path d="M30 22Q30 6 50 6Q70 6 70 22Z" fill="#222"/><ellipse cx="50" cy="4" rx="5" ry="4" fill="#222"/><rect x="29" y="16" width="42" height="6" fill="#e8173c"/><path d="M70 18L84 12M70 20L82 26" stroke="#e8173c" stroke-width="4"/>`),
-      lines: ["Hai! Slice!", "Hello! I'm a samurai!"], bub: ["HAI!", "HELLO!"], burst: "🍃", sfx: "slice" },
+      lines: ["Hai! Slice!", "Hello! I'm a samurai!", "I can slice... bread!"], bub: ["HAI!", "HELLO!", "BREAD!"], burst: "🍃", sfx: "slice" },
     // 🕷️ the Spider Swing spider: purple with yellow spots, two big googly eyes and two little ones, fangs, 8 legs
     spider: { art: () => S(`<g fill="none" stroke="#222" stroke-width="4"><path d="M30 50Q12 36 6 50M30 58Q10 56 4 68M32 66Q14 74 12 88M36 72Q26 86 28 96"/><path d="M70 50Q88 36 94 50M70 58Q90 56 96 68M68 66Q86 74 88 88M64 72Q74 86 72 96"/></g>
       <circle cx="50" cy="56" r="26" fill="#7e57c2"/><g fill="#ffd23f" stroke="none"><circle cx="34" cy="64" r="3"/><circle cx="66" cy="66" r="3.5"/><circle cx="50" cy="76" r="3"/></g>
       ${eyes(40, 50, 9, 61, 50, 10)}${eyes(32, 38, 4, 68, 38, 4.5)}<path d="M44 66L47 72L50 66L53 72L56 66" fill="#fff" stroke-width="2"/>`),
-      lines: ["Thwip! Hello!", "Hang in there!"], bub: ["THWIP!", "HI!"], burst: "🕸️" },
+      lines: ["Thwip! Hello!", "Hang in there!", "I love the web!"], bub: ["THWIP!", "HI!", "THE WEB!"], burst: "🕸️" },
     // 🛎️ the Doorbell Dash delivery monster: teal, a red cap, a parcel
     delivery: { art: () => S(`${legs("#00695c")}
       <ellipse cx="50" cy="56" rx="28" ry="30" fill="#26c6da"/>${eyes(40, 44, 8, 60, 44, 9)}${grin(50, 56, 16, 4)}
       <path d="M24 34Q26 14 50 14Q74 14 76 34Z" fill="#e53935"/><path d="M50 34H86Q84 40 72 38H50Z" fill="#c62828"/>
       <rect x="30" y="64" width="40" height="28" rx="2" fill="#c8935a"/><path d="M50 64V92M30 74H70" stroke="#f3e0b0" stroke-width="4"/><circle cx="26" cy="74" r="7" fill="#26c6da"/><circle cx="74" cy="74" r="7" fill="#26c6da"/>`),
-      lines: ["Ding dong! Delivery!", "A parcel for you!"], bub: ["DING DONG!", "PARCEL!"], burst: "📦", sfx: "dingdong" },
+      lines: ["Ding dong! Delivery!", "A parcel for you!", "This one is for... me!"], bub: ["DING DONG!", "PARCEL!", "MINE!"], burst: "📦", sfx: "dingdong" },
     // 🪢 a kid with a skipping rope (ABC Town's playground, 2026-12-25)
     skipper: { art: () => S(`<path d="M18 62Q-6 112 50 104Q106 112 82 62" fill="none" stroke="#e53935" stroke-width="3.5"/>${legs("#ffcc99", "#1e88e5")}
       <rect x="29" y="48" width="42" height="36" rx="12" fill="#fdd835"/><path d="M30 70H70V84H30Z" fill="#1e88e5"/><path d="M30 56L18 62M70 56L82 62" stroke="#ffcc99" stroke-width="7"/>
@@ -108,7 +111,7 @@
       <circle cx="19" cy="64" r="7" fill="#fff"/><circle cx="81" cy="64" r="7" fill="#fff"/><path d="M32 52L38 60L44 53L50 61L56 53L62 60L68 52Z" fill="#ec407a"/>
       <circle cx="26" cy="28" r="11" fill="#fb8c00"/><circle cx="74" cy="28" r="11" fill="#fb8c00"/><circle cx="50" cy="32" r="21" fill="#ffe0cc"/>${eyes(41, 26, 7, 59, 25, 8)}
       ${grin(50, 41, 24, 5)}<circle cx="50" cy="35" r="6" fill="#e53935"/><g class="hat"><path d="M40 13L50 -5L60 13Z" fill="#8e24aa"/><circle cx="50" cy="-3" r="3.5" fill="#fdd835"/></g>`),
-      lines: ["Honk honk!", "Welcome to the funfair!"], bub: ["HONK!", "WELCOME!"], burst: "🎈" },
+      lines: ["Honk honk!", "Welcome to the funfair!", "Do I smell funny?"], bub: ["HONK!", "WELCOME!", "FUNNY?"], burst: "🎈" },
     // 🦴 the Fossil Dig archaeologist: green, round glasses, a bushy moustache, a khaki explorer's hat
     digger: { art: () => S(`${legs("#8d6e3f")}
       <ellipse cx="50" cy="58" rx="28" ry="29" fill="#66bb6a"/><circle cx="22" cy="68" r="7" fill="#66bb6a"/><circle cx="78" cy="66" r="7" fill="#66bb6a"/><path d="M80 64L92 50" stroke="#8d6e63" stroke-width="4"/><path d="M90 46L96 52L92 56Z" fill="#ffca28"/>

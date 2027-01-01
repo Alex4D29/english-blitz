@@ -1,6 +1,5 @@
 // 🎰 Word machines in 3 Letter Lake (2026-12-13, your idea). A googly-eyed machine on each screen: tap it and it
-// opens big. Spin the first and last dials (the middle vowel is red and stays put, except on the o/u screen where
-// it spins too), pull the lever, and the machine chugs and pops out what you spelled: cap → a cap, map → a map.
+// opens big. Spin the first and last dials (the middle vowel is red and stays put), pull the lever, and the machine chugs and pops out what you spelled: cap → a cap, map → a map.
 // A real word with no picture is said with sparkles; a made-up word makes the machine sneeze ("Silly word!").
 // The shelf along the bottom shows every picture this machine can make, as shadows until you've made them
 // (saved per player in wwe.explore.dials: { a: ["cap", "map"…] }); tap a made one to see it again.
@@ -32,14 +31,16 @@
     { id: "a", s: 0, x: 83, y: 36, dials: ["chmr", "a", "tpnm"], start: "cap", color: "#1e88e5" },
     { id: "e", s: 1, x: 40, y: 36, dials: ["jprtw", "e", "bdnt"], start: "jet", color: "#e53935" },
     { id: "i", s: 2, x: 21, y: 60, dials: ["fpswz", "i", "gnpx"], start: "pig", color: "#43a047" },
-    { id: "ou", s: 3, x: 40, y: 42, dials: ["chmpt", "ou", "bgpt"], start: "mop", color: "#ff7043" },
+    { id: "o", s: 3, x: 40, y: 42, dials: ["chmpt", "o", "bgpt"], start: "mop", color: "#8d6e63" },
+    { id: "u", s: 4, x: 40, y: 42, dials: ["chmpt", "u", "bgpt"], start: "mug", color: "#ff7043" }, // (2026-12-31: _u_ has its own area)
   ];
   const all = (m) => { words(); const [a, b, c] = m.dials, out = []; for (const x of a) for (const y of b) for (const z of c) out.push(x + y + z); return out; };
   const picsOf = (m) => all(m).filter((w) => PIC.has(w));
 
   const load = () => { const v = C().storage.get(KEY, {}); return v && typeof v === "object" ? v : {}; };
-  const found = (m) => new Set(load()[m.id] || []);
-  function keep(m, w) { const v = load(), f = new Set(v[m.id] || []); if (f.has(w)) return false; f.add(w); v[m.id] = [...f]; C().storage.set(KEY, v); return true; }
+  // (made in the old o/u machine, before the two were split: they count in the new one with that vowel)
+  const found = (m) => { const v = load(); return new Set([...(v[m.id] || []), ...(v.ou || []).filter((w) => w[1] === m.id)]); };
+  function keep(m, w) { const v = load(), f = found(m); if (f.has(w)) return false; f.add(w); v[m.id] = [...f]; C().storage.set(KEY, v); return true; }
 
   const up = (w) => String(w).toUpperCase();
   const red = (w) => { const u = up(w); return `${u[0]}<b class="vw">${u[1]}</b>${u[2]}`; };
@@ -167,8 +168,8 @@
     shelf();
     root.appendChild(box);
     const asked = window.ExploreQuests ? window.ExploreQuests.wanted(m.id)[0] : null;
-    if (asked) C().say(`Make a ${asked.word} for the ${asked.folk}! Spin the letters, then pull the lever!`); else
-    C().say(m.id === "ou" ? "The O U word machine! Spin the letters, then pull the lever!" : `The ${m.id} word machine! Spin the letters, then pull the lever!`);
+    if (asked) C().say(`Make ${asked.a || `a ${asked.word}`} for the ${asked.folk}! Spin the letters, then pull the lever!`); else
+    C().say(`The ${m.id} word machine! Spin the letters, then pull the lever!`);
   }
 
   // Into the lake, one per screen

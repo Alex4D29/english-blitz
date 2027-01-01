@@ -11,7 +11,8 @@ Tick one off once you've said how it is.
 - [ ] **Bongo Bash** (clock fixed 2026-12-30): on HARD there's now time for all 7 hits and a few misses. Fair, or too easy?
 - [ ] **Monkey Swing** (2026-12-30): much bigger signs, always 3 levels, at least 10 seconds. Better?
 - [ ] **Ice Fishing** (2026-12-30): bigger fish and signs, always 3 fish. Big enough? Is the clock OK on HARD (8 seconds for 3 catches, it was 5.6)?
-- [ ] **ABC Town quests** (2026-12-30): 12 things to find, a letter monster in every area. Are the things easy to spot and tap? Do the children understand where to look?
+- [ ] **Quests with a big conversation** (2026-12-31, ABC Town and 3 Letter Lake): do the children wait for the talking, or tap straight through? Do they understand the backpack tabs? Which jokes get a laugh?
+- [ ] **3 Letter Lake has five areas now** (2026-12-31): one for each vowel. Clear enough, or too empty?
 - [ ] **Explore challenge portal + 3 doors** (2026-12-30): does the spiral portal run smoothly on the iPad? Do 3 doors (9 games) per building feel right?
 - [x] **Karate Chop, Timber!, Snip the String**: your feedback 2026-12-29, done: 3 chops to win, more sawing per tree, the monsters hold their strings.
 - [ ] **Timber!** (changed 2026-12-29): each tree takes 60% more sawing, and the clock is 28 seconds (it was 24). Right now?
@@ -70,6 +71,7 @@ Tick one off once you've said how it is.
 - [x] **Adventure map music.** The world map plays `music/adventure/adventure-world.mp3` (menu music until that file exists), and an island's own track starts when you arrive on its map, carrying on into its levels.
 
 ## Explore
+- [ ] **The other four places** (EXPLORE-PLAN.md): the 13 new quest givers, stars from quests, items on the ground, drawn scenery and characters. Sound Sands, Vocabulary Village, Sight City, Phonics Farm.
 - [x] **Slower walking.** Tap close by = slow walk, tap far away = today's speed (you chose this over double tap).
 - [x] **ABC Town: carved houses.** You chose carving over letter-shaped houses: each house is still its picture with its BIG capital carved in (all 26 pushed). (The babies now ask "BIG D?" too: done with the next item.)
 - [x] **ABC Town: every house has a missing little letter.** One baby per screen cries on the road; the rest hide behind other houses, peeking out and giggling. Tap: PEEKABOO!, then it asks "BIG D?" and follows you home. Cleared the city lamps, the W–Z samurai and drum out of the way.

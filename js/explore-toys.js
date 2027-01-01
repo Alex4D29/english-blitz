@@ -13,7 +13,7 @@
 #explore .tg-swap,#explore .tg-hat,#explore .tg-pose{position:relative;display:block;width:calc(${U} * 1.1);height:calc(${U} * 1.15)}
 #explore .tg-swap i,#explore .tg-hat i{position:absolute;left:50%;bottom:0;font-style:normal;line-height:1;font-size:calc(${U} * .95);transform:translateX(-50%) scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 #explore .tg-swap i.on{transform:translateX(-50%) scale(1)}
-#explore .tg-hat .hb{position:absolute;left:50%;bottom:0;line-height:1;font-size:calc(${U} * .95);transform:translateX(-50%);z-index:2}
+#explore .tg-hat .hb{position:absolute;left:50%;bottom:0;line-height:1;font-size:calc(${U} * .95);transform:translateX(-50%);z-index:2;width:1em}
 #explore .tg-hat i{font-size:calc(${U} * .7);bottom:30%;z-index:1;transition:transform .35s cubic-bezier(.3,1.6,.5,1),bottom .35s cubic-bezier(.3,1.6,.5,1)}
 #explore .tg-hat i.on{bottom:95%;transform:translateX(-50%) scale(1)}
 /* 🚦 stop / go */
@@ -51,7 +51,7 @@
       let t = 0;
       return {
         still: true, words: items,
-        art: `<span class="tg-hat"><span class="hb">🎩</span>${items.map((w) => `<i>${w[1]}</i>`).join("")}</span>`,
+        art: `<span class="tg-hat"><span class="hb"><svg viewBox="0 0 100 86" aria-hidden="true"><g stroke="#222" stroke-width="3.5" stroke-linejoin="round"><path d="M22 66L16 12Q50 2 84 12L78 66Z" fill="#5e35b1"/><path d="M21 50L23 66H77L79 50Q50 58 21 50Z" fill="#fdd835"/><ellipse cx="50" cy="70" rx="46" ry="12" fill="#5e35b1"/><circle cx="38" cy="30" r="9" fill="#fff"/><circle cx="62" cy="29" r="10.5" fill="#fff"/></g><circle cx="39" cy="31" r="4" fill="#222"/><circle cx="63" cy="31" r="5" fill="#222"/></svg></span>${items.map((w) => `<i>${w[1]}</i>`).join("")}</span>`,
         tap(el, n) {
           const its = [...el.querySelectorAll(".tg-hat i")];
           pop(el, its, n % its.length);

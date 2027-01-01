@@ -479,6 +479,7 @@
 #explore .ow-sign small{color:#f9a825;font-size:.7em}
 #explore .ow-loc.hop .mini{animation:exHop .5s}
 #explore .ow-deco{position:absolute;transform:translate(-50%,-100%);font-size:min(6vw,44px);pointer-events:none}
+#explore .ow-deco svg{display:block;width:min(7vw,54px);height:auto}
 #explore .ow-cloud{position:absolute;left:-15%;font-size:min(10vw,70px);opacity:.9;pointer-events:none;animation:owCloud 50s linear infinite}
 #explore .ow-sun{position:absolute;right:16%;top:3%;font-size:min(9vw,60px);pointer-events:none;animation:exSpin 4s ease-in-out infinite}
 @keyframes owCloud{to{left:110%}}
@@ -598,6 +599,18 @@
 
   // Props (inline SVG where an emoji won't do)
   const PROP = {
+    // 🖍️ Drawn scenery (2026-12-31: on the ground, an emoji always means "pick me up", so scenery is drawn)
+    tree: `<svg viewBox="0 0 100 110"><g stroke="#2b3a1f" stroke-width="3.5" stroke-linejoin="round"><path d="M43 106L45 62H56L59 106Z" fill="#8d6237"/><path d="M50 6Q70 2 74 20Q94 22 90 42Q98 62 76 66Q62 78 48 68Q28 78 18 62Q2 56 12 38Q8 20 28 20Q34 4 50 6Z" fill="#5fb548"/></g><path d="M28 34Q34 24 44 24M58 44Q66 38 74 42M30 54Q38 48 46 52" fill="none" stroke="#a6e08a" stroke-width="4" stroke-linecap="round"/></svg>`,
+    pine: `<svg viewBox="0 0 100 120"><g stroke="#1f3d22" stroke-width="3.5" stroke-linejoin="round"><rect x="43" y="94" width="14" height="22" fill="#7b5230"/><path d="M50 40L88 96H12Z" fill="#2e7d32"/><path d="M50 20L80 68H20Z" fill="#388e3c"/><path d="M50 2L72 42H28Z" fill="#43a047"/></g></svg>`,
+    tulips: `<svg viewBox="0 0 100 80"><g stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 76V40M50 76V28M78 76V42" stroke="#388e3c" stroke-width="5"/><path d="M50 74Q38 66 36 54Q48 58 50 68M78 74Q88 68 90 58Q80 60 78 68" fill="#66bb6a"/>
+      <path d="M10 22L17 28L22 18L28 28L35 22V36Q30 46 22 46Q14 46 10 36Z" fill="#ec407a"/><path d="M37 8L44 14L50 4L56 14L63 8V24Q58 34 50 34Q42 34 37 24Z" fill="#fdd835"/><path d="M66 24L72 30L78 20L84 30L91 24V38Q86 48 78 48Q70 48 66 38Z" fill="#ab47bc"/></g></svg>`,
+    daisies: `<svg viewBox="0 0 100 60"><path d="M28 56V30M70 58V34" stroke="#388e3c" stroke-width="5"/>${[[28, 22], [70, 28]].map(([x, y]) => `<g stroke="#333" stroke-width="2">${[0, 60, 120, 180, 240, 300].map((r) => `<ellipse cx="${x}" cy="${y - 11}" rx="6" ry="9" fill="#fff" transform="rotate(${r} ${x} ${y})"/>`).join("")}<circle cx="${x}" cy="${y}" r="7" fill="#ffca28"/></g>`).join("")}</svg>`,
+    reeds: `<svg viewBox="0 0 100 100"><g stroke="#2e6b1f" stroke-width="5" stroke-linecap="round" fill="none"><path d="M30 98Q26 60 22 34M50 98V22M70 98Q74 64 80 42M40 98Q30 80 14 74M62 98Q74 84 90 80"/></g><g fill="#8d5a2b" stroke="#333" stroke-width="3"><rect x="15" y="14" width="13" height="28" rx="6"/><rect x="43.5" y="2" width="13" height="28" rx="6"/><rect x="74" y="22" width="13" height="26" rx="6"/></g></svg>`,
+    rock: `<svg viewBox="0 0 100 64"><path d="M6 60Q4 34 24 26Q34 6 56 10Q80 10 86 32Q100 42 94 60Z" fill="#b0bec5" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 30Q38 18 52 20" fill="none" stroke="#eceff1" stroke-width="5" stroke-linecap="round"/></svg>`,
+    cactus: `<svg viewBox="0 0 100 110"><g stroke="#1f3d22" stroke-width="3.5" stroke-linejoin="round"><path d="M38 106V22Q38 6 50 6Q62 6 62 22V58H72V38Q72 30 79 30Q87 30 87 38V60Q87 74 72 74H62V106Z" fill="#43a047"/><path d="M38 84H26Q12 84 12 68V50Q12 42 20 42Q27 42 27 50V68H38Z" fill="#43a047"/></g><path d="M50 20V96" stroke="#81c784" stroke-width="4" stroke-dasharray="8 8"/></svg>`,
+    sheep: `<svg viewBox="0 0 100 80"><g stroke="#333" stroke-width="3.5" stroke-linejoin="round"><path d="M34 60V76M64 60V76" stroke-width="6"/><path d="M26 60Q8 58 14 42Q10 24 30 26Q40 10 54 22Q74 12 78 32Q94 44 80 58Q66 70 54 62Q40 70 26 60Z" fill="#fff"/><ellipse cx="80" cy="36" rx="13" ry="15" fill="#4e4e4e"/><circle cx="77" cy="32" r="5" fill="#fff"/><circle cx="87" cy="33" r="4" fill="#fff"/></g></svg>`,
+    // 🎁 the one power-up chest, the same everywhere (blue, so it isn't the pirate's treasure)
+    powerup: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3.5" stroke-linejoin="round"><path d="M10 42Q10 10 50 10Q90 10 90 42Z" fill="#7e57c2"/><rect x="10" y="40" width="80" height="44" rx="6" fill="#5e35b1"/><path d="M10 44H90M24 14V84M76 14V84" stroke="#ffd54f" stroke-width="6"/><circle cx="50" cy="50" r="19" fill="#ffd54f"/></g><text x="50" y="61" font-size="31" text-anchor="middle" font-weight="900" font-family="'Dash A',Arial Black,sans-serif" fill="#5e35b1">?</text></svg>`,
     bush: `<svg viewBox="0 0 100 72"><g stroke="#2e6b1f" stroke-width="3"><circle cx="28" cy="46" r="24" fill="#4caf50"/><circle cx="72" cy="46" r="24" fill="#43a047"/><circle cx="50" cy="30" r="27" fill="#5cbf55"/></g><circle cx="40" cy="20" r="6" fill="#fff" opacity=".45"/></svg>`,
     stall: `<svg viewBox="0 0 100 90"><g stroke="#333" stroke-width="3"><path d="M12 30V86M88 30V86" stroke="#6d4c41" stroke-width="5"/><rect x="6" y="56" width="88" height="30" fill="#a1683a"/>
       <path d="M2 30L12 6H88L98 30Z" fill="#fff"/><path d="M12 6L18 30H34L30 6ZM48 6L52 30H68L66 6ZM84 6H88L98 30H86Z" fill="#e53935" stroke="none"/><path d="M2 30L12 6H88L98 30Z" fill="none"/></g>
@@ -641,7 +654,7 @@
     { id: "spider", s: 0, x: 5.5, y: 39, hang: 13 } /* (hangs from the park tree's branches) */, { id: "gorilla", s: 0, x: 90, y: 99 },
     { id: "delivery", s: 1, x: 10, y: 70, x2: 88, t: 16 }, { id: "police", s: 1, x: 86, y: 99, x2: 14, t: 20 },
     { id: "skipper", s: 2, x: 42, y: 52 }, { id: "digger", s: 2, x: 9, y: 99 },
-    { id: "clown", s: 3, x: 39, y: 53 }, { id: "cowboy", s: 3, x: 9, y: 99 },
+    { id: "clown", s: 3, x: 39, y: 53 }, { id: "djsloth", s: 3, x: 9, y: 99, z: 1.35 },
     { id: "police", s: 4, x: 8, y: 70, x2: 92, t: 18 }, { id: "police", s: 4, x: 90, y: 99, x2: 10, t: 22 }, { id: "ninja", s: 4, roofs: true },
     { id: "knight", s: 5, x: 9, y: 99 }, { id: "samurai", s: 5, x: 47, y: 52 } /* (by the path, clear of the babies hiding behind W) */,
   ];
@@ -664,7 +677,7 @@
     exit: { s: 0 },               // 🛣️ the main road out (the left edge of this screen) goes back to the map
     bus: { s: 0, x: 61, y: 62 },  // 🚏 the bus stop
     map: { x: 21, y: 70, show: ["A", "B", "C"] }, // where it is on the Explore map, and the houses drawn there
-    starSay: "A Super Star!", starChar: "superstar",
+    starSay: "A Super Star!", starChar: "superstar", questStars: true,
   };
 
   const signOf = (b) => b.sign || `${b.letter}${b.letter.toLowerCase()}`;
@@ -959,8 +972,8 @@
       <ellipse cx="50" cy="37" rx="22" ry="9" fill="#64b5f6" stroke="#4a8fc4" stroke-width=".8"/><ellipse cx="42" cy="34" rx="6" ry="1.6" fill="#bbdefb"/><ellipse cx="60" cy="38" rx="4" ry="1.2" fill="#bbdefb"/>
       ${Object.values(PLACES).map((pl) => { const a = loc(pl); return `<path d="M${HUB.x} ${HUB.y}Q${(HUB.x + a.x) / 2} ${(HUB.y + a.y) / 2 + 6} ${a.x} ${a.y}" fill="none" stroke="#e8d3a2" stroke-width="5" stroke-linecap="round"/>`; }).join("")}
       <circle cx="${HUB.x}" cy="${HUB.y}" r="4" fill="#e8d3a2"/></svg>`);
-    [["🌲", 4, 44], ["🌳", 34, 92], ["🌻", 64, 94], ["🌷", 8, 92], ["🌳", 94, 94], ["🐑", 6, 66], ["⛵", 62, 36], ["🌵", 97, 33]].forEach(([e, x, y]) => {
-      root.insertAdjacentHTML("beforeend", `<span class="ow-deco" style="left:${x}%;top:${y}%">${e}</span>`);
+    [["pine", 4, 44], ["tree", 34, 92], ["daisies", 64, 94], ["tulips", 8, 92], ["tree", 94, 94], ["sheep", 6, 66], ["cactus", 97, 33]].forEach(([e, x, y]) => {
+      root.insertAdjacentHTML("beforeend", `<span class="ow-deco" style="left:${x}%;top:${y}%">${PROP[e] || e}</span>`);
     });
     root.insertAdjacentHTML("beforeend", `<span class="ow-cloud" style="top:6%;animation-delay:-8s">☁️</span><span class="ow-cloud" style="top:13%;animation-delay:-30s;animation-duration:70s">☁️</span><span class="ow-sun">☀️</span>`);
     const p = load();
@@ -1166,15 +1179,15 @@
     P.screens.forEach((s, i) => {
       // 🎁 the item spot
       if (P.loot[i]) {
-        const [e, x, y, k] = P.loot[i];
+        const [, x, y] = P.loot[i], k = 1.15;
         const lt = document.createElement("button"); lt.className = "ex-spot loot" + (taken.includes(spotKey(i)) ? "" : " ready"); lt.style.setProperty("--k", k);
-        lt.innerHTML = `<span class="sp">${prop(e)}</span>`; lt.setAttribute("aria-label", "Secret");
+        lt.innerHTML = `<span class="sp">${prop("powerup")}</span>`; lt.setAttribute("aria-label", "Power-up");
         lt.addEventListener("click", (ev) => { ev.stopPropagation(); lootTap(i, lt); });
         put(lt, at(i, x, y));
       }
       // 🌟 the hidden Super Star
       const d = P.stars[i];
-      if (!d) return;
+      if (!d || P.questStars) return; // (questStars: this place's stars come from helping people, js/explore-quests.js)
       const st = document.createElement("button"); st.className = `ex-spot star ${P.id === "abc" ? `st${i}` : d.cls || ""}` + (found.includes(spotKey(i)) ? " found" : " ready"); st.style.setProperty("--k", d.s);
       st.innerHTML = `<span class="sp">${prop(d.p)}</span>`; st.setAttribute("aria-label", "Secret");
       st.addEventListener("click", (ev) => { ev.stopPropagation(); starTap(i, st); });
@@ -1217,6 +1230,23 @@
     if (C().confetti) C().confetti(root, r.left + r.width / 2, r.top, { count: 60 });
     later(() => starPrize(true), 1600);
   }
+  // 🌟 A quest done on screen i: its Super Star is yours (false: you had it already)
+  function awardStar(i, el) {
+    const found = loadList(STAR_KEY), key = spotKey(i);
+    if (found.includes(key)) return false;
+    C().storage.set(STAR_KEY, [...found, key]);
+    flyTo(el, "🌟", ".ex-stars");
+    C().say(`A Super Star! ${starsHere()}!`);
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.1, j * 0.08));
+    const r = el.getBoundingClientRect();
+    if (C().confetti) C().confetti(root, r.left + r.width / 2, r.top, { count: 60 });
+    arrows();
+    later(() => starPrize(true), 1800);
+    return true;
+  }
+  const hasStar = (i) => loadList(STAR_KEY).includes(spotKey(i));
+  // Quests finished before stars came from quests: their stars, quietly.
+  const giveStar = (i) => { if (!hasStar(i)) C().storage.set(STAR_KEY, [...loadList(STAR_KEY), spotKey(i)]); };
   // 🏆 All of a place's Super Stars found: its character is yours (ABC Town: Super Star, 3 Letter Lake: Rainbow
   // Unicorn Ninja, Vocabulary Village: Sleepy Coffee). Also checked on arrival, for stars found before this existed.
   function starPrize(cheer) {
@@ -1275,6 +1305,7 @@
       b.addEventListener("click", (e) => { e.stopPropagation(); if (busy) return; clearTimeout(walk.t); me.classList.remove("walk"); me.style.transitionDuration = "0ms"; placeTown({ c: s.c, r: s.r, x: 50, y: 70 }); cam = { c: s.c, r: s.r }; pan(); });
       m.appendChild(b);
     });
+    hooks.map.forEach((f) => f(P, m, hookApi()));
     root.appendChild(m);
     watchSizes();
   }
@@ -1519,10 +1550,10 @@
   const H = { eye, eyes, door, star, shine, PROP };
   // 🧩 Hooks for add-ons (js/explore-quests.js): folkTap(P, id, el, api) → true if it handled the tap;
   // town(P, world, api) after a place is built; hud(P, hudEl, api) when the HUD is redrawn.
-  const hooks = { folkTap: [], town: [], hud: [] };
+  const hooks = { folkTap: [], town: [], hud: [], map: [] };
   let townPut = null;
   const hookApi = () => ({ ...critterApi(), act, flyTo, hud, root, place: (el, s, x, y, z) => townPut && townPut(el, s, x, y, z), zOf,
-    me: () => me, goTo, housePos, houseHalf, cam: () => ({ ...cam }), busy: () => busy }); // (goTo etc.: 👶 Big & Little, js/explore-babies.js)
-  window.Explore = { open, record, nextOf, addPlace, H, HOUSES, PLACES, BLDS, hooks,
+    me: () => me, awardStar, hasStar, giveStar, goTo, housePos, houseHalf, cam: () => ({ ...cam }), busy: () => busy }); // (goTo etc.: 👶 Big & Little, js/explore-babies.js)
+  window.Explore = { open, record, nextOf, addPlace, H, HOUSES, PLACES, BLDS, hooks, svg,
     _test: { enter, room, doors, overworld, travel, pickPlace: () => { busy = true; busEl(busX(), true); pickPlace(); }, goScreen: (c, r) => { cam = { c, r }; placeTown({ c, r, x: 50, y: 70 }); pan(true); } } }; // (for scripted tests)
 })();

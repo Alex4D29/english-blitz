@@ -1,20 +1,18 @@
-// 🎒 Backpack + people who want things (2026-12-20, your to-do list; grew out of the 🗺️ pirate's map quest of 2026-12-14).
-// Pilot: 3 Letter Lake. Every picture word you make in a word machine goes into your BACKPACK (one of each; the 🎒
-// in the HUD, with a count; tap it to look inside: each thing says its word). People around the lake want things,
-// shown in a thought cloud that cycles through what they'd take. Tap them: they say what they want and your
-// backpack opens. Give them something: ANY right kind of thing works (hungry: ham, corn, stew or a can), and they do
-// something funny (the thin man gets fatter with each bite; hats pile up on the cold man's head; the droopy flower
-// drinks and blooms). A wrong thing makes them cry, and it comes back into your backpack. A right thing is used up
-// (make another in the machine). The first time you help someone they go on your 📒 "Friends I helped" page.
-// The pirate is the old quest: he wants a map, keeps it, and digs up a treasure chest that stays.
-// Saved per player: wwe.explore.pack = [[word, emoji]…]; wwe.explore.quests = { id: "ask" | "done" }.
-// Funny stages (how fat, how many hats) start again each time you come back to the lake.
+// 🎒 Quests, the backpack and the talk (2026-12-20; rebuilt 2026-12-31, all of it agreed in EXPLORE-PLAN.md).
+// ONE quest giver a screen, ONE star a quest (places with `questStars`: ABC Town and 3 Letter Lake so far). They want 1, 2
+// or 3 DIFFERENT things of a kind (hungry: ham, corn, stew…), from any place. Tap them and the TALK opens (talk()): your
+// character and theirs, big, in speech bubbles; hand something over from the backpack and they change, for good. After
+// that a tap is a quick joke. Nothing right yet? They say where to look and that area flashes on the little map.
+// The BACKPACK (🎒 in the HUD) has a tab for each place and opens at the one you're in; giving something doesn't use it up.
+// Rule: an emoji on the ground is something to pick up (it glows and bounces); scenery and people are drawn.
+// Saved per player: wwe.explore.pack = [[word, emoji, place]…]; wwe.explore.quests = { id: "ask" | "done" };
+// wwe.explore.gifts = { id: [[word, emoji]…] } (what each has been given: how they look).
 (function () {
   "use strict";
   const X = window.Explore;
   if (!X || !X.hooks) return;
   const C = () => window.Core;
-  const KEY = "wwe.explore.quests", PACK = "wwe.explore.pack";
+  const KEY = "wwe.explore.quests", PACK = "wwe.explore.pack", GIFTS = "wwe.explore.gifts";
   const TF = window.TownFolk;
   const eye = TF.eye;
   const S = (inner) => `<svg viewBox="0 -6 100 106" aria-hidden="true"><g stroke="#222" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
@@ -144,65 +142,132 @@
       ${eye(43, 27, 5.5)}${eye(57, 26, 6.5)}<path d="M42 38Q50 44 58 38" fill="none" stroke-width="2.5"/><path d="M45 38v3M50 39v4M55 38v3" stroke-width="1.5"/>`),
     lines: ["The crows aren't scared of me!"], bub: ["BRR!"], burst: "🌾" };
 
+  // 🏔️ the Yeti (3 Letter Lake): his hair hangs right over his face; a hat holds it up (.yt-hair), and there he is
+  TF.FOLK.lakeyeti = { art: () => S(`<ellipse cx="34" cy="96" rx="14" ry="5" fill="#90caf9"/><ellipse cx="66" cy="96" rx="14" ry="5" fill="#90caf9"/>
+      <path d="M18 64Q4 72 8 88M82 64Q96 72 92 88" stroke="#222" stroke-width="16"/><path d="M18 64Q4 72 8 88M82 64Q96 72 92 88" stroke="#e3f2fd" stroke-width="11"/>
+      <path d="M18 92L22 84L14 78L20 68L14 56Q12 14 50 10Q88 14 86 56L80 68L86 78L78 84L82 92L70 88L62 95L50 89L38 95L30 88Z" fill="#e3f2fd"/>
+      <ellipse cx="50" cy="48" rx="25" ry="20" fill="#90caf9"/>${eye(39, 42, 10)}${eye(62, 42, 11.5)}<path d="M38 57Q50 68 62 57Z" fill="#7a1a2a"/><path d="M42 57L45 62L48 57M52 57L55 62L58 57" fill="#fff" stroke-width="1.5"/>
+      <g class="yt-hair"><path d="M16 60Q10 12 50 6Q90 12 84 60L76 74L70 64L62 78L54 66L46 80L38 66L30 77L24 64Z" fill="#fff"/><path d="M34 24Q28 42 30 62M50 18Q46 42 50 64M66 24Q72 42 68 60" fill="none" stroke="#90caf9"/></g>`),
+    lines: ["I can't see!"], bub: ["HELLO?"], burst: "❄️" };
+  // 🛁 the muddy pup (3 Letter Lake, from Muddy Pups): filthy until someone brings a tub (.mp-tub), then he's in the bath
+  TF.FOLK.muddypup = { art: () => S(`<path d="M80 74Q98 66 92 50" fill="none" stroke="#222" stroke-width="9"/><path d="M80 74Q98 66 92 50" fill="none" stroke="#fff3e0" stroke-width="5"/>
+      <ellipse cx="52" cy="76" rx="30" ry="20" fill="#fff3e0"/><rect x="30" y="82" width="12" height="15" rx="5" fill="#fff3e0"/><rect x="62" y="82" width="12" height="15" rx="5" fill="#fff3e0"/>
+      <circle cx="46" cy="40" r="26" fill="#fff3e0"/><path d="M24 22Q6 26 10 52Q20 58 27 42ZM68 22Q86 26 82 52Q72 58 65 42Z" fill="#bf8a5a"/>
+      ${eye(37, 35, 7.5)}${eye(57, 35, 8.5)}<ellipse cx="46" cy="47" rx="6" ry="4.5" fill="#222"/><path d="M36 52Q46 62 56 52" fill="none"/><path d="M42 57Q46 68 51 57Z" fill="#ff6f91"/>
+      <g class="mp-mud" fill="#795548" stroke="#4e342e" stroke-width="2"><path d="M26 22Q34 10 48 16Q50 26 40 27Q32 32 26 22Z"/><path d="M60 50Q70 44 70 56Q66 64 58 59Z"/><path d="M32 70Q46 62 54 72Q58 84 44 84Q30 84 32 70Z"/><path d="M66 70Q78 66 80 76Q74 86 66 80Z"/><circle cx="26" cy="50" r="5"/><circle cx="36" cy="93" r="5"/></g>
+      <g class="mp-tub"><g fill="#fff" stroke="#90caf9" stroke-width="2"><circle cx="18" cy="66" r="10"/><circle cx="34" cy="62" r="11"/><circle cx="52" cy="65" r="11"/><circle cx="70" cy="62" r="11"/><circle cx="86" cy="66" r="9"/></g><path d="M4 68H98Q98 94 78 94H24Q4 94 4 68Z" fill="#4fc3f7"/><path d="M2 68H100" stroke-width="5"/><path d="M24 94V99M78 94V99" stroke-width="5"/></g>`),
+    lines: ["Woof! I'm so muddy!"], bub: ["WOOF!"], burst: "🟤" };
+
   // ---------- Who wants what ----------
-  // place, folk (TownFolk id), at (where they stand), takes: words that are the right kind, pics: the thought cloud,
-  // max: how many they'll take before they're done (a visit), keep: done for good (the pirate), lines.
+  // One quest giver a screen (EXPLORE-PLAN.md has them all). s: the screen; at: where they stand; takes: the words that
+  // are the right kind (a list or a test); pics: the thought cloud; max: how many DIFFERENT things they want;
+  // where: [word, picture, screen, machine id, "some ham"]: where to look, in order (they tell you when you have nothing right);
+  // no: the wrong thing; yum: what they say to each gift (the last one at the end); joke: once they're done, a quick
+  // talk each time: [who, line, { fx }], who = "me" (the child's character) or "you" (them); pitch: their voice.
+  const JOKES = { // (the ABC Town and Lake quests have theirs in QUESTS)
+    "gull-food": [["me", "Can I have a chip?"], ["you", "No! MINE!", { fx: "shake" }]],
+    "ride-kid": [["me", "Where are you going?"], ["you", "I don't know! Wheee!", { fx: "zoom" }]],
+    "pet-kid": [["me", "How many pets?"], ["you", "Too many! Help!", { fx: "shake" }]],
+    "baby-drink": [["me", "Shh! The baby is sleeping!"], ["you", "ZZZZZ! SNORE!", { fx: "blow" }]],
+    "cold-hat": [["me", "Are you cold?"], ["you", "No! I'm HOT!", { fx: "shake" }]],
+    "giant-big": [["me", "Are you strong?"], ["you", "Yes! ...OW! My foot!", { fx: "shake" }]],
+    "fairy-little": [["me", "Where are you?"], ["you", "Under your foot!", { fx: "jump" }]],
+    "pig-food": [["me", "You're so dirty!"], ["you", "Thank you!", { fx: "spin" }]],
+    "scarecrow-wear": [["me", "Are you scary?"], ["you", "BOO!", { fx: "jump" }]],
+  };
   const QUESTS = [
+    // 🏞️ 3 Letter Lake
     {
-      id: "pirate-map", place: "lake", folk: "pirate", takes: ["map"], pics: ["🗺️"], machine: "a", flag: "🏴‍☠️", max: 1, keep: true,
-      ask: "Arrr! I lost my treasure map! Can you make me a map? M. A. P. Map!",
-      wait: "Arrr! Give me a map! M. A. P!",
-      no: "No! I want a map! Arrr!",
-      thanks: "My map! Thank you, matey! Now I can find my treasure! Arrr!",
-      after: ["Arrr! Thank you for my map!", "Yo ho ho! Look at my treasure!"],
-      chest: { s: 3, x: 74, y: 33 },
+      id: "yeti-hat", place: "lake", folk: "lakeyeti", name: "Yeti", at: { s: 0, x: 63, y: 41, z: 1.5 }, takes: KINDS.hat, pics: ["🎩", "🧢"], max: 1, pitch: 0.7,
+      where: [["hat", "🎩", 0, "a"], ["cap", "🧢", 0, "a"]],
+      ask: "I can't see! I want a hat!", wait: "Do you have a hat?", no: "No! I want a hat!",
+      yum: ["Wow! I can see! Hello!"], bub: ["WOW!"],
+      joke: [["me", "Are you ready?"], ["you", "Not YETI!", { fx: "hatdrop" }]],
     },
     {
-      id: "thin-food", place: "lake", folk: "thinman", at: { s: 1, x: 60, y: 40, z: 1.35 }, takes: KINDS.food, pics: ["🍖", "🌽", "🍲", "🍎", "🍕"], max: 3,
-      ask: "I'm so hungry! Can I have something to eat?",
-      wait: "I'm still hungry! Something to eat, please!",
-      no: "No! I can't eat that!",
-      yum: ["Yum yum! Chomp chomp!", "Mmm! More, more!", "Chomp! Oh! I'm full! Burp!"],
-      bub: ["YUM!", "MORE!", "BURP!"],
-      after: ["I'm full! Thank you!", "Burp! Too much food!"],
+      id: "thin-food", place: "lake", folk: "thinman", name: "thin man", at: { s: 1, x: 54, y: 44, z: 1.35 }, takes: KINDS.food, pics: ["🍖", "🌽", "🍲", "🥫"], max: 3,
+      where: [["ham", "🍖", 0, "a", "some ham"], ["can", "🥫", 0, "a"], ["cob", "🌽", 3, "o"], ["pot", "🍲", 3, "o"]],
+      ask: "I'm so hungry! I want food!", wait: "I'm still hungry! Food, please!", no: "No! I can't eat that!",
+      yum: ["Yum yum! More, please!", "Mmm! More, more!", "I'm full! Burp!"], bub: ["YUM!", "MORE!", "BURP!"],
+      joke: [["me", "Are you hungry?"], ["you", "No! ...Yes! BURP!", { fx: "burp" }]],
     },
     {
-      id: "cold-hat", place: "lake", folk: "coldman", at: { s: 0, x: 67, y: 34, z: 1.35 }, takes: KINDS.hat, pics: ["🎩", "🧢"], max: 3,
-      ask: "Brrr! My head is so cold! Can I have a hat?",
-      wait: "Brrr! My head is still cold! A hat, please!",
-      no: "No! I want a hat!",
-      yum: ["Ooh! A hat on my head!", "Another hat! Ha ha!", "Three hats! My head is nice and warm!"],
-      bub: ["OOH!", "HA HA!", "WARM!"],
-      after: ["My head is so warm! Thank you!", "Look at all my hats!"],
+      id: "flower-drink", place: "lake", folk: "flower", name: "flower", at: { s: 2, x: 85, y: 57, z: 1.4 }, takes: KINDS.drink, pics: ["☕", "🍵", "🧃"], max: 2, pitch: 1.4,
+      where: [["sip", "🧃", 2, "i"], ["mug", "☕", 4, "u"], ["cup", "🍵", 4, "u"]],
+      ask: "I'm so thirsty! I want a drink!", wait: "A drink, please!", no: "No! I can't drink that!",
+      yum: ["Slurp! One more, please!", "Ahh! Look at me!"], bub: ["SLURP!", "TA-DA!"],
+      joke: [["me", "How are you?"], ["you", "I'm wet! Ha ha!", { fx: "squirt" }]],
     },
     {
-      id: "flower-drink", place: "lake", folk: "flower", at: { s: 2, x: 85, y: 57, z: 1.4 }, takes: KINDS.drink, pics: ["🥤", "☕", "🧃", "🥛"], max: 3,
-      ask: "I'm so thirsty! Can I have a drink?",
-      wait: "I'm still thirsty! A drink, please!",
-      no: "No! I want a drink!",
-      yum: ["Slurp! Ahh!", "Slurp slurp! I feel better!", "Glug glug! Look at me! I'm a happy flower!"],
-      bub: ["SLURP!", "SLURP!", "TA-DA!"],
-      after: ["Thank you for my drink!", "I'm a happy flower!"],
+      id: "pirate-map", place: "lake", folk: "pirate", name: "pirate", s: 3, takes: ["map"], pics: ["🗺️"], max: 1, pitch: 0.7,
+      where: [["map", "🗺️", 0, "a"]],
+      ask: "Arrr! I want my treasure! I need a map!", wait: "Arrr! Do you have a map?", no: "Arrr! I want a map!",
+      yum: ["Arrr! Look! My treasure!"], bub: ["TREASURE!"],
+      joke: [["me", "What's your favourite letter?"], ["you", "ARRRRR!", { fx: "shake" }]],
+      chest: { s: 3, x: 74, y: 40 },
     },
     {
-      id: "gull-food", place: "sands", folk: "seagull", at: { s: 1, x: 33, y: 40, z: 1.3 }, takes: KINDS.food, pics: ["🐟", "🍟", "🍕"], max: 3,
+      id: "pup-tub", place: "lake", folk: "muddypup", name: "muddy pup", at: { s: 4, x: 64, y: 50, z: 1.5 }, takes: ["tub"], pics: ["🛁"], max: 1, pitch: 1.5,
+      where: [["tub", "🛁", 4, "u"]],
+      ask: "Woof! I'm so muddy! I want a tub!", wait: "Woof! Do you have a tub?", no: "Woof! I want a tub!",
+      yum: ["Splish splash! Rub a dub dub!"], bub: ["SPLASH!"],
+      joke: [["me", "Are you clean?"], ["you", "Yes! ...No!", { fx: "mud" }]],
+    },
+    // 🏘️ ABC Town: anything that starts with their letter; the two they ask for lie about in OTHER areas (THINGS)
+    {
+      id: "b-monster", place: "abc", folk: "bmon", name: "B monster", at: { s: 0, x: 85, y: 84, z: 1.3 }, takes: startsWith("b"), things: ["ball", "banana"], pics: ["⚽", "🍌"], max: 2,
+      ask: "B! B! I want B things!", wait: "B! B! A B thing, please!", no: "That's not a B thing!",
+      yum: ["B! One more, please!", "B! B! Boing boing!"], bub: ["BOING!", "BOING!!!"],
+      joke: [["me", "What are you doing?"], ["you", "I'm a B! Bzzz! I'm a BEE!", { fx: "buzz" }]],
+    },
+    {
+      id: "h-monster", place: "abc", folk: "hmon", name: "H monster", at: { s: 1, x: 50, y: 86, z: 1.3 }, takes: startsWith("h"), things: ["hat", "honey"], pics: ["🎩", "🍯"], max: 2,
+      ask: "H! H! I want H things!", wait: "H! H! An H thing, please!", no: "That's not an H thing!",
+      yum: ["Ha ha! One more, please!", "Ha ha! It's so sticky!"], bub: ["HA HA!", "HA HA HA!!!"],
+      joke: [["me", "Nice hat!"], ["you", "Help! It's stuck! Ha ha!", { fx: "shake" }]],
+    },
+    {
+      id: "k-monster", place: "abc", folk: "kmon", name: "K monster", at: { s: 2, x: 85, y: 81, z: 1.3 }, takes: startsWith("k"), things: ["kite", "key"], pics: ["🪁", "🔑"], max: 2,
+      ask: "K! K! I want K things!", wait: "K! K! A K thing, please!", no: "That's not a K thing!",
+      yum: ["K! One more, please!", "Wheee! I'm the K king!"], bub: ["KICK!", "WHEEE!!!"],
+      joke: [["you", "Which key can't open a door?"], ["me", "I don't know!"], ["you", "A mon-KEY!", { fx: "monkey" }]],
+    },
+    {
+      id: "p-monster", place: "abc", folk: "pmon", name: "P monster", at: { s: 3, x: 50, y: 74, z: 1.3 }, takes: startsWith("p"), things: ["pumpkin", "pear"], pics: ["🎃", "🍐"], max: 2,
+      ask: "P! P! I want P things!", wait: "P! P! A P thing, please!", no: "That's not a P thing!",
+      yum: ["Puff! One more, please!", "Puff puff! POP!"], bub: ["PUFF!", "POP!!!"],
+      joke: [["me", "Are you OK?"], ["you", "P! P! I need a PEE!", { fx: "run" }]],
+    },
+    {
+      id: "s-monster", place: "abc", folk: "smon", name: "S monster", at: { s: 4, x: 50, y: 86, z: 1.3 }, takes: startsWith("s"), things: ["sock", "sandwich"], pics: ["🧦", "🥪"], max: 2,
+      ask: "S! S! I want S things!", wait: "S! S! An S thing, please!", no: "That's not an S thing!",
+      yum: ["S! One more, please!", "S! S! Spin spin spin!"], bub: ["SPIN!", "SPIN!!!"],
+      joke: [["me", "What's that?"], ["you", "A sock sandwich! Yum!", { fx: "chomp" }]],
+    },
+    {
+      id: "w-monster", place: "abc", folk: "wmon", name: "W monster", at: { s: 5, x: 84, y: 81, z: 1.3 }, takes: startsWith("w"), things: ["worm", "watch"], pics: ["🪱", "⌚"], max: 2,
+      ask: "W! W! I want W things!", wait: "W! W! A W thing, please!", no: "That's not a W thing!",
+      yum: ["W! One more, please!", "W! W! Wobble wobble!"], bub: ["WOBBLE!", "WOBBLE!!!"],
+      joke: [["me", "What time is it?"], ["you", "It's WORM o'clock!", { fx: "wobble" }]],
+    },
+    // The other four places (their new characters, stars and clean-up are still to come: EXPLORE-PLAN.md)
+    {
+      id: "gull-food", place: "sands", folk: "seagull", at: { s: 1, x: 33, y: 40, z: 1.3 }, takes: KINDS.food, pics: ["🐟", "🍟", "🍕"], max: 2,
       ask: "Squawk! I'm hungry! Give me food! Mine! Mine!",
       wait: "Squawk! Food! Mine! Mine!",
       no: "Squawk! That's not food!",
       yum: ["Gulp! Mine!", "Gulp! Mine! Mine!", "Gulp! Wheee! Look at me fly!"],
       bub: ["GULP!", "MINE!", "WHEEE!"],
       after: ["Squawk! I'm full!", "Mine! Mine! Thank you!"],
-    },
-    {
-      id: "ride-kid", place: "sands", folk: "rider", at: { s: 0, x: 34, y: 30, z: 1.3 }, takes: KINDS.ride, pics: ["🚢", "🚗", "🚀", "🚌"], max: 3,
+    },    {
+      id: "ride-kid", place: "sands", folk: "rider", at: { s: 0, x: 34, y: 30, z: 1.3 }, takes: KINDS.ride, pics: ["🚢", "🚗", "🚀", "🚌"], max: 1,
       ask: "I want to go for a ride! Can I have a car, or a boat, or a rocket?",
       wait: "I want to go for a ride!",
       no: "I can't ride that!",
       yum: ["Wheee! Vroom vroom!", "Zoom! Here I go!", "Whoosh! That was fun!"],
       bub: ["WHEEE!", "ZOOM!", "WHOOSH!"],
       after: ["That was so fun! Thank you!", "Vroom vroom!"],
-    },
-    {
+    },    {
       id: "pet-kid", place: "vocab", folk: "petkid", at: { s: 0, x: 50, y: 32, z: 1.3 }, takes: KINDS.pet, pics: ["🐶", "🐱", "🐸", "🐴"], max: 3,
       ask: "I'm so lonely! Can I have a pet?",
       wait: "I'm still lonely! A pet, please!",
@@ -210,8 +275,7 @@
       yum: ["A pet! Hello, friend!", "Another pet! Yay!", "Three pets! I'm not lonely now!"],
       bub: ["HELLO!", "YAY!", "HOORAY!"],
       after: ["I love my pets! Thank you!", "Look at my pets!"],
-    },
-    {
+    },    {
       id: "baby-drink", place: "vocab", folk: "baby", at: { s: 2, x: 50, y: 34, z: 1.6 }, takes: KINDS.drink, pics: ["🥛", "🥤", "🧃"], max: 1,
       ask: "Waaah! Waaah! The baby is thirsty! Give the baby a drink!",
       wait: "Waaah! A drink, please!",
@@ -219,89 +283,31 @@
       yum: ["Glug glug glug... burp! Zzz... zzz..."],
       bub: ["BURP!"],
       after: ["Shh! The baby is sleeping!", "Zzz... zzz..."],
-    },
-    {
-      id: "b-monster", place: "abc", folk: "bmon", at: { s: 0, x: 85, y: 84, z: 1.3 }, takes: startsWith("b"), things: ["ball", "banana"], pics: ["⚽", "🍌"], max: 2,
-      ask: "B! B! B! I want B things! Ball! Banana!",
-      wait: "B! B! A B thing, please!",
-      no: "That's not a B thing! B! B! B!",
-      yum: ["B! Boing!", "B! B! Boing boing!"],
-      bub: ["BOING!", "BOING!!!"],
-      after: ["B! B! Thank you!", "Boing!"],
-    },
-    {
-      id: "h-monster", place: "abc", folk: "hmon", at: { s: 1, x: 50, y: 86, z: 1.3 }, takes: startsWith("h"), things: ["hat", "honey"], pics: ["🎩", "🍯"], max: 2,
-      ask: "H! H! H! I want H things! Hat! Honey!",
-      wait: "H! H! An H thing, please!",
-      no: "That's not an H thing! H! H! H!",
-      yum: ["H! Ha ha!", "H! H! Ha ha ha ha!"],
-      bub: ["HA HA!", "HA HA HA!!!"],
-      after: ["H! H! Thank you!", "Ha ha ha!"],
-    },
-    {
-      id: "k-monster", place: "abc", folk: "kmon", at: { s: 2, x: 85, y: 81, z: 1.3 }, takes: startsWith("k"), things: ["kite", "key"], pics: ["🪁", "🔑"], max: 2,
-      ask: "K! K! K! I want K things! Kite! Key!",
-      wait: "K! K! A K thing, please!",
-      no: "That's not a K thing! K! K! K!",
-      yum: ["K! Kick kick!", "K! K! Wheee! Look at me fly!"],
-      bub: ["KICK!", "WHEEE!!!"],
-      after: ["K! K! Thank you!", "I am the K king!"],
-    },
-    {
-      id: "p-monster", place: "abc", folk: "pmon", at: { s: 3, x: 50, y: 74, z: 1.3 }, takes: startsWith("p"), things: ["pumpkin", "pear"], pics: ["🎃", "🍐"], max: 2,
-      ask: "P! P! P! I want P things! Pumpkin! Pear!",
-      wait: "P! P! A P thing, please!",
-      no: "That's not a P thing! P! P! P!",
-      yum: ["P! Puff!", "P! P! Puff puff! POP!"],
-      bub: ["PUFF!", "POP!!!"],
-      after: ["P! P! Thank you!", "Pop!"],
-    },
-    {
-      id: "s-monster", place: "abc", folk: "smon", at: { s: 4, x: 50, y: 86, z: 1.3 }, takes: startsWith("s"), things: ["sock", "sandwich"], pics: ["🧦", "🥪"], max: 2,
-      ask: "S! S! S! I want S things! Sock! Sandwich!",
-      wait: "S! S! An S thing, please!",
-      no: "That's not an S thing! S! S! S!",
-      yum: ["S! Spin!", "S! S! Spin spin spin!"],
-      bub: ["SPIN!", "SPIN!!!"],
-      after: ["S! S! Thank you!", "Spin!"],
-    },
-    {
-      id: "w-monster", place: "abc", folk: "wmon", at: { s: 5, x: 84, y: 81, z: 1.3 }, takes: startsWith("w"), things: ["worm", "watch"], pics: ["🪱", "⌚"], max: 2,
-      ask: "W! W! W! I want W things! Worm! Watch!",
-      wait: "W! W! A W thing, please!",
-      no: "That's not a W thing! W! W! W!",
-      yum: ["W! Wobble!", "W! W! Wobble wobble wobble!"],
-      bub: ["WOBBLE!", "WOBBLE!!!"],
-      after: ["W! W! Thank you!", "Wobble!"],
-    },
-    {
-      id: "giant-big", place: "city", folk: "giant", at: { s: 1, x: 50, y: 40, z: 1.5 }, takes: KINDS.big, pics: ["🚌", "🐘", "🚢", "🐄"], max: 3,
+    },    {
+      id: "giant-big", place: "city", folk: "giant", at: { s: 1, x: 50, y: 40, z: 1.5 }, takes: KINDS.big, pics: ["🚌", "🐘", "🚢", "🐄"], max: 2,
       ask: "I'm a big giant! I want something BIG!",
       wait: "Something BIG, please!",
       no: "That's not big! I want something BIG!",
       yum: ["Big! Look! I can lift it!", "Big! Up, up, up!", "Big, big, big! I can juggle!"],
       bub: ["BIG!", "BIG!", "BIG BIG BIG!"],
       after: ["Thank you! I'm a strong giant!", "Big! Big! Big!"],
-    },
-    {
-      id: "fairy-little", place: "city", folk: "fairy", at: { s: 3, x: 38, y: 88, z: 1.25 }, takes: KINDS.little, pics: ["🐜", "🐝", "🥚", "🔑"], max: 3,
+    },    {
+      id: "fairy-little", place: "city", folk: "fairy", at: { s: 3, x: 38, y: 88, z: 1.25 }, takes: KINDS.little, pics: ["🐜", "🐝", "🥚", "🔑"], max: 2,
       ask: "I'm a little fairy! I want something LITTLE!",
       wait: "Something LITTLE, please!",
       no: "That's too big! I want something LITTLE!",
       yum: ["Little! In my basket!", "Little! Look, I can fly!", "Little, little, little! Wheee!"],
       bub: ["LITTLE!", "FLY!", "WHEEE!"],
       after: ["Thank you for the little things!", "Little! Little!"],
-    },
-    {
-      id: "pig-food", place: "farm", folk: "piggy", at: { s: 2, x: 50, y: 74, z: 1.6 }, takes: KINDS.food, pics: ["🍎", "🍐", "🥚", "🍉"], max: 3,
+    },    {
+      id: "pig-food", place: "farm", folk: "piggy", at: { s: 2, x: 50, y: 74, z: 1.6 }, takes: KINDS.food, pics: ["🍎", "🍐", "🥚", "🍉"], max: 2,
       ask: "Oink oink! I'm hungry! Give me some food!",
       wait: "Oink! Food, please!",
       no: "Oink! I can't eat that!",
       yum: ["Oink! Yum! Messy!", "Oink oink! Yum yum! So messy!", "Oink! Yum! Mud time! SPLOSH!"],
       bub: ["YUM!", "YUM YUM!", "SPLOSH!"],
       after: ["Oink! Thank you!", "Oink oink! I love mud!"],
-    },
-    {
+    },    {
       id: "scarecrow-wear", place: "farm", folk: "scarecrow", at: { s: 0, x: 50, y: 74, z: 1.8 }, takes: KINDS.wear, pics: ["🎩", "🧥", "🧦", "👟"], max: 3,
       ask: "The crows aren't scared of me! I need something to wear!",
       wait: "Something to wear, please!",
@@ -309,8 +315,15 @@
       yum: ["Ooh! I look scary!", "Ooh! I look very scary!", "Boo! Go away, crows!"],
       bub: ["OOH!", "SCARY!", "BOO!"],
       after: ["Boo! Thank you!", "The crows are scared of me now!"],
-    },
-  ];
+    },    {
+      id: "cold-hat", place: "vocab", folk: "coldman", at: { s: 3, x: 50, y: 88, z: 1.5 }, takes: KINDS.wear, pics: ["🎩", "🧥", "🧦", "👟"], max: 3,
+      ask: "Brrr! I'm so cold! I want something to wear!",
+      wait: "Brrr! Something to wear, please!",
+      no: "No! I can't wear that!",
+      yum: ["Ooh! One more, please!", "Ooh! Still cold! One more!", "Ahh! Nice and warm!"],
+      bub: ["OOH!", "HA HA!", "WARM!"],
+      after: ["My head is so warm! Thank you!", "Look at all my hats!"],
+    },  ];
   // 🔎 Things lying about in ABC Town (2026-12-30, your idea): two in every area; tap one and it goes in your backpack.
   // Each is wanted by a letter monster in ANOTHER area (`things` above), so you explore the town. [word, picture, x, y, size]
   const AREAS = ["park", "market", "playground", "funfair", "town square", "woods"];
@@ -324,97 +337,169 @@
   ];
   const areaOf = (w) => THINGS.findIndex((a) => a.some((t) => t[0] === w));
   const BLANKS = 1; // empty sticker spaces after the real ones: more friends to help one day
+  QUESTS.forEach((q) => { if (q.s == null) q.s = q.at.s; q.name = q.name || q.folk; q.joke = q.joke || JOKES[q.id] || [["you", q.after ? q.after[0] : "Thank you!"]]; });
 
   const load = () => { const v = C().storage.get(KEY, {}); return v && typeof v === "object" ? v : {}; };
   const state = (q) => load()[q.id];
   const setState = (q, st) => { const v = load(); v[q.id] = st; C().storage.set(KEY, v); };
+  const done = (q) => state(q) === "done"; // (for good: they stay changed)
   const art = (id) => (TF.FOLK[id] ? TF.FOLK[id].art() : "");
   const red = (w) => { const u = String(w).toUpperCase(); return /^[A-Z][AEIOU][A-Z]$/.test(u) ? `${u[0]}<b class="vw">${u[1]}</b>${u[2]}` : u; };
   const UP = (w) => String(w).toUpperCase();
   let api = null; // the town's helpers (bubble, burst, hud…), from the last place built
-  const stage = {}; // how far each helper got this visit
-  const gifts = {}; // [[word, picture]…] they've had this visit
+  // What each has been given, for good: wwe.explore.gifts = { id: [[word, picture]…] }.
+  // (Someone helped before this was saved: they get the things in their thought cloud.)
+  function gifts(q) {
+    const all = C().storage.get(GIFTS, {}), g = all && Array.isArray(all[q.id]) ? all[q.id] : [];
+    if (g.length || !done(q)) return g;
+    return q.pics.slice(0, q.max).map((p, k) => [q.things ? q.things[k] : q.where ? (q.where.find((x) => x[1] === p) || [""])[0] : "", p]);
+  }
+  function addGift(q, w, pic) { const all = C().storage.get(GIFTS, {}) || {}; all[q.id] = [...gifts(q), [w, pic]]; C().storage.set(GIFTS, all); }
+  const given = (q, w) => gifts(q).some((g) => g[0] === w);
   // The pictures in the thought cloud: in ABC Town, only the things they haven't had yet
-  const wants = (q) => { const p = q.things ? q.pics.filter((_, k) => !(gifts[q.id] || []).some((g) => g[0] === q.things[k])) : q.pics; return p.length ? p : q.pics; };
-  const done = (q) => (q.keep ? state(q) === "done" : (stage[q.id] || 0) >= q.max);
+  const wants = (q) => { const p = q.things ? q.pics.filter((_, k) => !given(q, q.things[k])) : q.pics; return p.length ? p : q.pics; };
   const ok = (q, w) => (typeof q.takes === "function" ? q.takes(w) : q.takes.includes(w));
 
   // ---------- 🎒 The backpack ----------
-  const pack = () => { const v = C().storage.get(PACK, []); return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && x[0]) : []; };
+  // Nothing is ever used up. Each thing remembers the place it's from ([word, picture, place id]), and each place has
+  // its own tab; the same word can be in two (the hat from ABC Town and the one made at the Lake).
+  const raw = () => { const v = C().storage.get(PACK, []); return Array.isArray(v) ? v.filter((x) => Array.isArray(x) && x[0]) : []; };
   const savePack = (v) => C().storage.set(PACK, v);
-  const has = (w) => pack().some((x) => x[0] === w);
-  function add(w, pic) { if (has(w)) return false; const v = pack(); v.push([w, pic]); savePack(v); return true; }
-  function take(w) { savePack(pack().filter((x) => x[0] !== w)); }
+  // Where a thing from an old save (no place) came from: the first place that has it
+  function homeOf(w) {
+    if (areaOf(w) >= 0) return "abc";
+    const WM = window.WordMachines;
+    if (WM && WM.MACHINES.some((m) => [...w].length === 3 && m.dials.every((d, k) => d.includes(w[k])))) return "lake";
+    if (((window.WORD_LISTS || []).find((l) => l.id === "vocab") || { items: [] }).items.some((i) => i.text === w)) return "vocab";
+    if (window.BlockMachines && window.BlockMachines.MACHINES.some((m) => w in m.pics)) return "sands";
+    return /^(cape|cane|mane|kite|pine|twine|hope|note|cube|tube|cute|huge|kit|twin|not)$/.test(w) ? "sands" : "farm";
+  }
+  const pack = () => raw().map(([w, p, pl]) => [w, p, X.PLACES[pl] ? pl : homeOf(w)]);
+  const has = (w, pl) => pack().some((x) => x[0] === w && (!pl || x[2] === pl));
+  function add(w, pic, pl) { if (has(w, pl)) return false; const v = pack(); v.push([w, pic, pl]); savePack(v); return true; }
+  const fits = (q) => pack().filter((x) => ok(q, x[0]) && !given(q, x[0])); // things in it that they'd take
   // An old save carrying the pirate's map from before the backpack: it goes in the backpack.
-  (function migrate() { try { const v = load(); if (v["pirate-map"] === "got") { v["pirate-map"] = "ask"; C().storage.set(KEY, v); add("map", "🗺️"); } } catch (e) { /* storage not ready */ } })();
+  (function migrate() { try { const v = load(); if (v["pirate-map"] === "got") { v["pirate-map"] = "ask"; C().storage.set(KEY, v); add("map", "🗺️", "lake"); } } catch (e) { /* storage not ready */ } })();
 
   function bagBtn() { return api && api.root ? api.root.querySelector(".bp-btn") : null; }
-  function bump() { const b = bagBtn(); if (b) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); } }
+  function bump(sel = ".bp-btn") { const b = api && api.root.querySelector(sel); if (b) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); } }
 
-  // Something flies between two elements (from the backpack to someone, or back)
+  // Something flies between two elements
   function fly(pic, from, to, done2) {
     const a = api, s = from.getBoundingClientRect(), t = to.getBoundingClientRect();
-    const f = document.createElement("span"); f.className = "ex-fly"; f.textContent = pic;
+    const f = document.createElement("span"); f.className = "ex-fly"; f.style.zIndex = 996; f.textContent = pic;
     f.style.left = `${s.left + s.width / 2}px`; f.style.top = `${s.top + s.height / 2}px`;
     a.root.appendChild(f);
     const dx = t.left + t.width / 2 - (s.left + s.width / 2), dy = t.top + t.height * 0.45 - (s.top + s.height / 2);
     f.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(calc(-50% + ${dx / 2}px), calc(-50% + ${dy / 2 - 110}px)) scale(2.2)`, offset: 0.5 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)` }], { duration: 900, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { f.remove(); if (done2) done2(); };
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)` }], { duration: 800, easing: "ease-in-out", fill: "forwards" }).onfinish = () => { f.remove(); if (done2) done2(); };
   }
 
   let placeId = "";
   const inTown = () => placeId === "abc";
-  // Open the backpack. With `q`: someone wants something, so tapping a thing gives it to them.
-  function openPack(q, el) {
+  // Open the backpack, at the tab of the place you're in. With `q`: they want something, so tapping a thing hands it over:
+  // pick(word, picture), or pick(null) if it's closed.
+  function openPack(q, pick) {
     const root = document.getElementById("explore");
     if (!root || root.querySelector(".bp")) return;
-    const items = pack();
+    const items = pack(), good = q ? fits(q) : [];
+    let tab = X.PLACES[placeId] ? placeId : "abc";
     const box = document.createElement("div"); box.className = "bp" + (q ? " give" : "");
-    box.innerHTML = `<div class="bp-page">
+    box.innerHTML = `<div class="bp-wrap"><div class="bp-tabs">${Object.values(X.PLACES).map((pl) => { const n = items.filter((x) => x[2] === pl.id).length;
+      return `<button class="bp-tab${n ? "" : " none"}" data-p="${pl.id}" aria-label="${pl.name}">${X.svg(pl.map.show[0])}${n ? `<b>${n}</b>` : ""}</button>`; }).join("")}</div>
+      <div class="bp-page">
       ${q ? `<div class="bp-who"><span class="bp-face">${art(q.folk)}</span><span class="bp-wants">${wants(q).map((p) => `<i>${p}</i>`).join("")}<b>?</b></span></div>` : ""}
-      <div class="bp-head">🎒</div>
-      ${items.length ? `<div class="bp-grid">${items.map(([w, p]) => `<button class="bp-it" data-w="${w}"><span class="bp-pic">${p}</span><span class="bp-word"${w.length > 5 ? ` style="font-size:calc(min(4vw,4.6vh,30px) * ${(5 / w.length).toFixed(2)});letter-spacing:0"` : ""}>${red(w)}</span></button>`).join("")}</div>` :
-        `<div class="bp-empty"><span>🎒</span><span class="bp-hint">${inTown() ? "👀 ➜ ⚽ 🍌 🔑" : "🎰 ➜ 🍖 🎩 🥤"}</span></div>`}
-      <button class="qx-x" aria-label="close">✕</button></div>`;
-    box.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === box || e.target.closest(".qx-x")) box.remove(); });
-    box.querySelectorAll(".bp-it").forEach((b) => b.addEventListener("click", () => {
-      const w = b.dataset.w, p = items.find((x) => x[0] === w)[1];
-      if (!q) { C().say(w); b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop"); return; }
-      box.remove();
-      give(q, el, w, p);
-    }));
+      <div class="bp-head"></div><div class="bp-body"></div>
+      <button class="qx-x" aria-label="close">✕</button></div></div>`;
+    const shut = (...a) => { box.remove(); if (pick) pick(...a); };
+    function show(id) {
+      tab = id;
+      const list = items.filter((x) => x[2] === id);
+      box.querySelectorAll(".bp-tab").forEach((t) => {
+        t.classList.toggle("on", t.dataset.p === id);
+        // nothing right on this page, but there is on that one: its tab waves
+        t.classList.toggle("wave", !!q && !good.some((x) => x[2] === id) && good.some((x) => x[2] === t.dataset.p));
+      });
+      box.querySelector(".bp-head").textContent = X.PLACES[id].name;
+      box.querySelector(".bp-body").innerHTML = list.length ? `<div class="bp-grid">${list.map(([w, p]) => `<button class="bp-it${q && given(q, w) ? " had" : ""}" data-w="${w}"><span class="bp-pic">${p}</span><span class="bp-word"${w.length > 5 ? ` style="font-size:calc(min(4vw,4.6vh,30px) * ${(5 / w.length).toFixed(2)});letter-spacing:0"` : ""}>${red(w)}</span></button>`).join("")}</div>` :
+        `<div class="bp-empty"><span>🎒</span></div>`;
+      box.querySelectorAll(".bp-it").forEach((b) => b.addEventListener("click", () => {
+        const w = b.dataset.w, p = list.find((x) => x[0] === w)[1];
+        const hop = () => { b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop"); };
+        if (!q) { C().say(w); return hop(); }
+        if (given(q, w)) { C().say(`I already have ${an(w)}!`, { pitch: q.pitch || 0.9 }); return hop(); }
+        shut(w, p);
+      }));
+    }
+    box.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = e.target.closest(".bp-tab");
+      if (t) { show(t.dataset.p); C().sfx.tone(620, 0.06, "triangle", 0.07); C().say(X.PLACES[t.dataset.p].name.toLowerCase()); return; }
+      if (e.target === box || e.target.closest(".qx-x")) shut(null);
+    });
+    show(tab);
     root.appendChild(box);
-    if (!items.length) C().say(inTown() ? "Your backpack is empty! Look around the town for things!" : q ? "Your backpack is empty! Make something in a word machine!" : "Your backpack is empty! Make things in the word machines!");
+    if (!items.length) C().say(inTown() ? "Your backpack is empty! Look around the town for things!" : "Your backpack is empty! Make things in the word machines!");
     else if (!q) C().say("My backpack!");
   }
+  const an = (w) => (/s$/.test(w) && !/^(bus|dress)$/.test(w) ? w : /^(ham|jam|honey|corn|milk|hair|red|wet|hot|ran|up)$/.test(w) ? w : `${/^[aeio]|^umb|^up/.test(w) ? "an" : "a"} ${w}`);
 
   // ---------- In town ----------
   function think(el, q) {
     el.querySelectorAll(":scope > .qx-think").forEach((t) => t.remove());
     clearInterval(el._qcyc);
     if (done(q)) return;
-    const pics = wants(q);
-    const t = document.createElement("span"); t.className = "qx-think";
-    t.innerHTML = `<i class="d1"></i><i class="d2"></i><span class="qx-pic">${pics[0]}</span><b>?</b>`;
+    const pics = wants(q), star = X.PLACES[q.place].questStars && api && !api.hasStar(q.s);
+    const t = document.createElement("span"); t.className = `qx-think${q.at && q.at.x > 78 ? " toleft" : ""}`; // (by the right edge: the cloud goes to the left, clear of the arrow)
+    t.innerHTML = `<i class="d1"></i><i class="d2"></i><span class="qx-pic">${pics[0]}</span><b>?</b>${star ? `<u>🌟</u>` : ""}`;
     el.appendChild(t);
     if (pics.length > 1) { // show every kind of thing they'd take, one after another
       let k = 0;
       el._qcyc = setInterval(() => { if (!t.isConnected) return clearInterval(el._qcyc); t.querySelector(".qx-pic").textContent = pics[++k % pics.length]; }, 1300);
     }
   }
-  function flagMachine(world, q) {
-    if (!q.machine) return;
-    world.querySelectorAll(`.dm-${q.machine} .qx-flag`).forEach((f) => f.remove());
-    if (state(q) !== "ask" || pack().some((x) => ok(q, x[0]))) return;
-    const m = world.querySelector(`.dm-${q.machine}`);
-    if (m) { const f = document.createElement("span"); f.className = "qx-flag"; f.textContent = q.flag; m.appendChild(f); }
+  // Where to look next: the first thing on their list you haven't got and they haven't had
+  function hintOf(q) {
+    if (q.things) {
+      const w = q.things.find((t) => !given(q, t)), i = areaOf(w);
+      return { w, pic: q.pics[q.things.indexOf(w)], s: i, line: `Look in the ${AREAS[i]}!` };
+    }
+    const h = (q.where || []).find(([w]) => !given(q, w) && !has(w));
+    return h ? { w: h[0], pic: h[1], s: h[2], mid: h[3], line: `Make ${h[4] || an(h[0])}!` } : null;
   }
-  // How each helper looks after `n` right things
-  function look(el, q, n) {
-    el.dataset.st = n;
-    const got = el._got || [];
+  // The words people have asked for that you haven't got yet, one each (the word machine that makes it gets a flag)
+  const wanted = (mid) => QUESTS.filter((q) => q.where && state(q) === "ask" && !fits(q).length).map((q) => [q, hintOf(q)]).filter(([, h]) => h && h.mid === mid)
+    .map(([q, h]) => ({ word: h.w, a: h.line.replace(/^Make |!$/g, ""), flag: h.pic, folk: q.name }));
+  function flagMachines(world) {
+    world.querySelectorAll(".qx-flag").forEach((f) => f.remove());
+    ((window.WordMachines || {}).MACHINES || []).forEach((m) => {
+      const w = wanted(m.id)[0], el = world.querySelector(`.dm-${m.id}`);
+      if (w && el) { const f = document.createElement("span"); f.className = "qx-flag"; f.textContent = w.flag; el.appendChild(f); }
+    });
+  }
+  // That area flashes on the little map
+  function flash(i) {
+    const b = api.root.querySelectorAll(".ex-map button")[i];
+    if (b) { b.classList.remove("bp-look"); void b.offsetWidth; b.classList.add("bp-look"); }
+  }
+  const CASTLE = `<svg viewBox="0 0 100 100"><g stroke="#333" stroke-width="3" stroke-linejoin="round"><path d="M10 96V34H20V42H30V34H40V42H60V34H70V42H80V34H90V96Z" fill="#cfd8dc"/><path d="M40 96V72Q50 58 60 72V96Z" fill="#6d4c41"/><path d="M50 34V8" /><path d="M50 8L72 15L50 22Z" fill="#ab47bc"/></g></svg>`;
+  const HONEY = `<svg viewBox="0 0 100 60"><path d="M6 6H94V24Q90 44 82 24Q74 20 70 36Q64 58 56 34Q48 20 42 30Q36 48 28 26Q18 20 14 30Q6 40 6 20Z" fill="#ffb300" stroke="#e65100" stroke-width="3" opacity=".92"/></svg>`;
+  // How each helper looks with what they've been given (in town, and big in the talk). data-st: 0, 1, 2; 3 = done.
+  function look(el, q) {
+    const g = gifts(q), n = g.length, end = done(q) || n >= q.max, got = g.map((x) => x[1]);
+    el.dataset.st = end ? 3 : n;
     const box = (cls, inner) => { let b = el.querySelector(`.${cls}`); if (!b) { b = document.createElement("span"); b.className = cls; el.querySelector(inner ? ".fo-in" : ".fo-face").appendChild(b); } return b; };
+    // things on their head and in their hand: the one asked for goes in its own place, anything else where there's room
+    const on = (cls, w) => { const x = g.find((y) => y[0] === w) || g.find((y) => !(q.things || []).includes(y[0])); box(cls).innerHTML = x ? `<i>${x[1]}</i>` : ""; };
     if (q.folk === "coldman") box("bp-hats").innerHTML = got.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
+    if (q.folk === "lakeyeti") box("on-head").innerHTML = got.map((p) => `<i>${p}</i>`).join("");
+    if (q.folk === "bmon") { on("on-head", "banana"); on("on-under", "ball"); }
+    if (q.folk === "hmon") { on("on-head", "hat"); box("on-honey").innerHTML = end ? HONEY : ""; }
+    if (q.folk === "kmon") { on("on-kite", "kite"); on("on-hand", "key"); box("on-castle").innerHTML = end ? CASTLE : ""; }
+    if (q.folk === "pmon") { on("on-head", "pumpkin"); on("on-hand", "pear"); }
+    if (q.folk === "smon") { on("on-hand", "sock"); on("on-snack", "sandwich"); }
+    if (q.folk === "wmon") { on("on-head", "worm"); on("on-watch", "watch"); }
+    if (q.folk === "pirate") box("qx-hold").textContent = got[0] || "";
     if (q.folk === "petkid") box("bp-pets").innerHTML = got.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
     if (q.folk === "rider") box("bp-ride").innerHTML = got.length ? `<i>${got[got.length - 1]}</i>` : "";
     if (q.folk === "giant") box("bp-lift").innerHTML = got.map((p, k) => `<i style="--k:${k};--n:${got.length}">${p}</i>`).join("");
@@ -423,9 +508,9 @@
       const head = got.filter((p) => ["🎩", "🧢"].includes(p.replace(/\uFE0F/g, "")));
       box("bp-whead").innerHTML = head.map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
       box("bp-wbody").innerHTML = got.filter((p) => !head.includes(p)).map((p, k) => `<i style="--k:${k}">${p}</i>`).join("");
-      box("bp-crows").innerHTML = n >= q.max ? "" : "<i>🐦‍⬛</i><i>🐦‍⬛</i>";
+      box("bp-crows").innerHTML = end ? "" : "<i>🐦‍⬛</i><i>🐦‍⬛</i>";
     }
-    if (q.folk === "baby") { const z = n >= 1; el.querySelector(".bp-cry").style.display = z ? "none" : ""; el.querySelector(".bp-zz").style.display = z ? "" : "none"; box("bp-zzz").textContent = z ? "💤" : ""; }
+    if (q.folk === "baby") { el.querySelector(".bp-cry").style.display = end ? "none" : ""; el.querySelector(".bp-zz").style.display = end ? "" : "none"; box("bp-zzz").textContent = end ? "💤" : ""; }
   }
   const CHEST = (open) => `<svg viewBox="0 -24 100 114" aria-hidden="true" style="overflow:visible"><g stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     ${open ? `<g stroke="none"><circle cx="34" cy="40" r="8" fill="#ffd23f"/><circle cx="50" cy="35" r="9" fill="#ffc400"/><circle cx="66" cy="40" r="8" fill="#ffd23f"/><path d="M44 30l6-12 6 12z" fill="#e91e63"/></g>
@@ -455,30 +540,32 @@
     api.place(el, c.s, c.x, c.y);
     return el;
   }
-
-  // The new folk stand in the lake (the pirate is already in PLACES.lake.folks)
+  // The new folk stand in their places (the pirate is already in PLACES.lake.folks)
   QUESTS.forEach((q) => { const P = X.PLACES[q.place]; if (q.at && P && !(P.folks || []).some((f) => f.id === q.folk)) (P.folks = P.folks || []).push({ id: q.folk, ...q.at }); });
 
-  X.hooks.town.push((P, world, a, opts) => {
+  X.hooks.town.push((P, world, a) => {
     api = a; placeId = P.id;
-    // ABC Town's quests go all over town, so popping into a house doesn't start them again; coming in from the map or the bus does.
-    const fresh = P.id !== "abc" || !!(opts && opts.arrive);
     QUESTS.filter((q) => q.place === P.id).forEach((q) => {
+      if (P.questStars && done(q)) a.giveStar(q.s); // (helped before stars came from quests)
       const el = world.querySelector(`.fo-${q.folk}`);
       if (!el) return;
-      if (!q.keep) { if (fresh || !stage[q.id]) { stage[q.id] = 0; gifts[q.id] = []; } el._got = gifts[q.id].map((g) => g[1]); }
       el.classList.add("bp-folk");
-      look(el, q, q.keep ? 0 : stage[q.id]);
-      think(el, q);
-      flagMachine(world, q);
-      if (q.keep && state(q) === "done") { el.classList.add("qx-happy"); el.insertAdjacentHTML("beforeend", `<span class="qx-hold">${q.pics[0]}</span>`); chest(q).classList.add("qx-stay"); }
+      look(el, q); think(el, q);
+      if (q.chest && done(q)) chest(q);
     });
+    flagMachines(world);
     if (P.id === "abc") THINGS.forEach((list, i) => list.forEach((t) => lay(i, t)));
   });
+  // 🌟 on the little map: there's still a star to win there
+  X.hooks.map.push((P, m, a) => {
+    if (!P.questStars) return;
+    const cells = m.querySelectorAll("button");
+    P.screens.forEach((s, i) => { if (!a.hasStar(i) && cells[i]) cells[i].insertAdjacentHTML("beforeend", `<i class="qx-todo">🌟</i>`); });
+  });
 
-  // 🔎 One thing lying in town (not if it's in your backpack, or someone has already had it this visit)
+  // 🔎 One thing lying in town, till it's in your backpack
   function lay(i, [w, pic, x, y, k]) {
-    if (has(w) || QUESTS.some((q) => q.things && (gifts[q.id] || []).some((g) => g[0] === w))) return;
+    if (has(w, "abc")) return;
     const a = api, el = document.createElement("button");
     el.className = "ex-spot ready bp-thing"; el.dataset.w = w; el.setAttribute("aria-label", w); el.style.setProperty("--k", k);
     el.innerHTML = `<span class="sp">${pic}</span>`;
@@ -486,7 +573,7 @@
       e.stopPropagation();
       if (el.disabled) return;
       el.disabled = true;
-      add(w, pic);
+      add(w, pic, "abc");
       a.bubble(el, `${UP(w)}!`);
       C().say(`${w}! ${w[0].toUpperCase()} for ${w}!`);
       [660, 880, 1320].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.08, j * 0.08));
@@ -497,14 +584,6 @@
     });
     a.place(el, i, x, y);
   }
-  // Nothing right in your backpack yet: they say which area to look in, and it flashes on the little map.
-  function pointTo(q, el) {
-    const w = q.things.find((t) => !(gifts[q.id] || []).some((g) => g[0] === t)), i = areaOf(w), pic = q.pics[q.things.indexOf(w)];
-    C().say(`Look for the ${w}! It's in the ${AREAS[i]}!`);
-    api.bubble(el, `${pic} ${AREAS[i].toUpperCase()}!`);
-    const b = api.root.querySelectorAll(".ex-map button")[i];
-    if (b) { b.classList.remove("bp-look"); void b.offsetWidth; b.classList.add("bp-look"); }
-  }
 
   // 🎒 The backpack button and the sticker book, in the HUD
   X.hooks.hud.push((P, h, a) => {
@@ -514,7 +593,7 @@
     b.innerHTML = `🎒${n ? `<b>${n}</b>` : ""}`;
     b.addEventListener("click", (e) => { e.stopPropagation(); openPack(); });
     h.appendChild(b);
-    if (QUESTS.some((q) => state(q) === "done")) {
+    if (QUESTS.some(done)) {
       const k = document.createElement("button"); k.className = "qx-book"; k.setAttribute("aria-label", "Friends I helped"); k.textContent = "📒";
       k.addEventListener("click", (e) => { e.stopPropagation(); book(); });
       h.appendChild(k);
@@ -525,130 +604,204 @@
     api = a;
     const q = QUESTS.find((x) => x.place === P.id && x.folk === id);
     if (!q) return false;
-    if (done(q)) {
-      const n = (el._qn = (el._qn || 0) + 1);
-      C().say(q.after[n % q.after.length]); a.bubble(el, q.keep ? "ARRR!" : "THANK YOU!"); a.burst(el, q.keep ? "🪙" : "❤️"); a.act(el, 900);
-      return true;
-    }
-    const first = q.keep ? state(q) !== "ask" : !el._asked;
-    C().say(first ? q.ask : q.wait);
-    a.bubble(el, `${wants(q)[0]}?`);
-    a.act(el, 700);
-    [520, 390].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.08, j * 0.12));
-    el._asked = true;
-    if (q.keep && state(q) !== "ask") { setState(q, "ask"); flagMachine(el.parentElement, q); }
-    if (q.things && !pack().some((x) => ok(q, x[0]))) { setTimeout(() => { if (el.isConnected) pointTo(q, el); }, first ? 4600 : 2600); return true; }
-    setTimeout(() => { if (el.isConnected) openPack(q, el); }, 900);
+    talk(q, el);
     return true;
   });
 
-  // 🎁 Give a thing: it flies from the backpack to them. The right kind: they love it. The wrong kind: tears, and it comes back.
-  function give(q, el, w, pic) {
-    const a = api, from = bagBtn() || el;
-    const right = ok(q, w);
-    if (right) take(w);
-    a.hud();
-    fly(pic, bagBtn() || from, el, () => {
+  // ---------- 💬 The talk (2026-12-31, your idea: like an RPG) ----------
+  // Only quest givers get it: the town dims, your character slides in big on the left, they slide in on the right, and
+  // they take turns in big speech bubbles. A big ▶ (or a tap anywhere) goes on when the child is ready; tapping a bubble
+  // says it again. Your character's lines are always the same few, so children learn them. What they're given changes
+  // them right here, big. Once they're helped, a tap is a quick joke. Everything is saved as it happens, so ✕ is always safe.
+  function talk(q, el) {
+    const a = api, root = document.getElementById("explore");
+    if (!root || root.querySelector(".qt") || root.querySelector(".bp")) return;
+    const box = document.createElement("div"); box.className = "qt";
+    box.innerHTML = `<div class="qt-bub me"><span class="qt-t"></span></div><div class="qt-bub you"><span class="qt-p"></span><span class="qt-t"></span></div>
+      <div class="qt-me"></div><div class="qt-you"><div class="fo bp-folk fo-${q.folk}"><span class="fo-face"><span class="fo-in">${art(q.folk)}</span></span></div></div>
+      <button class="qt-go" aria-label="next">▶</button><button class="qx-x" aria-label="close">✕</button>`;
+    const $ = (s) => box.querySelector(s), meBox = $(".qt-me"), youBox = $(".qt-you"), big = $(".qt-you .fo"), go = $(".qt-go");
+    const me = window.Mascot ? window.Mascot.el("min(34vw,46vh)") : document.createElement("span");
+    meBox.appendChild(me);
+    const mood = (m, ms = 1400) => { if (!window.Mascot) return; window.Mascot.mood(me, m); later(() => window.Mascot.mood(me, null), ms); };
+    look(big, q);
+    let gone = false, next = null, won = false;
+    const later = (f, ms) => setTimeout(() => { if (!gone && box.isConnected) f(); }, ms);
+    const pause = (ms) => new Promise((r) => later(r, ms));
+    function close(after) {
+      if (gone) return;
+      gone = true; box.remove();
       if (!el.isConnected) return;
-      el.querySelectorAll(":scope > .qx-think").forEach((t) => t.remove());
-      if (!right) return nope(q, el, w, pic);
-      if (q.keep) return pirate(q, el);
-      const n = (stage[q.id] = (stage[q.id] || 0) + 1);
-      (el._got = el._got || []).push(pic); (gifts[q.id] = gifts[q.id] || []).push([w, pic]);
-      look(el, q, n);
-      el.classList.remove("bp-yum"); void el.offsetWidth; el.classList.add("bp-yum");
-      C().say(`${UP(w) === "SIP" ? "Juice" : w}! ${q.yum[n - 1]}`);
-      a.bubble(el, q.bub[n - 1]);
-      const last = n >= q.max;
-      if (q.folk === "thinman") { a.burst(el, last ? "💨" : "😋", 3); [300, 240].forEach((f, j) => C().sfx.tone(f, 0.08, "square", 0.06, j * 0.14)); }
-      else if (q.folk === "seagull") { a.burst(el, last ? "🪶" : "😋", 3); C().sfx.sweep(500, 200, 0.2, "square", 0.05); if (last) { el.classList.remove("bp-fly"); void el.offsetWidth; el.classList.add("bp-fly"); [600, 800, 1000, 800, 1200].forEach((f, j) => C().sfx.tone(f, 0.08, "triangle", 0.06, 0.3 + j * 0.2)); } }
-      else if (q.folk === "rider") { el.classList.remove("bp-zoom"); void el.offsetWidth; el.classList.add("bp-zoom"); C().sfx.sweep(150, 900, 0.9, "sawtooth", 0.05); a.burst(el, "💨", 3); }
-      else if (q.folk === "petkid") { a.burst(el, "💕", 3); [660, 880, 990].forEach((f, j) => C().sfx.tone(f, 0.1, "triangle", 0.08, j * 0.1)); }
-      else if (q.folk === "bmon") { el.style.setProperty("--hop", `${-40 - n * 40}%`); el.classList.remove("bp-bounce"); void el.offsetWidth; el.classList.add("bp-bounce"); [300, 450, 600].slice(0, n).forEach((f, j) => C().sfx.sweep(f, f * 2, 0.25, "sine", 0.08, j * 0.45)); }
-      else if (q.folk === "pmon") { if (last) { setTimeout(() => { if (!el.isConnected) return; el.classList.add("bp-popped"); a.burst(el, "🎉", 6); C().sfx.tone(90, 0.2, "square", 0.12); setTimeout(() => { el.dataset.st = 0; el.classList.remove("bp-popped"); }, 900); }, 900); } C().sfx.sweep(200, 420 + n * 120, 0.4, "triangle", 0.07); }
-      else if (q.folk === "hmon") { a.burst(el, "😂", 2 + n); [500, 620, 500, 620, 500, 620].slice(0, n * 3).forEach((f, j) => C().sfx.tone(f, 0.09, "square", 0.05, j * 0.14)); }
-      else if (q.folk === "kmon") { a.burst(el, last ? "🪁" : "👑", 3); if (last) { el.classList.remove("bp-fly"); void el.offsetWidth; el.classList.add("bp-fly"); C().sfx.sweep(300, 1200, 1.2, "triangle", 0.07); } else C().sfx.sweep(200, 500, 0.2, "square", 0.05); }
-      else if (q.folk === "smon") { a.burst(el, "🌀", 3); el.style.setProperty("--turns", `${n * 720}deg`); el.classList.remove("bp-spin"); void el.offsetWidth; el.classList.add("bp-spin"); C().sfx.sweep(300, 900, 0.9, "sine", 0.08); }
-      else if (q.folk === "wmon") { a.burst(el, last ? "🎉" : "👋", 3); el.classList.remove("bp-wob"); void el.offsetWidth; el.classList.add("bp-wob"); [300, 360, 300, 360, 300].forEach((f, j) => C().sfx.sweep(f, f * 1.3, 0.15, "sine", 0.07, j * 0.18)); }
-      else if (q.folk === "giant") { a.burst(el, "💪", 2); [110, 90].forEach((f, j) => C().sfx.tone(f, 0.2, "square", 0.08, j * 0.2)); }
-      else if (q.folk === "fairy") { a.burst(el, "✨", 4); [1047, 1319, 1568, 2093].forEach((f, j) => C().sfx.tone(f, 0.08, "sine", 0.06, j * 0.07)); }
-      else if (q.folk === "piggy") { a.burst(el, last ? "🟤" : "😋", last ? 6 : 3); [180, 140].forEach((f, j) => C().sfx.tone(f, 0.12, "sawtooth", 0.06, j * 0.15)); if (last) { el.classList.remove("bp-roll"); void el.offsetWidth; el.classList.add("bp-roll"); } }
-      else if (q.folk === "scarecrow") { a.burst(el, last ? "🐦‍⬛" : "✨", last ? 4 : 3); if (last) C().sfx.sweep(900, 300, 0.4, "square", 0.05); else C().sfx.tone(660, 0.1, "triangle", 0.08); }
-      else if (q.folk === "baby") { a.burst(el, "💤", 3); [523, 392, 330, 262].forEach((f, j) => C().sfx.tone(f, 0.3, "sine", 0.07, 0.8 + j * 0.35)); }
-      else if (q.folk === "coldman") { a.burst(el, n >= q.max ? "🔥" : "✨", 3); C().sfx.sweep(300, 900, 0.25, "triangle", 0.06); }
-      else { a.burst(el, n >= q.max ? "🌸" : "💧", n >= q.max ? 5 : 3); C().sfx.sweep(700, 250, 0.3, "sine", 0.08); }
-      if (n >= q.max) {
-        setTimeout(() => { C().sfx.fanfare(); if (el.isConnected) a.burst(el, "❤️", 4); }, 900);
-        if (state(q) !== "done") { setState(q, "done"); setTimeout(() => { if (el.isConnected) book(q); }, 4200); }
-        a.hud();
-      } else setTimeout(() => { if (el.isConnected) think(el, q); }, 1500);
-    });
+      look(el, q); think(el, q); flagMachines(el.parentElement); a.hud();
+      if (won) {
+        if (q.chest) { a.burst(el, "💥", 3); C().sfx.sweep(200, 700, 0.4, "square", 0.05); chest(q).classList.add("qx-up"); }
+        if (X.PLACES[q.place].questStars) a.awardStar(q.s, el);
+        setTimeout(() => bump(".qx-book"), 1700);
+      }
+      if (after) after();
+    }
+    // One line in a bubble; the promise ends when the child goes on (or after `auto` ms)
+    function line(who, text, o = {}) {
+      return new Promise((res) => {
+        const mine = who === "me", b = $(mine ? ".qt-bub.me" : ".qt-bub.you"), other = $(mine ? ".qt-bub.you" : ".qt-bub.me"), ch = mine ? meBox : youBox;
+        b.querySelector(".qt-t").textContent = text;
+        if (!mine) b.querySelector(".qt-p").innerHTML = (o.pics || []).slice(0, 4).map((p) => `<i>${p}</i>`).join("");
+        const speak = () => C().say(text.replace(/\.\.\./g, ", "), { pitch: mine ? 1.3 : q.pitch || 0.9 });
+        b.onclick = (e) => { e.stopPropagation(); speak(); };
+        b.classList.remove("on", "pop"); void b.offsetWidth; b.classList.add("on", "pop"); b.classList.remove("dim"); other.classList.add("dim");
+        ch.classList.add("in"); ch.classList.remove("talk"); void ch.offsetWidth; ch.classList.add("talk");
+        C().sfx.tone(mine ? 620 : 420, 0.06, "triangle", 0.07);
+        speak();
+        if (o.fx) later(() => FX[o.fx](big, me, box, q, a), 500);
+        go.classList.remove("on");
+        const end = () => { next = null; go.classList.remove("on"); res(); };
+        if (o.auto) return later(end, o.auto);
+        later(() => { next = end; go.classList.add("on"); }, o.wait || 700);
+      });
+    }
+    box.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest(".qx-x")) return close(); if (next) next(); });
+    const choose = () => new Promise((r) => openPack(q, (w, p) => r(w && [w, p])));
+
+    async function run() {
+      if (done(q)) { // 😄 already helped: a quick joke
+        youBox.classList.add("in");
+        for (const [who, text, o] of q.joke) await line(who, text, { ...o, wait: o && o.fx ? 1900 : 700 });
+        return close();
+      }
+      if (state(q) !== "ask") {
+        await line("me", "Hello! What's wrong?");
+        setState(q, "ask");
+        await line("you", q.ask, { pics: wants(q) });
+      } else await line("you", q.wait, { pics: wants(q) });
+      while (!done(q)) {
+        if (!fits(q).length) { // nothing right in the backpack: where to look
+          const h = hintOf(q);
+          if (h) await line("you", h.line, { pics: [h.pic] });
+          await line("me", "OK!", { auto: 1000 });
+          return close(() => { if (h) flash(h.s); });
+        }
+        const it = await choose();
+        if (!it) return close();
+        const [w, pic] = it;
+        await line("me", "Here you are!", { auto: 1000 });
+        await new Promise((r) => fly(pic, meBox, big, r));
+        if (gone) return;
+        if (!ok(q, w)) {
+          big.classList.remove("bp-cry"); void big.offsetWidth; big.classList.add("bp-cry");
+          a.burst(big, "💧", 3);
+          [400, 330, 260].forEach((f, j) => C().sfx.tone(f, 0.16, "sawtooth", 0.05, j * 0.18));
+          fly(pic, big, meBox);
+          await line("you", q.no, { pics: wants(q) });
+          continue;
+        }
+        addGift(q, w, pic);
+        const n = gifts(q).length, last = n >= q.max;
+        if (last) { setState(q, "done"); won = true; }
+        look(big, q); react(q, big, last ? 3 : n, a);
+        big.classList.remove("bp-yum"); void big.offsetWidth; big.classList.add("bp-yum");
+        await line("you", last ? q.yum[q.yum.length - 1] : q.yum[n - 1], { wait: 1500 });
+      }
+      C().sfx.fanfare(); a.burst(big, "❤️", 4);
+      await line("you", "Thank you!");
+      mood("cheer", 2600);
+      await line("me", "You're welcome!");
+      if (X.PLACES[q.place].questStars && !a.hasStar(q.s)) {
+        const st = document.createElement("div"); st.className = "qt-star"; st.textContent = "🌟"; box.appendChild(st);
+        [784, 988, 1175, 1568].forEach((f, j) => C().sfx.tone(f, 0.12, "triangle", 0.1, j * 0.09));
+        await pause(1200);
+      }
+      close();
+    }
+    root.appendChild(box);
+    void box.offsetWidth; meBox.classList.add("in");
+    run().catch((e) => { console.error("talk:", e); close(); });
   }
-  function nope(q, el, w, pic) {
-    const a = api;
-    el.classList.remove("bp-cry"); void el.offsetWidth; el.classList.add("bp-cry");
-    C().say(`${w}? ${q.no}`);
-    a.bubble(el, `${UP(w)}? NO!`);
-    a.burst(el, "💧", 3);
-    [400, 330, 260].forEach((f, j) => C().sfx.tone(f, 0.16, "sawtooth", 0.05, j * 0.18));
-    setTimeout(() => {
-      if (!el.isConnected) return;
-      el.classList.remove("bp-cry");
-      add(w, pic);
-      const b = bagBtn();
-      if (b) fly(pic, el, b, () => { a.hud(); bump(); }); else a.hud();
-      think(el, q);
-    }, 1800);
-  }
-  // 🏴‍☠️ The pirate keeps his map; the treasure comes up out of the ground.
-  function pirate(q, el) {
-    const a = api;
-    setState(q, "done");
-    el.classList.add("qx-happy"); el.insertAdjacentHTML("beforeend", `<span class="qx-hold">${q.pics[0]}</span>`);
-    C().say(q.thanks); C().sfx.fanfare();
-    a.bubble(el, "THANK YOU!"); a.burst(el, "❤️", 4); a.act(el, 900);
-    a.hud();
-    setTimeout(() => { if (!el.isConnected) return; a.burst(el, "💥", 3); C().sfx.sweep(200, 700, 0.4, "square", 0.05); chest(q).classList.add("qx-up"); }, 2600);
-    setTimeout(() => { if (el.isConnected) book(q); }, 5200);
+
+  // What the jokes do (big: them, me: your character)
+  const kick = (el, cls, ms) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+  const sad = (me, ms = 1300) => { if (window.Mascot) { window.Mascot.mood(me, "sad"); setTimeout(() => window.Mascot.mood(me, null), ms); } };
+  const FX = {
+    shake: (big) => { kick(big, "fx-shake", 900); [180, 220, 180, 220].forEach((f, j) => C().sfx.tone(f, 0.09, "square", 0.05, j * 0.1)); },
+    jump: (big) => { kick(big, "fx-jump", 900); C().sfx.sweep(300, 900, 0.3, "square", 0.05); },
+    spin: (big) => { kick(big, "fx-spin", 1000); C().sfx.sweep(300, 900, 0.8, "sine", 0.07); },
+    zoom: (big) => { kick(big, "bp-zoom", 2200); C().sfx.sweep(150, 900, 0.9, "sawtooth", 0.05); },
+    wobble: (big, me, box, q, a) => { kick(big, "bp-wob", 2000); a.burst(big, "⌚", 3); [300, 360, 300, 360].forEach((f, j) => C().sfx.sweep(f, f * 1.3, 0.15, "sine", 0.07, j * 0.18)); },
+    buzz: (big, me, box, q, a) => { kick(big, "fx-buzz", 2400); [0, 1, 2, 3, 4, 5].forEach((j) => C().sfx.tone(j % 2 ? 190 : 210, 0.3, "sawtooth", 0.05, j * 0.28)); a.burst(big, "🐝", 3); },
+    chomp: (big, me, box, q, a) => { kick(big, "bp-chew", 1500); a.burst(big, "🧦", 3); [240, 180, 240, 180].forEach((f, j) => C().sfx.tone(f, 0.08, "square", 0.06, j * 0.2)); },
+    burp: (big, me, box, q, a) => { kick(big, "fx-shake", 900); a.burst(big, "💨", 4); C().sfx.sweep(160, 60, 0.7, "sawtooth", 0.12); sad(me); },
+    squirt: (big, me, box, q, a) => { [0, 1, 2, 3, 4].forEach((j) => setTimeout(() => { if (box.isConnected) fly("💦", big, me); }, j * 130)); C().sfx.sweep(900, 300, 0.7, "sine", 0.08); setTimeout(() => { sad(me); kick(me, "fx-shake", 900); }, 800); },
+    blow: (big, me, box) => { kick(big, "fx-shake", 900); C().sfx.sweep(90, 200, 0.9, "sawtooth", 0.1); kick(me, "fx-away", 1800); },
+    // the hat falls down with his hair
+    hatdrop: (big) => { big.dataset.st = 0; big.classList.add("fx-drop"); C().sfx.sweep(700, 150, 0.4, "square", 0.05); setTimeout(() => { big.dataset.st = 3; big.classList.remove("fx-drop"); }, 1500); },
+    // one roll, and he's muddy again (till the next splash)
+    mud: (big, me, box, q, a) => { setTimeout(() => { big.dataset.st = 0; kick(big, "fx-spin", 1000); a.burst(big, "🟤", 6); C().sfx.sweep(300, 80, 0.5, "sawtooth", 0.08); sad(me); }, 500); },
+    monkey: (big, me, box) => {
+      const m = document.createElement("div"); m.className = "fx-monkey"; m.innerHTML = window.Cast ? window.Cast.monkey() : "🐒"; box.appendChild(m);
+      [500, 700, 500, 800].forEach((f, j) => C().sfx.tone(f, 0.09, "square", 0.05, j * 0.12));
+    },
+    run: (big, me, box, q, a) => { kick(big, "fx-shake", 500); a.burst(big, "💧", 3); setTimeout(() => { big.classList.add("fx-run"); C().sfx.sweep(300, 1100, 0.6, "square", 0.05); C().sfx.sweep(700, 150, 1, "sine", 0.06, 0.9); }, 650); },
+  };
+  // Their reaction to a right gift (n = 3: the last one)
+  function react(q, el, n, a) {
+    const last = n >= 3, f = q.folk, again = (c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+    if (f === "thinman") { a.burst(el, last ? "💨" : "😋", 3); [300, 240].forEach((x, j) => C().sfx.tone(x, 0.08, "square", 0.06, j * 0.14)); if (last) C().sfx.sweep(160, 60, 0.7, "sawtooth", 0.1, 0.8); }
+    else if (f === "lakeyeti") { a.burst(el, "✨", 5); C().sfx.sweep(300, 1200, 0.5, "triangle", 0.08); }
+    else if (f === "muddypup") { a.burst(el, "🫧", 6); [500, 700, 600, 900].forEach((x, j) => C().sfx.sweep(x, x * 1.6, 0.12, "sine", 0.07, j * 0.14)); }
+    else if (f === "pirate") {
+      a.burst(el, "🪙", 6); C().sfx.sweep(200, 700, 0.4, "square", 0.05);
+      const c = document.createElement("div"); c.className = "qt-chest"; c.innerHTML = CHEST(true); el.appendChild(c);
+    }
+    else if (f === "seagull") { a.burst(el, last ? "🪶" : "😋", 3); C().sfx.sweep(500, 200, 0.2, "square", 0.05); if (last) again("bp-fly"); }
+    else if (f === "rider") { again("bp-zoom"); C().sfx.sweep(150, 900, 0.9, "sawtooth", 0.05); a.burst(el, "💨", 3); }
+    else if (f === "petkid") { a.burst(el, "💕", 3); [660, 880, 990].forEach((x, j) => C().sfx.tone(x, 0.1, "triangle", 0.08, j * 0.1)); }
+    else if (f === "bmon") { el.style.setProperty("--hop", last ? "-45%" : "-25%"); again("bp-bounce"); [300, 450, 600].slice(0, n).forEach((x, j) => C().sfx.sweep(x, x * 2, 0.25, "sine", 0.08, j * 0.45)); }
+    else if (f === "pmon") { C().sfx.sweep(200, 420 + n * 120, 0.4, "triangle", 0.07); if (last) { again("bp-pop"); setTimeout(() => { if (el.isConnected) { a.burst(el, "🎉", 6); C().sfx.tone(90, 0.2, "square", 0.12); } }, 700); } }
+    else if (f === "hmon") { a.burst(el, "😂", 2 + n); [500, 620, 500, 620, 500, 620].slice(0, n * 2).forEach((x, j) => C().sfx.tone(x, 0.09, "square", 0.05, j * 0.14)); }
+    else if (f === "kmon") { a.burst(el, last ? "🪁" : "👑", 3); if (last) { again("fx-jump"); C().sfx.sweep(300, 1200, 1.2, "triangle", 0.07); } else C().sfx.sweep(200, 500, 0.2, "square", 0.05); }
+    else if (f === "smon") { a.burst(el, "🌀", 3); el.style.setProperty("--turns", `${n * 360}deg`); again("bp-spin"); C().sfx.sweep(300, 900, 0.9, "sine", 0.08); }
+    else if (f === "wmon") { a.burst(el, last ? "🎉" : "👋", 3); again("bp-wob"); [300, 360, 300, 360, 300].forEach((x, j) => C().sfx.sweep(x, x * 1.3, 0.15, "sine", 0.07, j * 0.18)); }
+    else if (f === "giant") { a.burst(el, "💪", 2); [110, 90].forEach((x, j) => C().sfx.tone(x, 0.2, "square", 0.08, j * 0.2)); }
+    else if (f === "fairy") { a.burst(el, "✨", 4); [1047, 1319, 1568, 2093].forEach((x, j) => C().sfx.tone(x, 0.08, "sine", 0.06, j * 0.07)); }
+    else if (f === "piggy") { a.burst(el, last ? "🟤" : "😋", last ? 6 : 3); [180, 140].forEach((x, j) => C().sfx.tone(x, 0.12, "sawtooth", 0.06, j * 0.15)); if (last) again("bp-roll"); }
+    else if (f === "scarecrow") { a.burst(el, last ? "🐦‍⬛" : "✨", last ? 4 : 3); if (last) C().sfx.sweep(900, 300, 0.4, "square", 0.05); else C().sfx.tone(660, 0.1, "triangle", 0.08); }
+    else if (f === "baby") { a.burst(el, "💤", 3); [523, 392, 330, 262].forEach((x, j) => C().sfx.tone(x, 0.3, "sine", 0.07, 0.8 + j * 0.35)); }
+    else if (f === "coldman") { a.burst(el, last ? "🔥" : "✨", 3); C().sfx.sweep(300, 900, 0.25, "triangle", 0.06); }
+    else { a.burst(el, last ? "🌸" : "💧", last ? 5 : 3); C().sfx.sweep(700, 250, 0.3, "sine", 0.08); }
   }
 
   // ---------- 📒 Friends I helped ----------
-  function book(fresh) {
+  function book() {
     const root = document.getElementById("explore");
     if (!root || root.querySelector(".qx-bk")) return;
-    const got = QUESTS.filter((q) => state(q) === "done");
     const box = document.createElement("div"); box.className = "qx-bk";
-    box.innerHTML = `<div class="qx-page"><div class="qx-head">📒 FRIENDS I HELPED</div><div class="qx-grid">${QUESTS.map((q) => got.includes(q) ?
-      `<button class="qx-st${fresh === q ? " slap" : ""}" data-q="${q.id}"><span class="qx-face">${art(q.folk)}</span><span class="qx-gift">${q.pics[0]}</span></button>` :
+    box.innerHTML = `<div class="qx-page"><div class="qx-head">📒 FRIENDS I HELPED</div><div class="qx-grid">${QUESTS.map((q) => done(q) ?
+      `<button class="qx-st" data-q="${q.id}"><span class="qx-face">${art(q.folk)}</span><span class="qx-gift">${(gifts(q)[0] || ["", q.pics[0]])[1]}</span></button>` :
       `<span class="qx-st empty">?</span>`).join("")}${"<span class='qx-st empty'>?</span>".repeat(BLANKS)}</div>
       <button class="qx-x" aria-label="close">✕</button></div>`;
     box.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === box || e.target.closest(".qx-x")) box.remove(); });
     box.querySelectorAll("button.qx-st").forEach((b) => b.addEventListener("click", () => {
-      const q = QUESTS.find((x) => x.id === b.dataset.q);
-      C().say(q.after[0]); b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+      const q = QUESTS.find((x) => x.id === b.dataset.q), l = q.joke[q.joke.length - 1];
+      C().say(l[1].replace(/\.\.\./g, ", "), { pitch: q.pitch || 0.9 }); b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
     }));
     root.appendChild(box);
-    if (fresh) { C().sfx.tone(160, 0.12, "square", 0.08, 0.35); setTimeout(() => C().say("A new sticker! Friends I helped!"), 900); }
-    else C().say("Friends I helped!");
+    C().say("Friends I helped!");
   }
 
-  // ---------- For the word machines (js/explore-dials.js) ----------
-  // wanted(machineId) → words someone asked for that you haven't got yet (the machine flags them).
-  // put(word, pic, el) → you made a picture word: into the backpack (a 🎒 tag pops on the machine's plate).
-  const wanted = (mid) => QUESTS.filter((q) => q.machine === mid && state(q) === "ask" && !pack().some((x) => ok(q, x[0])));
+  // ---------- For the machines ----------
+  // put(word, pic, el) → you made a picture word: into the backpack, on this place's page (a 🎒 tag pops on the machine's plate).
   function put(w, pic, el) {
-    const fresh = add(w, pic);
+    const fresh = add(w, pic, X.PLACES[placeId] ? placeId : homeOf(w));
     if (fresh && el) {
       const tag = document.createElement("span"); tag.className = "bp-tag"; tag.textContent = "🎒";
       el.appendChild(tag);
       [880, 1320].forEach((f, j) => C().sfx.tone(f, 0.06, "triangle", 0.06, 0.5 + j * 0.07));
-      const q = QUESTS.find((x) => ok(x, w) && !done(x) && (x.keep ? state(x) === "ask" : true));
-      if (q && q.keep) setTimeout(() => C().say(`The ${q.folk} needs a ${w}! It's in your backpack! Take it to him!`), 1100);
+      const q = QUESTS.find((x) => x.place === placeId && state(x) === "ask" && ok(x, w) && !given(x, w));
+      if (q) setTimeout(() => C().say(`The ${q.name} wants that! Go and give it!`), 1100);
     }
-    if (api) api.hud();
+    if (api) { api.hud(); const wd = api.root.querySelector(".ex-world"); if (wd) flagMachines(wd); }
     return fresh;
   }
-  window.ExploreQuests = { QUESTS, wanted: (mid) => wanted(mid).map((q) => ({ word: Array.isArray(q.takes) ? q.takes[0] : "", flag: q.flag, folk: q.folk })), made: () => false, book, reset: () => { C().storage.set(KEY, {}); C().storage.set(PACK, []); } };
+  window.ExploreQuests = { QUESTS, wanted, made: () => false, book, reset: () => { C().storage.set(KEY, {}); C().storage.set(PACK, []); C().storage.set(GIFTS, {}); } };
   window.Backpack = { put, items: pack, open: () => openPack(), clear: () => savePack([]) };
 
   const css = document.createElement("style");
@@ -661,7 +814,7 @@
 #explore .qx-think .d1{left:6%;bottom:-.32em;width:.36em;height:.36em}
 #explore .qx-think .d2{left:-4%;bottom:-.62em;width:.22em;height:.22em}
 @keyframes qxBob{to{transform:translateY(-12%)}}
-#explore .qx-hold{position:absolute;right:-12%;top:52%;font-size:calc(min(8.5vw,12vh) * .36);line-height:1;transform:rotate(-12deg);pointer-events:none;animation:qxBob 1.1s ease-in-out infinite alternate}
+#explore .qx-hold{position:absolute;right:-12%;top:52%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .36);line-height:1;transform:rotate(-12deg);pointer-events:none;animation:qxBob 1.1s ease-in-out infinite alternate}
 #explore .qx-flag{position:absolute;left:50%;bottom:96%;transform:translateX(-50%);font-size:calc(min(8.5vw,12vh) * .4);line-height:1;pointer-events:none;animation:qxBob .8s ease-in-out infinite alternate}
 #explore .qx-chest.qx-up .fo-face{animation:qxUp .8s cubic-bezier(.3,1.6,.5,1)}
 @keyframes qxUp{from{transform:translateY(60%) scale(.2);opacity:0}}
@@ -771,12 +924,11 @@
 @keyframes bpTears{to{stroke-dashoffset:-14}}
 #explore .fo-baby[data-st="0"] .fo-in{animation:bpWail .3s ease-in-out infinite alternate}
 @keyframes bpWail{to{transform:scale(1.05,.96)}}
-#explore .bp-zzz{position:absolute;right:-10%;top:-10%;font-size:calc(min(8.5vw,12vh) * .4);line-height:1;pointer-events:none;animation:qxBob 1.4s ease-in-out infinite alternate}
+#explore .bp-zzz{position:absolute;right:-10%;top:-10%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .25);line-height:1;pointer-events:none;animation:qxBob 1.4s ease-in-out infinite alternate}
 /* 🅱️ 🅿️ letter monsters: B bounces higher each time; P puffs up and POPS */
 #explore .fo-bmon.bp-bounce .fo-face{animation:bpBounce 1.3s ease-out}
 @keyframes bpBounce{15%{translate:0 var(--hop)}30%{translate:0 0}45%{translate:0 calc(var(--hop) * .6)}60%{translate:0 0}75%{translate:0 calc(var(--hop) * .3)}90%{translate:0 0}}
 #explore .fo-hmon.bp-yum .fo-in{animation:bpChomp .35s ease-in-out 5}
-#explore .fo-kmon.bp-fly .fo-face{animation:bpLoop 2.6s ease-in-out}
 #explore .fo-smon.bp-spin .fo-face{animation:bpSpin 1.6s cubic-bezier(.3,.1,.3,1)}
 @keyframes bpSpin{to{rotate:var(--turns)}}
 #explore .fo-wmon svg{transform-origin:50% 100%}
@@ -788,10 +940,7 @@
 #explore .ex-map button.bp-look{animation:bpLook .5s ease-in-out 8 alternate}
 @keyframes bpLook{to{background:#ff7043;box-shadow:inset 0 0 0 4px #fff}}
 #explore .fo-pmon svg{transition:scale .5s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
-#explore .fo-pmon[data-st="1"] svg{scale:1.18}
-#explore .fo-pmon[data-st="2"] svg{scale:1.36}
-#explore .fo-pmon[data-st="3"] svg{scale:1.55}
-#explore .fo-pmon.bp-popped svg{scale:0!important;transition:scale .08s}
+#explore .fo-pmon[data-st="1"] svg{scale:1.12}
 /* 💪 the giant holds big things over his head (and juggles three) */
 #explore .fo-giant .fo-face,#explore .fo-fairy .fo-face,#explore .fo-scarecrow .fo-face,#explore .fo-piggy .fo-face{position:relative}
 #explore .fo-giant .bp-armsup,#explore .fo-giant[data-st]:not([data-st="0"]) .bp-arms{display:none}
@@ -804,7 +953,7 @@
 /* 🧚 the fairy: little things in her basket; she flies higher each time */
 #explore .bp-basket{position:absolute;left:-2%;top:56%;display:flex;flex-wrap:wrap;width:44%;justify-content:center;pointer-events:none}
 #explore .bp-basket b{position:absolute;left:0;right:0;bottom:-12%;height:60%;background:#a1887f;border:2px solid #333;border-radius:0 0 40% 40%;z-index:-1}
-#explore .bp-basket i{font-style:normal;font-size:calc(min(8.5vw,12vh) * .22);line-height:1;margin-top:-10%}
+#explore .bp-basket i{font-style:normal;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .18);line-height:1;margin-top:-10%}
 #explore .fo-fairy .fo-in{position:relative;transition:translate .8s cubic-bezier(.3,1.5,.5,1)}
 #explore .fo-fairy[data-st="1"] .fo-in{translate:0 -25%}
 #explore .fo-fairy[data-st="2"] .fo-in{translate:0 -50%}
@@ -822,9 +971,117 @@
 #explore .bp-wbody{position:absolute;left:50%;top:52%;translate:-50% 0;display:flex;gap:0;pointer-events:none}
 #explore .bp-wbody i{animation:bpHatIn .5s cubic-bezier(.3,1.6,.5,1)}
 #explore .bp-crows{position:absolute;left:-8%;right:-8%;top:34%;display:flex;justify-content:space-between;pointer-events:none}
-#explore .bp-crows i{font-style:normal;font-size:calc(min(8.5vw,12vh) * .3);line-height:1;animation:bpPeck 1s ease-in-out infinite alternate}
+#explore .bp-crows i{font-style:normal;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .17);line-height:1;animation:bpPeck 1s ease-in-out infinite alternate}
 #explore .bp-crows i:last-child{scale:-1 1}
 @keyframes bpPeck{to{rotate:14deg}}
+/* 🌟 there's a star to win: in the thought cloud and on the little map */
+#explore .qx-think u{text-decoration:none;font-size:.8em;margin-left:.1em}
+#explore .ex-map button{position:relative}
+#explore .qx-todo{position:absolute;right:0;top:-1px;font-style:normal;font-size:clamp(9px,1.3vw,13px);line-height:1;animation:qxBob 1.1s ease-in-out infinite alternate}
+#explore .qx-book.bump{animation:bpBump .5s cubic-bezier(.3,1.6,.5,1) 2}
+/* 🎒 a tab for each place, along the top of the backpack */
+#explore .bp-wrap{display:flex;flex-direction:column;align-items:center;max-height:96vh}
+#explore .bp-tabs{display:flex;gap:min(1vw,8px);position:relative;z-index:0;margin-bottom:-10px}
+#explore .bp-tab{position:relative;width:min(13vw,15vh,96px);height:min(13vw,15vh,96px);padding:min(1vw,8px) min(1vw,8px) 14px;border:5px solid #333;border-bottom:0;border-radius:20px 20px 0 0;background:#b98a54;cursor:pointer}
+#explore .bp-tab svg{width:100%;height:100%;display:block}
+#explore .bp-tab.none svg{filter:grayscale(1);opacity:.45}
+#explore .bp-tab.on{background:#ffe082;transform:translateY(-8%) scale(1.06)}
+#explore .bp-tab.wave{animation:bpWig .5s ease-in-out infinite;background:#aed581}
+#explore .bp-tab b{position:absolute;right:-4px;top:-6px;min-width:1.4em;padding:0 .2em;border-radius:99px;background:#e53935;color:#fff;border:2px solid #333;font:900 min(3vw,14px)/1.4 "Dash A",Arial Black,sans-serif}
+#explore .bp-wrap .bp-page{z-index:1;max-height:76vh;min-height:min(46vh,340px)}
+#explore .bp-wrap .bp-head{margin-top:0;font:900 clamp(16px,3vw,28px)/1.1 "Dash A",Arial Black,sans-serif;color:#fff;-webkit-text-stroke:1px #333;text-shadow:0 2px 0 #333;filter:none}
+#explore .bp-wrap .bp-grid{max-height:52vh}
+#explore .bp.give .bp-head{display:none}
+#explore .bp.give .bp-who{position:static;align-items:center;gap:8px}
+#explore .bp.give .bp-face{width:min(11vw,13vh,90px)}
+#explore .bp.give .bp-grid{max-height:46vh}
+#explore .bp-it.had{opacity:.55;animation:none!important}
+#explore .bp-it.had .bp-pic::after{content:"✔";position:absolute;margin-left:-.5em;color:#2e7d32;font-size:.7em;font-weight:900;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#explore .bp-empty span{filter:grayscale(1);opacity:.5}
+/* 🎁 things on the letter monsters and the Yeti, for good */
+#explore :is(.on-head,.on-hand,.on-under,.on-snack,.on-watch,.on-kite,.on-honey,.on-castle){position:absolute;pointer-events:none;line-height:1;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .42)}
+#explore .bp-folk .fo-face{position:relative;display:block}
+#explore :is(.on-head,.on-hand,.on-under,.on-snack,.on-watch,.on-kite) i{display:block;font-style:normal;animation:bpHatIn .5s cubic-bezier(.3,1.6,.5,1)}
+#explore .on-head{left:50%;bottom:84%;transform:translateX(-50%) rotate(-8deg)}
+#explore .fo-lakeyeti .on-head{bottom:72%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .62)}
+#explore .fo-hmon .on-head{bottom:66%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .7);transform:translateX(-50%) rotate(12deg)}
+#explore .fo-pmon .on-head{bottom:70%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .56)}
+#explore .on-hand{left:70%;top:34%}
+#explore .on-under{left:50%;top:84%;transform:translateX(-50%);font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .5)}
+#explore .on-snack{left:74%;top:20%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .34);z-index:-1}
+#explore .fo-smon .on-hand{font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .56)}
+#explore .on-watch{left:56%;bottom:92%;font-size:calc(min(8.5vw,12vh) * var(--fk,1) * .24)}
+#explore .on-kite{left:74%;bottom:92%;animation:bpKite 2s ease-in-out infinite alternate}
+@keyframes bpKite{from{transform:translate(0,0) rotate(-10deg)}to{transform:translate(30%,-25%) rotate(12deg)}}
+#explore .on-honey{left:14%;width:72%;top:16%}
+#explore .on-castle{right:78%;width:64%;bottom:0;z-index:-1}
+#explore .fo-bmon .on-under{top:auto;bottom:-4%}
+#explore .fo-bmon[data-st="3"] svg,#explore .fo-bmon[data-st="3"] .on-head{animation:bpBoing .55s ease-in-out infinite alternate}
+@keyframes bpBoing{from{translate:0 calc(min(8.5vw,12vh) * var(--fk,1) * -.3)}to{translate:0 calc(min(8.5vw,12vh) * var(--fk,1) * -.5)}}
+#explore .fo-smon.bp-chew .on-hand{animation:bpNom .3s ease-in-out infinite alternate}
+@keyframes bpNom{to{transform:translate(-110%,30%) scale(.7)}}
+#explore .fo-pmon.bp-pop svg{animation:bpPop 1.1s ease-in-out}
+@keyframes bpPop{60%{scale:1.7}66%{scale:0}80%{scale:0}}
+#explore .fo-lakeyeti .yt-hair{transform-box:fill-box;transform-origin:50% 0;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#explore .fo-lakeyeti[data-st="3"] .yt-hair{transform:scale(.94,.2)}
+#explore .fo-lakeyeti.fx-drop .on-head{translate:0 130%;transition:translate .3s}
+#explore .mp-tub{display:none}
+#explore .fo-muddypup[data-st="3"] .mp-tub{display:inline}
+#explore .fo-muddypup:not([data-st="3"]) svg [fill="#fff3e0"]{fill:#a98467}
+#explore .fo-muddypup:not([data-st="3"]) svg [stroke="#fff3e0"]{stroke:#a98467}
+#explore .fo-muddypup .mp-mud{transition:opacity .5s}
+#explore .fo-muddypup[data-st="3"] .mp-mud{opacity:0}
+#explore .qx-think.toleft{left:auto;right:58%}
+#explore .qx-think.toleft .d1{left:auto;right:6%}
+#explore .qx-think.toleft .d2{left:auto;right:-4%}
+/* 💬 the talk */
+#explore .qt{position:absolute;inset:0;z-index:985;overflow:hidden;background:rgba(20,16,50,.62);cursor:pointer;animation:qtIn .25s ease-out}
+@keyframes qtIn{from{opacity:0}}
+#explore .qt-me,#explore .qt-you{position:absolute;bottom:3vh;z-index:2;transition:transform .5s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 6px 0 rgba(0,0,0,.3))}
+#explore .qt-me{left:4vw;transform:translateX(-70vw)}
+#explore .qt-you{right:8vw;transform:translateX(70vw)}
+#explore .qt-me.in,#explore .qt-you.in{transform:none}
+#explore .qt-me.talk>*{animation:qtTalk .28s ease-in-out 4 alternate}
+#explore .qt-you.talk .fo-in{animation:qtTalk .28s ease-in-out 4 alternate}
+@keyframes qtTalk{to{transform:translateY(-4%) scale(1.03,.98)}}
+#explore .qt .fo{--fk:3.8;position:relative;transform:none}
+#explore .qt .fo-face,#explore .qt .fo-in{display:block}
+#explore .qt .fo-burst{font-size:min(10vw,13vh)}
+#explore .qt-bub{position:absolute;bottom:calc(min(34vw,46vh) + 8vh);z-index:3;box-sizing:border-box;width:45vw;min-height:20vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:2vh 2vw;background:#fff;border:5px solid #333;border-radius:32px;box-shadow:0 6px 0 rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+#explore .qt-bub.me{left:3vw}#explore .qt-bub.you{right:3vw}
+#explore .qt-bub.on{opacity:1;pointer-events:auto}
+#explore .qt-bub.on.dim{opacity:.55}
+#explore .qt-bub.pop{animation:dmIn .3s cubic-bezier(.3,1.5,.5,1)}
+#explore .qt-bub::after{content:"";position:absolute;top:calc(100% - 3px);left:42%;border:solid transparent;border-width:4vh 2.4vh 0;border-top-color:#fff;filter:drop-shadow(0 5px 0 #333)}
+#explore .qt-t{font:900 clamp(18px,min(4vw,6.4vh),50px)/1.15 "Dash A",Arial Black,sans-serif;color:#222;text-align:center}
+#explore .qt-p{display:flex;gap:.15em;font-size:min(9vw,12vh,92px);line-height:1}
+#explore .qt-p:empty{display:none}
+#explore .qt-p i{font-style:normal;animation:qxBob .9s ease-in-out infinite alternate}
+#explore .qt-go{position:absolute;left:50%;bottom:4vh;z-index:4;translate:-50% 0;width:min(17vw,16vh,110px);aspect-ratio:1;border-radius:50%;border:5px solid #333;background:linear-gradient(#aeea00,#64dd17);font-size:min(8vw,8vh,52px);line-height:1;color:#fff;-webkit-text-stroke:2px #333;padding:0 0 0 .1em;cursor:pointer;visibility:hidden}
+#explore .qt-go.on{visibility:visible;animation:qtGo .7s ease-in-out infinite alternate}
+@keyframes qtGo{to{transform:scale(1.12)}}
+#explore .qt>.qx-x{top:12px;right:12px;z-index:5}
+#explore .qt-star{position:absolute;left:50%;top:42%;z-index:6;font-size:min(40vw,46vh);line-height:1;translate:-50% -50%;animation:qtStar 1.2s cubic-bezier(.3,1.5,.5,1)}
+@keyframes qtStar{from{transform:scale(0) rotate(-200deg)}}
+#explore .qt-chest{position:absolute;right:70%;bottom:0;width:70%;animation:qxUp .8s cubic-bezier(.3,1.6,.5,1)}
+#explore .qt .fx-shake{animation:fxShake .15s linear 6 alternate}
+@keyframes fxShake{from{translate:-4% 0;rotate:-3deg}to{translate:4% 0;rotate:3deg}}
+#explore .qt .fx-jump{animation:fxJump .45s ease-out 2}
+@keyframes fxJump{50%{translate:0 -30%}}
+#explore .qt .fx-buzz{animation:fxBuzz .6s ease-in-out 4}
+@keyframes fxBuzz{25%{translate:-18% -8%;rotate:-10deg}50%{translate:0 -14%;rotate:0deg}75%{translate:8% -6%;rotate:10deg}}
+#explore .qt .fx-spin{animation:fxSpin 1s ease-in-out}
+@keyframes fxSpin{to{rotate:360deg}}
+#explore .qt .fx-away{animation:fxAway 1.8s ease-in-out}
+@keyframes fxAway{25%,65%{translate:-70vw -10vh;rotate:-200deg}100%{translate:0 0;rotate:0deg}}
+#explore .qt .fx-run{translate:80vw 0;transition:translate .8s ease-in}
+#explore .fx-monkey{position:absolute;left:50%;bottom:16vh;z-index:3;width:min(24vw,34vh);translate:-50% 0;animation:fxMonkey .6s cubic-bezier(.3,1.6,.5,1),bpHop .4s ease-in-out .6s infinite alternate}
+#explore .fx-monkey svg{display:block;width:100%}
+@keyframes fxMonkey{from{transform:translateY(60vh)}}
+/* 🔎 items glow and bounce */
+#explore .bp-thing::before{content:"";position:absolute;left:50%;top:50%;width:1.9em;height:1.9em;margin:-.95em 0 0 -.95em;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,160,.95) 30%,rgba(255,235,59,.6) 62%,transparent);animation:bpGlow 1.1s ease-in-out infinite alternate;pointer-events:none}
+#explore .bp-thing.got::before{display:none}
+@keyframes bpGlow{from{opacity:.45;transform:scale(.85)}to{opacity:1;transform:scale(1.1)}}
 /* 😢 the wrong thing */
 #explore .bp-folk.bp-cry .fo-in{animation:bpNo .45s ease-in-out 3}
 @keyframes bpNo{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
