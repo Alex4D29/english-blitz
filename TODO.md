@@ -13,6 +13,8 @@ Tick one off once you've said how it is.
 - [ ] **Crop Circles** (new 2027-01-01, match BIG and little): do they understand "little?" on the card, or trace the one that looks like it?
 - [ ] **Wave Goodbye** (new 2027-01-01, write from memory): is 2 seconds long enough to look? Is the wait between letters OK?
 - [ ] **Three-Legged Race** (new 2027-01-01, write both letters of a sound): do they get that the two teams are the choices? Is 3 words (6 letters) too much?
+- [ ] **Tattoo Shop** (new 2027-01-01, a missing letter in a sight word): is 2 seconds long enough to look at the word? Are the long words (orange, before) too hard?
+- [ ] **Waggy Tail** (new 2027-01-01, write the last letter): can they hear the last sound? Do they get that the letter is the tail?
 - [ ] **TRACE LETTERS and WRITE LETTERS are separate groups now** (2027-01-01): clear in Pick a Game?
 - [ ] **PLAY ALL THESE!** (2027-01-01): beside each group in Pick a Game; every game in the group once, then stars. Is a whole group (8 to 13 games) the right length, or too long for the little ones?
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
@@ -114,6 +116,7 @@ Next: hear how they play on the iPad (the questions are at the top).
   - [x] Abracadabra (PHONICS): the first letter of _og, and the dog bursts out of the hat.
   - [x] Spell Book (CVC): the whole word, one big letter at a time; it pops out of the cauldron.
   - [x] Three-Legged Race (SOUNDS): both letters of the sound, then they run tied together. sh, ch, th, ng, nk from memory. Vowel teams (you: "ee could be ea"): two teams on show that NEVER make the same sound, pick and write one; a sensible other spelling isn't a mistake ("Good idea! But tree uses double E", then the dots). No magic e.
+  - [x] Two more to make it 12 and 12 (you, 2027-01-01): Tattoo Shop (SIGHT WORDS) and Waggy Tail (CVC, the last letter).
 
 ## Letter tracing and writing (agreed 2026-12-27, all built)
 The rule: ONE giant letter at a time, something silly happening under the finger, a payoff after each letter. A "start here" dot, but never fail a child for going the wrong way.

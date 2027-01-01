@@ -158,6 +158,8 @@ window.GAME_FILES = [
   "crop-circles",
   "wave-goodbye",
   "three-legged",
+  "tattoo-shop",
+  "waggy-tail",
   "karate-chop",
   "timber",
   "snip-string",
