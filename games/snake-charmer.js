@@ -91,7 +91,7 @@
           timeout() { a.word(TEXT.late, k.W / 2, k.H * 0.3, true); bas.forEach((b) => b.classList.add("shut")); sweep(500, 140, 1, "sine", 0.12); },
         };
         function nameOf(key) { const it = ctx.items.find((q) => String(q.text).toUpperCase() === key.toUpperCase()); return (it && it.say) || key.toUpperCase(); }
-      }, { two });
+      }, { two, rounds: true });
     },
   });
 })();

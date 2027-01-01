@@ -40,7 +40,7 @@
           ctx.later(() => { if (id === turn) me.el.remove(); }, 2700); return 2700;
         }
         return {
-          free: true, w: 13, tool: GUN, guide: ["#0000", "#7d8fb0"], layers: () => [{ c: "#173a8a", w: 13 }, { c: "#7fa6ff", w: 2.4, off: -2.6, o: 0.8 }],
+          free: true, late: true, big: () => card(true), clear() { turn++; mood(""); row.innerHTML = ""; }, w: 13, tool: GUN, guide: ["#0000", "#7d8fb0"], layers: () => [{ c: "#173a8a", w: 13 }, { c: "#7fa6ff", w: 2.4, off: -2.6, o: 0.8 }],
           card: () => card(a.done), hear, name: (p) => `${p.name}!`, check: (own, p) => (p.v === "i" ? window.Scribble.check(own, "i") : window.Scribble.either(own, p.v)),
           asks(b, name, l, i) { const id = turn; a.word(TEXT.look, L.cx, L.top + 22 * L.s); ctx.say(i < 0 ? `Watch me! ${name}!` : `${i ? "" : "Your turn! "}Look! ${name}!`); ctx.later(() => { if (id === turn && i >= 0) { a.word(TEXT.go, a.box.x, k.H * (wide() ? 0.3 : 0.62)); ctx.say("Which letter is missing?"); } }, SHOW + 250); },
           helps(kind) { a.inkEl.style.display = ""; const dot = kind === "part" && "ij".includes(a.cur.v) && a.cur.strokes[0].done; a.word(TEXT[dot ? "dot" : kind], a.box.x, top()); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
@@ -62,7 +62,7 @@
           },
           timeout() { set("full"); mood("sob"); k.card.innerHTML = card(true); a.word(TEXT.late, L.cx, L.top + 22 * L.s, true); sweep(700, 160, 0.9, "triangle", 0.12); },
         };
-      }, { picks, example });
+      }, { picks, example, rounds: true });
     },
   });
 })();

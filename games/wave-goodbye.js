@@ -34,7 +34,7 @@
           ctx.later(() => { me.el.getAnimations().forEach((m) => m.cancel()); me.el.style.visibility = "hidden"; b.remove(); if (eg) me.el.remove(); }, 2130); if (!eg) saved.push(me); return 2200;
         }
         return {
-          free: true, w: 13, tool: STICK, guide: ["#0000", "#7a5218"], layers: () => [{ c: "#a8762f", w: 13 }, { c: "#c99548", w: 9.5 }],
+          free: true, late: true, big: (p) => `<small>${size()}</small><span>${p.key}</span>`, w: 13, tool: STICK, guide: ["#0000", "#7a5218"], layers: () => [{ c: "#a8762f", w: 13 }, { c: "#c99548", w: 9.5 }],
           card, hear: () => ctx.say(a.cur.name), name: (p) => `${p.name}!`, check: (own, p) => window.Scribble.sized(own, p.key),
           asks(b, name, l, i) { const id = turn; ctx.say(i < 0 ? `Watch me! ${name}!` : `${i ? "" : "Your turn! "}Look! ${name}!`); a.word(TEXT.look, k.W / 2, k.H * 0.28); ctx.later(() => { if (id === turn) { a.word(TEXT.whoosh, k.W / 2, k.H * 0.4); } }, SHOW); ctx.later(() => { if (id === turn && i >= 0) { a.word(TEXT.go, k.W / 2, k.H * 0.3); ctx.say("Now you write it!"); } }, SHOW + WASH * 1.3); },
           helps(kind) { a.inkEl.style.display = ""; const dot = kind === "part" && "ij".includes(a.cur.key) && a.cur.strokes[0].done, t = TEXT[dot ? "dot" : kind]; a.word(t, k.W / 2, k.H * 0.28); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}.`); },
@@ -59,7 +59,7 @@
           },
           timeout() { k.card.innerHTML = card(); wash(); a.word(TEXT.late, k.W / 2, k.H * 0.4, true); },
         };
-      }, { use: (it) => it.text.toUpperCase() !== "L" });
+      }, { use: (it) => it.text.toUpperCase() !== "L", rounds: true });
     },
   });
 })();

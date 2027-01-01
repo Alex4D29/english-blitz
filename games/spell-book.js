@@ -62,7 +62,7 @@
           },
           timeout() { says(""); k.card.innerHTML = card(3); a.word(TEXT.late, k.W / 2, k.H * 0.2, true); brew("#8a93a3"); sweep(700, 160, 0.9, "triangle", 0.12); },
         };
-      }, { picks, example });
+      }, { picks, example, rounds: true });
     },
   });
 })();

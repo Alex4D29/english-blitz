@@ -60,7 +60,7 @@
           },
           timeout() { a.word(TEXT.late, k.W / 2, k.H * 0.3, true); sl.forEach((e) => { e.style.filter = "brightness(.35)"; }); k.card.innerHTML = card(true); sweep(500, 130, 0.9, "sawtooth", 0.1); },
         };
-      }, { picks, two });
+      }, { picks, two, rounds: true });
     },
   });
 })();

@@ -86,7 +86,7 @@
           },
           timeout() { says(""); mood("sad"); k.card.innerHTML = cardOf(a.cur, true); a.word(TEXT.late, L.x + L.w / 2, L.y - L.kz * 0.2, true); sweep(700, 160, 0.9, "triangle", 0.12); },
         };
-      }, { picks, example });
+      }, { picks, example, rounds: true });
     },
   });
 })();

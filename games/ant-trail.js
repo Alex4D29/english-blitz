@@ -61,7 +61,7 @@
           },
           timeout() { a.word(TEXT.late, k.W / 2, k.H * 0.3, true); sweep(500, 160, 0.9, "triangle", 0.12); },
         };
-      }, { picks: (n) => T.sounds(ctx, n), two });
+      }, { picks: (n) => T.sounds(ctx, n), two, rounds: true });
     },
   });
 })();

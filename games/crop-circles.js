@@ -44,7 +44,7 @@
           },
           timeout() { a.word(TEXT.late, k.W / 2, k.H * 0.2, true); sweep(500, 120, 0.9, "sawtooth", 0.1); },
         };
-      }, { two, use: (it) => !"IL".includes(U(it.text)), first: (it) => !SAME.includes(U(it.text)) });
+      }, { two, use: (it) => !"IL".includes(U(it.text)), first: (it) => !SAME.includes(U(it.text)), rounds: true });
     },
   });
 })();

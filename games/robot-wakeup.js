@@ -44,7 +44,7 @@
           },
           timeout() { a.word(TEXT.late, k.W / 2, k.H * 0.2, true); bots.forEach((b) => b.classList.add("dim")); sweep(400, 60, 1.1, "sawtooth", 0.1); },
         };
-      }, { picks, two: (p) => ctx.pick(mates(p.key)) });
+      }, { picks, two: (p) => ctx.pick(mates(p.key)), rounds: true });
     },
   });
 })();

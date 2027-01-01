@@ -53,7 +53,16 @@
     const add = (key, strokes) => { const c = cloud(strokes), s = 1 / Math.max(c.w, c.h); T.push({ key, w: c.w * s, h: c.h * s, box: boxed(c, s, s), lines: strokes.map((st) => boxed({ ...c, pts: cloud([st]).pts.filter((_, i) => i % 5 === 2) }, s, s)) }); };
     for (const [k, v] of Object.entries(window.Core.letterShapes)) add(k, v); for (const [k, v] of Object.entries(MORE)) add(k, v); return T;
   }
+  // The dot of an i or a j may be high, low, big or a bit to one side (2027-01-01: a high one was taken for no dot at all). A small mark
+  // above the line IS the dot: put it where the letter's own dot goes, then judge the rest.
+  function dotted(strokes, key) {
+    const box = (P) => { const x = P.map((p) => p[0]), y = P.map((p) => p[1]), x0 = Math.min(...x), y0 = Math.min(...y); return { x: x0, y: y0, w: Math.max(...x) - x0, h: Math.max(...y) - y0 }; }, st = strokes.filter((s) => s.length); if (st.length !== 2) return strokes;
+    const [a, b] = st.map(box), d = a.h + a.w < b.h + b.w ? 0 : 1, D = d ? b : a, L = d ? a : b, line = st[1 - d]; if (!L.h || Math.max(D.w, D.h) > L.h * 0.45 || D.y + D.h / 2 > L.y + L.h * 0.12) return strokes;
+    const top = line.reduce((m, p) => (p[1] < m[1] ? p : m)); if (Math.abs(D.x + D.w / 2 - top[0]) > L.h * 0.8) return strokes;
+    const y = L.y - L.h * (key === "i" ? 0.62 : 0.37); return [line, [[top[0], y], [top[0], y + L.h * 0.03]]];
+  }
   function check(strokes, key) {
+    if (key === "i" || key === "j") strokes = dotted(strokes, key);
     const c = cloud(strokes); if (!c) return { say: "unsure" };
     const same = TWINS[key] || new Set(), never = NEVER[key] || ""; let d = 9, o = 9, other = "";
     const list = letters().map((t) => ({ t, mine: t.key === key || same.has(t.key), v: dist(c, t) })).sort((a, b) => a.v - b.v);

@@ -68,7 +68,7 @@
           },
           timeout() { k.card.innerHTML = card(true); shout(TEXT.late, true); [0, 0.4].forEach((t) => tone(700, 0.35, "triangle", 0.1, t)); },
         };
-      }, { picks, example });
+      }, { picks, example, rounds: true });
     },
   });
 })();

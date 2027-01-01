@@ -17,6 +17,7 @@
   .leg-back { position:absolute; inset:0; width:100%; height:100%; } .leg-pad { position:absolute; box-sizing:border-box; background:#fff; border:5px solid #111; border-radius:14px; box-shadow:0 7px 0 #0003; } .leg-pad::before, .leg-pad::after { content:""; position:absolute; top:-5px; width:18px; height:18px; background:#b8c2cf; border:4px solid #111; border-radius:50%; } .leg-pad::before { left:12px; } .leg-pad::after { right:12px; }
   .leg-team { position:absolute; left:0; top:0; z-index:4; display:flex; pointer-events:none; } .leg-team > div { animation:leg-hop .5s ease-in-out infinite alternate; } .leg-team > div + div { margin-left:-10%; animation-delay:-.25s; }
   .leg-pop { position:absolute; left:0; top:0; z-index:12; line-height:1; pointer-events:none; } .leg-run { position:absolute; left:0; top:0; z-index:9; pointer-events:none; } .leg-tie { position:absolute; left:0; top:0; z-index:8; pointer-events:none; height:12px; background:#e8173c; border:4px solid #111; border-radius:8px; }
+  .leg-show { position:absolute; inset:0; z-index:18; pointer-events:none; background:radial-gradient(circle at 50% 45%, #fff6b8, #ffd23f00 60%), linear-gradient(#8fdcff 0 62%, #7fd162 62%); } .leg-step { position:absolute; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:.25em; background:#fff; color:#111; border:5px solid #111; border-radius:12px 12px 0 0; line-height:1; white-space:nowrap; } .leg-step b { color:#e8173c; font-weight:inherit; }
   @media (max-width:480px) { .leg .wk-pip { width:13px; height:13px; font-size:7px; border-width:2px; } .leg .wk-card { font-size:30px; padding:3px 6px; } .leg .wk-card > span { zoom:.8; } }
   @keyframes leg-hop { from { transform:rotate(-5deg); } to { transform:rotate(5deg) translateY(-7%); } }
   `;
@@ -29,7 +30,7 @@
       const picks = () => { const all = ctx.items.filter(okay), out = []; for (const any of [false, true]) for (const it of all) if (out.length < 3 && !out.includes(it) && (any || !out.some((q) => q.chunk === it.chunk))) out.push(it); return out.flatMap((it) => letters(it, rivalOf(it))); };
       const example = (P) => { const it = ["ship", "chick", "king", "bath"].filter((w) => !P.some((p) => p.word === w)).map((w) => ctx.items.find((q) => q.text === w)).find(Boolean) || { text: "ship", emoji: "🚢", chunk: "sh" }; return letters(it, "")[0]; };
       return window.Tracer.start(ctx, "leg", CSS, (a) => {
-        const { mk, host, k } = a, { tone, sweep, noise, slam } = ctx.sfx, back = mk("", null, '<svg class="leg-back"></svg><div class="leg-pad"></div>'), [bg, pad] = back.children, says = window.Alive.talk(a), saved = []; k.stage.insertBefore(back, host);
+        const { mk, host, k } = a, { tone, sweep, noise, slam } = ctx.sfx, back = mk("", null, '<svg class="leg-back"></svg><div class="leg-pad"></div>'), [bg, pad] = back.children, says = window.Alive.talk(a), saved = [], drawn = []; k.stage.insertBefore(back, host);
         let L = null, last = 0, first = null, teams = []; const wide = () => k.W > k.H * 1.05, hear = () => ctx.say(`${a.cur.name}!`), word = (n) => { const { word: w, at } = a.cur; return [...w].map((c, i) => (i < at || i > at + 1 ? c : i - at < n ? `<b>${c}</b>` : "<b>_</b>")).join(w.length > 5 ? "" : " "); };
         const card = (n) => `<span style="font-size:${a.cur.word.length > 5 ? 34 : 40}px"><span>${a.cur.emoji}</span> ${word(n)}</span>`, bub = (t) => says(t, L.x + L.w * 0.5, L.top + 46, Math.max(17, Math.min(28, L.z * 0.3))), stand = (me, i, ms) => me.hop(L.x + L.w * 0.5 + (i ? 1 : -1) * L.z * 0.46, L.lane, L.z, ms);
         const lineUp = () => teams.forEach((t, i) => { t.style.transform = `translate(${L.x + L.w * (i ? 0.56 : 0.04)}px, ${L.ty}px)`; });
@@ -56,8 +57,16 @@
           // (the example: the first letter by the child's side of the track, and its friend comes by itself)
           intro() { const me = up("#ffb02e"); ctx.later(() => stand(me, 0, 400), 250); first = me; const c = a.cur, f = window.Alive.pal(c.chunk[1], "var(--lz)"), e = mk("leg-team", k.stage); e.appendChild(f); e.style.transform = `translate(${L.x + L.w * 0.5 + L.z * 0.1}px, ${L.lane - L.lz}px)`; e.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 1000 }); ctx.later(() => { k.card.innerHTML = card(2); ctx.say(`${both(c.chunk)}. ${c.name}!`); me.el.classList.replace("idle", "dance"); }, 1000); ctx.later(() => { me.el.remove(); e.remove(); first = null; }, 2500); return 2600; },
           done(n, end) {
-            const q = saved.length, me = up(COL[q % 3][a.cur.i]), i = a.cur.i; k.card.innerHTML = card(i + 1); ctx.later(() => stand(me, i, 400), 220); if (!i) { first = me; return 900; } saved.push(a.cur); let ms = 700; ctx.later(() => race(q, me), ms); ms += 3150; if (!end) return ms;
-            ctx.later(() => { a.word(TEXT.party, k.W / 2, k.H * 0.16); const z = Math.min(k.W * 0.19, k.H * 0.32); saved.forEach((c, j) => { const p = mk("leg-pop", k.stage), s = document.createElement("span"), b = mk("wk-lab", null); s.textContent = c.emoji; b.innerHTML = c.word.replace(c.chunk, `<b>${c.chunk}</b>`); b.style.fontSize = `${z * 0.3}px`; p.append(s, b); p.style.cssText = `font-size:${z * 0.86}px;text-align:center;z-index:20`; p.style.transform = `translate(${Math.max(10, Math.min(k.W - p.offsetWidth - 10, k.W * (j + 0.5) / saved.length - p.offsetWidth / 2))}px, ${k.H * 0.52 - p.offsetHeight / 2}px)`; p.animate([{ rotate: "-7deg" }, { rotate: "7deg", translate: "0 -14px" }], { duration: 300, direction: "alternate", iterations: Infinity, easing: "ease-in-out" }); }); [523, 523, 659, 784, 1047, 784, 1047].forEach((f, j) => tone(f, 0.14, "square", 0.09, j * 0.15)); }, ms); return ms + 1900;
+            const q = saved.length, i = a.cur.i; drawn.push({ lines: a.drawing(), col: COL[q % 3][i] }); const me = up(COL[q % 3][i]); k.card.innerHTML = card(i + 1); ctx.later(() => stand(me, i, 400), 220); if (!i) { first = me; return 900; } saved.push(a.cur); let ms = 700; ctx.later(() => race(q, me), ms); ms += 3150; if (!end) return ms;
+            // The prize-giving: the letters the child drew, still in their pairs, dance on three steps (you, 2027-01-01: not the words)
+            ctx.later(() => {
+              const show = mk("leg-show", k.stage), N = saved.length, cw = k.W / N, z = Math.min(cw * 0.43, k.H * 0.36);
+              saved.forEach((c, j) => {
+                const top = k.H * [0.72, 0.64, 0.78][j % 3], mid = cw * (j + 0.5), b = mk("leg-step", show); b.innerHTML = `<span>${c.emoji}</span><span>${c.word.replace(c.chunk, `<b>${c.chunk}</b>`)}</span>`; b.style.cssText = `left:${mid - cw * 0.47}px;top:${top}px;width:${cw * 0.94}px;height:${k.H - top + 8}px;font-size:${Math.min(k.H * 0.1, cw * 0.94 / (c.word.length * 0.62 + 2.2))}px`;
+                drawn.slice(j * 2, j * 2 + 2).forEach((d, m) => { const e = window.Alive.creature(a, d.lines, d.col, { parent: show }); e.hop(mid + (m ? 1 : -1) * z * 0.5, top + 4, z, 1); e.el.classList.add("dance"); e.el.firstChild.style.animationDelay = `${-(j * 2 + m) * 0.15}s`; });
+              });
+              a.word(TEXT.party, k.W / 2, k.H * 0.13); [523, 523, 659, 784, 1047, 784, 1047].forEach((f, j) => tone(f, 0.14, "square", 0.09, j * 0.15));
+            }, ms); return ms + 3200;
           },
           wrong(other) {
             const c = a.cur, o = other.toLowerCase(); if ((ALT[c.chunk] || ["", ""])[c.i] === o) { a.word(TEXT.idea, a.box.x, k.H * (wide() ? 0.14 : 0.53)); ctx.say(`Good idea! But ${c.name} uses ${both(c.chunk)}.`); tone(660, 0.12, "triangle", 0.1); tone(880, 0.14, "triangle", 0.1, 0.1); return 2900; } // (ea for ee: the right sound, so no mistake)
@@ -65,7 +74,7 @@
           },
           timeout() { says(""); k.card.innerHTML = card(2); a.word(TEXT.late, k.W / 2, k.H * 0.2, true); sweep(700, 160, 0.9, "triangle", 0.12); },
         };
-      }, { picks, example });
+      }, { picks, example, rounds: true });
     },
   });
 })();
