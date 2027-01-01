@@ -9,7 +9,7 @@ await new Promise(r=>srv.on("listening",r)); const base=`http://localhost:${srv.
 let games=process.argv.slice(2);
 if(!games.length){games=execSync("git diff --name-only",{cwd:R}).toString().split("\n").filter(f=>f.startsWith("games/")).map(f=>f.slice(6,-3));
  for(const f of fs.readdirSync(R+"/games")) if(/window\.(Carve|Flip)|CarveGame|FlipCards|FlipGame/.test(fs.readFileSync(`${R}/games/${f}`,"utf8"))) games.push(f.slice(0,-3)); games=[...new Set(games)];}
-const b=await chromium.launch({channel:"msedge",args:["--mute-audio"]});
+const b=await chromium.launch({channel:"msedge",args:["--edge-skip-compat-layer-relaunch","--mute-audio"]});
 async function one(g){const c=await b.newContext({viewport:{width:1024,height:700}});const p=await c.newPage();const errs=[];
  p.on("pageerror",e=>errs.push(e.message.slice(0,120)));p.on("console",m=>{if(m.type()=="error"&&!/Failed to load|speech/.test(m.text()))errs.push(m.text().slice(0,120))});
  try{await p.goto(base);await p.evaluate(()=>{localStorage.clear();localStorage.setItem("wwe.char",JSON.stringify("blitz"));localStorage.setItem("wwe.tutorial","false")});

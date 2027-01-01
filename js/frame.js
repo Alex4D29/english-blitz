@@ -130,6 +130,7 @@
     picker: "practice",         // what the game grid is for: "practice" or "tutorial"
     practiceSpeed: Number(C.storage.get(PRACTICE_SPEED_KEY, 1)) || 1, // Practice difficulty (1, 1.75 or 2.5)
     showdownPick: null,         // an Adventure island's level 7: that boss's SHOWDOWN only (best of 3)
+    groupPick: null,            // ▶️ PLAY ALL THESE!: the ids of the group's games (mode "group")
     bossPick: null,           // a boss picked in PICK A GAME (its final battle only); null = the full run
     adv: null,                  // 🗺️ Adventure: the level being played { island, level, games, speed, boss } (js/adventure.js)
     boss: null,                 // Boss Battle: { id, phase: levels | showdown | battle, you, them, stage, hp, hearts, last, done, scened }
@@ -316,11 +317,12 @@
   function chooseRound(need) {
     // FUN style's TRY AGAIN: the same game again, straight away (`funRetry`).
     if (state.replay) { const r = state.replay; state.replay = null; return r; }
-    const only = isPractice() ? state.practiceGame : onlyGame;
+    const group = state.mode && state.mode.id === "group" ? state.groupPick : null; // ▶️ PLAY ALL THESE!: only that group's games
+    const only = isPractice() ? state.practiceGame : group ? null : onlyGame;
     // 🗺️ Adventure: only that island's games (any game, if none of them can use the content in play).
     let island = state.mode && state.mode.id === "adventure" && state.adv ? state.adv.games : null;
-    const usable = (g) => (!only || g.id === only) && !state.broken.has(g.id) && allowed(g) && (!island || island.includes(g.id));
-    const gamesFor = (list) => C.MICROGAMES.filter((g) => usable(g) && (g.contentTypes || []).includes(list.type) && (only || inMix(g, list)) && (!need || need(g, list)));
+    const usable = (g) => (!only || g.id === only) && !state.broken.has(g.id) && allowed(g) && (!island || island.includes(g.id)) && (!group || group.includes(g.id));
+    const gamesFor = (list) => C.MICROGAMES.filter((g) => usable(g) && (g.contentTypes || []).includes(list.type) && (only || group || inMix(g, list)) && (!need || need(g, list)));
     let lists = listsInPlay().filter((l) => gamesFor(l).length);
     if (!lists.length && island && !need) { island = null; lists = listsInPlay().filter((l) => gamesFor(l).length); }
     if (!lists.length) return null;
@@ -1607,7 +1609,7 @@
     const run = { mode: m.id, cleared }; // what this run did, for character unlocks (js/mascot.js)
     let happyEnd = true;         // your character cheers (or is sad, after a lost boss battle)
 
-    if (m.id === "fun") {
+    if (m.id === "fun" || m.id === "group") {
       const stars = window.SCORING.stars(cleared, m.totalGames);
       run.stars = stars;
       els.resTitle.textContent = T.funTitle[stars];
@@ -1688,7 +1690,7 @@
       C.say(isRecord ? T.spoken.record : T.spoken.done);
     }
     // (🗺️ Adventure: MAP instead of MENU)
-    els.menuBtn.innerHTML = state.adv ? `🗺️ <span>${T.map}</span>` : `🏠 <span>${T.menu}</span>`;
+    els.menuBtn.innerHTML = state.adv ? `🗺️ <span>${T.map}</span>` : m.id === "group" ? `🎮 <span>${T.practice}</span>` : `🏠 <span>${T.menu}</span>`; // (▶️ PLAY ALL: back to the groups)
     // (🗺️ Adventure: ▶ NEXT once the next level is open; then it's the big pulsing button, not PLAY AGAIN)
     const hasNext = !!(state.adv && window.Adventure && window.Adventure.nextOf(state.adv));
     els.nextBtn.hidden = !hasNext;
@@ -1716,7 +1718,7 @@
     C.unlock();
     C.say(T.spoken.ready); // also unlocks speech on iOS (must happen inside a tap)
     clearRound();
-    const mode = window.MODES[id];
+    const mode = id === "group" ? { ...window.MODES.group, totalGames: state.groupPick.length } : window.MODES[id];
     Object.assign(state, {
       mode, round: 0, lives: mode.lives, speed: 1, results: [], lastGame: null, phase: "transition", seen: new Set(), played: new Set(), itemNow: null, boxItem: null, itemWait: false, choice: null, pendingBox: false,
     });
@@ -1977,14 +1979,24 @@
     { id: "sneak", ico: "🤫", color: "#4a5a78", games: ["statue", "laser-spy", "box-sneak", "sneaky-thief", "mouse-trap", "claw-catch", "fishing", "ice-fishing", "seagull-snatch", "egg-catcher", "yarn-chase"] },
     { id: "find", ico: "🧠", color: "#6b4dff", games: ["egg-shuffle", "puzzle-reveal", "magic-hats", "peekaboo-park", "glove-hunt", "alien-twins", "spot-imposter", "light-up-night", "shadow-puppets", "junk-jumble", "copy-me", "ghost-hunt", "pachinko"] },
   ];
-  // A section heading (also the target of its jump button)
-  function gridHead(id, ico, name, color) {
+  // A section heading (also the target of its jump button), with ▶️ PLAY ALL THESE! beside it when given the group's `games`.
+  function gridHead(id, ico, name, color, games) {
     const head = document.createElement("h2");
     head.className = "grid-head";
     head.id = `grp-${id}`;
     head.style.setProperty("--gc", color);
     head.textContent = `${ico} ${name}`;
-    els.practiceGrid.appendChild(head);
+    if (games) {
+      const row = document.createElement("div"), all = document.createElement("button");
+      row.className = "grp-row";
+      all.className = "grp-all";
+      all.dataset.group = id; // (js/wipe.js: this one opens a pop-up)
+      all.textContent = `▶️ ${T.playAll}`;
+      all.setAttribute("aria-label", T.playAllLabel(name));
+      all.addEventListener("click", () => { state.groupPick = games.map((g) => g.id); askWatch("group"); });
+      row.append(head, all);
+      els.practiceGrid.appendChild(row);
+    } else els.practiceGrid.appendChild(head);
     const chip = document.createElement("button");
     chip.className = "grp-chip";
     chip.style.setProperty("--gc", color);
@@ -2014,7 +2026,7 @@
     });
     sections.push({ id: "more", ico: "🎮", color: "#888", name: T.gameGroups.more, games: playable.filter((g) => !placed.has(g.id)).sort(byName) });
     sections.filter((sec) => sec.games.length).forEach((sec) => {
-      gridHead(sec.id, sec.ico, sec.name, sec.color);
+      gridHead(sec.id, sec.ico, sec.name, sec.color, tut ? null : sec.games);
       sec.games.forEach((game) => addCard(game));
     });
     function addCard(game) {
@@ -2116,7 +2128,7 @@
   }
   function quitPlay() {
     if (state.adv && window.Adventure) { clearRound(); window.Adventure.open(state.adv.island); return; } // 🗺️ back to the map
-    if (isPractice() || (isBoss() && state.boss.picked)) showPractice("practice"); else goTitle();
+    if (isPractice() || state.mode.id === "group" || (isBoss() && state.boss.picked)) showPractice("practice"); else goTitle();
   }
   function practiceHelp() {
     const game = C.MICROGAMES.find((g) => g.id === state.practiceGame);
@@ -2130,7 +2142,10 @@
       if (state.phase === "transition" || state.phase === "playing" || state.phase === "demo") {
         state.boxItem = state.itemNow || (state.current && state.current.item) || state.boxItem; state.itemNow = null; // 🎁 (its item isn't lost)
         clearRound();
-        if (state.round > state.results.length) state.round--;
+        if (state.round > state.results.length) {
+          state.round--;
+          if (state.mode.id === "group") state.played.delete(state.lastGame); // (▶️ PLAY ALL: that game still gets its turn)
+        }
         state.phase = "paused";
       }
     } else if (state.phase === "paused") {
@@ -2339,7 +2354,7 @@
   els.againBtn.addEventListener("click", () => (state.mode.id === "practice" ? startMode("practice") : askWatch(state.mode.id)));
   // (🗺️ Adventure: MAP goes back to the map instead)
   // (back to the island's own map; Adventure.open still goes to the world map after a boss is beaten, to sail on)
-  els.menuBtn.addEventListener("click", () => { if (state.adv && window.Adventure) { clearRound(); window.Adventure.open(state.adv.island); } else goTitle(); });
+  els.menuBtn.addEventListener("click", () => { if (state.adv && window.Adventure) { clearRound(); window.Adventure.open(state.adv.island); } else if (state.mode.id === "group") showPractice("practice"); else goTitle(); });
   els.nextBtn.addEventListener("click", () => { if (state.adv && window.Adventure) { clearRound(); C.unlock(); window.Adventure.playNext(state.adv); } });
 
 

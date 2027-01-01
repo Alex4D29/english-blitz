@@ -48,6 +48,16 @@ window.MODES = {
     speedStep: 0,
     maxSpeed: 2.5,
   },
+  // ▶️ PLAY ALL THESE! (PICK A GAME): every game in one group once, shuffled, then stars like Quick Play.
+  // totalGames is the group's size (set in startMode, js/frame.js).
+  group: {
+    id: "group",
+    totalGames: 10,
+    lives: 0,
+    speedUpEvery: 0,
+    speedStep: 0,
+    maxSpeed: 1,
+  },
   // One chosen game, over and over, at 1×, until the player leaves. No results screen.
   practice: {
     id: "practice",

@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 const { chromium } = createRequire("C:/Users/user/warioware-tools/package.json")("playwright");
 mkdirSync("img/icon", { recursive: true });
-const b = await chromium.launch({ channel: "msedge" });
+const b = await chromium.launch({ channel: "msedge", args: ["--edge-skip-compat-layer-relaunch"] });
 for (const s of [180, 192, 512]) {
   const p = await b.newPage({ viewport: { width: 512, height: 512 }, deviceScaleFactor: s / 512 });
   await p.goto("http://localhost:8765/index.html");

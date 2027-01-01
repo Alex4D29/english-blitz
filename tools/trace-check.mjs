@@ -7,7 +7,7 @@ import path from "node:path";
 const require = createRequire("C:/Users/user/warioware-tools/package.json"), { chromium } = require("playwright");
 const args = process.argv.slice(2), games = args[0].split(","), phone = args.includes("--phone"), idle = args.includes("--timeout"), speed = (args.find((x) => x.startsWith("--speed=")) || "=").split("=")[1];
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "shots"), tag = phone ? "phone" : "wide";
-const browser = await chromium.launch({ channel: "msedge", args: ["--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ channel: "msedge", args: ["--edge-skip-compat-layer-relaunch", "--autoplay-policy=no-user-gesture-required"] });
 await Promise.all(games.map(async (game) => {
   const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1180, height: 820 } }), page = await ctx.newPage(), logs = [], base = "http://localhost:8765/index.html";
   page.on("pageerror", (e) => logs.push("EXC " + e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load/.test(m.text())) logs.push(m.text().slice(0, 200)); });

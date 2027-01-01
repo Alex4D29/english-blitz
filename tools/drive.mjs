@@ -35,7 +35,8 @@ const acts = args.filter((a) => a.startsWith("--act=")).map((a) => { const s = a
 let browser, context;
 if (engine === "edge") {
   const [w, h] = String(opt("size") || "900x560").split("x").map(Number);
-  browser = await chromium.launch({ channel: "msedge", args: ["--autoplay-policy=no-user-gesture-required"] });
+  // (the flag: Edge 159 otherwise restarts itself on launch, and Playwright 1.49 loses it)
+  browser = await chromium.launch({ channel: "msedge", args: ["--edge-skip-compat-layer-relaunch", "--autoplay-policy=no-user-gesture-required"] });
   context = await browser.newContext({ viewport: { width: w, height: h } });
 } else {
   browser = await webkit.launch();

@@ -4,6 +4,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
+- [ ] **PLAY ALL THESE!** (2027-01-01): beside each group in Pick a Game; every game in the group once, then stars. Is a whole group (8 to 13 games) the right length, or too long for the little ones?
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
 - [x] **New ABC Town park** (2026-12-31): you love it; blocky grass and hidden hill outlines fixed.
 - [ ] **New ABC Town market, playground, funfair, town square and woods** (2026-12-31): redrawn to match the park. Any screen too busy to spot the letters and things to find? Next: the other Explore places, then the Adventure maps.

@@ -91,7 +91,7 @@
   const POP = ".chunky, .player-chip, .aw-isle, .ow-loc, .ad-node:not(.locked)"; // (a sound, but no wipe)
   // Buttons that only open a pop-up this time: no wipe.
   function staysHere(b) {
-    if (b.closest("#practiceGrid") && b.dataset.boss) return true;
+    if (b.closest("#practiceGrid") && (b.dataset.boss || b.dataset.group)) return true; // (👀 WATCH FIRST? first)
     if (b.matches("#funBtn, #challengeBtn, #practiceBtn, #adventureBtn, #bossBtn")) return !!window.Mascot && !window.Mascot.chosen(); // (CHOOSE YOUR CHARACTER! first)
     if (b.id === "contentGoBtn") return !["practice", "versus", "coop", "adventure"].includes(window.FrameAPI.pendingMode()); // (👀 WATCH FIRST? first)
     return false;
