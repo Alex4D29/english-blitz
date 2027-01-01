@@ -58,7 +58,7 @@
           // (a big vowel is fine too; but one line on its own is an i waiting for its dot, not a big I)
           check: (own, p) => (p.v === "i" ? window.Scribble.check(own, "i") : window.Scribble.either(own, p.v)),
           asks(b, name, l, i) { bub(i < 0 ? TEXT.watch : word3("_")); quack(); ctx.later(() => ctx.say(i < 0 ? `Watch me! ${name}!` : `${i ? "" : "Your turn! "}${name}! What's in the middle?`), 250); if (!i) a.word(TEXT.go, a.box.x, k.H * (wide() ? 0.3 : 0.6)); },
-          helps(kind) { const dot = kind === "part" && a.cur.v === "i" && a.cur.strokes[0].done; bub(TEXT[dot ? "dot" : kind]); quack(); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
+          helps(kind) { a.inkEl.style.display = ""; const dot = kind === "part" && a.cur.v === "i" && a.cur.strokes[0].done; bub(TEXT[dot ? "dot" : kind]); quack(); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
           layout(W, H) {
             const w = wide(), pw = w ? W * 0.46 : W * 0.93, ph = w ? H * 0.88 : H * 0.5, px = w ? W * 0.52 : (W - pw) / 2, py = w ? H * 0.07 : H * 0.475, bw = w ? W * 0.46 : W * 0.93, kz = Math.min(bw / 3.7, H * (w ? 0.24 : 0.142)), by = w ? H * 0.94 - kz * 1.75 : H * 0.435 - kz * 1.45, x = w ? W * 0.03 : (W - bw) / 2;
             const dz = w ? Math.min(kz * 1.35, H * 0.3) : kz * 0.8; L = { x, y: by, w: bw, kz, dz, dx: x + bw * 0.06, dy: by - dz * 1.06 }; k.stage.style.setProperty("--kz", `${kz}px`);
@@ -82,7 +82,7 @@
             const me = hopIn("#a9c26a"), w = a.cur.word, made = w[0] + other.toLowerCase() + w[2], real = V.includes(other.toLowerCase()) && spell.real(made) && !spell.rude(made), g = seat(1);
             ctx.later(() => { kids.forEach((q) => q.el.classList.add("green")); me.el.classList.add("sad"); a.word(TEXT.yuck, L.x + L.w / 2, L.y - L.kz * 0.2, true); sweep(420, 160, 0.5, "sawtooth", 0.1); ctx.say(real ? `${made}? No, ${a.cur.name}!` : `Uh oh! We need ${a.cur.name}!`); }, 820);
             ctx.later(() => { a.word(TEXT.achoo, L.x + L.w / 2, L.y - L.kz * 0.2, true); noise(0.4, "bandpass", 900, 300, 0.45); slam(); kids.forEach((q) => q.el.classList.remove("green")); me.el.animate([{ transform: me.css() }, { transform: `translate(${g.x + k.W * 0.3}px, ${-k.H * 0.5}px) scale(${me.s}) rotate(700deg)` }], { duration: 650, easing: "ease-out", fill: "forwards" }); }, 2300);
-            ctx.later(() => { me.el.remove(); gap.style.visibility = ""; a.inkEl.style.display = ""; }, 2950); return 3000;
+            ctx.later(() => { me.el.remove(); gap.style.visibility = ""; }, 2950); return 3000;
           },
           timeout() { says(""); mood("sad"); k.card.innerHTML = cardOf(a.cur, true); a.word(TEXT.late, L.x + L.w / 2, L.y - L.kz * 0.2, true); sweep(700, 160, 0.9, "triangle", 0.12); },
         };

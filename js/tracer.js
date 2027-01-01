@@ -230,7 +230,7 @@
       n++; const p = picks[n], strokes = LET[p.key].map((st) => ({ done: false, dots: dotsOf(st).map((q) => ({ p: q, lit: false })) })); a.locked = false; if (opts.two) pair(p, strokes); else load(p, strokes); a.keep = null; a.done = false; a.n = n; a.free = !!skin.free; own = []; shown = 0;
       card(p, p.big ? "BIG" : "little"); gG.style.display = "";
       const ms = skin.next(n); fit(); if (skin.asks) skin.asks(p.big, p.name, p.key, n); else ctx.say(p.name);
-      const go1 = open = () => { if (over || open !== go1) return; open = null; busy = false; idle = performance.now(); mark(); if (n || skin.free) ctx.pauseTimer(0); }; ctx.later(go1, ms);
+      const go1 = open = () => { if (over || open !== go1) return; open = null; busy = false; k.stage.dataset.open = n; /* (for tools/write-check.mjs) */ idle = performance.now(); mark(); if (n || skin.free) ctx.pauseTimer(0); }; ctx.later(go1, ms);
     }
     function finish() {
       busy = true; lift(); hush(); wipe.hidden = true; a.done = true; k.hit(); gM.innerHTML = ""; const last = n >= picks.length - 1; ctx.pauseTimer(12000); gG.style.display = "none"; draw();

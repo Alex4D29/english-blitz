@@ -40,7 +40,7 @@
           free: true, w: 13, tool: QUILL, guide: ["#0000", "#a07a4a"], layers: () => [{ c: "#3b1a63", w: 13 }, { c: "#b48cf0", w: 2.6, off: -2.6, o: 0.8 }],
           card: () => card(a.cur.i + (a.done ? 1 : 0)), hear, name: (p) => (p.i < 2 ? `${spell.sayLetter(p.v)}!` : `${p.word.split("").map(spell.sayLetter).join(", ")}. ${p.name}!`), check: (own, p) => (p.v === "i" ? window.Scribble.check(own, "i") : window.Scribble.either(own, p.v)),
           asks(b, name, l, n) { const i = a.cur.i; bub(n < 0 ? TEXT.watch : so(i)); ctx.later(() => ctx.say(n < 0 ? `Watch me! ${name}!` : i ? `${name}! What's next?` : `${n ? "" : "Your turn! "}Spell ${name}! What comes first?`), i ? 0 : 200); if (!n) a.word(TEXT.go, a.box.x, k.H * (wide() ? 0.3 : 0.6)); },
-          helps(kind) { const dot = kind === "part" && a.cur.v === "i" && a.cur.strokes[0].done; bub(TEXT[dot ? "dot" : kind]); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
+          helps(kind) { a.inkEl.style.display = ""; const dot = kind === "part" && a.cur.v === "i" && a.cur.strokes[0].done; bub(TEXT[dot ? "dot" : kind]); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
           layout(W, H) {
             const w = wide(), pw = w ? W * 0.45 : W * 0.88, ph = w ? H * 0.86 : H * 0.49, px = w ? W * 0.525 : W * 0.075, py = w ? H * 0.06 : H * 0.48, pz = w ? Math.min(W * 0.26, H * 0.44) : Math.min(W * 0.42, H * 0.24), wz = pz * 0.72, fl = w ? H * 0.95 : H * 0.455;
             L = { pz, wz, px: w ? W * 0.34 : W * 0.68, py: fl - pz * 0.65, wx: W * 0.03, wy: fl - wz * 1.38 }; pad.style.cssText = `left:${px}px;top:${py}px;width:${pw}px;height:${ph}px`; pot.style.width = `${pz}px`; pot.style.height = `${pz * 0.8}px`; pot.style.transform = `translate(${L.px - pz / 2}px, ${fl - pz * 0.8}px)`; wit.style.width = `${wz}px`; wit.style.height = `${wz * 1.385}px`; wit.style.transform = `translate(${L.wx}px, ${L.wy}px)`; return { x: px + pw * 0.52, y: py + ph / 2, w: pw * 0.62, h: ph * 0.7 };
@@ -58,7 +58,7 @@
           wrong(other) {
             const c = a.cur, O = other.toUpperCase(); if (T.same(O, c.v)) { bub(TEXT.idea); ctx.say(`Good idea! But ${c.name} uses ${spell.sayLetter(c.v)}.`); tone(660, 0.12, "triangle", 0.1); return 2500; }
             const m = jump("#a9b36a"); ctx.later(() => { pots("mad"); m.el.classList.add("sad"); sweep(420, 160, 0.5, "sawtooth", 0.1); ctx.say(`Uh oh! Not ${spell.sayLetter(other)}. ${c.name}!`); }, 640);
-            ctx.later(() => { pots(); a.word(TEXT.yuck, L.px, L.py - L.pz * 0.35, true); splash("#a9b36a"); slam(); m.el.animate([{ transform: m.css() }, { transform: `translate(${m.x - k.W * 0.1}px, ${-k.H * 0.5}px) scale(${m.s}) rotate(-700deg)` }], { duration: 600, easing: "ease-out", fill: "forwards" }); }, 1500); ctx.later(() => { m.el.remove(); a.inkEl.style.display = ""; }, 2150); return 2300;
+            ctx.later(() => { pots(); a.word(TEXT.yuck, L.px, L.py - L.pz * 0.35, true); splash("#a9b36a"); slam(); m.el.animate([{ transform: m.css() }, { transform: `translate(${m.x - k.W * 0.1}px, ${-k.H * 0.5}px) scale(${m.s}) rotate(-700deg)` }], { duration: 600, easing: "ease-out", fill: "forwards" }); }, 1500); ctx.later(() => { m.el.remove(); }, 2150); return 2300;
           },
           timeout() { says(""); k.card.innerHTML = card(3); a.word(TEXT.late, k.W / 2, k.H * 0.2, true); brew("#8a93a3"); sweep(700, 160, 0.9, "triangle", 0.12); },
         };

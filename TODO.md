@@ -9,6 +9,10 @@ Tick one off once you've said how it is.
 - [ ] **Jam Toast, Ant Trail** (new 2027-01-01, two letters to trace): do they work out the sound, or guess? Is toast in the face funny, or a shock?
 - [ ] **Abracadabra** (new 2027-01-01, write the first letter): there's no picture, only the voice. Too hard? Do they like what pops out when it's wrong?
 - [ ] **Spell Book** (new 2027-01-01, write a whole word): are 2 words (6 letters) too much writing? Is 75 seconds enough?
+- [ ] **Robot Wake-Up** (new 2027-01-01, two look-alike letters): b and d sound alike too, so the voice adds a word ("little b, like ball"). Enough help, or too hard?
+- [ ] **Crop Circles** (new 2027-01-01, match BIG and little): do they understand "little?" on the card, or trace the one that looks like it?
+- [ ] **Wave Goodbye** (new 2027-01-01, write from memory): is 2 seconds long enough to look? Is the wait between letters OK?
+- [ ] **Three-Legged Race** (new 2027-01-01, write both letters of a sound): do they get that the two teams are the choices? Is 3 words (6 letters) too much?
 - [ ] **TRACE LETTERS and WRITE LETTERS are separate groups now** (2027-01-01): clear in Pick a Game?
 - [ ] **PLAY ALL THESE!** (2027-01-01): beside each group in Pick a Game; every game in the group once, then stars. Is a whole group (8 to 13 games) the right length, or too long for the little ones?
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
@@ -95,21 +99,21 @@ Tick one off once you've said how it is.
 ## Games
 - [x] **Cowboy Shoot becomes a saloon shootout.** (2026-12-21: windows, porch slide, eagle, barrel.) Targets pop out of windows, slide past, get carried across the sky by an eagle, and so on.
 
-## START HERE: 5 more tracing games and 5 more writing games (agreed 2027-01-01)
-Snake Charmer and Word Doctor came first to test the two new ideas: hear how they play on the iPad, then build the rest.
+## 5 more tracing games and 5 more writing games (agreed 2027-01-01, all built the same day)
+Next: hear how they play on the iPad (the questions are at the top).
 - [x] Split the group in two: 👆 TRACE LETTERS, ✏️ WRITE LETTERS.
 - **Tracing, two letters, trace the right one** (`opts.two` in js/tracer.js):
   - [x] Snake Charmer (ABC): hear the letter.
-  - [ ] Robot Wake-Up (ABC): hear it, with look-alikes (b/d, m/n); the wires light up and it boogies, or it goes haywire.
-  - [ ] Crop Circles (ABC): see BIG, trace little, or the other way round; aliens land for a party, or an angry farmer chases you.
+  - [x] Robot Wake-Up (ABC): hear it, with look-alikes (b/d, m/n); the wires light up and it boogies, or it goes haywire.
+  - [x] Crop Circles (ABC): see BIG, trace little, or the other way round; aliens land for a party, or an angry farmer chases you.
   - [x] Ant Trail (PHONICS): what does the picture start with? Ants steal the picnic, or your pants.
   - [x] Jam Toast (CVC): c_t, a or u? CHOMP, or toast in the face.
 - **Writing, no dots:**
   - [x] Word Doctor (CVC): the missing vowel.
-  - [ ] Wave Goodbye (ABC): a letter in the sand is washed away; write it from memory.
+  - [x] Wave Goodbye (ABC): a letter in the sand is washed away; write it from memory.
   - [x] Abracadabra (PHONICS): the first letter of _og, and the dog bursts out of the hat.
   - [x] Spell Book (CVC): the whole word, one big letter at a time; it pops out of the cauldron.
-  - [ ] Three-Legged Race (SOUNDS): both letters of the sound, then they run tied together. sh, ch, th, ng, nk from memory. Vowel teams (you: "ee could be ea"): two teams on show that NEVER make the same sound, pick and write one; a sensible other spelling isn't a mistake ("Good idea! But tree uses double E", then the dots). No magic e.
+  - [x] Three-Legged Race (SOUNDS): both letters of the sound, then they run tied together. sh, ch, th, ng, nk from memory. Vowel teams (you: "ee could be ea"): two teams on show that NEVER make the same sound, pick and write one; a sensible other spelling isn't a mistake ("Good idea! But tree uses double E", then the dots). No magic e.
 
 ## Letter tracing and writing (agreed 2026-12-27, all built)
 The rule: ONE giant letter at a time, something silly happening under the finger, a payoff after each letter. A "start here" dot, but never fail a child for going the wrong way.

@@ -37,7 +37,7 @@
           free: true, w: 13, tool: WAND, guide: ["#0000", "#ffe9a0"], layers: () => [{ c: "#b8730f", w: 13 }, { c: "#ffd23f", w: 9.5 }, { c: "#fff8d0", w: 2.6, off: -2 }],
           card: () => card(a.done), hear, name: (p) => `${p.name}!`, check: (own, p) => (p.v === "i" ? window.Scribble.check(own, "i") : window.Scribble.either(own, p.v)),
           asks(b, name, l, i) { bub(i < 0 ? TEXT.watch : `<b>_</b>${a.cur.word.slice(1)}`); ctx.later(() => ctx.say(i < 0 ? `Watch me! ${name}!` : `${i ? "" : "Your turn! "}${name}! What does it start with?`), 200); if (!i) a.word(TEXT.go, a.box.x, k.H * (wide() ? 0.3 : 0.6)); },
-          helps(kind) { const dot = kind === "part" && a.cur.v === "i" && a.cur.strokes[0].done; bub(TEXT[dot ? "dot" : kind]); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
+          helps(kind) { a.inkEl.style.display = ""; const dot = kind === "part" && a.cur.v === "i" && a.cur.strokes[0].done; bub(TEXT[dot ? "dot" : kind]); ctx.say(dot ? "Add the dot!" : kind === "part" ? "One more line!" : `Like this! ${a.cur.name}!`); },
           layout(W, H) {
             const w = wide(), pw = w ? W * 0.45 : W * 0.89, ph = w ? H * 0.84 : H * 0.49, px = w ? W * 0.525 : (W - pw) / 2, py = w ? H * 0.1 : H * 0.48, hz = w ? Math.min(W * 0.26, H * 0.42) : Math.min(W * 0.42, H * 0.24), mz = hz * (w ? 0.72 : 0.68), fl = w ? H * 0.94 : H * 0.455;
             L = { hz, mz, hx: w ? W * 0.34 : W * 0.68, hy: fl - hz * 0.63, mx: W * 0.035, my: fl - mz }; k.stage.style.setProperty("--abz", `${mz}px`); pad.style.cssText = `left:${px}px;top:${py}px;width:${pw}px;height:${ph}px`; hat.style.width = `${hz}px`; hat.style.height = `${hz * 0.75}px`; hat.style.transform = `translate(${L.hx - hz / 2}px, ${fl - hz * 0.75}px)`; me.style.width = me.style.height = `${mz}px`; me.style.transform = `translate(${L.mx}px, ${L.my}px)`; return { x: px + pw / 2, y: py + ph / 2, w: pw * 0.62, h: ph * 0.7 };
@@ -52,7 +52,7 @@
           wrong(other) {
             const O = other.toUpperCase(), c = a.cur, it = ctx.items.find((q) => String(q.text).toUpperCase() === O), q = it && T.fairPics(it)[0];
             if (T.same(O, c.v)) { bub(TEXT.idea); ctx.say(`Good idea! But ${c.name} starts with ${c.it.say || c.v.toUpperCase()}.`); tone(660, 0.12, "triangle", 0.1); return 2600; } // (k for cat: the right sound, so no mistake)
-            dive("#a9b36a"); ctx.later(() => { pop(q ? q.emoji : "🧦", 1500); a.word(TEXT.oops, k.W * (wide() ? 0.27 : 0.5), k.H * 0.1, true); mood("sad"); sweep(420, 160, 0.5, "sawtooth", 0.1); ctx.say(q ? `${q.word}! No, we need ${c.name}!` : `Uh oh! We need ${c.name}!`); }, 1420); ctx.later(() => { a.inkEl.style.display = ""; hat.className = "abr-hat wig"; mood(""); }, 3150); return 3200;
+            dive("#a9b36a"); ctx.later(() => { pop(q ? q.emoji : "🧦", 1500); a.word(TEXT.oops, k.W * (wide() ? 0.27 : 0.5), k.H * 0.1, true); mood("sad"); sweep(420, 160, 0.5, "sawtooth", 0.1); ctx.say(q ? `${q.word}! No, we need ${c.name}!` : `Uh oh! We need ${c.name}!`); }, 1420); ctx.later(() => { hat.className = "abr-hat wig"; mood(""); }, 3150); return 3200;
           },
           timeout() { says(""); mood("sad"); k.card.innerHTML = card(true); a.word(TEXT.late, k.W / 2, k.H * 0.2, true); sweep(700, 160, 0.9, "triangle", 0.12); },
         };

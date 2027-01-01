@@ -18,7 +18,7 @@
     { id: "funfair", name: "ROBOT FUNFAIR", icon: "🎡", boss: "robot", bg: ["#c7a8ff", "#7a4fe0"], art: "img/maps/funfair.webp", deco: ["🎡", "🎪", "🎠", "🎈", "🍿", "⚙️"],
       games: ["wire-cut", "pachinko", "dance-off", "monster-boxing", "strength-test", "claw-catch", "hoop-shot",
         "space-blitz", "laser-rescue", "robot-repair", "recycling-robot", "go-kart", "junk-jumble",
-        "light-up-night", "magic-hats", "stop-spinner", "rhyme-rap", "firework-fuse", "pie-fight", "duck-shoot", "snip-string", "monster-band", "balloon-hair", "abracadabra"] },
+        "light-up-night", "magic-hats", "stop-spinner", "rhyme-rap", "firework-fuse", "pie-fight", "duck-shoot", "snip-string", "monster-band", "balloon-hair", "abracadabra", "robot-wakeup"] },
     { id: "nursery", name: "TOY NURSERY", icon: "🧸", boss: "baby", bg: ["#ffe0b8", "#f5a95c"], art: "img/maps/nursery.webp", deco: ["🧸", "🪀", "🧩", "🍼", "🚂", "🎈"],
       games: ["feed-me", "clean-room", "ghost-hunt", "find-my-baby", "stop-sneeze", "train-builder", "window-wiper",
         "smelly-socks", "bubblegum-blow", "cookie-cutter", "glove-hunt", "spaghetti-slurp", "bubble-wrap", "junk-jumble",
@@ -31,11 +31,11 @@
     { id: "sea", name: "SPLASHY SEA", icon: "🌊", boss: "octopus", bg: ["#9ff0ff", "#1f9ed1"], art: "img/maps/sea.webp", deco: ["🐚", "🐠", "🦀", "🌊", "⚓", "🐬"],
       games: ["dolphin-dive", "treasure-dig", "fishing", "belly-flop", "polly-crackers", "conga-line", "window-wiper",
         "lake-leap", "bubblegum-blow", "ghost-hunt", "smelly-socks", "sling-smash",
-        "dangerous-dentist", "bridge-builder", "surfs-up", "count-aboard", "rhyme-bubbles", "monster-band", "smelly-teeth"] },
+        "dangerous-dentist", "bridge-builder", "surfs-up", "count-aboard", "rhyme-bubbles", "monster-band", "smelly-teeth", "wave-goodbye"] },
     { id: "space", name: "SPACE STATION", icon: "🚀", boss: "alien", bg: ["#6b5bd6", "#1c1452"], art: "img/maps/space.webp", deco: ["🪐", "⭐", "🛸", "🌙", "☄️", "🛰️"],
       games: ["space-blitz", "alien-twins", "rocket-fix", "robot-repair", "laser-rescue", "spot-imposter", "beam-knight",
         "recycling-robot", "plug-it-in", "track-switch", "pachinko", "claw-catch",
-        "laser-spy", "copy-me", "trace-monster", "monster-maker", "star-path", "captain-capital", "snip-string"] },
+        "laser-spy", "copy-me", "trace-monster", "monster-maker", "star-path", "captain-capital", "snip-string", "crop-circles"] },
     { id: "frosty", name: "FROSTY PEAKS", icon: "🏔️", boss: "snowman", bg: ["#f0fbff", "#8cc8ee"], art: "img/maps/frosty.webp", deco: ["❄️", "🌲", "🐧", "⛷️", "🧣", "☃️"],
       games: ["snowman", "penguin-slide", "ice-sculptor", "rail-grind", "glove-hunt", "skateboard-dash", "stop-sneeze",
         "flying-kites", "gem-miner", "go-kart", "monster-golf", "archery",
@@ -48,7 +48,7 @@
     { id: "stadium", name: "SPORTS STADIUM", icon: "🏟️", boss: "walrus", bg: ["#b8f5a0", "#3fae4a"], art: "img/maps/stadium.webp", deco: ["🏟️", "⚽", "🏀", "⚾", "🥇", "📣"],
       games: ["penalty-kick", "hoop-shot", "baseball-bash", "monster-golf", "go-kart", "strength-test", "archery",
         "monster-boxing", "skateboard-dash", "tug-of-war", "dance-off", "rail-grind",
-        "six-seven-seesaw", "tennis-rally", "bowling", "ketchup-splat", "sumo-smash", "karate-chop"] },
+        "six-seven-seesaw", "tennis-rally", "bowling", "ketchup-splat", "sumo-smash", "karate-chop", "three-legged"] },
   ];
   const LEVELS = 8;                                    // 7 levels + the boss (the last)
   const SPEEDS = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3];     // a little faster along the path
