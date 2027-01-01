@@ -7,6 +7,7 @@ Tick one off once you've said how it is.
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
 - [x] **New ABC Town park** (2026-12-31): you love it; blocky grass and hidden hill outlines fixed.
 - [ ] **New ABC Town market, playground, funfair, town square and woods** (2026-12-31): redrawn to match the park. Any screen too busy to spot the letters and things to find? Next: the other Explore places, then the Adventure maps.
+- [ ] **Fewer baby letters and letter pals in ABC Town** (2027-01-01): 2 babies a screen (one crying, one hiding; the next turns up when one gets home) and 2 pals by their doors, the rest indoors. Calm enough, or split the town into 3×3?
 - [ ] **Bongo Bash** (clock fixed 2026-12-30): on HARD there's now time for all 7 hits and a few misses. Fair, or too easy?
 - [ ] **Monkey Swing** (2026-12-30): much bigger signs, always 3 levels, at least 10 seconds. Better?
 - [ ] **Ice Fishing** (2026-12-30): bigger fish and signs, always 3 fish. Big enough? Is the clock OK on HARD (8 seconds for 3 catches, it was 5.6)?

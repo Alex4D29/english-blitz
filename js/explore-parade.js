@@ -37,9 +37,9 @@
   // The drum standing in town
   const mini = () => `<svg viewBox="0 -8 100 108" aria-hidden="true"><g stroke="#333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <path d="M30 4L22 -6M70 4L78 -6" stroke="#8d6e63" stroke-width="5"/><circle cx="22" cy="-6" r="5" fill="#fff"/><circle cx="78" cy="-6" r="5" fill="#fff"/>
-    <rect x="14" y="18" width="72" height="64" rx="8" fill="#e53935"/>
+    <path d="M14 18V80A36 11 0 0 0 86 80V18Z" fill="#e53935"/>
     <path d="M14 30L32 70L50 30L68 70L86 30" fill="none" stroke="#ffd54f" stroke-width="4"/>
-    <ellipse cx="50" cy="18" rx="36" ry="11" fill="#fff8e1"/><ellipse cx="50" cy="82" rx="36" ry="9" fill="#c62828"/>
+    <ellipse cx="50" cy="18" rx="36" ry="11" fill="#fff8e1"/><path d="M14 74A36 11 0 0 0 86 74V82A36 11 0 0 1 14 82Z" fill="#c62828"/>
     ${H.eyes(36, 46, 9, 64, 45, 8)}
     <path d="M38 60Q50 70 62 60" fill="#fff" stroke-width="3"/>
   </g></svg>`;

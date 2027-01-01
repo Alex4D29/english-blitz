@@ -7,9 +7,9 @@
 //      - another house: that capital peeks out, "Not my baby!", and the baby cries again. After 2 wrong
 //        houses, the right one glows. No losing.
 //  · Tap the baby again to put it down. Leaving ABC Town sends it back to where it was.
-// Every other lost baby on a screen HIDES (2026-12-20, your idea: every house has its missing little letter):
-// behind another house on its screen, peeking out now and then with a giggle. Tap it: PEEKABOO!, and it toddles
-// after you like a crying one. When a baby's home and nobody's left to cry on the road, one of the hiders comes
+// TWO babies a screen at most (2027-01-01, you: too busy with them all out): one cries on the road, one HIDES
+// (hiding: 2026-12-20, your idea). The others wait their turn and turn up as babies get home. The hider is
+// behind another house on its screen, peeking out now and then with a giggle. Tap it: PEEKABOO!, and it toddles after you like a crying one. When a baby's home and nobody's left to cry on the road, one of the hiders comes
 // out crying. HUD: 👶 n/26. All 26: ALL HOME!
 // Saved per player: wwe.explore.babies = ["a", "b", …].
 (function () {
@@ -19,6 +19,7 @@
   const C = () => window.Core;
   const KEY = "wwe.explore.babies";
   const ALL = 26;
+  const MAX = 2; // babies about on one screen (crying + hiding + the one with you)
 
   const load = () => { const v = C().storage.get(KEY, []); return Array.isArray(v) ? v : []; };
   const isHome = (l) => load().includes(l);
@@ -79,9 +80,12 @@
   }
 
   // ---------- Hiding babies (behind another house on their screen, peeking out) ----------
-  function hideAll(i) {
+  // Fills the screen up to MAX babies. `want`: this letter goes first (a baby you put down).
+  function hideAll(i, want) {
     const s = P.screens[i], hw = api.houseHalf();
-    const who = screenLetters(i).filter((L) => !isHome(L.toLowerCase()) && !(carry && carry.L === L) && !hiding[L] && !(lost[i] && lost[i].dataset.l === L));
+    const about = (lost[i] ? 1 : 0) + (carry && carry.from === i ? 1 : 0) + screenLetters(i).filter((L) => hiding[L]).length;
+    const who = screenLetters(i).filter((L) => !isHome(L.toLowerCase()) && !(carry && carry.L === L) && !hiding[L] && !(lost[i] && lost[i].dataset.l === L))
+      .sort(() => Math.random() - 0.5).sort((a, b) => (b === want) - (a === want)).slice(0, Math.max(0, MAX - about));
     const used = new Set(Object.values(hiding).map((el) => el.dataset.spot));
     // every other house on the screen has two sides to hide behind
     const spots = s.blds.filter((H) => X.BLDS[H]).flatMap((H) => [[H, -1], [H, 1]]).filter(([H, d]) => !used.has(H + d)).sort(() => Math.random() - 0.5);
@@ -170,7 +174,7 @@
     if (!silent) { C().sfx.tone(300, 0.1, "triangle", 0.06); }
     const L = el.dataset.l;
     if (!lost[from]) spawn(from, false, L); // (it goes back to wandering its own screen,
-    else hideAll(from);                     //  or to hiding, if someone's already crying on the road)
+    else hideAll(from, L);                  //  or to hiding, if someone's already crying on the road)
     api.hud();
   }
   // Keep the baby beside you: copy your position, a beat later, so it toddles after you.
@@ -243,7 +247,7 @@
             setTimeout(() => mum.remove(), 600);
             el.remove();
             sitter(L);
-            if (load().length >= ALL) allHome(); else api.later(() => spawn(b.from, true), 2500);
+            if (load().length >= ALL) allHome(); else api.later(() => { spawn(b.from, true); hideAll(b.from); }, 2500); // (the next one's turn)
           }, 2200);
         }, 550);
       }, 700);

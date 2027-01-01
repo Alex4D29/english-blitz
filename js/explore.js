@@ -226,6 +226,12 @@
   let timers = [];                        // the town's own timers (folk hopping, the thief…), cleared by frame()
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   let palInside = {};                     // which letter pals are inside their house this visit (rolled in open())
+  // Two pals out by their doors on each ABC Town screen, the rest at home (2027-01-01, you: too busy with them all out)
+  const PALS_OUT = 2;
+  const rollPals = () => {
+    palInside = {};
+    PLACES.abc.screens.forEach((s) => [...s.blds].sort(() => Math.random() - 0.5).forEach((L, k) => { palInside[L] = k >= PALS_OUT; }));
+  };
   let pending = [];                       // pals unlocked by the level just played (celebrated back at the doors)
 
   const load = () => C().storage.get(KEY, null) || {};
@@ -1499,9 +1505,8 @@
   function open(id) {
     catchUp();
     const L = id && String(id).startsWith("town-") && id.slice(5);
+    if (!L || !Object.keys(palInside).length) rollPals(); // from the title menu: who's out by their door is new each visit
     if (L && BLDS[L]) { P = placeOf(L); const h = housePos(L); pos = { ...h, y: h.y + 4 }; doors(L); return; } // (back from a level: the challenge doors)
-    palInside = {}; // from the title menu: each pal is out by its door or at home, new each visit
-    Object.keys(HOUSES).forEach((k) => { palInside[k] = Math.random() < 0.4; });
     overworld(lastPlace);
     cheerPals(900);
   }
