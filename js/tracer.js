@@ -150,6 +150,7 @@
       const no = a.cur.strokes.filter((s) => s.no), gone = () => { a.locked = true; no.forEach((s) => { s.off = true; s.done = false; s.dots.forEach((o) => { o.lit = false; }); }); };
       if (share(mine()) >= CHOICE) { gone(); if (skin.lock) skin.lock(a.cur.side); return true; }
       if (share(no) < CHOICE) return true;
+      a.poured = []; no.forEach((st) => { let r = null; st.dots.forEach((o) => { if (o.lit) { if (!r) a.poured.push(r = []); r.push(px(o.p)); } else r = null; }); }); // (what was drawn of the wrong one, in px, for skin.bad)
       busy = true; lift(); hush(); ctx.pauseTimer(9000); gone(); mine().forEach((s) => { s.done = false; s.dots.forEach((o) => { o.lit = false; }); }); gG.style.display = "none"; draw();
       ctx.later(() => { if (over) return; busy = false; ctx.pauseTimer(0); gG.style.display = ""; draw(); idle = performance.now() - 1500; }, skin.bad(a.cur.other, 1 - a.cur.side)); return false;
     }

@@ -6,7 +6,7 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 Tick one off once you've said how it is.
 - [ ] **Snake Charmer** (new 2027-01-01, two letters, trace the one you hear): do children listen first, or just trace one? Is a third of a letter the right moment to say "wrong one"? Is the bitten flute funny?
 - [ ] **Word Doctor** (new 2027-01-01, write the missing vowel): can they hear the middle sound? Are the words without a picture too hard? Any letters it misreads? (Your feedback 2027-01-02, done: the last word's letters dance at the end.)
-- [ ] **Jam Toast, Ant Trail** (new 2027-01-01, two letters to trace): do they work out the sound, or guess? Is toast in the face funny, or a shock?
+- [ ] **Jam Toast, Ant Trail** (new 2027-01-01, two letters to trace): do they work out the sound, or guess? Is toast in the face funny, or a shock? (Ant Trail rebuilt 2027-01-02: is it clear now that the sugar shows the ants the way to the food? Is the march too slow? Is the anteater funny?)
 - [ ] **Abracadabra** (new 2027-01-01, write the first letter): there's no picture, only the voice. Too hard? Do they like what pops out when it's wrong? (Your feedback 2027-01-01, done: things come up out of the hat, and an i with its dot is never stuck on "Add the dot!".)
 - [ ] **Spell Book** (new 2027-01-01, write a whole word): are 2 words (6 letters) too much writing? Is 75 seconds enough?
 - [ ] **Robot Wake-Up** (new 2027-01-01, two look-alike letters): b and d sound alike too, so the voice adds a word ("little b, like ball"). Enough help, or too hard?
@@ -109,7 +109,7 @@ Next: hear how they play on the iPad (the questions are at the top).
   - [x] Snake Charmer (ABC): hear the letter.
   - [x] Robot Wake-Up (ABC): hear it, with look-alikes (b/d, m/n); the wires light up and it boogies, or it goes haywire.
   - [x] Crop Circles (ABC): see BIG, trace little, or the other way round; aliens land for a party, or an angry farmer chases you.
-  - [x] Ant Trail (PHONICS): what does the picture start with? Ants steal the picnic, or your pants.
+  - [x] Ant Trail (PHONICS): what does the picture start with? Ants follow the sugar to the picnic, or an anteater gets it.
   - [x] Jam Toast (CVC): c_t, a or u? CHOMP, or toast in the face.
 - **Writing, no dots:**
   - [x] Word Doctor (CVC): the missing vowel.

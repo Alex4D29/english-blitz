@@ -31,7 +31,7 @@ await Promise.all(games.map(async (game) => {
     const ok = await page.evaluate((k) => document.querySelectorAll(".trc .wk-pip.on").length === k, i + 1); done.push(L.key + (ok ? "" : "(NOT DONE)"));
     for (const w of i ? [900, 700] : [500, 500, 500, 500]) { await page.waitForTimeout(w); if (i !== 1) await shot(`pay${i}-${w}-${Math.round((Date.now() - t0) / 100)}`.replace(/-\d+$/, "") + `-${done.n = (done.n || 0) + 1}`); }
   }
-  const won = await page.waitForFunction(() => /win/.test(document.body.className) || !document.querySelector(".trc"), null, { timeout: 6000 }).then(() => true, () => false);
+  const won = await page.waitForFunction(() => /win/.test(document.body.className) || !document.querySelector(".trc"), null, { timeout: 12000 }).then(() => true, () => false);
   console.log(game, tag, done.join(" "), "ended:", won, "body:", await page.evaluate(() => document.body.className), `${Date.now() - t0}ms`, logs.join(" | ") || "no errors");
 }));
 await browser.close();
