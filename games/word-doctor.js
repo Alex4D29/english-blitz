@@ -30,17 +30,17 @@
       const { spell } = window.WordKit, pick = (it) => ({ it, key: it.text[1], v: it.text[1], word: it.text, name: it.say || it.text, sound: it.say || it.text, big: false }), picks = (n) => window.Tracer.cvcWords(ctx, n).map(pick);
       const example = (P) => { const free = (w) => !P.some((p) => p.word === w), find = (w) => ctx.items.find((it) => it.text === w); return pick(["cat", "dog", "sun", "bed", "pig"].filter(free).map(find).find(Boolean) || { text: "cat", emoji: "🐱" }); };
       return window.Tracer.start(ctx, "doc", CSS, (a) => {
-        const { mk, host, k } = a, { tone, sweep, noise, slam } = ctx.sfx, back = mk("", null, '<div class="doc-pad"></div><div class="doc-chart"></div><div class="doc-bed"><i class="lg a"></i><i class="lg b"></i><i class="hd"></i><i class="pl"></i></div>'), [pad, chart, bed] = back.children, duck = mk("doc-duck", k.stage, DUCK), blk = mk("doc-blk", k.stage), gap = mk("doc-gap", k.stage, "?"), says = window.Alive.talk(a), saved = []; k.stage.insertBefore(back, host);
-        let L = null, kids = [], col = COL[0], last = 0, over = false, turn = 0; const wide = () => k.W > k.H * 1.05;
+        const { mk, host, k } = a, { tone, sweep, noise, slam } = ctx.sfx, back = mk("", null, '<div class="doc-pad"></div><div class="doc-chart"></div><div class="doc-bed"><i class="lg a"></i><i class="lg b"></i><i class="hd"></i><i class="pl"></i></div>'), [pad, chart, bed] = back.children, duck = mk("doc-duck", k.stage, DUCK), blk = mk("doc-blk", k.stage), gap = mk("doc-gap", k.stage, "?"), says = window.Alive.talk(a); k.stage.insertBefore(back, host);
+        let L = null, kids = [], col = COL[0], last = 0, over = false, turn = 0, patient = null; const wide = () => k.W > k.H * 1.05;
         const put = (e, x, y) => { e.style.transform = `translate(${x}px, ${y}px)`; }, mood = (m) => kids.forEach((q) => window.Mascot.mood(q.ms, m)), quack = () => { duck.classList.remove("quack"); void duck.offsetWidth; duck.classList.add("quack"); [0, 0.16].forEach((t) => { tone(430, 0.1, "sawtooth", 0.09, t); tone(300, 0.08, "sawtooth", 0.07, t + 0.06); }); };
         const bub = (t) => says(t, L.dx + L.dz * 0.5, L.dy + L.dz * 0.05, Math.max(17, Math.min(32, L.kz * 0.27))), word3 = (m) => `${a.cur.word[0]}<b>${m}</b>${a.cur.word[2]}`, hearIt = () => ctx.say(`${a.cur.name}!`);
         const seat = (i) => ({ x: L.x + (L.w - L.kz * 3.2) / 2 + i * L.kz * 1.1, y: L.y + L.kz * 0.12 });
-        const place = () => { kids.forEach((q) => { const s = seat(q.i); put(q.el, s.x, s.y); }); const g = seat(1); put(gap, g.x, g.y); };
+        const place = () => { if (over) return; kids.forEach((q) => { const s = seat(q.i); put(q.el, s.x, s.y); }); const g = seat(1); put(gap, g.x, g.y); };
         const picture = (size) => { if (!a.cur.it.emoji) return null; const e = mk("doc-pop", k.stage), s = document.createElement("span"); s.textContent = a.cur.it.emoji; e.style.fontSize = `${size}px`; e.appendChild(s); return e; };
         const clear = () => { kids.forEach((q) => q.el.remove()); kids = []; };
         // The drawing comes alive and hops into the hole
         function hopIn(color) { const me = window.Alive.creature(a, a.drawing(), color), g = seat(1); a.inkEl.style.display = "none"; says(""); me.el.style.zIndex = 7; gap.style.visibility = "hidden"; ctx.later(() => { sweep(300, 900, 0.35, "sine", 0.12); me.hop(g.x + L.kz / 2, g.y + L.kz * 1.02, L.kz * 0.98, 480); }, 260); return me; }
-        function heal(n, color, eg) {
+        function heal(n, color, keep) {
           const me = hopIn(color), cur = a.cur, id = turn;
           ctx.later(() => { slam(); tone(523, 0.1, "square", 0.09); tone(784, 0.16, "square", 0.09, 0.09); k.card.innerHTML = cardOf(cur, true); hearIt(); }, 760);
           ctx.later(() => {
@@ -48,8 +48,7 @@
             const z = L.kz * 1.5, p = picture(z); if (p) { const x = L.x + L.w / 2 - z / 2, y = L.y - z * 0.95; put(p, x, y); p.style.zIndex = 12; p.animate([{ transform: `translate(${x}px, ${L.y + L.kz * 0.4}px) scale(.1)` }, { transform: `translate(${x}px, ${y - 24}px) scale(1.2) rotate(12deg)`, offset: 0.6 }, { transform: p.style.transform }], { duration: 560 }); ctx.later(() => p.remove(), 1850); }
             for (let i = 0; i < 8; i++) a.bit({ x: L.x + L.w / 2, y: L.y + L.kz * 0.5, size: 26, text: i % 2 ? "💖" : "✨", dx: (Math.random() - 0.5) * L.w * 1.2, dy: -130, fall: 130, ms: 950 });
           }, 1350);
-          if (!eg) saved.push({ cur });
-          ctx.later(() => { if (id === turn && !over) { const all = [...kids.map((q) => q.el), me.el]; all.forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" })); ctx.later(() => all.forEach((e) => e.remove()), 260); } }, 3000); return 3250;
+          ctx.later(() => { if (id === turn && !keep) { const all = [...kids.map((q) => q.el), me.el]; all.forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" })); ctx.later(() => all.forEach((e) => e.remove()), 260); } }, 3000); patient = me; return 3250;
         }
         const cardOf = (p, full) => { const e = p.it.emoji; return `${e ? "" : "<small>LISTEN</small>"}<span>${e ? `<span>${e}</span> ` : full ? "" : "👂 "}${p.word[0]}<b>${full ? p.v : "_"}</b>${p.word[2]}</span>`; };
         return {
@@ -70,12 +69,13 @@
             turn++; clear(); a.inkEl.style.display = ""; col = COL[n % 3]; const cur = a.cur; [0, 2].forEach((i) => { const el = mk("doc-kid", k.stage, '<div class="sw"></div><div class="th">🌡️</div>'), ms = window.Alive.pal(cur.word[i], "var(--kz)"); el.firstChild.appendChild(ms); kids.push({ el, ms, i }); el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }); mood("sad"); gap.style.visibility = ""; blk.getAnimations().forEach((m) => m.cancel()); chart.textContent = cur.it.emoji || "👂"; if (L) place();
             pad.animate([{ transform: `translateY(${k.H}px) rotate(5deg)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.2,.4,1)" }); noise(0.25, "bandpass", 900, 2200, 0.18); return 450;
           },
-          intro() { return heal(0, "#ffb02e", true); },
+          intro() { return heal(0, "#ffb02e"); },
           done(n, end) {
-            const ms = heal(n, col); if (!end) return ms;
-            ctx.later(() => { // everybody's picture (or word) has a dance
-              over = true; clear(); k.stage.querySelectorAll(".liv").forEach((e) => e.remove()); gap.style.visibility = "hidden"; quack(); a.word(TEXT.party, k.W / 2, k.H * 0.12); const z = Math.min(k.W * 0.24, k.H * 0.3); [523, 523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.14, "square", 0.09, i * 0.15));
-              saved.forEach((q, i) => { const e = mk("doc-pop", k.stage), b = mk("wk-lab", null), x = k.W * (i + 0.5) / saved.length; if (q.cur.it.emoji) { const s = document.createElement("span"); s.textContent = q.cur.it.emoji; e.appendChild(s); } b.textContent = q.cur.word; b.style.fontSize = `${z * (q.cur.it.emoji ? 0.34 : 0.5)}px`; e.appendChild(b); e.style.cssText = `font-size:${z * 0.9}px;text-align:center;z-index:20`; put(e, x - e.offsetWidth / 2, k.H * 0.5 - e.offsetHeight / 2); e.animate([{ rotate: "-9deg" }, { rotate: "9deg", translate: "0 -16px" }], { duration: 300, direction: "alternate", iterations: Infinity, easing: "ease-in-out" }); });
+            const ms = heal(n, col, end); if (!end) return ms;
+            ctx.later(() => { // the last word's three letters come to the front and dance (you, 2027-01-01)
+              over = true; quack(); [pad, bed, chart, blk].forEach((e) => { e.style.visibility = "hidden"; }); a.word(TEXT.party, k.W / 2, k.H * 0.12); [523, 523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.14, "square", 0.09, i * 0.15));
+              const z = Math.min(k.W * 0.29, k.H * (wide() ? 0.37 : 0.44)), fl = k.H * (wide() ? 0.93 : 0.78), cx = (i) => k.W / 2 + (i - 1) * z * 1.06; if (wide()) put(duck, L.dx, k.H * 0.03);
+              kids.forEach((q) => { const from = q.el.style.transform, to = `translate(${cx(q.i) - z / 2}px, ${fl - z * 1.02}px) scale(${z / L.kz})`; q.el.style.transformOrigin = "0 0"; q.el.style.transform = to; q.el.animate([{ transform: from }, { transform: to }], { duration: 420, easing: "ease-in-out" }); }); patient.hop(cx(1), fl, z * 0.98, 420);
             }, 3250); return 5400;
           },
           wrong(other) {

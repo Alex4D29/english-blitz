@@ -5,17 +5,17 @@ Tick items off as we go. Rough order: quick fixes first, big features last.
 ## Feedback wanted (play these on the iPad and tell me)
 Tick one off once you've said how it is.
 - [ ] **Snake Charmer** (new 2027-01-01, two letters, trace the one you hear): do children listen first, or just trace one? Is a third of a letter the right moment to say "wrong one"? Is the bitten flute funny?
-- [ ] **Word Doctor** (new 2027-01-01, write the missing vowel): can they hear the middle sound? Are the words without a picture too hard? Any letters it misreads?
+- [ ] **Word Doctor** (new 2027-01-01, write the missing vowel): can they hear the middle sound? Are the words without a picture too hard? Any letters it misreads? (Your feedback 2027-01-02, done: the last word's letters dance at the end.)
 - [ ] **Jam Toast, Ant Trail** (new 2027-01-01, two letters to trace): do they work out the sound, or guess? Is toast in the face funny, or a shock?
 - [ ] **Abracadabra** (new 2027-01-01, write the first letter): there's no picture, only the voice. Too hard? Do they like what pops out when it's wrong? (Your feedback 2027-01-01, done: things come up out of the hat, and an i with its dot is never stuck on "Add the dot!".)
 - [ ] **Spell Book** (new 2027-01-01, write a whole word): are 2 words (6 letters) too much writing? Is 75 seconds enough?
 - [ ] **Robot Wake-Up** (new 2027-01-01, two look-alike letters): b and d sound alike too, so the voice adds a word ("little b, like ball"). Enough help, or too hard?
 - [ ] **Crop Circles** (new 2027-01-01, match BIG and little): do they understand "little?" on the card, or trace the one that looks like it?
-- [ ] **Wave Goodbye** (new 2027-01-01, write from memory): is 2 seconds long enough to look? Is the wait between letters OK?
+- [ ] **Wave Goodbye** (new 2027-01-01, write from memory): is 2 seconds long enough to look? Is the wait between letters OK? (Your feedback 2027-01-02, done: no emoji decorations, and it surfs on the sea.)
 - [ ] **Three-Legged Race** (new 2027-01-01, write both letters of a sound): do they get that the two teams are the choices? Is 3 words (6 letters) too much? (Your feedback 2027-01-01, done: your drawn letters dance at the end.)
 - [ ] **A new target between rounds** (2027-01-01, all 12 new tracing and writing games): its card shows big in the middle, then flies up, like the other games. Clear now?
-- [ ] **Tattoo Shop** (new 2027-01-01, a missing letter in a sight word): is 2 seconds long enough to look at the word? Are the long words (orange, before) too hard?
-- [ ] **Waggy Tail** (new 2027-01-01, write the last letter): can they hear the last sound? Do they get that the letter is the tail?
+- [ ] **Tattoo Shop** (new 2027-01-01, a missing letter in a sight word): is 2 seconds long enough to look at the word? Are the long words (orange, before) too hard? (Your feedback 2027-01-02, done: the last word stays on his chest.)
+- [ ] **Waggy Tail** (new 2027-01-01, write the last letter): can they hear the last sound? Do they get that the letter is the tail? (Your feedback 2027-01-02, done: it's really stuck on now.)
 - [ ] **TRACE LETTERS and WRITE LETTERS are separate groups now** (2027-01-01): clear in Pick a Game?
 - [ ] **PLAY ALL THESE!** (2027-01-01): beside each group in Pick a Game; every game in the group once, then stars. Is a whole group (8 to 13 games) the right length, or too long for the little ones?
 - [ ] **Items, simplified** (2026-12-31): they work by themselves on the next game now. Do children get what each one does from the little scene? Is 2.7 seconds too long? In Versus, do the silly items feel fair going off at the start of the round?
